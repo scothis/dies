@@ -206,9 +206,21 @@ func (cs *Composite) Recognizes(gvk schema.GroupVersionKind) bool {
 	return false
 }
 
-// New returns a new object of a kind's type of category c: its Go type, its
+// New returns a new API object of the given version and name, or an error if it hasn't
+// been registered in any category. The first category with a matching type is used.
+func (cs *Composite) New(gvk schema.GroupVersionKind) (obj runtime.Object, err error) {
+	for _, c := range categories {
+		obj, err = cs.schemes[c].New(gvk)
+		if err == nil {
+			return
+		}
+	}
+	return
+}
+
+// NewFor returns a new object of a kind's type of category c: its Go type, its
 // immutable die or its mutable die.
-func (cs *Composite) New(gvk schema.GroupVersionKind, c Category) (runtime.Object, error) {
+func (cs *Composite) NewFor(gvk schema.GroupVersionKind, c Category) (runtime.Object, error) {
 	if err := CheckCategory(c); err != nil {
 		return nil, err
 	}

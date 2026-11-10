@@ -22,6 +22,7 @@ import (
 	"k8s.io/utils/ptr"
 	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/fields"
+	"reconciler.io/dies/v2/die/schemes"
 )
 
 // DieObjectOf carries an immutable object die's types for generic code, as
@@ -41,7 +42,7 @@ type DieObjectMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] inte
 	Metadata() *ObjectMetaDieMut
 }
 
-func (m *ObjectMetaDieMut) ControlledBy(obj runtime.Object, scheme *runtime.Scheme) error {
+func (m *ObjectMetaDieMut) ControlledBy(obj runtime.Object, scheme schemes.Scheme) error {
 	gvks, _, err := scheme.ObjectKinds(obj)
 	if err != nil {
 		if gvk := obj.GetObjectKind().GroupVersionKind(); gvk != (schema.GroupVersionKind{}) {

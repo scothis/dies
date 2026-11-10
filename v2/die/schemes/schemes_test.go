@@ -45,14 +45,14 @@ func composite(t *testing.T) *schemes.Composite {
 }
 
 // A kind has a type of each category, each in its own scheme.
-func TestCompositeNewOfEachCategory(t *testing.T) {
+func TestCompositeNewForOfEachCategory(t *testing.T) {
 	cs := composite(t)
 	for c, want := range map[schemes.Category]runtime.Object{
 		schemes.Types:   &appsv1.Deployment{},
 		schemes.Dies:    &dieappsv1.DeploymentDie{},
 		schemes.DieMuts: &dieappsv1.DeploymentDieMut{},
 	} {
-		got, err := cs.New(deployment, c)
+		got, err := cs.NewFor(deployment, c)
 		if err != nil {
 			t.Fatalf("%s: %v", c, err)
 		}
@@ -74,7 +74,7 @@ func TestCompositeNewOfEachCategory(t *testing.T) {
 			t.Errorf("%s: list type %v, want %v", c, typ, want)
 		}
 	}
-	if _, err := cs.New(deployment, schemes.Category(7)); !errors.Is(err, schemes.ErrCategory) {
+	if _, err := cs.NewFor(deployment, schemes.Category(7)); !errors.Is(err, schemes.ErrCategory) {
 		t.Errorf("error %v, want ErrCategory", err)
 	}
 	if _, ok := cs.TypeOf(deployment, schemes.Category(-1)); ok {
@@ -171,7 +171,7 @@ func TestBuilderAddsACategory(t *testing.T) {
 	if err := b.AddToComposite(cs); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := cs.New(deployment, schemes.Dies); err != nil {
+	if _, err := cs.NewFor(deployment, schemes.Dies); err != nil {
 		t.Error(err)
 	}
 	if err := b.Add(runtime.NewScheme(), schemes.Category(3)); !errors.Is(err, schemes.ErrCategory) {
