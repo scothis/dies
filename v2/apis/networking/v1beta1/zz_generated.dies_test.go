@@ -71,10 +71,14 @@ var (
 	_ diefields.DieObjectMutOf[dienetworkingv1beta1.IngressClass, *dienetworkingv1beta1.IngressClassDie, *dienetworkingv1beta1.IngressClassDieMut] = (*dienetworkingv1beta1.IngressClassDieMut)(nil)
 	_ diefields.DieObjectOf[dienetworkingv1beta1.ServiceCIDR, *dienetworkingv1beta1.ServiceCIDRDie, *dienetworkingv1beta1.ServiceCIDRDieMut]       = (*dienetworkingv1beta1.ServiceCIDRDie)(nil)
 	_ diefields.DieObjectMutOf[dienetworkingv1beta1.ServiceCIDR, *dienetworkingv1beta1.ServiceCIDRDie, *dienetworkingv1beta1.ServiceCIDRDieMut]    = (*dienetworkingv1beta1.ServiceCIDRDieMut)(nil)
-	_ dielists.DieListOf[*dienetworkingv1beta1.IPAddressDieMut]                                                                                    = (*dienetworkingv1beta1.IPAddressListDie)(nil)
-	_ dielists.DieListOf[*dienetworkingv1beta1.IngressClassDieMut]                                                                                 = (*dienetworkingv1beta1.IngressClassListDie)(nil)
-	_ dielists.DieListOf[*dienetworkingv1beta1.IngressDieMut]                                                                                      = (*dienetworkingv1beta1.IngressListDie)(nil)
-	_ dielists.DieListOf[*dienetworkingv1beta1.ServiceCIDRDieMut]                                                                                  = (*dienetworkingv1beta1.ServiceCIDRListDie)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.IPAddressDie]                                                                                       = (*dienetworkingv1beta1.IPAddressListDie)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.IPAddressDieMut]                                                                                    = (*dienetworkingv1beta1.IPAddressListDieMut)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.IngressClassDie]                                                                                    = (*dienetworkingv1beta1.IngressClassListDie)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.IngressClassDieMut]                                                                                 = (*dienetworkingv1beta1.IngressClassListDieMut)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.IngressDie]                                                                                         = (*dienetworkingv1beta1.IngressListDie)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.IngressDieMut]                                                                                      = (*dienetworkingv1beta1.IngressListDieMut)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.ServiceCIDRDie]                                                                                     = (*dienetworkingv1beta1.ServiceCIDRListDie)(nil)
+	_ dielists.DieListOf[*dienetworkingv1beta1.ServiceCIDRDieMut]                                                                                  = (*dienetworkingv1beta1.ServiceCIDRListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

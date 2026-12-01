@@ -45,7 +45,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[diebatchv1beta1.CronJob, *diebatchv1beta1.CronJobDie, *diebatchv1beta1.CronJobDieMut]    = (*diebatchv1beta1.CronJobDie)(nil)
 	_ diefields.DieObjectMutOf[diebatchv1beta1.CronJob, *diebatchv1beta1.CronJobDie, *diebatchv1beta1.CronJobDieMut] = (*diebatchv1beta1.CronJobDieMut)(nil)
-	_ dielists.DieListOf[*diebatchv1beta1.CronJobDieMut]                                                             = (*diebatchv1beta1.CronJobListDie)(nil)
+	_ dielists.DieListOf[*diebatchv1beta1.CronJobDie]                                                                = (*diebatchv1beta1.CronJobListDie)(nil)
+	_ dielists.DieListOf[*diebatchv1beta1.CronJobDieMut]                                                             = (*diebatchv1beta1.CronJobListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -54,9 +54,12 @@ var (
 	_ diefields.DieObjectMutOf[diestoragev1alpha1.VolumeAttachment, *diestoragev1alpha1.VolumeAttachmentDie, *diestoragev1alpha1.VolumeAttachmentDieMut]                = (*diestoragev1alpha1.VolumeAttachmentDieMut)(nil)
 	_ diefields.DieObjectOf[diestoragev1alpha1.VolumeAttributesClass, *diestoragev1alpha1.VolumeAttributesClassDie, *diestoragev1alpha1.VolumeAttributesClassDieMut]    = (*diestoragev1alpha1.VolumeAttributesClassDie)(nil)
 	_ diefields.DieObjectMutOf[diestoragev1alpha1.VolumeAttributesClass, *diestoragev1alpha1.VolumeAttributesClassDie, *diestoragev1alpha1.VolumeAttributesClassDieMut] = (*diestoragev1alpha1.VolumeAttributesClassDieMut)(nil)
-	_ dielists.DieListOf[*diestoragev1alpha1.CSIStorageCapacityDieMut]                                                                                                  = (*diestoragev1alpha1.CSIStorageCapacityListDie)(nil)
-	_ dielists.DieListOf[*diestoragev1alpha1.VolumeAttachmentDieMut]                                                                                                    = (*diestoragev1alpha1.VolumeAttachmentListDie)(nil)
-	_ dielists.DieListOf[*diestoragev1alpha1.VolumeAttributesClassDieMut]                                                                                               = (*diestoragev1alpha1.VolumeAttributesClassListDie)(nil)
+	_ dielists.DieListOf[*diestoragev1alpha1.CSIStorageCapacityDie]                                                                                                     = (*diestoragev1alpha1.CSIStorageCapacityListDie)(nil)
+	_ dielists.DieListOf[*diestoragev1alpha1.CSIStorageCapacityDieMut]                                                                                                  = (*diestoragev1alpha1.CSIStorageCapacityListDieMut)(nil)
+	_ dielists.DieListOf[*diestoragev1alpha1.VolumeAttachmentDie]                                                                                                       = (*diestoragev1alpha1.VolumeAttachmentListDie)(nil)
+	_ dielists.DieListOf[*diestoragev1alpha1.VolumeAttachmentDieMut]                                                                                                    = (*diestoragev1alpha1.VolumeAttachmentListDieMut)(nil)
+	_ dielists.DieListOf[*diestoragev1alpha1.VolumeAttributesClassDie]                                                                                                  = (*diestoragev1alpha1.VolumeAttributesClassListDie)(nil)
+	_ dielists.DieListOf[*diestoragev1alpha1.VolumeAttributesClassDieMut]                                                                                               = (*diestoragev1alpha1.VolumeAttributesClassListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

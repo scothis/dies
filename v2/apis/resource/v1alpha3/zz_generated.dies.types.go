@@ -55,6 +55,7 @@ const (
 )
 
 // +die:object:apiVersion=resource.k8s.io/v1alpha3,kind=DeviceTaintRule
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type DeviceTaintRule = resourcev1alpha3.DeviceTaintRule
 
@@ -97,6 +98,7 @@ func Resource(resource string) schema.GroupResource {
 }
 
 // +die:object:apiVersion=resource.k8s.io/v1alpha3,kind=ResourcePoolStatusRequest
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type ResourcePoolStatusRequest = resourcev1alpha3.ResourcePoolStatusRequest
 

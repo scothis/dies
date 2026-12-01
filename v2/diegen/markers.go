@@ -39,7 +39,6 @@ type generator struct {
 	// exists records whether die packages referred to exist
 	exists map[string]bool
 	// acs has the apply configurations of each die package
-	acs map[string]*acSet
 	// kubebuilder has the packages of custom resources, by import path
 	kubebuilder map[string]*kubebuilderPackage
 	// listMaps has the list maps each die package names, by import path
@@ -53,7 +52,6 @@ func newGenerator() *generator {
 		indexed:   map[*packages.Package]bool{},
 		meta:      map[string]*pkgMeta{},
 		exists:    map[string]bool{},
-		acs:       map[string]*acSet{},
 
 		kubebuilder: map[string]*kubebuilderPackage{},
 		listMaps:    map[string]map[string]*listMapAlias{},
@@ -284,6 +282,21 @@ func (f *fieldSpec) listMap() bool { return f != nil && f.listType == "map" }
 type typeSpec struct {
 	fields       map[string]*fieldSpec
 	subresources []string
+	// scope is the scope of the resource of an object's kind, Cluster, or
+	// Namespaced, the default, as ""
+	scope string
+	// plural and singular are the names of the resource of an object's
+	// kind, if its markers say: otherwise, they are guessed from its kind
+	plural, singular string
+	// scale is where the values of a scale subresource are, if its markers
+	// say
+	scale *scaleSpec
+}
+
+// scaleSpec is where the values of a scale subresource are in an object, as
+// JSON paths.
+type scaleSpec struct {
+	specReplicasPath, statusReplicasPath, labelSelectorPath string
 }
 
 func newTypeSpec() *typeSpec { return &typeSpec{fields: map[string]*fieldSpec{}} }
@@ -347,7 +360,70 @@ func (g *generator) upstreamSpec(n *types.Named, st *types.Struct) *typeSpec {
 	if _, ok := tm["kubebuilder:subresource:status"]; ok {
 		s.subresource("status")
 	}
+	s.scope, s.plural, s.singular = upstreamResource(g.typeDocs[n.Obj()])
+	if sc := upstreamScale(g.typeDocs[n.Obj()]); sc != nil {
+		s.subresource("scale")
+		s.scale = sc
+	}
 	return s
+}
+
+// upstreamScale returns where the values of a kind's scale subresource are,
+// as kubebuilder's +kubebuilder:subresource:scale says, or nil.
+func upstreamScale(doc []string) *scaleSpec {
+	for _, l := range doc {
+		rest, ok := strings.CutPrefix(l, "+kubebuilder:subresource:scale:")
+		if !ok {
+			continue
+		}
+		sc := &scaleSpec{}
+		for _, kv := range splitTop(rest) {
+			switch k, v, _ := strings.Cut(kv, "="); k {
+			case "specpath":
+				sc.specReplicasPath = v
+			case "statuspath":
+				sc.statusReplicasPath = v
+			case "selectorpath":
+				sc.labelSelectorPath = v
+			}
+		}
+		return sc
+	}
+	return nil
+}
+
+// upstreamResource returns the scope and names of a kind's resource, as its
+// type's upstream markers say: client-gen's +genclient:nonNamespaced, or
+// kubebuilder's +kubebuilder:resource:scope=Cluster, for a kind of the
+// cluster, or "", namespaced; and kubebuilder's path and singular, or "".
+func upstreamResource(doc []string) (scope, plural, singular string) {
+	for _, l := range doc {
+		if l == "+genclient:nonNamespaced" {
+			scope = "Cluster"
+		}
+		if rest, ok := strings.CutPrefix(l, "+kubebuilder:resource:"); ok {
+			for _, kv := range splitTop(rest) {
+				switch k, v, _ := strings.Cut(kv, "="); k {
+				case "scope":
+					scope = canonicalScope(v)
+				case "path":
+					plural = v
+				case "singular":
+					singular = v
+				}
+			}
+		}
+	}
+	return scope, plural, singular
+}
+
+// canonicalScope returns a scope as a spec holds it: Cluster, or "" for
+// Namespaced.
+func canonicalScope(v string) string {
+	if v == "Cluster" {
+		return v
+	}
+	return ""
 }
 
 // typeMarkers returns the markers of a field's named type, through a
@@ -377,6 +453,11 @@ func dieSpec(base *typeSpec, doc []string) *typeSpec {
 			s.fields[k] = &c
 		}
 		s.subresources = slices.Clone(base.subresources)
+		s.scope, s.plural, s.singular = base.scope, base.plural, base.singular
+		if base.scale != nil {
+			sc := *base.scale
+			s.scale = &sc
+		}
 	}
 	for _, m := range dieMarkers(doc) {
 		switch m.name {
@@ -426,6 +507,19 @@ func dieSpec(base *typeSpec, doc []string) *typeSpec {
 			}
 		case "die:subresource":
 			s.subresource(m.arg("name"))
+			if m.arg("name") == "scale" && (m.arg("specReplicasPath") != "" || m.arg("statusReplicasPath") != "" || m.arg("labelSelectorPath") != "") {
+				s.scale = &scaleSpec{specReplicasPath: m.arg("specReplicasPath"), statusReplicasPath: m.arg("statusReplicasPath"), labelSelectorPath: m.arg("labelSelectorPath")}
+			}
+		case "die:resource":
+			if v := m.arg("scope"); v != "" {
+				s.scope = canonicalScope(v)
+			}
+			if v := m.arg("plural"); v != "" {
+				s.plural = v
+			}
+			if v := m.arg("singular"); v != "" {
+				s.singular = v
+			}
 		}
 	}
 	return s
@@ -483,8 +577,29 @@ func (s *typeSpec) render(order []string) []string {
 		}
 		lines = append(lines, l)
 	}
+	var resource []string
+	if s.scope != "" {
+		resource = append(resource, "scope="+s.scope)
+	}
+	if s.plural != "" {
+		resource = append(resource, "plural="+s.plural)
+	}
+	if s.singular != "" {
+		resource = append(resource, "singular="+s.singular)
+	}
+	if len(resource) > 0 {
+		lines = append(lines, "+die:resource:"+strings.Join(resource, ","))
+	}
 	for _, sub := range s.subresources {
-		lines = append(lines, "+die:subresource:name="+sub)
+		l := "+die:subresource:name=" + sub
+		if sub == "scale" && s.scale != nil {
+			for _, kv := range [][2]string{{"specReplicasPath", s.scale.specReplicasPath}, {"statusReplicasPath", s.scale.statusReplicasPath}, {"labelSelectorPath", s.scale.labelSelectorPath}} {
+				if kv[1] != "" {
+					l += "," + kv[0] + "=" + kv[1]
+				}
+			}
+		}
+		lines = append(lines, l)
 	}
 	return lines
 }

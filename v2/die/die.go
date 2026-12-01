@@ -20,7 +20,7 @@ limitations under the License.
 //
 //   - base: the bases dies embed, and blanks
 //   - fields: field handles, and the field tables generated dies declare
-//   - lists: list dies, lists of dies as Kubernetes lists are
+//   - lists: lists of dies, or of any objects, as Kubernetes lists are
 //   - objects: the interface of object dies for generic code
 //   - jigs: dies and unstructured objects held in the shape of other types
 //   - unstructured: dies for objects with no Go type
@@ -31,6 +31,8 @@ limitations under the License.
 package die
 
 import (
+	"k8s.io/apimachinery/pkg/runtime"
+
 	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/fields"
 	"reconciler.io/dies/v2/die/lists"
@@ -86,12 +88,12 @@ type DieObjectOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = field
 // [DieObjectOf] does an immutable one's.
 type DieObjectMutOf[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]] = fields.DieObjectMutOf[T, D, M]
 
-// DieList is a list die of any type, as the Kubernetes list interfaces see a
+// DieList is a list of any type, as the Kubernetes list interfaces see a
 // list.
 type DieList = lists.DieList
 
-// DieListOf is a list die of D items, for generic code.
-type DieListOf[D lists.ListItem[D]] = lists.DieListOf[D]
+// DieListOf is a list of D items, for generic code.
+type DieListOf[D runtime.Object] = lists.DieListOf[D]
 
 // Located is anything that identifies a location within a root die: a [Path],
 // a die or a handle.

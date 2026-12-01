@@ -177,7 +177,8 @@ func TestUpdateFromADieKeepsWhatTheServerSet(t *testing.T) {
 	}
 }
 
-// A list die is a list of dies, as clients list into.
+// A list of mutable dies is the list type a client registered with the
+// mutable dies lists into.
 func TestListIntoListDies(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
@@ -191,7 +192,7 @@ func TestListIntoListDies(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	list := diecorev1.NewConfigMapList()
+	list := diecorev1.NewConfigMapListMut()
 	if err := dies.List(ctx, list, client.InNamespace(ns)); err != nil {
 		t.Fatal(err)
 	}

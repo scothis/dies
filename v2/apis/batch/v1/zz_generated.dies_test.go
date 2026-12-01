@@ -60,8 +60,10 @@ var (
 	_ diefields.DieObjectMutOf[diebatchv1.CronJob, *diebatchv1.CronJobDie, *diebatchv1.CronJobDieMut] = (*diebatchv1.CronJobDieMut)(nil)
 	_ diefields.DieObjectOf[diebatchv1.Job, *diebatchv1.JobDie, *diebatchv1.JobDieMut]                = (*diebatchv1.JobDie)(nil)
 	_ diefields.DieObjectMutOf[diebatchv1.Job, *diebatchv1.JobDie, *diebatchv1.JobDieMut]             = (*diebatchv1.JobDieMut)(nil)
-	_ dielists.DieListOf[*diebatchv1.CronJobDieMut]                                                   = (*diebatchv1.CronJobListDie)(nil)
-	_ dielists.DieListOf[*diebatchv1.JobDieMut]                                                       = (*diebatchv1.JobListDie)(nil)
+	_ dielists.DieListOf[*diebatchv1.CronJobDie]                                                      = (*diebatchv1.CronJobListDie)(nil)
+	_ dielists.DieListOf[*diebatchv1.CronJobDieMut]                                                   = (*diebatchv1.CronJobListDieMut)(nil)
+	_ dielists.DieListOf[*diebatchv1.JobDie]                                                          = (*diebatchv1.JobListDie)(nil)
+	_ dielists.DieListOf[*diebatchv1.JobDieMut]                                                       = (*diebatchv1.JobListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

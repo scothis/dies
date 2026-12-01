@@ -47,7 +47,8 @@ var (
 	_ diefields.DieObjectMutOf[diepolicyv1beta1.Eviction, *diepolicyv1beta1.EvictionDie, *diepolicyv1beta1.EvictionDieMut]                                  = (*diepolicyv1beta1.EvictionDieMut)(nil)
 	_ diefields.DieObjectOf[diepolicyv1beta1.PodDisruptionBudget, *diepolicyv1beta1.PodDisruptionBudgetDie, *diepolicyv1beta1.PodDisruptionBudgetDieMut]    = (*diepolicyv1beta1.PodDisruptionBudgetDie)(nil)
 	_ diefields.DieObjectMutOf[diepolicyv1beta1.PodDisruptionBudget, *diepolicyv1beta1.PodDisruptionBudgetDie, *diepolicyv1beta1.PodDisruptionBudgetDieMut] = (*diepolicyv1beta1.PodDisruptionBudgetDieMut)(nil)
-	_ dielists.DieListOf[*diepolicyv1beta1.PodDisruptionBudgetDieMut]                                                                                       = (*diepolicyv1beta1.PodDisruptionBudgetListDie)(nil)
+	_ dielists.DieListOf[*diepolicyv1beta1.PodDisruptionBudgetDie]                                                                                          = (*diepolicyv1beta1.PodDisruptionBudgetListDie)(nil)
+	_ dielists.DieListOf[*diepolicyv1beta1.PodDisruptionBudgetDieMut]                                                                                       = (*diepolicyv1beta1.PodDisruptionBudgetListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -46,7 +46,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[dieapiregistrationv1.APIService, *dieapiregistrationv1.APIServiceDie, *dieapiregistrationv1.APIServiceDieMut]    = (*dieapiregistrationv1.APIServiceDie)(nil)
 	_ diefields.DieObjectMutOf[dieapiregistrationv1.APIService, *dieapiregistrationv1.APIServiceDie, *dieapiregistrationv1.APIServiceDieMut] = (*dieapiregistrationv1.APIServiceDieMut)(nil)
-	_ dielists.DieListOf[*dieapiregistrationv1.APIServiceDieMut]                                                                             = (*dieapiregistrationv1.APIServiceListDie)(nil)
+	_ dielists.DieListOf[*dieapiregistrationv1.APIServiceDie]                                                                                = (*dieapiregistrationv1.APIServiceListDie)(nil)
+	_ dielists.DieListOf[*dieapiregistrationv1.APIServiceDieMut]                                                                             = (*dieapiregistrationv1.APIServiceListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

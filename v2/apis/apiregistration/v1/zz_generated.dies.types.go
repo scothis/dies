@@ -34,6 +34,7 @@ import (
 // [AddToScheme] registers its dies, not the upstream types.
 
 // +die:object:apiVersion=apiregistration.k8s.io/v1,kind=APIService
+// +die:resource:scope=Cluster
 type APIService = apiregistrationv1.APIService
 
 // +die

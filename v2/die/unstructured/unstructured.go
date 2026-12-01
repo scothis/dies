@@ -347,7 +347,7 @@ func (l *ObjectList) setContent(content map[string]any) error {
 	return nil
 }
 
-// IsList is true: a list die is a list.
+// IsList is true: a list of dies is a list.
 func (l *ObjectList) IsList() bool { return true }
 
 // EachListItem calls fn with each item.

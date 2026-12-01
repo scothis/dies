@@ -24,9 +24,12 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 
 	"golang.org/x/tools/go/packages"
+	apimeta "k8s.io/apimachinery/pkg/api/meta"
+	apischema "k8s.io/apimachinery/pkg/runtime/schema"
 )
 
 const diesFile = "zz_generated.dies.go"
@@ -81,7 +84,7 @@ func (g *generator) diesFor(p *packages.Package) error {
 	if err := pg.emitTest(filepath.Dir(out)); err != nil {
 		return err
 	}
-	return pg.emitApplyConfigurations(filepath.Dir(out))
+	return pg.removeApplyConfigurations(filepath.Dir(out))
 }
 
 // checkDiePackages fails when generated dies would refer to a die package
@@ -139,7 +142,9 @@ func (pg *pkgGen) emitTest(dir string) error {
 	for _, tg := range pg.targets {
 		if items, ok := pg.listItemType(tg); ok {
 			path, name, _ := pg.dieOf(items)
-			lists = append(lists, fmt.Sprintf("\t_ die.DieListOf[*%s.%sDieMut] = (*%s.%sDie)(nil)", f.use(path), name, self, tg.name()))
+			lists = append(lists,
+				fmt.Sprintf("\t_ die.DieListOf[*%s.%sDie] = (*%s.%sDie)(nil)", f.use(path), name, self, tg.name()),
+				fmt.Sprintf("\t_ die.DieListOf[*%s.%sDieMut] = (*%s.%sDieMut)(nil)", f.use(path), name, self, tg.name()))
 		}
 	}
 	if len(pg.checks) > 0 || len(lists) > 0 {
@@ -479,8 +484,8 @@ func (pg *pkgGen) emit() error {
 	}
 	pg.aliases = pg.listMapAliases()
 	for _, tg := range pg.targets {
-		if item, ok := pg.listItem(tg); ok {
-			if err := pg.emitList(tg, item); err != nil {
+		if items, ok := pg.listItemType(tg); ok {
+			if err := pg.emitList(tg, items); err != nil {
 				return err
 			}
 			continue
@@ -532,9 +537,6 @@ func (pg *pkgGen) emit() error {
 		}
 		f.p("var %sBlank = %s", name, blank)
 		f.p("")
-		if ac, ok := pg.applyConfiguration(tg); ok {
-			pg.emitApplyConfiguration(dname, mname, ac)
-		}
 
 		// the field table is laid out statically and built on first use
 		table := lowerFirst(name) + "Fields"
@@ -616,16 +618,21 @@ func (pg *pkgGen) hasObjects() bool {
 
 // emitRegister emits the package's scheme registration: for each object and
 // list with a kind, of each category, its Go type, as an upstream API
-// package registers it, its immutable die and its mutable die. A list die
-// is one type, the list's die of both categories of dies. A Go type that
+// package registers it, its immutable die and its mutable die, a list's
+// being the lists of its items' immutable and mutable dies. A Go type that
 // isn't a runtime.Object, as a cloned type isn't, isn't registered. A
 // package with no such dies has a registration that does nothing, so group
 // packages can register every version alike.
 func (pg *pkgGen) emitRegister() error {
 	f := pg.f
 	type known struct{ kind, typ, die, dieMut string }
+	type resource struct {
+		kind string
+		spec *typeSpec
+	}
 	var apiVersion string
 	var kinds []known
+	var resources []resource
 	for _, tg := range pg.targets {
 		m, ok := findDieMarker(tg.doc, "die:object")
 		// an object without a kind, such as a duck type, is not a resource
@@ -639,13 +646,15 @@ func (pg *pkgGen) emitRegister() error {
 		}
 		apiVersion = av
 		k := known{kind: m.arg("kind"), die: tg.name() + "Die", dieMut: tg.name() + "DieMut"}
-		if _, ok := pg.listItem(tg); ok {
-			k.dieMut = k.die
-		}
 		if isObject(tg.named) {
 			k.typ = tg.name()
 		}
 		kinds = append(kinds, k)
+		// an object with object metadata is a resource, served in
+		// namespaces or of the cluster, with its subresources
+		if _, list := pg.listItem(tg); !list && pg.objectBase(tg, tg.name(), tg.name()+"Die").base == "DieObjectBase" {
+			resources = append(resources, resource{kind: k.kind, spec: tg.spec})
+		}
 	}
 	for _, name := range []string{"SchemeGroupVersion", "SchemeBuilder", "AddToScheme", "addKnownTypes"} {
 		if obj := pg.p.Types.Scope().Lookup(name); obj != nil && filepath.Base(pg.p.Fset.File(obj.Pos()).Name()) != diesFile {
@@ -680,9 +689,12 @@ func (pg *pkgGen) emitRegister() error {
 	f.p("// scheme of a composite scheme.")
 	f.p("var SchemeBuilder = %s.NewBuilder(addKnownTypes)", schemes)
 	f.p("")
-	f.p("// AddToScheme registers this package's mutable dies, and list dies, with a")
-	f.p("// scheme, as the Go types of their kinds, in place of the upstream types,")
-	f.p("// for clients to decode into. SchemeBuilder.AddToSchemeAs registers")
+	f.p("// The default composite scheme has this package's kinds, as it's imported.")
+	f.p("var _ = %s.Register(SchemeBuilder)", schemes)
+	f.p("")
+	f.p("// AddToScheme registers this package's mutable dies, and lists of them,")
+	f.p("// with a scheme, as the Go types of their kinds, in place of the upstream")
+	f.p("// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers")
 	f.p("// another category.")
 	f.p("var AddToScheme = SchemeBuilder.AddToScheme")
 	f.p("")
@@ -710,6 +722,42 @@ func (pg *pkgGen) emitRegister() error {
 	f.p("	return nil")
 	f.p("}")
 	f.p("")
+	if len(resources) > 0 {
+		f.p("// How the API server serves this package's kinds: by which names, in")
+		f.p("// namespaces or of the cluster, and with which subresources, for a")
+		f.p("// composite scheme to say.")
+		f.p("var _ = %s.RegisterResources(SchemeGroupVersion, map[string]%s.Resource{", schemes, schemes)
+		for _, r := range resources {
+			// the names are stated, as the markers say or else guessed, so
+			// that the registration is canonical, and needn't guess
+			plural, singular := apimeta.UnsafeGuessKindToResource(apischema.GroupVersionKind{Kind: r.kind})
+			p, sg := plural.Resource, singular.Resource
+			if r.spec != nil && r.spec.plural != "" {
+				p = r.spec.plural
+			}
+			if r.spec != nil && r.spec.singular != "" {
+				sg = r.spec.singular
+			}
+			args := []string{fmt.Sprintf("Plural: %q", p), fmt.Sprintf("Singular: %q", sg)}
+			if r.spec == nil || r.spec.scope != "Cluster" {
+				args = append(args, "Namespaced: true")
+			}
+			if r.spec != nil && len(r.spec.subresources) > 0 {
+				subs := make([]string, len(r.spec.subresources))
+				for i, s := range r.spec.subresources {
+					subs[i] = strconv.Quote(s)
+				}
+				args = append(args, "Subresources: []string{"+strings.Join(subs, ", ")+"}")
+			}
+			if r.spec != nil && r.spec.scale != nil {
+				sc := r.spec.scale
+				args = append(args, fmt.Sprintf("Scale: &%s.Scale{SpecReplicasPath: %q, StatusReplicasPath: %q, LabelSelectorPath: %q}", schemes, sc.specReplicasPath, sc.statusReplicasPath, sc.labelSelectorPath))
+			}
+			f.p("	%q: {%s},", r.kind, strings.Join(args, ", "))
+		}
+		f.p("})")
+		f.p("")
+	}
 	return nil
 }
 
@@ -755,33 +803,33 @@ func (pg *pkgGen) listItemType(tg *target) (types.Type, bool) {
 	return items, true
 }
 
-// emitList emits a list die: a plain list of item dies, as a Kubernetes list
-// is, which libraries that reflect on a list's Items fill and read.
-func (pg *pkgGen) emitList(tg *target, item string) error {
+// emitList emits a list's names: aliases of the list of its item's immutable
+// dies and of its mutable dies, and their constructors. A list is a plain
+// list of items, as a Kubernetes list is, which libraries that reflect on a
+// list's Items fill and read, and not a die of its own.
+func (pg *pkgGen) emitList(tg *target, items types.Type) error {
 	f := pg.f
-	name, dname := tg.name(), tg.name()+"Die"
-	ctor := "New" + name
-	if obj := pg.p.Types.Scope().Lookup(ctor); obj != nil && filepath.Base(pg.p.Fset.File(obj.Pos()).Name()) != diesFile {
-		return fmt.Errorf("%s: generated constructor %s collides with a declared name", pg.p.PkgPath, ctor)
-	}
+	name := tg.name()
 	m, _ := findDieMarker(tg.doc, "die:object")
-	runtime := f.use("k8s.io/apimachinery/pkg/runtime")
-	f.noDeepCopy()
-	f.doc(docText(tg.doc))
-	f.p("type %s struct {", dname)
-	f.p("	die.List[%s]", item)
-	f.p("}")
-	f.p("")
-	f.p("// %s returns a list with items.", ctor)
-	f.p("func %s(items ...%s) *%s {", ctor, item, dname)
-	f.p("	return &%s{die.NewList(%q, %q, items...)}", dname, m.arg("apiVersion"), m.arg("kind"))
-	f.p("}")
-	f.p("")
-	f.p("// DeepCopy returns a copy of the list, with its items copied.")
-	f.p("func (l *%s) DeepCopy() *%s { return &%s{l.DieCopy()} }", dname, dname, dname)
-	f.p("")
-	f.p("func (l *%s) DeepCopyObject() %s.Object { return l.DeepCopy() }", dname, runtime)
-	f.p("")
+	for _, v := range []struct{ alias, ctor, item, as string }{
+		{name + "Die", "New" + name, pg.dieExpr(items), "immutable dies"},
+		{name + "DieMut", "New" + name + "Mut", pg.dieMutExpr(items), "mutable dies"},
+	} {
+		if obj := pg.p.Types.Scope().Lookup(v.ctor); obj != nil && filepath.Base(pg.p.Fset.File(obj.Pos()).Name()) != diesFile {
+			return fmt.Errorf("%s: generated constructor %s collides with a declared name", pg.p.PkgPath, v.ctor)
+		}
+		f.doc(docText(tg.doc))
+		f.p("//")
+		f.p("// %s is the %s of %s, %s.", v.alias, name, v.as, strings.TrimPrefix(v.item, "*"))
+		f.p("type %s = die.List[%s]", v.alias, v.item)
+		f.p("")
+		f.p("// %s returns a list with items.", v.ctor)
+		f.p("func %s(items ...%s) *%s {", v.ctor, v.item, v.alias)
+		f.p("	l := die.NewList(%q, %q, items...)", m.arg("apiVersion"), m.arg("kind"))
+		f.p("	return &l")
+		f.p("}")
+		f.p("")
+	}
 	return nil
 }
 

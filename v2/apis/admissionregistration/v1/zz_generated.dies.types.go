@@ -78,9 +78,11 @@ const (
 type MatchResources = admissionregistrationv1.MatchResources
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=MutatingAdmissionPolicy
+// +die:resource:scope=Cluster
 type MutatingAdmissionPolicy = admissionregistrationv1.MutatingAdmissionPolicy
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=MutatingAdmissionPolicyBinding
+// +die:resource:scope=Cluster
 type MutatingAdmissionPolicyBinding = admissionregistrationv1.MutatingAdmissionPolicyBinding
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=MutatingAdmissionPolicyBindingList
@@ -112,6 +114,7 @@ type MutatingWebhook = admissionregistrationv1.MutatingWebhook
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=MutatingWebhookConfiguration
 // +die:field:name=webhooks,listType=map,listMapKey=name
+// +die:resource:scope=Cluster
 type MutatingWebhookConfiguration = admissionregistrationv1.MutatingWebhookConfiguration
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=MutatingWebhookConfigurationList
@@ -202,10 +205,12 @@ const (
 type TypeChecking = admissionregistrationv1.TypeChecking
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=ValidatingAdmissionPolicy
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type ValidatingAdmissionPolicy = admissionregistrationv1.ValidatingAdmissionPolicy
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=ValidatingAdmissionPolicyBinding
+// +die:resource:scope=Cluster
 type ValidatingAdmissionPolicyBinding = admissionregistrationv1.ValidatingAdmissionPolicyBinding
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=ValidatingAdmissionPolicyBindingList
@@ -245,6 +250,7 @@ type ValidatingWebhook = admissionregistrationv1.ValidatingWebhook
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=ValidatingWebhookConfiguration
 // +die:field:name=webhooks,listType=map,listMapKey=name
+// +die:resource:scope=Cluster
 type ValidatingWebhookConfiguration = admissionregistrationv1.ValidatingWebhookConfiguration
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1,kind=ValidatingWebhookConfigurationList

@@ -166,12 +166,12 @@ func TestDiffWithinValues(t *testing.T) {
 	if diff := diecmp.Diff(tc{"a", named(t, "web")}, tc{"a", named(t, "api")}); !strings.Contains(diff, `"api"`) {
 		t.Errorf("diff:\n%s", diff)
 	}
-	list := func(names ...string) *dieappsv1.DeploymentListDie {
+	list := func(names ...string) *dieappsv1.DeploymentListDieMut {
 		var items []*deploy
 		for _, n := range names {
 			items = append(items, named(t, n).DieMutable())
 		}
-		return dieappsv1.NewDeploymentList(items...)
+		return dieappsv1.NewDeploymentListMut(items...)
 	}
 	if diff := diecmp.Diff(list("web", "api"), list("web", "api")); diff != "" {
 		t.Errorf("unexpected diff:\n%s", diff)

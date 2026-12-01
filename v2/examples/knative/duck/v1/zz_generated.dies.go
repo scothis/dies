@@ -299,25 +299,27 @@ func (d *AddressableTypeDieMut) Status() *AddressStatusDieMut {
 	return diefields.ChildMut(d, addressableTypeFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // AddressableTypeList is a list of AddressableType resources
-type AddressableTypeListDie struct {
-	dielists.List[*AddressableTypeDieMut]
-}
+//
+// AddressableTypeListDie is the AddressableTypeList of immutable dies, AddressableTypeDie.
+type AddressableTypeListDie = dielists.List[*AddressableTypeDie]
 
 // NewAddressableTypeList returns a list with items.
-func NewAddressableTypeList(items ...*AddressableTypeDieMut) *AddressableTypeListDie {
-	return &AddressableTypeListDie{dielists.NewList("duck.knative.dev/v1", "AddressableTypeList", items...)}
+func NewAddressableTypeList(items ...*AddressableTypeDie) *AddressableTypeListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "AddressableTypeList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *AddressableTypeListDie) DeepCopy() *AddressableTypeListDie {
-	return &AddressableTypeListDie{l.DieCopy()}
-}
+// AddressableTypeList is a list of AddressableType resources
+//
+// AddressableTypeListDieMut is the AddressableTypeList of mutable dies, AddressableTypeDieMut.
+type AddressableTypeListDieMut = dielists.List[*AddressableTypeDieMut]
 
-func (l *AddressableTypeListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewAddressableTypeListMut returns a list with items.
+func NewAddressableTypeListMut(items ...*AddressableTypeDieMut) *AddressableTypeListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "AddressableTypeList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -541,25 +543,27 @@ func (d *AuthenticatableTypeDieMut) Status() *AuthenticatableStatusDieMut {
 	return diefields.ChildMut(d, authenticatableTypeFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // AuthenticatableTypeList is a list of AuthenticatableType resources
-type AuthenticatableTypeListDie struct {
-	dielists.List[*AuthenticatableTypeDieMut]
-}
+//
+// AuthenticatableTypeListDie is the AuthenticatableTypeList of immutable dies, AuthenticatableTypeDie.
+type AuthenticatableTypeListDie = dielists.List[*AuthenticatableTypeDie]
 
 // NewAuthenticatableTypeList returns a list with items.
-func NewAuthenticatableTypeList(items ...*AuthenticatableTypeDieMut) *AuthenticatableTypeListDie {
-	return &AuthenticatableTypeListDie{dielists.NewList("duck.knative.dev/v1", "AuthenticatableTypeList", items...)}
+func NewAuthenticatableTypeList(items ...*AuthenticatableTypeDie) *AuthenticatableTypeListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "AuthenticatableTypeList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *AuthenticatableTypeListDie) DeepCopy() *AuthenticatableTypeListDie {
-	return &AuthenticatableTypeListDie{l.DieCopy()}
-}
+// AuthenticatableTypeList is a list of AuthenticatableType resources
+//
+// AuthenticatableTypeListDieMut is the AuthenticatableTypeList of mutable dies, AuthenticatableTypeDieMut.
+type AuthenticatableTypeListDieMut = dielists.List[*AuthenticatableTypeDieMut]
 
-func (l *AuthenticatableTypeListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewAuthenticatableTypeListMut returns a list with items.
+func NewAuthenticatableTypeListMut(items ...*AuthenticatableTypeDieMut) *AuthenticatableTypeListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "AuthenticatableTypeList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -658,23 +662,27 @@ func (d *BindingDieMut) Spec() *BindingSpecDieMut {
 	return diefields.ChildMut(d, bindingFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // BindingList is a list of Binding resources
-type BindingListDie struct {
-	dielists.List[*BindingDieMut]
-}
+//
+// BindingListDie is the BindingList of immutable dies, BindingDie.
+type BindingListDie = dielists.List[*BindingDie]
 
 // NewBindingList returns a list with items.
-func NewBindingList(items ...*BindingDieMut) *BindingListDie {
-	return &BindingListDie{dielists.NewList("duck.knative.dev/v1", "BindingList", items...)}
+func NewBindingList(items ...*BindingDie) *BindingListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "BindingList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *BindingListDie) DeepCopy() *BindingListDie { return &BindingListDie{l.DieCopy()} }
+// BindingList is a list of Binding resources
+//
+// BindingListDieMut is the BindingList of mutable dies, BindingDieMut.
+type BindingListDieMut = dielists.List[*BindingDieMut]
 
-func (l *BindingListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewBindingListMut returns a list with items.
+func NewBindingListMut(items ...*BindingDieMut) *BindingListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "BindingList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -951,23 +959,27 @@ func (d *CronJobDieMut) Spec() *diebatchv1.CronJobSpecDieMut {
 	return diefields.ChildMut(d, cronJobFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // CronJobList is a list of CronJob resources
-type CronJobListDie struct {
-	dielists.List[*CronJobDieMut]
-}
+//
+// CronJobListDie is the CronJobList of immutable dies, CronJobDie.
+type CronJobListDie = dielists.List[*CronJobDie]
 
 // NewCronJobList returns a list with items.
-func NewCronJobList(items ...*CronJobDieMut) *CronJobListDie {
-	return &CronJobListDie{dielists.NewList("duck.knative.dev/v1", "CronJobList", items...)}
+func NewCronJobList(items ...*CronJobDie) *CronJobListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "CronJobList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *CronJobListDie) DeepCopy() *CronJobListDie { return &CronJobListDie{l.DieCopy()} }
+// CronJobList is a list of CronJob resources
+//
+// CronJobListDieMut is the CronJobList of mutable dies, CronJobDieMut.
+type CronJobListDieMut = dielists.List[*CronJobDieMut]
 
-func (l *CronJobListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewCronJobListMut returns a list with items.
+func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "CronJobList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1291,23 +1303,27 @@ func (d *KResourceDieMut) Status() *StatusDieMut {
 	return diefields.ChildMut(d, kResourceFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // KResourceList is a list of KResource resources
-type KResourceListDie struct {
-	dielists.List[*KResourceDieMut]
-}
+//
+// KResourceListDie is the KResourceList of immutable dies, KResourceDie.
+type KResourceListDie = dielists.List[*KResourceDie]
 
 // NewKResourceList returns a list with items.
-func NewKResourceList(items ...*KResourceDieMut) *KResourceListDie {
-	return &KResourceListDie{dielists.NewList("duck.knative.dev/v1", "KResourceList", items...)}
+func NewKResourceList(items ...*KResourceDie) *KResourceListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "KResourceList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *KResourceListDie) DeepCopy() *KResourceListDie { return &KResourceListDie{l.DieCopy()} }
+// KResourceList is a list of KResource resources
+//
+// KResourceListDieMut is the KResourceList of mutable dies, KResourceDieMut.
+type KResourceListDieMut = dielists.List[*KResourceDieMut]
 
-func (l *KResourceListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewKResourceListMut returns a list with items.
+func NewKResourceListMut(items ...*KResourceDieMut) *KResourceListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "KResourceList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1404,23 +1420,27 @@ func (d *PodDieMut) Spec() *diecorev1.PodSpecDieMut {
 	return diefields.ChildMut(d, podFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // PodList is a list of WithPod resources
-type PodListDie struct {
-	dielists.List[*WithPodDieMut]
-}
+//
+// PodListDie is the PodList of immutable dies, WithPodDie.
+type PodListDie = dielists.List[*WithPodDie]
 
 // NewPodList returns a list with items.
-func NewPodList(items ...*WithPodDieMut) *PodListDie {
-	return &PodListDie{dielists.NewList("duck.knative.dev/v1", "PodList", items...)}
+func NewPodList(items ...*WithPodDie) *PodListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "PodList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *PodListDie) DeepCopy() *PodListDie { return &PodListDie{l.DieCopy()} }
+// PodList is a list of WithPod resources
+//
+// PodListDieMut is the PodList of mutable dies, WithPodDieMut.
+type PodListDieMut = dielists.List[*WithPodDieMut]
 
-func (l *PodListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewPodListMut returns a list with items.
+func NewPodListMut(items ...*WithPodDieMut) *PodListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "PodList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1600,23 +1620,27 @@ func (d *SourceDieMut) Status() *SourceStatusDieMut {
 	return diefields.ChildMut(d, sourceFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // SourceList is a list of Source resources
-type SourceListDie struct {
-	dielists.List[*SourceDieMut]
-}
+//
+// SourceListDie is the SourceList of immutable dies, SourceDie.
+type SourceListDie = dielists.List[*SourceDie]
 
 // NewSourceList returns a list with items.
-func NewSourceList(items ...*SourceDieMut) *SourceListDie {
-	return &SourceListDie{dielists.NewList("duck.knative.dev/v1", "SourceList", items...)}
+func NewSourceList(items ...*SourceDie) *SourceListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "SourceList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *SourceListDie) DeepCopy() *SourceListDie { return &SourceListDie{l.DieCopy()} }
+// SourceList is a list of Source resources
+//
+// SourceListDieMut is the SourceList of mutable dies, SourceDieMut.
+type SourceListDieMut = dielists.List[*SourceDieMut]
 
-func (l *SourceListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewSourceListMut returns a list with items.
+func NewSourceListMut(items ...*SourceDieMut) *SourceListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "SourceList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2018,23 +2042,27 @@ func (d *WithPodDieMut) Spec() *WithPodSpecDieMut {
 	return diefields.ChildMut(d, withPodFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // WithPodList is a list of WithPod resources
-type WithPodListDie struct {
-	dielists.List[*WithPodDieMut]
-}
+//
+// WithPodListDie is the WithPodList of immutable dies, WithPodDie.
+type WithPodListDie = dielists.List[*WithPodDie]
 
 // NewWithPodList returns a list with items.
-func NewWithPodList(items ...*WithPodDieMut) *WithPodListDie {
-	return &WithPodListDie{dielists.NewList("duck.knative.dev/v1", "WithPodList", items...)}
+func NewWithPodList(items ...*WithPodDie) *WithPodListDie {
+	l := dielists.NewList("duck.knative.dev/v1", "WithPodList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *WithPodListDie) DeepCopy() *WithPodListDie { return &WithPodListDie{l.DieCopy()} }
+// WithPodList is a list of WithPod resources
+//
+// WithPodListDieMut is the WithPodList of mutable dies, WithPodDieMut.
+type WithPodListDieMut = dielists.List[*WithPodDieMut]
 
-func (l *WithPodListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewWithPodListMut returns a list with items.
+func NewWithPodListMut(items ...*WithPodDieMut) *WithPodListDieMut {
+	l := dielists.NewList("duck.knative.dev/v1", "WithPodList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2095,9 +2123,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "duck.knative.dev", Version:
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -2123,27 +2154,41 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("WithPodList"), &WithPodListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AddressableType"), &AddressableTypeDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AddressableTypeList"), &AddressableTypeListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AddressableTypeList"), &AddressableTypeListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AuthenticatableType"), &AuthenticatableTypeDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AuthenticatableTypeList"), &AuthenticatableTypeListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AuthenticatableTypeList"), &AuthenticatableTypeListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Binding"), &BindingDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("BindingList"), &BindingListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("BindingList"), &BindingListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CronJob"), &CronJobDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CronJobList"), &CronJobListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CronJobList"), &CronJobListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("KResource"), &KResourceDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("KResourceList"), &KResourceListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("KResourceList"), &KResourceListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Pod"), &PodDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodList"), &PodListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodList"), &PodListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Source"), &SourceDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("SourceList"), &SourceListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("SourceList"), &SourceListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("WithPod"), &WithPodDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("WithPodList"), &WithPodListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("WithPodList"), &WithPodListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"AddressableType":     {Plural: "addressabletypes", Singular: "addressabletype", Namespaced: true},
+	"AuthenticatableType": {Plural: "authenticatabletypes", Singular: "authenticatabletype", Namespaced: true},
+	"Binding":             {Plural: "bindings", Singular: "binding", Namespaced: true},
+	"CronJob":             {Plural: "cronjobs", Singular: "cronjob", Namespaced: true},
+	"KResource":           {Plural: "kresources", Singular: "kresource", Namespaced: true},
+	"Pod":                 {Plural: "pods", Singular: "pod", Namespaced: true},
+	"Source":              {Plural: "sources", Singular: "source", Namespaced: true},
+	"WithPod":             {Plural: "withpods", Singular: "withpod", Namespaced: true},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

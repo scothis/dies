@@ -271,45 +271,6 @@ func (*CrossVersionObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[CrossVers
 
 var CrossVersionObjectReferenceBlank = diebase.Blank[CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CrossVersionObjectReferenceDie) DieReleaseApplyConfiguration() (*CrossVersionObjectReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CrossVersionObjectReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CrossVersionObjectReferenceDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CrossVersionObjectReferenceDie) DieMustReleaseApplyConfiguration() *CrossVersionObjectReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CrossVersionObjectReferenceApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CrossVersionObjectReferenceDieMut) DieReleaseApplyConfiguration() (*CrossVersionObjectReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CrossVersionObjectReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CrossVersionObjectReferenceDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CrossVersionObjectReferenceDieMut) DieMustReleaseApplyConfiguration() *CrossVersionObjectReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CrossVersionObjectReferenceApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CrossVersionObjectReferenceDieMut) DieFeedApplyConfiguration(ac *CrossVersionObjectReferenceApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CrossVersionObjectReferenceDieMut) DieStampApplyConfiguration(fn func(ac *CrossVersionObjectReferenceApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -575,45 +536,6 @@ func (*HorizontalPodAutoscalerDieMut) DieFrom(b diebase.DieMutBase[HorizontalPod
 
 var HorizontalPodAutoscalerBlank = diebase.BlankOf[HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut](HorizontalPodAutoscaler{TypeMeta: metav1.TypeMeta{APIVersion: "autoscaling/v1", Kind: "HorizontalPodAutoscaler"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *HorizontalPodAutoscalerDie) DieReleaseApplyConfiguration() (*HorizontalPodAutoscalerApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[HorizontalPodAutoscalerApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [HorizontalPodAutoscalerDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *HorizontalPodAutoscalerDie) DieMustReleaseApplyConfiguration() *HorizontalPodAutoscalerApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[HorizontalPodAutoscalerApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *HorizontalPodAutoscalerDieMut) DieReleaseApplyConfiguration() (*HorizontalPodAutoscalerApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[HorizontalPodAutoscalerApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [HorizontalPodAutoscalerDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *HorizontalPodAutoscalerDieMut) DieMustReleaseApplyConfiguration() *HorizontalPodAutoscalerApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[HorizontalPodAutoscalerApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *HorizontalPodAutoscalerDieMut) DieFeedApplyConfiguration(ac *HorizontalPodAutoscalerApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *HorizontalPodAutoscalerDieMut) DieStampApplyConfiguration(fn func(ac *HorizontalPodAutoscalerApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -820,25 +742,27 @@ func (d *HorizontalPodAutoscalerConditionDieMut) ObservedGeneration() diefields.
 	return diefields.OptionalMutOf(d, horizontalPodAutoscalerConditionFields.Get().ObservedGeneration)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // list of horizontal pod autoscaler objects.
-type HorizontalPodAutoscalerListDie struct {
-	dielists.List[*HorizontalPodAutoscalerDieMut]
-}
+//
+// HorizontalPodAutoscalerListDie is the HorizontalPodAutoscalerList of immutable dies, HorizontalPodAutoscalerDie.
+type HorizontalPodAutoscalerListDie = dielists.List[*HorizontalPodAutoscalerDie]
 
 // NewHorizontalPodAutoscalerList returns a list with items.
-func NewHorizontalPodAutoscalerList(items ...*HorizontalPodAutoscalerDieMut) *HorizontalPodAutoscalerListDie {
-	return &HorizontalPodAutoscalerListDie{dielists.NewList("autoscaling/v1", "HorizontalPodAutoscalerList", items...)}
+func NewHorizontalPodAutoscalerList(items ...*HorizontalPodAutoscalerDie) *HorizontalPodAutoscalerListDie {
+	l := dielists.NewList("autoscaling/v1", "HorizontalPodAutoscalerList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *HorizontalPodAutoscalerListDie) DeepCopy() *HorizontalPodAutoscalerListDie {
-	return &HorizontalPodAutoscalerListDie{l.DieCopy()}
-}
+// list of horizontal pod autoscaler objects.
+//
+// HorizontalPodAutoscalerListDieMut is the HorizontalPodAutoscalerList of mutable dies, HorizontalPodAutoscalerDieMut.
+type HorizontalPodAutoscalerListDieMut = dielists.List[*HorizontalPodAutoscalerDieMut]
 
-func (l *HorizontalPodAutoscalerListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewHorizontalPodAutoscalerListMut returns a list with items.
+func NewHorizontalPodAutoscalerListMut(items ...*HorizontalPodAutoscalerDieMut) *HorizontalPodAutoscalerListDieMut {
+	l := dielists.NewList("autoscaling/v1", "HorizontalPodAutoscalerList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -868,45 +792,6 @@ func (*HorizontalPodAutoscalerSpecDieMut) DieFrom(b diebase.DieMutBase[Horizonta
 }
 
 var HorizontalPodAutoscalerSpecBlank = diebase.Blank[HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *HorizontalPodAutoscalerSpecDie) DieReleaseApplyConfiguration() (*HorizontalPodAutoscalerSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[HorizontalPodAutoscalerSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [HorizontalPodAutoscalerSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *HorizontalPodAutoscalerSpecDie) DieMustReleaseApplyConfiguration() *HorizontalPodAutoscalerSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[HorizontalPodAutoscalerSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *HorizontalPodAutoscalerSpecDieMut) DieReleaseApplyConfiguration() (*HorizontalPodAutoscalerSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[HorizontalPodAutoscalerSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [HorizontalPodAutoscalerSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *HorizontalPodAutoscalerSpecDieMut) DieMustReleaseApplyConfiguration() *HorizontalPodAutoscalerSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[HorizontalPodAutoscalerSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *HorizontalPodAutoscalerSpecDieMut) DieFeedApplyConfiguration(ac *HorizontalPodAutoscalerSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *HorizontalPodAutoscalerSpecDieMut) DieStampApplyConfiguration(fn func(ac *HorizontalPodAutoscalerSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1007,45 +892,6 @@ func (*HorizontalPodAutoscalerStatusDieMut) DieFrom(b diebase.DieMutBase[Horizon
 }
 
 var HorizontalPodAutoscalerStatusBlank = diebase.Blank[HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *HorizontalPodAutoscalerStatusDie) DieReleaseApplyConfiguration() (*HorizontalPodAutoscalerStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[HorizontalPodAutoscalerStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [HorizontalPodAutoscalerStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *HorizontalPodAutoscalerStatusDie) DieMustReleaseApplyConfiguration() *HorizontalPodAutoscalerStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[HorizontalPodAutoscalerStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *HorizontalPodAutoscalerStatusDieMut) DieReleaseApplyConfiguration() (*HorizontalPodAutoscalerStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[HorizontalPodAutoscalerStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [HorizontalPodAutoscalerStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *HorizontalPodAutoscalerStatusDieMut) DieMustReleaseApplyConfiguration() *HorizontalPodAutoscalerStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[HorizontalPodAutoscalerStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *HorizontalPodAutoscalerStatusDieMut) DieFeedApplyConfiguration(ac *HorizontalPodAutoscalerStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *HorizontalPodAutoscalerStatusDieMut) DieStampApplyConfiguration(fn func(ac *HorizontalPodAutoscalerStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2006,45 +1852,6 @@ func (*ScaleDieMut) DieFrom(b diebase.DieMutBase[Scale, *ScaleDie, *ScaleDieMut]
 
 var ScaleBlank = diebase.BlankOf[Scale, *ScaleDie, *ScaleDieMut](Scale{TypeMeta: metav1.TypeMeta{APIVersion: "autoscaling/v1", Kind: "Scale"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ScaleDie) DieReleaseApplyConfiguration() (*ScaleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ScaleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ScaleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ScaleDie) DieMustReleaseApplyConfiguration() *ScaleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ScaleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ScaleDieMut) DieReleaseApplyConfiguration() (*ScaleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ScaleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ScaleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ScaleDieMut) DieMustReleaseApplyConfiguration() *ScaleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ScaleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ScaleDieMut) DieFeedApplyConfiguration(ac *ScaleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ScaleDieMut) DieStampApplyConfiguration(fn func(ac *ScaleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2153,45 +1960,6 @@ func (*ScaleSpecDieMut) DieFrom(b diebase.DieMutBase[ScaleSpec, *ScaleSpecDie, *
 
 var ScaleSpecBlank = diebase.Blank[ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ScaleSpecDie) DieReleaseApplyConfiguration() (*ScaleSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ScaleSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ScaleSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ScaleSpecDie) DieMustReleaseApplyConfiguration() *ScaleSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ScaleSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ScaleSpecDieMut) DieReleaseApplyConfiguration() (*ScaleSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ScaleSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ScaleSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ScaleSpecDieMut) DieMustReleaseApplyConfiguration() *ScaleSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ScaleSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ScaleSpecDieMut) DieFeedApplyConfiguration(ac *ScaleSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ScaleSpecDieMut) DieStampApplyConfiguration(fn func(ac *ScaleSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2244,45 +2012,6 @@ func (*ScaleStatusDieMut) DieFrom(b diebase.DieMutBase[ScaleStatus, *ScaleStatus
 
 var ScaleStatusBlank = diebase.Blank[ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ScaleStatusDie) DieReleaseApplyConfiguration() (*ScaleStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ScaleStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ScaleStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ScaleStatusDie) DieMustReleaseApplyConfiguration() *ScaleStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ScaleStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ScaleStatusDieMut) DieReleaseApplyConfiguration() (*ScaleStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ScaleStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ScaleStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ScaleStatusDieMut) DieMustReleaseApplyConfiguration() *ScaleStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ScaleStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ScaleStatusDieMut) DieFeedApplyConfiguration(ac *ScaleStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ScaleStatusDieMut) DieStampApplyConfiguration(fn func(ac *ScaleStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2333,9 +2062,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "autoscaling", Version: "v1"
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -2351,7 +2083,7 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Scale"), &ScaleDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("HorizontalPodAutoscaler"), &HorizontalPodAutoscalerDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("HorizontalPodAutoscalerList"), &HorizontalPodAutoscalerListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("HorizontalPodAutoscalerList"), &HorizontalPodAutoscalerListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Scale"), &ScaleDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
@@ -2359,6 +2091,14 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"HorizontalPodAutoscaler": {Plural: "horizontalpodautoscalers", Singular: "horizontalpodautoscaler", Namespaced: true, Subresources: []string{"status"}},
+	"Scale":                   {Plural: "scales", Singular: "scale", Namespaced: true},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

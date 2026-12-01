@@ -44,7 +44,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[dienodev1.RuntimeClass, *dienodev1.RuntimeClassDie, *dienodev1.RuntimeClassDieMut]    = (*dienodev1.RuntimeClassDie)(nil)
 	_ diefields.DieObjectMutOf[dienodev1.RuntimeClass, *dienodev1.RuntimeClassDie, *dienodev1.RuntimeClassDieMut] = (*dienodev1.RuntimeClassDieMut)(nil)
-	_ dielists.DieListOf[*dienodev1.RuntimeClassDieMut]                                                           = (*dienodev1.RuntimeClassListDie)(nil)
+	_ dielists.DieListOf[*dienodev1.RuntimeClassDie]                                                              = (*dienodev1.RuntimeClassListDie)(nil)
+	_ dielists.DieListOf[*dienodev1.RuntimeClassDieMut]                                                           = (*dienodev1.RuntimeClassListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

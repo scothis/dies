@@ -43,7 +43,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[diecoordinationv1alpha2.LeaseCandidate, *diecoordinationv1alpha2.LeaseCandidateDie, *diecoordinationv1alpha2.LeaseCandidateDieMut]    = (*diecoordinationv1alpha2.LeaseCandidateDie)(nil)
 	_ diefields.DieObjectMutOf[diecoordinationv1alpha2.LeaseCandidate, *diecoordinationv1alpha2.LeaseCandidateDie, *diecoordinationv1alpha2.LeaseCandidateDieMut] = (*diecoordinationv1alpha2.LeaseCandidateDieMut)(nil)
-	_ dielists.DieListOf[*diecoordinationv1alpha2.LeaseCandidateDieMut]                                                                                           = (*diecoordinationv1alpha2.LeaseCandidateListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1alpha2.LeaseCandidateDie]                                                                                              = (*diecoordinationv1alpha2.LeaseCandidateListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1alpha2.LeaseCandidateDieMut]                                                                                           = (*diecoordinationv1alpha2.LeaseCandidateListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

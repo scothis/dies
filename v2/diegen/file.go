@@ -47,10 +47,12 @@ func init() {
 		"base":    {"DieBase", "DieObjectBase", "DieTypedBase", "AsObject", "AsTyped", "DieMutBase", "DieObjectMutBase", "DieTypedMutBase", "AsObjectMut", "AsTypedMut", "Blank", "BlankOf", "DieOf", "DieMutOf"},
 		"fields":  {"DieTypedOf", "DieTypedMutOf", "DieObjectOf", "DieObjectMutOf", "Field", "NewField", "Struct", "NewStruct", "ListMapField", "NewListMap", "MapField", "NewMap", "Value", "ValueOf", "ValueMut", "ValueMutOf", "Optional", "OptionalOf", "OptionalMut", "OptionalMutOf", "Child", "ChildMut", "ListMap", "ListMapOf", "ListMapMut", "ListMapMutOf", "Map", "MapOf", "MapMut", "MapMutOf", "ListField", "NewValueList", "ListOf", "ListMut", "ListMutOf", "Table"},
 		"lists":   {"List", "NewList", "DieListOf"},
-		"codegen": {"Register", "Package", "Annotate", "Object", "CheckManaged", "CheckList", "CheckRegistered", "CheckRegisteredCategories", "TypedBlank", "ReleaseApplyConfiguration", "MustReleaseApplyConfiguration", "FeedApplyConfiguration", "StampApplyConfiguration"},
+		"codegen": {"Register", "Package", "Annotate", "Object", "CheckManaged", "CheckList", "CheckRegistered", "CheckRegisteredCategories", "TypedBlank"},
+		// the root package, die
+		"": {"ApplyConfiguration", "ApplyConfigurationOf", "Scope", "Subresource"},
 	} {
 		for _, n := range names {
-			diePackages[n] = "reconciler.io/dies/v2/die/" + pkg
+			diePackages[n] = strings.TrimSuffix("reconciler.io/dies/v2/die/"+pkg, "/")
 		}
 	}
 }
@@ -59,7 +61,9 @@ var dieName = regexp.MustCompile(`\bdie\.([A-Z][A-Za-z]*)\b`)
 
 // resolveDie rewrites the die API's names to their packages, importing them.
 func (f *file) resolveDie(src []byte) ([]byte, error) {
+	const root = "reconciler.io/dies/v2/die"
 	var err error
+	var usesRoot bool
 	out := dieName.ReplaceAllFunc(src, func(m []byte) []byte {
 		name := string(m[len("die."):])
 		pkg, ok := diePackages[name]
@@ -67,10 +71,19 @@ func (f *file) resolveDie(src []byte) ([]byte, error) {
 			err = fmt.Errorf("diegen: die.%s is not in the die API", name)
 			return m
 		}
+		if pkg == root {
+			// the root package is imported as die, so its names stay
+			usesRoot = true
+			return m
+		}
 		return []byte(f.use(pkg) + "." + name)
 	})
-	delete(f.imports, "reconciler.io/dies/v2/die")
-	delete(f.aliases, "die")
+	if usesRoot {
+		f.use(root)
+	} else {
+		delete(f.imports, root)
+		delete(f.aliases, "die")
+	}
 	return out, err
 }
 

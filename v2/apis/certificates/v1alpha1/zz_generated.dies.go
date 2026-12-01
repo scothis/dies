@@ -75,45 +75,6 @@ func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[ClusterTrustBundle
 
 var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut](ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1alpha1", Kind: "ClusterTrustBundle"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleDie) DieReleaseApplyConfiguration() (*ClusterTrustBundleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleDie) DieMustReleaseApplyConfiguration() *ClusterTrustBundleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleDieMut) DieReleaseApplyConfiguration() (*ClusterTrustBundleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleDieMut) DieMustReleaseApplyConfiguration() *ClusterTrustBundleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ClusterTrustBundleDieMut) DieFeedApplyConfiguration(ac *ClusterTrustBundleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ClusterTrustBundleDieMut) DieStampApplyConfiguration(fn func(ac *ClusterTrustBundleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -187,25 +148,27 @@ func (d *ClusterTrustBundleDieMut) Spec() *ClusterTrustBundleSpecDieMut {
 	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // ClusterTrustBundleList is a collection of ClusterTrustBundle objects
-type ClusterTrustBundleListDie struct {
-	dielists.List[*ClusterTrustBundleDieMut]
-}
+//
+// ClusterTrustBundleListDie is the ClusterTrustBundleList of immutable dies, ClusterTrustBundleDie.
+type ClusterTrustBundleListDie = dielists.List[*ClusterTrustBundleDie]
 
 // NewClusterTrustBundleList returns a list with items.
-func NewClusterTrustBundleList(items ...*ClusterTrustBundleDieMut) *ClusterTrustBundleListDie {
-	return &ClusterTrustBundleListDie{dielists.NewList("certificates.k8s.io/v1alpha1", "ClusterTrustBundleList", items...)}
+func NewClusterTrustBundleList(items ...*ClusterTrustBundleDie) *ClusterTrustBundleListDie {
+	l := dielists.NewList("certificates.k8s.io/v1alpha1", "ClusterTrustBundleList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *ClusterTrustBundleListDie) DeepCopy() *ClusterTrustBundleListDie {
-	return &ClusterTrustBundleListDie{l.DieCopy()}
-}
+// ClusterTrustBundleList is a collection of ClusterTrustBundle objects
+//
+// ClusterTrustBundleListDieMut is the ClusterTrustBundleList of mutable dies, ClusterTrustBundleDieMut.
+type ClusterTrustBundleListDieMut = dielists.List[*ClusterTrustBundleDieMut]
 
-func (l *ClusterTrustBundleListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewClusterTrustBundleListMut returns a list with items.
+func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTrustBundleListDieMut {
+	l := dielists.NewList("certificates.k8s.io/v1alpha1", "ClusterTrustBundleList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -235,45 +198,6 @@ func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[ClusterTrustBu
 }
 
 var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleSpecDie) DieReleaseApplyConfiguration() (*ClusterTrustBundleSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleSpecDie) DieMustReleaseApplyConfiguration() *ClusterTrustBundleSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleSpecDieMut) DieReleaseApplyConfiguration() (*ClusterTrustBundleSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleSpecDieMut) DieMustReleaseApplyConfiguration() *ClusterTrustBundleSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ClusterTrustBundleSpecDieMut) DieFeedApplyConfiguration(ac *ClusterTrustBundleSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ClusterTrustBundleSpecDieMut) DieStampApplyConfiguration(fn func(ac *ClusterTrustBundleSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -373,9 +297,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "certificates.k8s.io", Versi
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -389,13 +316,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterTrustBundleList"), &ClusterTrustBundleListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterTrustBundle"), &ClusterTrustBundleDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterTrustBundleList"), &ClusterTrustBundleListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterTrustBundleList"), &ClusterTrustBundleListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"ClusterTrustBundle": {Plural: "clustertrustbundles", Singular: "clustertrustbundle"},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

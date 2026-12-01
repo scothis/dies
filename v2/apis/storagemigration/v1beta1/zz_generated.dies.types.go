@@ -60,6 +60,7 @@ func Resource(resource string) schema.GroupResource {
 }
 
 // +die:object:apiVersion=storagemigration.k8s.io/v1beta1,kind=StorageVersionMigration
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type StorageVersionMigration = storagemigrationv1beta1.StorageVersionMigration
 

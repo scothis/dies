@@ -36,7 +36,7 @@ import (
 
 // Every die is a Die and a DieOf its types, and every mutable die a Die
 // and a DieMutOf; typed dies are DieTypeds, object dies DieObjects, and list
-// dies DieLists, of mutable items. An unstructured die is a DieObject, but
+// dies DieLists, of immutable or mutable items. An unstructured die is a DieObject, but
 // not a DieObjectOf: it has no typed accessors.
 var (
 	_ die.Die                                                                                                       = (*diecorev1.PodSpecDie)(nil)
@@ -53,7 +53,8 @@ var (
 	_ die.DieObject                                                                                                 = (*dieunstructured.Object)(nil)
 	_ die.DieObject                                                                                                 = (*dieunstructured.ObjectMut)(nil)
 	_ die.DieList                                                                                                   = (*dieappsv1.DeploymentListDie)(nil)
-	_ die.DieListOf[*dieappsv1.DeploymentDieMut]                                                                    = (*dieappsv1.DeploymentListDie)(nil)
+	_ die.DieListOf[*dieappsv1.DeploymentDie]                                                                       = (*dieappsv1.DeploymentListDie)(nil)
+	_ die.DieListOf[*dieappsv1.DeploymentDieMut]                                                                    = (*dieappsv1.DeploymentListDieMut)(nil)
 	_ die.DieList                                                                                                   = (*dieunstructured.ObjectList)(nil)
 	_ lists.DieListOf[*dieunstructured.ObjectMut]                                                                   = (*dieunstructured.ObjectList)(nil)
 )
@@ -108,12 +109,12 @@ func TestDieInterfaces(t *testing.T) {
 		t.Errorf("metadata %s", got)
 	}
 
-	var l die.DieList = dieappsv1.NewDeploymentList(d.DieMutable())
+	var l die.DieList = dieappsv1.NewDeploymentList(d)
 	items, err := meta.ExtractList(l)
 	if err != nil || len(items) != 1 {
 		t.Fatalf("items %v, %v", items, err)
 	}
-	var typed die.DieListOf[*dieappsv1.DeploymentDieMut] = dieappsv1.NewDeploymentList(d.DieMutable())
+	var typed die.DieListOf[*dieappsv1.DeploymentDieMut] = dieappsv1.NewDeploymentListMut(d.DieMutable())
 	if typed.DieItems()[0].GetName() != "web" {
 		t.Errorf("items %v", typed.DieItems())
 	}

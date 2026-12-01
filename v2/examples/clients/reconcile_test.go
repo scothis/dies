@@ -36,8 +36,11 @@ import (
 	dieappsv1 "reconciler.io/dies/v2/apis/apps/v1"
 	diecorev1 "reconciler.io/dies/v2/apis/core/v1"
 	"reconciler.io/dies/v2/die"
+	diefake "reconciler.io/dies/v2/die/client/fake"
+	"reconciler.io/dies/v2/die/schemes"
 	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
+	"reconciler.io/dies/v2/examples/clients/crclient"
 )
 
 // reconcile is a controller's loop over a Deployment: get it, work out the
@@ -82,23 +85,39 @@ func reconcile(ctx context.Context, c client.Client, key client.ObjectKey) error
 	return nil
 }
 
+// The same controller, written for controller-runtime's client, reconciles
+// through controller-runtime's fake client and through the dies fake client,
+// adapted to controller-runtime's interface, which needs no status
+// subresources declared.
 func TestReconcileAppliesOnlyWhatItOwns(t *testing.T) {
-	gvk := schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
-	scheme := runtime.NewScheme()
-	if err := dieappsv1.AddToScheme(scheme); err != nil {
-		t.Fatal(err)
+	for name, newClient := range map[string]func(t *testing.T, seed client.Object) client.Client{
+		"controller-runtime's fake": func(t *testing.T, seed client.Object) client.Client {
+			gvk := schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
+			scheme := runtime.NewScheme()
+			if err := dieappsv1.AddToScheme(scheme); err != nil {
+				t.Fatal(err)
+			}
+			mapper := meta.NewDefaultRESTMapper(nil)
+			mapper.Add(gvk, meta.RESTScopeNamespace)
+			return fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).
+				WithObjects(seed).WithStatusSubresource(&dieappsv1.DeploymentDieMut{}).WithReturnManagedFields().Build()
+		},
+		"the dies fake, adapted": func(t *testing.T, seed client.Object) client.Client {
+			return crclient.New(diefake.New(schemes.Default(), diefake.WithObjects(seed)))
+		},
+	} {
+		t.Run(name, func(t *testing.T) { testReconcileAppliesOnlyWhatItOwns(t, newClient) })
 	}
-	mapper := meta.NewDefaultRESTMapper(nil)
-	mapper.Add(gvk, meta.RESTScopeNamespace)
+}
 
+func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.T, seed client.Object) client.Client) {
 	seed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, d.Spec().Replicas().Set(2))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
 	}).DieTare().DieMutable()
-	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).
-		WithObjects(seed).WithStatusSubresource(&dieappsv1.DeploymentDieMut{}).WithReturnManagedFields().Build()
+	c := newClient(t, seed)
 	ctx := context.Background()
 
 	// another controller owns a condition of its own
@@ -277,14 +296,24 @@ func TestApplyingAnyDie(t *testing.T) {
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
 	})
-	ac := die.MustReleaseApplyConfiguration(deploy)
+	ac := deploy.DieMustReleaseApplyConfiguration()
 	if err := c.Apply(ctx, ac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
-	// the object as the server returned it
-	applied := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, ac.Result())) })
-	if applied.GetResourceVersion() == "" || applied.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" {
-		t.Errorf("result %s", ac.Result())
+	// the object as the server returned it, a die of the type applied, even
+	// though the fake zeroes the apply configuration before decoding into it
+	var applied *dieappsv1.DeploymentDie = ac.MustApplied()
+	if applied.GetResourceVersion() == "" || applied.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" || applied.DieIntent() != "" {
+		t.Errorf("result %s, intent %s", ac.Result(), applied.DieIntent())
+	}
+	// and of a mutable die, a mutable die
+	mac := deploy.DieMutable().DieMustReleaseApplyConfiguration()
+	if err := c.Apply(ctx, mac, client.FieldOwner("litmus")); err != nil {
+		t.Fatal(err)
+	}
+	var appliedMut *dieappsv1.DeploymentDieMut = mac.MustApplied()
+	if appliedMut.GetResourceVersion() == "" {
+		t.Errorf("result %s", mac.Result())
 	}
 
 	workload := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
@@ -292,8 +321,18 @@ func TestApplyingAnyDie(t *testing.T) {
 		d.SetName("web")
 		dietesting.NoError(t, d.Node().Field("spec").Field("replicas").Set(2))
 	})
-	if err := c.Apply(ctx, die.MustReleaseApplyConfiguration(workload), client.FieldOwner("litmus")); err != nil {
+	wac := workload.DieMustReleaseApplyConfiguration()
+	if err := c.Apply(ctx, wac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
+	}
+	// the fake zeroed the apply configuration, so its result is an
+	// unstructured die without the source's mold, had it one
+	result := wac.MustApplied()
+	if replicas := result.Node().Field("spec").Field("replicas").Get(); replicas != int64(2) {
+		t.Errorf("applied workload replicas %v", replicas)
+	}
+	if wac.Source() != nil {
+		t.Error("the fake no longer zeroes the apply configuration; its source, and mold, survive")
 	}
 	var got unstructured.Unstructured
 	got.SetGroupVersionKind(workloadGVK)

@@ -43,7 +43,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[diecertificatesv1alpha1.ClusterTrustBundle, *diecertificatesv1alpha1.ClusterTrustBundleDie, *diecertificatesv1alpha1.ClusterTrustBundleDieMut]    = (*diecertificatesv1alpha1.ClusterTrustBundleDie)(nil)
 	_ diefields.DieObjectMutOf[diecertificatesv1alpha1.ClusterTrustBundle, *diecertificatesv1alpha1.ClusterTrustBundleDie, *diecertificatesv1alpha1.ClusterTrustBundleDieMut] = (*diecertificatesv1alpha1.ClusterTrustBundleDieMut)(nil)
-	_ dielists.DieListOf[*diecertificatesv1alpha1.ClusterTrustBundleDieMut]                                                                                                   = (*diecertificatesv1alpha1.ClusterTrustBundleListDie)(nil)
+	_ dielists.DieListOf[*diecertificatesv1alpha1.ClusterTrustBundleDie]                                                                                                      = (*diecertificatesv1alpha1.ClusterTrustBundleListDie)(nil)
+	_ dielists.DieListOf[*diecertificatesv1alpha1.ClusterTrustBundleDieMut]                                                                                                   = (*diecertificatesv1alpha1.ClusterTrustBundleListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

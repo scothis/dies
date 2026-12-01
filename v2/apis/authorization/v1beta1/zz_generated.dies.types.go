@@ -71,6 +71,7 @@ type ResourceAttributes = authorizationv1beta1.ResourceAttributes
 type ResourceRule = authorizationv1beta1.ResourceRule
 
 // +die:object:apiVersion=authorization.k8s.io/v1beta1,kind=SelfSubjectAccessReview
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type SelfSubjectAccessReview = authorizationv1beta1.SelfSubjectAccessReview
 
@@ -78,6 +79,7 @@ type SelfSubjectAccessReview = authorizationv1beta1.SelfSubjectAccessReview
 type SelfSubjectAccessReviewSpec = authorizationv1beta1.SelfSubjectAccessReviewSpec
 
 // +die:object:apiVersion=authorization.k8s.io/v1beta1,kind=SelfSubjectRulesReview
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type SelfSubjectRulesReview = authorizationv1beta1.SelfSubjectRulesReview
 
@@ -85,6 +87,7 @@ type SelfSubjectRulesReview = authorizationv1beta1.SelfSubjectRulesReview
 type SelfSubjectRulesReviewSpec = authorizationv1beta1.SelfSubjectRulesReviewSpec
 
 // +die:object:apiVersion=authorization.k8s.io/v1beta1,kind=SubjectAccessReview
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type SubjectAccessReview = authorizationv1beta1.SubjectAccessReview
 

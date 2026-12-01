@@ -100,8 +100,12 @@ func wireFields(t reflect.Type) map[string]reflect.StructField {
 
 func TestUpstreamRoundTripsThroughClonedDies(t *testing.T) {
 	upstream := upstreampackagingv1alpha1.PackageInstall{
-		TypeMeta:   metav1.TypeMeta{APIVersion: "packaging.carvel.dev/v1alpha1", Kind: "PackageInstall"},
-		ObjectMeta: metav1.ObjectMeta{Name: "cert-manager", Namespace: "packages"},
+		APIVersion: "packaging.carvel.dev/v1alpha1",
+		Kind:       "PackageInstall",
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "cert-manager",
+			Namespace: "packages",
+		},
 		Spec: upstreampackagingv1alpha1.PackageInstallSpec{
 			ServiceAccountName: "installer",
 			PackageRef: &upstreampackagingv1alpha1.PackageRef{

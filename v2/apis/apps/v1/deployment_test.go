@@ -44,7 +44,8 @@ import (
 // the upstream types.
 func upstreamDeployment() *upstreamappsv1.Deployment {
 	return &upstreamappsv1.Deployment{
-		TypeMeta: metav1.TypeMeta{APIVersion: "apps/v1", Kind: "Deployment"},
+		APIVersion: "apps/v1",
+		Kind:       "Deployment",
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "my-app",
 			Namespace: "default",
@@ -337,7 +338,7 @@ func TestObjectInterfaces(t *testing.T) {
 	assertPanics(t, func() { appsv1.DeploymentBlank.SetName("x") })
 	assertPanics(t, func() { appsv1.DeploymentBlank.GetObjectKind().SetGroupVersionKind(schema.GroupVersionKind{}) })
 
-	list := appsv1.NewDeploymentList(fedDie(t).DieMutable())
+	list := appsv1.NewDeploymentListMut(fedDie(t).DieMutable())
 	la, err := meta.ListAccessor(list)
 	if err != nil {
 		t.Fatal(err)
@@ -375,12 +376,26 @@ func TestObjectInterfaces(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var decoded appsv1.DeploymentListDie
+	var decoded appsv1.DeploymentListDieMut
 	if err := json.Unmarshal(body, &decoded); err != nil {
 		t.Fatal(err)
 	}
 	if decoded.Kind != "DeploymentList" || decoded.GetContinue() != "next" || len(decoded.Items) != 2 || decoded.Items[1].GetName() != "other" {
 		t.Errorf("decoded %s", body)
+	}
+	// a list of immutable dies decodes too, each item as its mutable die does
+	var frozen appsv1.DeploymentListDie
+	if err := json.Unmarshal(body, &frozen); err != nil {
+		t.Fatal(err)
+	}
+	if frozen.GetContinue() != "next" || len(frozen.Items) != 2 || frozen.Items[1].GetName() != "other" {
+		t.Errorf("decoded %s", body)
+	}
+	if got := frozen.Items[0].Spec().Replicas().Get(); got != list.Items[0].Spec().Replicas().Get() {
+		t.Errorf("replicas %v", got)
+	}
+	if intent := frozen.Items[0].DieIntent(); intent != "" {
+		t.Errorf("intent of a decoded item: %s", intent)
 	}
 }
 

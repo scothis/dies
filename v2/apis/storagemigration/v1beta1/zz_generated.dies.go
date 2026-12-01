@@ -62,45 +62,6 @@ func (*StorageVersionMigrationDieMut) DieFrom(b diebase.DieMutBase[StorageVersio
 
 var StorageVersionMigrationBlank = diebase.BlankOf[StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut](StorageVersionMigration{TypeMeta: metav1.TypeMeta{APIVersion: "storagemigration.k8s.io/v1beta1", Kind: "StorageVersionMigration"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *StorageVersionMigrationDie) DieReleaseApplyConfiguration() (*StorageVersionMigrationApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[StorageVersionMigrationApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [StorageVersionMigrationDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *StorageVersionMigrationDie) DieMustReleaseApplyConfiguration() *StorageVersionMigrationApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[StorageVersionMigrationApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *StorageVersionMigrationDieMut) DieReleaseApplyConfiguration() (*StorageVersionMigrationApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[StorageVersionMigrationApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [StorageVersionMigrationDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *StorageVersionMigrationDieMut) DieMustReleaseApplyConfiguration() *StorageVersionMigrationApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[StorageVersionMigrationApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *StorageVersionMigrationDieMut) DieFeedApplyConfiguration(ac *StorageVersionMigrationApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *StorageVersionMigrationDieMut) DieStampApplyConfiguration(fn func(ac *StorageVersionMigrationApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -188,25 +149,27 @@ func (d *StorageVersionMigrationDieMut) Status() *StorageVersionMigrationStatusD
 	return diefields.ChildMut(d, storageVersionMigrationFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // StorageVersionMigrationList is a collection of storage version migrations.
-type StorageVersionMigrationListDie struct {
-	dielists.List[*StorageVersionMigrationDieMut]
-}
+//
+// StorageVersionMigrationListDie is the StorageVersionMigrationList of immutable dies, StorageVersionMigrationDie.
+type StorageVersionMigrationListDie = dielists.List[*StorageVersionMigrationDie]
 
 // NewStorageVersionMigrationList returns a list with items.
-func NewStorageVersionMigrationList(items ...*StorageVersionMigrationDieMut) *StorageVersionMigrationListDie {
-	return &StorageVersionMigrationListDie{dielists.NewList("storagemigration.k8s.io/v1beta1", "StorageVersionMigrationList", items...)}
+func NewStorageVersionMigrationList(items ...*StorageVersionMigrationDie) *StorageVersionMigrationListDie {
+	l := dielists.NewList("storagemigration.k8s.io/v1beta1", "StorageVersionMigrationList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *StorageVersionMigrationListDie) DeepCopy() *StorageVersionMigrationListDie {
-	return &StorageVersionMigrationListDie{l.DieCopy()}
-}
+// StorageVersionMigrationList is a collection of storage version migrations.
+//
+// StorageVersionMigrationListDieMut is the StorageVersionMigrationList of mutable dies, StorageVersionMigrationDieMut.
+type StorageVersionMigrationListDieMut = dielists.List[*StorageVersionMigrationDieMut]
 
-func (l *StorageVersionMigrationListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewStorageVersionMigrationListMut returns a list with items.
+func NewStorageVersionMigrationListMut(items ...*StorageVersionMigrationDieMut) *StorageVersionMigrationListDieMut {
+	l := dielists.NewList("storagemigration.k8s.io/v1beta1", "StorageVersionMigrationList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -236,45 +199,6 @@ func (*StorageVersionMigrationSpecDieMut) DieFrom(b diebase.DieMutBase[StorageVe
 }
 
 var StorageVersionMigrationSpecBlank = diebase.Blank[StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *StorageVersionMigrationSpecDie) DieReleaseApplyConfiguration() (*StorageVersionMigrationSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[StorageVersionMigrationSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [StorageVersionMigrationSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *StorageVersionMigrationSpecDie) DieMustReleaseApplyConfiguration() *StorageVersionMigrationSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[StorageVersionMigrationSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *StorageVersionMigrationSpecDieMut) DieReleaseApplyConfiguration() (*StorageVersionMigrationSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[StorageVersionMigrationSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [StorageVersionMigrationSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *StorageVersionMigrationSpecDieMut) DieMustReleaseApplyConfiguration() *StorageVersionMigrationSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[StorageVersionMigrationSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *StorageVersionMigrationSpecDieMut) DieFeedApplyConfiguration(ac *StorageVersionMigrationSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *StorageVersionMigrationSpecDieMut) DieStampApplyConfiguration(fn func(ac *StorageVersionMigrationSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -332,45 +256,6 @@ func (*StorageVersionMigrationStatusDieMut) DieFrom(b diebase.DieMutBase[Storage
 
 var StorageVersionMigrationStatusBlank = diebase.Blank[StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *StorageVersionMigrationStatusDie) DieReleaseApplyConfiguration() (*StorageVersionMigrationStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[StorageVersionMigrationStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [StorageVersionMigrationStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *StorageVersionMigrationStatusDie) DieMustReleaseApplyConfiguration() *StorageVersionMigrationStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[StorageVersionMigrationStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *StorageVersionMigrationStatusDieMut) DieReleaseApplyConfiguration() (*StorageVersionMigrationStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[StorageVersionMigrationStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [StorageVersionMigrationStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *StorageVersionMigrationStatusDieMut) DieMustReleaseApplyConfiguration() *StorageVersionMigrationStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[StorageVersionMigrationStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *StorageVersionMigrationStatusDieMut) DieFeedApplyConfiguration(ac *StorageVersionMigrationStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *StorageVersionMigrationStatusDieMut) DieStampApplyConfiguration(fn func(ac *StorageVersionMigrationStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -419,9 +304,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "storagemigration.k8s.io", V
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -435,13 +323,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("StorageVersionMigrationList"), &StorageVersionMigrationListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("StorageVersionMigration"), &StorageVersionMigrationDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("StorageVersionMigrationList"), &StorageVersionMigrationListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("StorageVersionMigrationList"), &StorageVersionMigrationListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"StorageVersionMigration": {Plural: "storageversionmigrations", Singular: "storageversionmigration", Subresources: []string{"status"}},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

@@ -134,6 +134,7 @@ type DeviceClaimConfiguration = resourcev1.DeviceClaimConfiguration
 const DeviceClaimDerivedAttributeCELMaxCost = resourcev1.DeviceClaimDerivedAttributeCELMaxCost
 
 // +die:object:apiVersion=resource.k8s.io/v1,kind=DeviceClass
+// +die:resource:scope=Cluster
 type DeviceClass = resourcev1.DeviceClass
 
 // +die
@@ -216,6 +217,7 @@ const (
 )
 
 // +die:object:apiVersion=resource.k8s.io/v1,kind=DeviceTaintRule
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type DeviceTaintRule = resourcev1.DeviceTaintRule
 
@@ -348,6 +350,7 @@ const ResourceDeviceClassPrefix = resourcev1.ResourceDeviceClassPrefix
 type ResourcePool = resourcev1.ResourcePool
 
 // +die:object:apiVersion=resource.k8s.io/v1,kind=ResourceSlice
+// +die:resource:scope=Cluster
 type ResourceSlice = resourcev1.ResourceSlice
 
 // +die:object:apiVersion=resource.k8s.io/v1,kind=ResourceSliceList

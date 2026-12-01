@@ -43,7 +43,7 @@ func TestAddToSchemeRegistersEveryGroup(t *testing.T) {
 	}
 	for gvk, want := range map[schema.GroupVersionKind]any{
 		{Group: "apps", Version: "v1", Kind: "Deployment"}:                               &dieappsv1.DeploymentDieMut{},
-		{Group: "apps", Version: "v1", Kind: "DeploymentList"}:                           &dieappsv1.DeploymentListDie{},
+		{Group: "apps", Version: "v1", Kind: "DeploymentList"}:                           &dieappsv1.DeploymentListDieMut{},
 		{Version: "v1", Kind: "Pod"}:                                                     &diecorev1.PodDieMut{},
 		{Group: "apiextensions.k8s.io", Version: "v1", Kind: "CustomResourceDefinition"}: &dieapiextensionsv1.CustomResourceDefinitionDieMut{},
 	} {

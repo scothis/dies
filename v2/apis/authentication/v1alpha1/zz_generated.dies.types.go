@@ -47,6 +47,7 @@ func Resource(resource string) schema.GroupResource {
 }
 
 // +die:object:apiVersion=authentication.k8s.io/v1alpha1,kind=SelfSubjectReview
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type SelfSubjectReview = authenticationv1alpha1.SelfSubjectReview
 

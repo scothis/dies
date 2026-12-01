@@ -31,6 +31,7 @@ import (
 // [AddToScheme] registers its dies, not the upstream types.
 
 // +die:object:apiVersion=certificates.k8s.io/v1beta1,kind=CertificateSigningRequest
+// +die:resource:scope=Cluster
 // +die:subresource:name=approval
 // +die:subresource:name=status
 type CertificateSigningRequest = certificatesv1beta1.CertificateSigningRequest
@@ -51,6 +52,7 @@ type CertificateSigningRequestSpec = certificatesv1beta1.CertificateSigningReque
 type CertificateSigningRequestStatus = certificatesv1beta1.CertificateSigningRequestStatus
 
 // +die:object:apiVersion=certificates.k8s.io/v1beta1,kind=ClusterTrustBundle
+// +die:resource:scope=Cluster
 type ClusterTrustBundle = certificatesv1beta1.ClusterTrustBundle
 
 // +die:object:apiVersion=certificates.k8s.io/v1beta1,kind=ClusterTrustBundleList

@@ -146,28 +146,33 @@ func (d *APIGroupDiscoveryDieMut) Versions() *APIVersionDiscoveryListMapMut {
 	return diefields.ListMapMutOf(d, aPIGroupDiscoveryFields.Get().Versions)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// APIGroupDiscoveryList is a resource containing a list of APIGroupDiscovery.
+// This is one of the types able to be returned from the /api and /apis endpoint and contains an aggregated
+// list of API resources (built-ins, Custom Resource Definitions, resources from aggregated servers)
+// that a cluster supports.
+//
+// APIGroupDiscoveryListDie is the APIGroupDiscoveryList of immutable dies, APIGroupDiscoveryDie.
+type APIGroupDiscoveryListDie = dielists.List[*APIGroupDiscoveryDie]
+
+// NewAPIGroupDiscoveryList returns a list with items.
+func NewAPIGroupDiscoveryList(items ...*APIGroupDiscoveryDie) *APIGroupDiscoveryListDie {
+	l := dielists.NewList("apidiscovery.k8s.io/v2", "APIGroupDiscoveryList", items...)
+	return &l
+}
 
 // APIGroupDiscoveryList is a resource containing a list of APIGroupDiscovery.
 // This is one of the types able to be returned from the /api and /apis endpoint and contains an aggregated
 // list of API resources (built-ins, Custom Resource Definitions, resources from aggregated servers)
 // that a cluster supports.
-type APIGroupDiscoveryListDie struct {
-	dielists.List[*APIGroupDiscoveryDieMut]
-}
+//
+// APIGroupDiscoveryListDieMut is the APIGroupDiscoveryList of mutable dies, APIGroupDiscoveryDieMut.
+type APIGroupDiscoveryListDieMut = dielists.List[*APIGroupDiscoveryDieMut]
 
-// NewAPIGroupDiscoveryList returns a list with items.
-func NewAPIGroupDiscoveryList(items ...*APIGroupDiscoveryDieMut) *APIGroupDiscoveryListDie {
-	return &APIGroupDiscoveryListDie{dielists.NewList("apidiscovery.k8s.io/v2", "APIGroupDiscoveryList", items...)}
+// NewAPIGroupDiscoveryListMut returns a list with items.
+func NewAPIGroupDiscoveryListMut(items ...*APIGroupDiscoveryDieMut) *APIGroupDiscoveryListDieMut {
+	l := dielists.NewList("apidiscovery.k8s.io/v2", "APIGroupDiscoveryList", items...)
+	return &l
 }
-
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *APIGroupDiscoveryListDie) DeepCopy() *APIGroupDiscoveryListDie {
-	return &APIGroupDiscoveryListDie{l.DieCopy()}
-}
-
-func (l *APIGroupDiscoveryListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -534,9 +539,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "apidiscovery.k8s.io", Versi
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -550,13 +558,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIGroupDiscoveryList"), &APIGroupDiscoveryListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIGroupDiscovery"), &APIGroupDiscoveryDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIGroupDiscoveryList"), &APIGroupDiscoveryListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIGroupDiscoveryList"), &APIGroupDiscoveryListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"APIGroupDiscovery": {Plural: "apigroupdiscoveries", Singular: "apigroupdiscovery", Namespaced: true},
+})
 
 // APIResourceDiscoveryListMap is the list map of an immutable die's APIResourceDiscovery elements, keyed by resource.
 type APIResourceDiscoveryListMap = diefields.ListMap[APIResourceDiscovery, *APIResourceDiscoveryDie, string]

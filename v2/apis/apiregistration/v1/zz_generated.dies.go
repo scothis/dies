@@ -62,45 +62,6 @@ func (*APIServiceDieMut) DieFrom(b diebase.DieMutBase[APIService, *APIServiceDie
 
 var APIServiceBlank = diebase.BlankOf[APIService, *APIServiceDie, *APIServiceDieMut](APIService{TypeMeta: metav1.TypeMeta{APIVersion: "apiregistration.k8s.io/v1", Kind: "APIService"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceDie) DieReleaseApplyConfiguration() (*APIServiceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceDie) DieMustReleaseApplyConfiguration() *APIServiceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceDieMut) DieReleaseApplyConfiguration() (*APIServiceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceDieMut) DieMustReleaseApplyConfiguration() *APIServiceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *APIServiceDieMut) DieFeedApplyConfiguration(ac *APIServiceApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *APIServiceDieMut) DieStampApplyConfiguration(fn func(ac *APIServiceApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -217,45 +178,6 @@ func (*APIServiceConditionDieMut) DieFrom(b diebase.DieMutBase[APIServiceConditi
 
 var APIServiceConditionBlank = diebase.Blank[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceConditionDie) DieReleaseApplyConfiguration() (*APIServiceConditionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceConditionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceConditionDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceConditionDie) DieMustReleaseApplyConfiguration() *APIServiceConditionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceConditionApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceConditionDieMut) DieReleaseApplyConfiguration() (*APIServiceConditionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceConditionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceConditionDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceConditionDieMut) DieMustReleaseApplyConfiguration() *APIServiceConditionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceConditionApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *APIServiceConditionDieMut) DieFeedApplyConfiguration(ac *APIServiceConditionApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *APIServiceConditionDieMut) DieStampApplyConfiguration(fn func(ac *APIServiceConditionApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -329,23 +251,27 @@ func (d *APIServiceConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, aPIServiceConditionFields.Get().Message)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // APIServiceList is a list of APIService objects.
-type APIServiceListDie struct {
-	dielists.List[*APIServiceDieMut]
-}
+//
+// APIServiceListDie is the APIServiceList of immutable dies, APIServiceDie.
+type APIServiceListDie = dielists.List[*APIServiceDie]
 
 // NewAPIServiceList returns a list with items.
-func NewAPIServiceList(items ...*APIServiceDieMut) *APIServiceListDie {
-	return &APIServiceListDie{dielists.NewList("apiregistration.k8s.io/v1", "APIServiceList", items...)}
+func NewAPIServiceList(items ...*APIServiceDie) *APIServiceListDie {
+	l := dielists.NewList("apiregistration.k8s.io/v1", "APIServiceList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *APIServiceListDie) DeepCopy() *APIServiceListDie { return &APIServiceListDie{l.DieCopy()} }
+// APIServiceList is a list of APIService objects.
+//
+// APIServiceListDieMut is the APIServiceList of mutable dies, APIServiceDieMut.
+type APIServiceListDieMut = dielists.List[*APIServiceDieMut]
 
-func (l *APIServiceListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewAPIServiceListMut returns a list with items.
+func NewAPIServiceListMut(items ...*APIServiceDieMut) *APIServiceListDieMut {
+	l := dielists.NewList("apiregistration.k8s.io/v1", "APIServiceList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -376,45 +302,6 @@ func (*APIServiceSpecDieMut) DieFrom(b diebase.DieMutBase[APIServiceSpec, *APISe
 }
 
 var APIServiceSpecBlank = diebase.Blank[APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceSpecDie) DieReleaseApplyConfiguration() (*APIServiceSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceSpecDie) DieMustReleaseApplyConfiguration() *APIServiceSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceSpecDieMut) DieReleaseApplyConfiguration() (*APIServiceSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceSpecDieMut) DieMustReleaseApplyConfiguration() *APIServiceSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *APIServiceSpecDieMut) DieFeedApplyConfiguration(ac *APIServiceSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *APIServiceSpecDieMut) DieStampApplyConfiguration(fn func(ac *APIServiceSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -578,45 +465,6 @@ func (*APIServiceStatusDieMut) DieFrom(b diebase.DieMutBase[APIServiceStatus, *A
 
 var APIServiceStatusBlank = diebase.Blank[APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceStatusDie) DieReleaseApplyConfiguration() (*APIServiceStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceStatusDie) DieMustReleaseApplyConfiguration() *APIServiceStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *APIServiceStatusDieMut) DieReleaseApplyConfiguration() (*APIServiceStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[APIServiceStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [APIServiceStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *APIServiceStatusDieMut) DieMustReleaseApplyConfiguration() *APIServiceStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[APIServiceStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *APIServiceStatusDieMut) DieFeedApplyConfiguration(ac *APIServiceStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *APIServiceStatusDieMut) DieStampApplyConfiguration(fn func(ac *APIServiceStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -668,45 +516,6 @@ func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[ServiceReference, *S
 }
 
 var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ServiceReferenceDie) DieReleaseApplyConfiguration() (*ServiceReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ServiceReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ServiceReferenceDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ServiceReferenceDie) DieMustReleaseApplyConfiguration() *ServiceReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ServiceReferenceApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ServiceReferenceDieMut) DieReleaseApplyConfiguration() (*ServiceReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ServiceReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ServiceReferenceDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ServiceReferenceDieMut) DieMustReleaseApplyConfiguration() *ServiceReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ServiceReferenceApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ServiceReferenceDieMut) DieFeedApplyConfiguration(ac *ServiceReferenceApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ServiceReferenceDieMut) DieStampApplyConfiguration(fn func(ac *ServiceReferenceApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -768,9 +577,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "apiregistration.k8s.io", Ve
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -784,13 +596,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIServiceList"), &APIServiceListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIService"), &APIServiceDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIServiceList"), &APIServiceListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("APIServiceList"), &APIServiceListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"APIService": {Plural: "apiservices", Singular: "apiservice", Subresources: []string{"status"}},
+})
 
 // APIServiceConditionListMap is the list map of an immutable die's APIServiceCondition elements, keyed by type.
 type APIServiceConditionListMap = diefields.ListMap[APIServiceCondition, *APIServiceConditionDie, APIServiceConditionType]
@@ -804,6 +623,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	},
 	Annotate: func() {
 		diecodegen.Object[APIService]("apiregistration.k8s.io/v1", "APIService")
+		diecodegen.Annotate[APIService](map[string]string{
+			"Status": "subresource=status",
+		})
 		diecodegen.Object[APIServiceList]("apiregistration.k8s.io/v1", "APIServiceList")
 		diecodegen.Annotate[APIServiceSpec](map[string]string{
 			"CABundle": "atomic",

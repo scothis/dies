@@ -61,45 +61,6 @@ func (*AggregationRuleDieMut) DieFrom(b diebase.DieMutBase[AggregationRule, *Agg
 
 var AggregationRuleBlank = diebase.Blank[AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *AggregationRuleDie) DieReleaseApplyConfiguration() (*AggregationRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[AggregationRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [AggregationRuleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *AggregationRuleDie) DieMustReleaseApplyConfiguration() *AggregationRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[AggregationRuleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *AggregationRuleDieMut) DieReleaseApplyConfiguration() (*AggregationRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[AggregationRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [AggregationRuleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *AggregationRuleDieMut) DieMustReleaseApplyConfiguration() *AggregationRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[AggregationRuleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *AggregationRuleDieMut) DieFeedApplyConfiguration(ac *AggregationRuleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *AggregationRuleDieMut) DieStampApplyConfiguration(fn func(ac *AggregationRuleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -154,45 +115,6 @@ func (*ClusterRoleDieMut) DieFrom(b diebase.DieMutBase[ClusterRole, *ClusterRole
 }
 
 var ClusterRoleBlank = diebase.BlankOf[ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut](ClusterRole{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1beta1", Kind: "ClusterRole"}})
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterRoleDie) DieReleaseApplyConfiguration() (*ClusterRoleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterRoleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterRoleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterRoleDie) DieMustReleaseApplyConfiguration() *ClusterRoleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterRoleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterRoleDieMut) DieReleaseApplyConfiguration() (*ClusterRoleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterRoleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterRoleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterRoleDieMut) DieMustReleaseApplyConfiguration() *ClusterRoleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterRoleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ClusterRoleDieMut) DieFeedApplyConfiguration(ac *ClusterRoleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ClusterRoleDieMut) DieStampApplyConfiguration(fn func(ac *ClusterRoleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -314,45 +236,6 @@ func (*ClusterRoleBindingDieMut) DieFrom(b diebase.DieMutBase[ClusterRoleBinding
 
 var ClusterRoleBindingBlank = diebase.BlankOf[ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut](ClusterRoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1beta1", Kind: "ClusterRoleBinding"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterRoleBindingDie) DieReleaseApplyConfiguration() (*ClusterRoleBindingApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterRoleBindingApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterRoleBindingDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterRoleBindingDie) DieMustReleaseApplyConfiguration() *ClusterRoleBindingApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterRoleBindingApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterRoleBindingDieMut) DieReleaseApplyConfiguration() (*ClusterRoleBindingApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterRoleBindingApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterRoleBindingDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterRoleBindingDieMut) DieMustReleaseApplyConfiguration() *ClusterRoleBindingApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterRoleBindingApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ClusterRoleBindingDieMut) DieFeedApplyConfiguration(ac *ClusterRoleBindingApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ClusterRoleBindingDieMut) DieStampApplyConfiguration(fn func(ac *ClusterRoleBindingApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -440,45 +323,53 @@ func (d *ClusterRoleBindingDieMut) RoleRef() *RoleRefDieMut {
 	return diefields.ChildMut(d, clusterRoleBindingFields.Get().RoleRef)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// ClusterRoleBindingList is a collection of ClusterRoleBindings.
+// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoleBindingList, and will no longer be served in v1.22.
+//
+// ClusterRoleBindingListDie is the ClusterRoleBindingList of immutable dies, ClusterRoleBindingDie.
+type ClusterRoleBindingListDie = dielists.List[*ClusterRoleBindingDie]
+
+// NewClusterRoleBindingList returns a list with items.
+func NewClusterRoleBindingList(items ...*ClusterRoleBindingDie) *ClusterRoleBindingListDie {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "ClusterRoleBindingList", items...)
+	return &l
+}
 
 // ClusterRoleBindingList is a collection of ClusterRoleBindings.
 // Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoleBindingList, and will no longer be served in v1.22.
-type ClusterRoleBindingListDie struct {
-	dielists.List[*ClusterRoleBindingDieMut]
+//
+// ClusterRoleBindingListDieMut is the ClusterRoleBindingList of mutable dies, ClusterRoleBindingDieMut.
+type ClusterRoleBindingListDieMut = dielists.List[*ClusterRoleBindingDieMut]
+
+// NewClusterRoleBindingListMut returns a list with items.
+func NewClusterRoleBindingListMut(items ...*ClusterRoleBindingDieMut) *ClusterRoleBindingListDieMut {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "ClusterRoleBindingList", items...)
+	return &l
 }
-
-// NewClusterRoleBindingList returns a list with items.
-func NewClusterRoleBindingList(items ...*ClusterRoleBindingDieMut) *ClusterRoleBindingListDie {
-	return &ClusterRoleBindingListDie{dielists.NewList("rbac.authorization.k8s.io/v1beta1", "ClusterRoleBindingList", items...)}
-}
-
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *ClusterRoleBindingListDie) DeepCopy() *ClusterRoleBindingListDie {
-	return &ClusterRoleBindingListDie{l.DieCopy()}
-}
-
-func (l *ClusterRoleBindingListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
 
 // ClusterRoleList is a collection of ClusterRoles.
 // Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoles, and will no longer be served in v1.22.
-type ClusterRoleListDie struct {
-	dielists.List[*ClusterRoleDieMut]
-}
+//
+// ClusterRoleListDie is the ClusterRoleList of immutable dies, ClusterRoleDie.
+type ClusterRoleListDie = dielists.List[*ClusterRoleDie]
 
 // NewClusterRoleList returns a list with items.
-func NewClusterRoleList(items ...*ClusterRoleDieMut) *ClusterRoleListDie {
-	return &ClusterRoleListDie{dielists.NewList("rbac.authorization.k8s.io/v1beta1", "ClusterRoleList", items...)}
+func NewClusterRoleList(items ...*ClusterRoleDie) *ClusterRoleListDie {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "ClusterRoleList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *ClusterRoleListDie) DeepCopy() *ClusterRoleListDie { return &ClusterRoleListDie{l.DieCopy()} }
+// ClusterRoleList is a collection of ClusterRoles.
+// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 ClusterRoles, and will no longer be served in v1.22.
+//
+// ClusterRoleListDieMut is the ClusterRoleList of mutable dies, ClusterRoleDieMut.
+type ClusterRoleListDieMut = dielists.List[*ClusterRoleDieMut]
 
-func (l *ClusterRoleListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewClusterRoleListMut returns a list with items.
+func NewClusterRoleListMut(items ...*ClusterRoleDieMut) *ClusterRoleListDieMut {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "ClusterRoleList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -509,45 +400,6 @@ func (*PolicyRuleDieMut) DieFrom(b diebase.DieMutBase[PolicyRule, *PolicyRuleDie
 }
 
 var PolicyRuleBlank = diebase.Blank[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PolicyRuleDie) DieReleaseApplyConfiguration() (*PolicyRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PolicyRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PolicyRuleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PolicyRuleDie) DieMustReleaseApplyConfiguration() *PolicyRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PolicyRuleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PolicyRuleDieMut) DieReleaseApplyConfiguration() (*PolicyRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PolicyRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PolicyRuleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PolicyRuleDieMut) DieMustReleaseApplyConfiguration() *PolicyRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PolicyRuleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PolicyRuleDieMut) DieFeedApplyConfiguration(ac *PolicyRuleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PolicyRuleDieMut) DieStampApplyConfiguration(fn func(ac *PolicyRuleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -658,45 +510,6 @@ func (*RoleDieMut) DieFrom(b diebase.DieMutBase[Role, *RoleDie, *RoleDieMut]) *R
 
 var RoleBlank = diebase.BlankOf[Role, *RoleDie, *RoleDieMut](Role{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1beta1", Kind: "Role"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RoleDie) DieReleaseApplyConfiguration() (*RoleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RoleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RoleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RoleDie) DieMustReleaseApplyConfiguration() *RoleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RoleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RoleDieMut) DieReleaseApplyConfiguration() (*RoleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RoleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RoleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RoleDieMut) DieMustReleaseApplyConfiguration() *RoleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RoleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *RoleDieMut) DieFeedApplyConfiguration(ac *RoleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *RoleDieMut) DieStampApplyConfiguration(fn func(ac *RoleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -800,45 +613,6 @@ func (*RoleBindingDieMut) DieFrom(b diebase.DieMutBase[RoleBinding, *RoleBinding
 
 var RoleBindingBlank = diebase.BlankOf[RoleBinding, *RoleBindingDie, *RoleBindingDieMut](RoleBinding{TypeMeta: metav1.TypeMeta{APIVersion: "rbac.authorization.k8s.io/v1beta1", Kind: "RoleBinding"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RoleBindingDie) DieReleaseApplyConfiguration() (*RoleBindingApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RoleBindingApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RoleBindingDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RoleBindingDie) DieMustReleaseApplyConfiguration() *RoleBindingApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RoleBindingApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RoleBindingDieMut) DieReleaseApplyConfiguration() (*RoleBindingApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RoleBindingApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RoleBindingDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RoleBindingDieMut) DieMustReleaseApplyConfiguration() *RoleBindingApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RoleBindingApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *RoleBindingDieMut) DieFeedApplyConfiguration(ac *RoleBindingApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *RoleBindingDieMut) DieStampApplyConfiguration(fn func(ac *RoleBindingApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -926,43 +700,53 @@ func (d *RoleBindingDieMut) RoleRef() *RoleRefDieMut {
 	return diefields.ChildMut(d, roleBindingFields.Get().RoleRef)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
+// RoleBindingList is a collection of RoleBindings
+// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleBindingList, and will no longer be served in v1.22.
+//
+// RoleBindingListDie is the RoleBindingList of immutable dies, RoleBindingDie.
+type RoleBindingListDie = dielists.List[*RoleBindingDie]
+
+// NewRoleBindingList returns a list with items.
+func NewRoleBindingList(items ...*RoleBindingDie) *RoleBindingListDie {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "RoleBindingList", items...)
+	return &l
+}
 
 // RoleBindingList is a collection of RoleBindings
 // Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleBindingList, and will no longer be served in v1.22.
-type RoleBindingListDie struct {
-	dielists.List[*RoleBindingDieMut]
+//
+// RoleBindingListDieMut is the RoleBindingList of mutable dies, RoleBindingDieMut.
+type RoleBindingListDieMut = dielists.List[*RoleBindingDieMut]
+
+// NewRoleBindingListMut returns a list with items.
+func NewRoleBindingListMut(items ...*RoleBindingDieMut) *RoleBindingListDieMut {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "RoleBindingList", items...)
+	return &l
 }
-
-// NewRoleBindingList returns a list with items.
-func NewRoleBindingList(items ...*RoleBindingDieMut) *RoleBindingListDie {
-	return &RoleBindingListDie{dielists.NewList("rbac.authorization.k8s.io/v1beta1", "RoleBindingList", items...)}
-}
-
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *RoleBindingListDie) DeepCopy() *RoleBindingListDie { return &RoleBindingListDie{l.DieCopy()} }
-
-func (l *RoleBindingListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
-
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
 
 // RoleList is a collection of Roles
 // Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleList, and will no longer be served in v1.22.
-type RoleListDie struct {
-	dielists.List[*RoleDieMut]
-}
+//
+// RoleListDie is the RoleList of immutable dies, RoleDie.
+type RoleListDie = dielists.List[*RoleDie]
 
 // NewRoleList returns a list with items.
-func NewRoleList(items ...*RoleDieMut) *RoleListDie {
-	return &RoleListDie{dielists.NewList("rbac.authorization.k8s.io/v1beta1", "RoleList", items...)}
+func NewRoleList(items ...*RoleDie) *RoleListDie {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "RoleList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *RoleListDie) DeepCopy() *RoleListDie { return &RoleListDie{l.DieCopy()} }
+// RoleList is a collection of Roles
+// Deprecated in v1.17 in favor of rbac.authorization.k8s.io/v1 RoleList, and will no longer be served in v1.22.
+//
+// RoleListDieMut is the RoleList of mutable dies, RoleDieMut.
+type RoleListDieMut = dielists.List[*RoleDieMut]
 
-func (l *RoleListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewRoleListMut returns a list with items.
+func NewRoleListMut(items ...*RoleDieMut) *RoleListDieMut {
+	l := dielists.NewList("rbac.authorization.k8s.io/v1beta1", "RoleList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -992,45 +776,6 @@ func (*RoleRefDieMut) DieFrom(b diebase.DieMutBase[RoleRef, *RoleRefDie, *RoleRe
 }
 
 var RoleRefBlank = diebase.Blank[RoleRef, *RoleRefDie, *RoleRefDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RoleRefDie) DieReleaseApplyConfiguration() (*RoleRefApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RoleRefApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RoleRefDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RoleRefDie) DieMustReleaseApplyConfiguration() *RoleRefApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RoleRefApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RoleRefDieMut) DieReleaseApplyConfiguration() (*RoleRefApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RoleRefApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RoleRefDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RoleRefDieMut) DieMustReleaseApplyConfiguration() *RoleRefApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RoleRefApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *RoleRefDieMut) DieFeedApplyConfiguration(ac *RoleRefApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *RoleRefDieMut) DieStampApplyConfiguration(fn func(ac *RoleRefApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1109,45 +854,6 @@ func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[Subject, *SubjectDie, *Subjec
 
 var SubjectBlank = diebase.Blank[Subject, *SubjectDie, *SubjectDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SubjectDie) DieReleaseApplyConfiguration() (*SubjectApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SubjectApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SubjectDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SubjectDie) DieMustReleaseApplyConfiguration() *SubjectApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SubjectApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SubjectDieMut) DieReleaseApplyConfiguration() (*SubjectApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SubjectApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SubjectDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SubjectDieMut) DieMustReleaseApplyConfiguration() *SubjectApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SubjectApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *SubjectDieMut) DieFeedApplyConfiguration(ac *SubjectApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *SubjectDieMut) DieStampApplyConfiguration(fn func(ac *SubjectApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1224,9 +930,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "rbac.authorization.k8s.io",
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -1253,18 +962,28 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterRole"), &ClusterRoleDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterRoleBinding"), &ClusterRoleBindingDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterRoleBindingList"), &ClusterRoleBindingListDie{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterRoleList"), &ClusterRoleListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterRoleBindingList"), &ClusterRoleBindingListDieMut{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterRoleList"), &ClusterRoleListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Role"), &RoleDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RoleBinding"), &RoleBindingDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RoleBindingList"), &RoleBindingListDie{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RoleList"), &RoleListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RoleBindingList"), &RoleBindingListDieMut{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RoleList"), &RoleListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"ClusterRole":        {Plural: "clusterroles", Singular: "clusterrole"},
+	"ClusterRoleBinding": {Plural: "clusterrolebindings", Singular: "clusterrolebinding"},
+	"Role":               {Plural: "roles", Singular: "role", Namespaced: true},
+	"RoleBinding":        {Plural: "rolebindings", Singular: "rolebinding", Namespaced: true},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

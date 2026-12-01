@@ -64,7 +64,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[dieautoscalingv2.HorizontalPodAutoscaler, *dieautoscalingv2.HorizontalPodAutoscalerDie, *dieautoscalingv2.HorizontalPodAutoscalerDieMut]    = (*dieautoscalingv2.HorizontalPodAutoscalerDie)(nil)
 	_ diefields.DieObjectMutOf[dieautoscalingv2.HorizontalPodAutoscaler, *dieautoscalingv2.HorizontalPodAutoscalerDie, *dieautoscalingv2.HorizontalPodAutoscalerDieMut] = (*dieautoscalingv2.HorizontalPodAutoscalerDieMut)(nil)
-	_ dielists.DieListOf[*dieautoscalingv2.HorizontalPodAutoscalerDieMut]                                                                                               = (*dieautoscalingv2.HorizontalPodAutoscalerListDie)(nil)
+	_ dielists.DieListOf[*dieautoscalingv2.HorizontalPodAutoscalerDie]                                                                                                  = (*dieautoscalingv2.HorizontalPodAutoscalerListDie)(nil)
+	_ dielists.DieListOf[*dieautoscalingv2.HorizontalPodAutoscalerDieMut]                                                                                               = (*dieautoscalingv2.HorizontalPodAutoscalerListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

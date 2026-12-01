@@ -18,6 +18,7 @@ package apiserver_test
 
 import (
 	"context"
+	appsv1ac "k8s.io/client-go/applyconfigurations/apps/v1"
 	"testing"
 
 	"k8s.io/apimachinery/pkg/types"
@@ -263,24 +264,24 @@ func TestApplyStatusSubresource(t *testing.T) {
 	)
 }
 
-// An object die is an apply configuration, as its generated
-// DieReleaseApplyConfiguration and the generic adapter both make it, for
-// controller-runtime's typed Apply.
+// An object die's intent is an apply configuration of its own type, for
+// controller-runtime's typed Apply, whose result is a die of its type; or of
+// client-go's type, from die.ReleaseApplyConfigurationAs.
 func TestApplyConfigurations(t *testing.T) {
 	ns := namespace(t)
 	ctx := context.Background()
 
-	if err := dies.Apply(ctx, deployment(t, ns).DieMustReleaseApplyConfiguration(), client.FieldOwner("typed")); err != nil {
+	if err := dies.Apply(ctx, die.MustReleaseApplyConfigurationAs[appsv1ac.DeploymentApplyConfiguration](deployment(t, ns)), client.FieldOwner("typed")); err != nil {
 		t.Fatal(err)
 	}
 
-	ac := die.MustReleaseApplyConfiguration(deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	ac := deployment(t, ns).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Spec().Replicas().Set(3))
-	}))
+	}).DieMustReleaseApplyConfiguration()
 	if err := dies.Apply(ctx, ac, client.FieldOwner("adapted"), client.ForceOwnership); err != nil {
 		t.Fatal(err)
 	}
-	got := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) { dietesting.NoError(t, die.FeedJSON(d, ac.Result())) })
+	got := ac.MustApplied()
 	if got.Spec().Replicas().Get() != 3 {
 		t.Errorf("replicas %v", got.Spec().Replicas().Ptr())
 	}

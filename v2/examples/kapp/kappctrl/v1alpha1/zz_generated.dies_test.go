@@ -85,5 +85,6 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[kappctrlv1alpha1.App, *kappctrlv1alpha1.AppDie, *kappctrlv1alpha1.AppDieMut]    = (*kappctrlv1alpha1.AppDie)(nil)
 	_ diefields.DieObjectMutOf[kappctrlv1alpha1.App, *kappctrlv1alpha1.AppDie, *kappctrlv1alpha1.AppDieMut] = (*kappctrlv1alpha1.AppDieMut)(nil)
-	_ dielists.DieListOf[*kappctrlv1alpha1.AppDieMut]                                                       = (*kappctrlv1alpha1.AppListDie)(nil)
+	_ dielists.DieListOf[*kappctrlv1alpha1.AppDie]                                                          = (*kappctrlv1alpha1.AppListDie)(nil)
+	_ dielists.DieListOf[*kappctrlv1alpha1.AppDieMut]                                                       = (*kappctrlv1alpha1.AppListDieMut)(nil)
 )

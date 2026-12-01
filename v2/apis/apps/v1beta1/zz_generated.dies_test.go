@@ -71,9 +71,12 @@ var (
 	_ diefields.DieObjectMutOf[dieappsv1beta1.Scale, *dieappsv1beta1.ScaleDie, *dieappsv1beta1.ScaleDieMut]                                        = (*dieappsv1beta1.ScaleDieMut)(nil)
 	_ diefields.DieObjectOf[dieappsv1beta1.StatefulSet, *dieappsv1beta1.StatefulSetDie, *dieappsv1beta1.StatefulSetDieMut]                         = (*dieappsv1beta1.StatefulSetDie)(nil)
 	_ diefields.DieObjectMutOf[dieappsv1beta1.StatefulSet, *dieappsv1beta1.StatefulSetDie, *dieappsv1beta1.StatefulSetDieMut]                      = (*dieappsv1beta1.StatefulSetDieMut)(nil)
-	_ dielists.DieListOf[*dieappsv1beta1.ControllerRevisionDieMut]                                                                                 = (*dieappsv1beta1.ControllerRevisionListDie)(nil)
-	_ dielists.DieListOf[*dieappsv1beta1.DeploymentDieMut]                                                                                         = (*dieappsv1beta1.DeploymentListDie)(nil)
-	_ dielists.DieListOf[*dieappsv1beta1.StatefulSetDieMut]                                                                                        = (*dieappsv1beta1.StatefulSetListDie)(nil)
+	_ dielists.DieListOf[*dieappsv1beta1.ControllerRevisionDie]                                                                                    = (*dieappsv1beta1.ControllerRevisionListDie)(nil)
+	_ dielists.DieListOf[*dieappsv1beta1.ControllerRevisionDieMut]                                                                                 = (*dieappsv1beta1.ControllerRevisionListDieMut)(nil)
+	_ dielists.DieListOf[*dieappsv1beta1.DeploymentDie]                                                                                            = (*dieappsv1beta1.DeploymentListDie)(nil)
+	_ dielists.DieListOf[*dieappsv1beta1.DeploymentDieMut]                                                                                         = (*dieappsv1beta1.DeploymentListDieMut)(nil)
+	_ dielists.DieListOf[*dieappsv1beta1.StatefulSetDie]                                                                                           = (*dieappsv1beta1.StatefulSetListDie)(nil)
+	_ dielists.DieListOf[*dieappsv1beta1.StatefulSetDieMut]                                                                                        = (*dieappsv1beta1.StatefulSetListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

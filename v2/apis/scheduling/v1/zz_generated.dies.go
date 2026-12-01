@@ -63,45 +63,6 @@ func (*PriorityClassDieMut) DieFrom(b diebase.DieMutBase[PriorityClass, *Priorit
 
 var PriorityClassBlank = diebase.BlankOf[PriorityClass, *PriorityClassDie, *PriorityClassDieMut](PriorityClass{TypeMeta: metav1.TypeMeta{APIVersion: "scheduling.k8s.io/v1", Kind: "PriorityClass"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PriorityClassDie) DieReleaseApplyConfiguration() (*PriorityClassApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PriorityClassApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PriorityClassDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PriorityClassDie) DieMustReleaseApplyConfiguration() *PriorityClassApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PriorityClassApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PriorityClassDieMut) DieReleaseApplyConfiguration() (*PriorityClassApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PriorityClassApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PriorityClassDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PriorityClassDieMut) DieMustReleaseApplyConfiguration() *PriorityClassApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PriorityClassApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PriorityClassDieMut) DieFeedApplyConfiguration(ac *PriorityClassApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PriorityClassDieMut) DieStampApplyConfiguration(fn func(ac *PriorityClassApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -229,25 +190,27 @@ func (d *PriorityClassDieMut) PreemptionPolicy() diefields.OptionalMut[diecorev1
 	return diefields.OptionalMutOf(d, priorityClassFields.Get().PreemptionPolicy)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // PriorityClassList is a collection of priority classes.
-type PriorityClassListDie struct {
-	dielists.List[*PriorityClassDieMut]
-}
+//
+// PriorityClassListDie is the PriorityClassList of immutable dies, PriorityClassDie.
+type PriorityClassListDie = dielists.List[*PriorityClassDie]
 
 // NewPriorityClassList returns a list with items.
-func NewPriorityClassList(items ...*PriorityClassDieMut) *PriorityClassListDie {
-	return &PriorityClassListDie{dielists.NewList("scheduling.k8s.io/v1", "PriorityClassList", items...)}
+func NewPriorityClassList(items ...*PriorityClassDie) *PriorityClassListDie {
+	l := dielists.NewList("scheduling.k8s.io/v1", "PriorityClassList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *PriorityClassListDie) DeepCopy() *PriorityClassListDie {
-	return &PriorityClassListDie{l.DieCopy()}
-}
+// PriorityClassList is a collection of priority classes.
+//
+// PriorityClassListDieMut is the PriorityClassList of mutable dies, PriorityClassDieMut.
+type PriorityClassListDieMut = dielists.List[*PriorityClassDieMut]
 
-func (l *PriorityClassListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewPriorityClassListMut returns a list with items.
+func NewPriorityClassListMut(items ...*PriorityClassDieMut) *PriorityClassListDieMut {
+	l := dielists.NewList("scheduling.k8s.io/v1", "PriorityClassList", items...)
+	return &l
+}
 
 // SchemeGroupVersion is the group version of this package's object dies.
 var SchemeGroupVersion = schema.GroupVersion{Group: "scheduling.k8s.io", Version: "v1"}
@@ -258,9 +221,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "scheduling.k8s.io", Version
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -274,13 +240,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PriorityClassList"), &PriorityClassListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PriorityClass"), &PriorityClassDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PriorityClassList"), &PriorityClassListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PriorityClassList"), &PriorityClassListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"PriorityClass": {Plural: "priorityclasses", Singular: "priorityclass"},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

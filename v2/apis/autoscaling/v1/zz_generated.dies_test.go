@@ -63,7 +63,8 @@ var (
 	_ diefields.DieObjectMutOf[dieautoscalingv1.HorizontalPodAutoscaler, *dieautoscalingv1.HorizontalPodAutoscalerDie, *dieautoscalingv1.HorizontalPodAutoscalerDieMut] = (*dieautoscalingv1.HorizontalPodAutoscalerDieMut)(nil)
 	_ diefields.DieObjectOf[dieautoscalingv1.Scale, *dieautoscalingv1.ScaleDie, *dieautoscalingv1.ScaleDieMut]                                                          = (*dieautoscalingv1.ScaleDie)(nil)
 	_ diefields.DieObjectMutOf[dieautoscalingv1.Scale, *dieautoscalingv1.ScaleDie, *dieautoscalingv1.ScaleDieMut]                                                       = (*dieautoscalingv1.ScaleDieMut)(nil)
-	_ dielists.DieListOf[*dieautoscalingv1.HorizontalPodAutoscalerDieMut]                                                                                               = (*dieautoscalingv1.HorizontalPodAutoscalerListDie)(nil)
+	_ dielists.DieListOf[*dieautoscalingv1.HorizontalPodAutoscalerDie]                                                                                                  = (*dieautoscalingv1.HorizontalPodAutoscalerListDie)(nil)
+	_ dielists.DieListOf[*dieautoscalingv1.HorizontalPodAutoscalerDieMut]                                                                                               = (*dieautoscalingv1.HorizontalPodAutoscalerListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

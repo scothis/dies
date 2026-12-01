@@ -193,17 +193,17 @@ func TestDuckClientTakesDies(t *testing.T) {
 	}
 }
 
-// List dies are lists of dies, as Kubernetes lists are, so clients that fill
-// a list by reflecting on its items, as the fake client and the informer
-// cache do through apimachinery's meta.SetList, list into them, once a kind's
-// dies are registered as its types.
+// Lists of dies are lists, as Kubernetes lists are, so clients that fill a
+// list by reflecting on its items, as the fake client and the informer cache
+// do through apimachinery's meta.SetList, list into them, once a kind's
+// mutable dies, and lists of them, are registered as its types.
 func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	deployGVK := schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
 	scheme := runtime.NewScheme()
 	scheme.AddKnownTypeWithName(workloadGVK, &dieunstructured.ObjectMut{})
 	scheme.AddKnownTypeWithName(workloadGVK.GroupVersion().WithKind("WorkloadList"), &dieunstructured.ObjectList{})
 	scheme.AddKnownTypeWithName(deployGVK, &dieappsv1.DeploymentDieMut{})
-	scheme.AddKnownTypeWithName(deployGVK.GroupVersion().WithKind("DeploymentList"), &dieappsv1.DeploymentListDie{})
+	scheme.AddKnownTypeWithName(deployGVK.GroupVersion().WithKind("DeploymentList"), &dieappsv1.DeploymentListDieMut{})
 	mapper := meta.NewDefaultRESTMapper(nil)
 	mapper.Add(workloadGVK, meta.RESTScopeNamespace)
 	mapper.Add(deployGVK, meta.RESTScopeNamespace)
@@ -238,7 +238,7 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 		t.Errorf("futureField %v", got)
 	}
 
-	deployments := dieappsv1.NewDeploymentList()
+	deployments := dieappsv1.NewDeploymentListMut()
 	if err := c.List(ctx, deployments, client.InNamespace("default")); err != nil {
 		t.Fatal(err)
 	}
@@ -260,10 +260,10 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	}
 }
 
-// Through reconciler.io/runtime's duck wrapper, list dies need no
-// registration: a typed list die the scheme doesn't know is a duck, listed as
-// an unstructured list and converted, items and all, through the dies' JSON
-// methods. As the wrapped reader only sees unstructured objects, a cache
+// Through reconciler.io/runtime's duck wrapper, lists of dies need no
+// registration: a list the scheme doesn't know is a duck, listed as an
+// unstructured list and converted, items and all, through the list's JSON
+// methods, which decode immutable dies too. As the wrapped reader only sees unstructured objects, a cache
 // behind it serves typed dies too. An unstructured die isn't a duck, so a
 // cache still sees it as itself, and can't fill it from the unstructured
 // objects its informers hold.

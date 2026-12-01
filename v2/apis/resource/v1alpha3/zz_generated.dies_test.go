@@ -58,8 +58,10 @@ var (
 	_ diefields.DieObjectMutOf[dieresourcev1alpha3.DeviceTaintRule, *dieresourcev1alpha3.DeviceTaintRuleDie, *dieresourcev1alpha3.DeviceTaintRuleDieMut]                               = (*dieresourcev1alpha3.DeviceTaintRuleDieMut)(nil)
 	_ diefields.DieObjectOf[dieresourcev1alpha3.ResourcePoolStatusRequest, *dieresourcev1alpha3.ResourcePoolStatusRequestDie, *dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]    = (*dieresourcev1alpha3.ResourcePoolStatusRequestDie)(nil)
 	_ diefields.DieObjectMutOf[dieresourcev1alpha3.ResourcePoolStatusRequest, *dieresourcev1alpha3.ResourcePoolStatusRequestDie, *dieresourcev1alpha3.ResourcePoolStatusRequestDieMut] = (*dieresourcev1alpha3.ResourcePoolStatusRequestDieMut)(nil)
-	_ dielists.DieListOf[*dieresourcev1alpha3.DeviceTaintRuleDieMut]                                                                                                                   = (*dieresourcev1alpha3.DeviceTaintRuleListDie)(nil)
-	_ dielists.DieListOf[*dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]                                                                                                         = (*dieresourcev1alpha3.ResourcePoolStatusRequestListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1alpha3.DeviceTaintRuleDie]                                                                                                                      = (*dieresourcev1alpha3.DeviceTaintRuleListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1alpha3.DeviceTaintRuleDieMut]                                                                                                                   = (*dieresourcev1alpha3.DeviceTaintRuleListDieMut)(nil)
+	_ dielists.DieListOf[*dieresourcev1alpha3.ResourcePoolStatusRequestDie]                                                                                                            = (*dieresourcev1alpha3.ResourcePoolStatusRequestListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1alpha3.ResourcePoolStatusRequestDieMut]                                                                                                         = (*dieresourcev1alpha3.ResourcePoolStatusRequestListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

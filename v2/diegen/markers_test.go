@@ -71,6 +71,10 @@ func TestSpecRoundTrip(t *testing.T) {
 	s.field("secret").union = "source"
 	s.field("emptyDir").union = "source"
 	s.subresource("status")
+	s.scope = "Cluster"
+	s.plural, s.singular = "widgetz", "widgy"
+	s.subresource("scale")
+	s.scale = &scaleSpec{specReplicasPath: ".spec.replicas", statusReplicasPath: ".status.replicas", labelSelectorPath: ".status.selector"}
 
 	lines := s.render([]string{"ports", "protocol", "secret", "emptyDir"})
 	if got := dieSpec(nil, lines); !reflect.DeepEqual(got, s) {
@@ -186,5 +190,45 @@ func TestKubebuilderPackage(t *testing.T) {
 		if got := g.kubebuilder["example.dev/v1"]; !reflect.DeepEqual(got, tt.want) {
 			t.Errorf("%s: got %+v, want %+v", tt.name, got, tt.want)
 		}
+	}
+}
+
+// A kind's resource is as its upstream markers, client-gen's or
+// kubebuilder's, say, unless a die marker says otherwise.
+func TestResource(t *testing.T) {
+	for _, tc := range []struct {
+		doc                     []string
+		scope, plural, singular string
+	}{
+		{nil, "", "", ""},
+		{[]string{"+genclient", "+genclient:nonNamespaced"}, "Cluster", "", ""},
+		{[]string{"+kubebuilder:resource:shortName=w,scope=Cluster,categories={a,b}"}, "Cluster", "", ""},
+		{[]string{"+kubebuilder:resource:scope=Namespaced"}, "", "", ""},
+		{[]string{"+kubebuilder:resource:categories={carvel}"}, "", "", ""},
+		{[]string{"+kubebuilder:resource:path=widgetz,singular=widgy,scope=Cluster"}, "Cluster", "widgetz", "widgy"},
+	} {
+		scope, plural, singular := upstreamResource(tc.doc)
+		if scope != tc.scope || plural != tc.plural || singular != tc.singular {
+			t.Errorf("%v: %q %q %q, want %q %q %q", tc.doc, scope, plural, singular, tc.scope, tc.plural, tc.singular)
+		}
+	}
+	base := &typeSpec{fields: map[string]*fieldSpec{}, scope: "Cluster", plural: "widgetz"}
+	got := dieSpec(base, []string{"+die:resource:scope=Namespaced,singular=widgy"})
+	if got.scope != "" || got.plural != "widgetz" || got.singular != "widgy" {
+		t.Errorf("a die marker over upstream's: %+v", got)
+	}
+	if got := dieSpec(base, nil); got.scope != "Cluster" || got.plural != "widgetz" {
+		t.Errorf("upstream's: %+v", got)
+	}
+}
+
+// A kind's scale subresource is where kubebuilder's marker says.
+func TestScale(t *testing.T) {
+	sc := upstreamScale([]string{"+kubebuilder:subresource:scale:specpath=.spec.size,statuspath=.status.size,selectorpath=.status.selector"})
+	if sc == nil || *sc != (scaleSpec{".spec.size", ".status.size", ".status.selector"}) {
+		t.Errorf("scale %+v", sc)
+	}
+	if sc := upstreamScale([]string{"+kubebuilder:subresource:status"}); sc != nil {
+		t.Errorf("scale of a status marker %+v", sc)
 	}
 }

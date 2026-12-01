@@ -67,45 +67,6 @@ func (*EventDieMut) DieFrom(b diebase.DieMutBase[Event, *EventDie, *EventDieMut]
 
 var EventBlank = diebase.BlankOf[Event, *EventDie, *EventDieMut](Event{TypeMeta: metav1.TypeMeta{APIVersion: "events.k8s.io/v1", Kind: "Event"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EventDie) DieReleaseApplyConfiguration() (*EventApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EventApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EventDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EventDie) DieMustReleaseApplyConfiguration() *EventApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EventApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EventDieMut) DieReleaseApplyConfiguration() (*EventApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EventApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EventDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EventDieMut) DieMustReleaseApplyConfiguration() *EventApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EventApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EventDieMut) DieFeedApplyConfiguration(ac *EventApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EventDieMut) DieStampApplyConfiguration(fn func(ac *EventApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -357,23 +318,27 @@ func (d *EventDieMut) DeprecatedCount() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, eventFields.Get().DeprecatedCount)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // EventList is a list of Event objects.
-type EventListDie struct {
-	dielists.List[*EventDieMut]
-}
+//
+// EventListDie is the EventList of immutable dies, EventDie.
+type EventListDie = dielists.List[*EventDie]
 
 // NewEventList returns a list with items.
-func NewEventList(items ...*EventDieMut) *EventListDie {
-	return &EventListDie{dielists.NewList("events.k8s.io/v1", "EventList", items...)}
+func NewEventList(items ...*EventDie) *EventListDie {
+	l := dielists.NewList("events.k8s.io/v1", "EventList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *EventListDie) DeepCopy() *EventListDie { return &EventListDie{l.DieCopy()} }
+// EventList is a list of Event objects.
+//
+// EventListDieMut is the EventList of mutable dies, EventDieMut.
+type EventListDieMut = dielists.List[*EventDieMut]
 
-func (l *EventListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewEventListMut returns a list with items.
+func NewEventListMut(items ...*EventDieMut) *EventListDieMut {
+	l := dielists.NewList("events.k8s.io/v1", "EventList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -406,45 +371,6 @@ func (*EventSeriesDieMut) DieFrom(b diebase.DieMutBase[EventSeries, *EventSeries
 }
 
 var EventSeriesBlank = diebase.Blank[EventSeries, *EventSeriesDie, *EventSeriesDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EventSeriesDie) DieReleaseApplyConfiguration() (*EventSeriesApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EventSeriesApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EventSeriesDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EventSeriesDie) DieMustReleaseApplyConfiguration() *EventSeriesApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EventSeriesApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EventSeriesDieMut) DieReleaseApplyConfiguration() (*EventSeriesApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EventSeriesApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EventSeriesDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EventSeriesDieMut) DieMustReleaseApplyConfiguration() *EventSeriesApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EventSeriesApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EventSeriesDieMut) DieFeedApplyConfiguration(ac *EventSeriesApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EventSeriesDieMut) DieStampApplyConfiguration(fn func(ac *EventSeriesApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -490,9 +416,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "events.k8s.io", Version: "v
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -506,13 +435,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EventList"), &EventListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Event"), &EventDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EventList"), &EventListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EventList"), &EventListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"Event": {Plural: "events", Singular: "event", Namespaced: true},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

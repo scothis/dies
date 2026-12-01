@@ -65,7 +65,8 @@ var (
 	_ diefields.DieTypedMutOf[dieapiextensionsv1.ConversionReview, *dieapiextensionsv1.ConversionReviewDie, *dieapiextensionsv1.ConversionReviewDieMut]                          = (*dieapiextensionsv1.ConversionReviewDieMut)(nil)
 	_ diefields.DieObjectOf[dieapiextensionsv1.CustomResourceDefinition, *dieapiextensionsv1.CustomResourceDefinitionDie, *dieapiextensionsv1.CustomResourceDefinitionDieMut]    = (*dieapiextensionsv1.CustomResourceDefinitionDie)(nil)
 	_ diefields.DieObjectMutOf[dieapiextensionsv1.CustomResourceDefinition, *dieapiextensionsv1.CustomResourceDefinitionDie, *dieapiextensionsv1.CustomResourceDefinitionDieMut] = (*dieapiextensionsv1.CustomResourceDefinitionDieMut)(nil)
-	_ dielists.DieListOf[*dieapiextensionsv1.CustomResourceDefinitionDieMut]                                                                                                     = (*dieapiextensionsv1.CustomResourceDefinitionListDie)(nil)
+	_ dielists.DieListOf[*dieapiextensionsv1.CustomResourceDefinitionDie]                                                                                                        = (*dieapiextensionsv1.CustomResourceDefinitionListDie)(nil)
+	_ dielists.DieListOf[*dieapiextensionsv1.CustomResourceDefinitionDieMut]                                                                                                     = (*dieapiextensionsv1.CustomResourceDefinitionListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

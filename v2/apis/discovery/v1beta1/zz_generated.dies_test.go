@@ -48,7 +48,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[diediscoveryv1beta1.EndpointSlice, *diediscoveryv1beta1.EndpointSliceDie, *diediscoveryv1beta1.EndpointSliceDieMut]    = (*diediscoveryv1beta1.EndpointSliceDie)(nil)
 	_ diefields.DieObjectMutOf[diediscoveryv1beta1.EndpointSlice, *diediscoveryv1beta1.EndpointSliceDie, *diediscoveryv1beta1.EndpointSliceDieMut] = (*diediscoveryv1beta1.EndpointSliceDieMut)(nil)
-	_ dielists.DieListOf[*diediscoveryv1beta1.EndpointSliceDieMut]                                                                                 = (*diediscoveryv1beta1.EndpointSliceListDie)(nil)
+	_ dielists.DieListOf[*diediscoveryv1beta1.EndpointSliceDie]                                                                                    = (*diediscoveryv1beta1.EndpointSliceListDie)(nil)
+	_ dielists.DieListOf[*diediscoveryv1beta1.EndpointSliceDieMut]                                                                                 = (*diediscoveryv1beta1.EndpointSliceListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

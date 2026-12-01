@@ -55,17 +55,17 @@ func run(m *testing.M) int {
 		return 1
 	}
 	defer hooks.stop()
-	cp, err := startControlPlane(ctx, hooks.port)
+	cp, err := harness.StartControlPlane(ctx, hooks.port)
 	if err != nil {
 		// without Docker the suite is skipped, except in CI, where it must run
-		if errors.Is(err, errNoDocker) && os.Getenv("CI") == "" {
+		if errors.Is(err, harness.ErrNoDocker) && os.Getenv("CI") == "" {
 			fmt.Fprintf(os.Stderr, "conformance: skipped: %v\n", err)
 			return 0
 		}
 		fmt.Fprintf(os.Stderr, "conformance: %v\n", err)
 		return 1
 	}
-	defer cp.stop()
+	defer cp.Stop()
 
 	crds, err := harness.CRDs()
 	if err != nil {
@@ -76,7 +76,7 @@ func run(m *testing.M) int {
 	// cluster, installing the CRDs the suite uses and waiting for them
 	env := &envtest.Environment{
 		UseExistingCluster: ptr.To(true),
-		Config:             cp.config,
+		Config:             cp.Config,
 		CRDs:               crds,
 	}
 	config, err = env.Start()

@@ -60,45 +60,6 @@ func (*ImageReviewDieMut) DieFrom(b diebase.DieMutBase[ImageReview, *ImageReview
 
 var ImageReviewBlank = diebase.BlankOf[ImageReview, *ImageReviewDie, *ImageReviewDieMut](ImageReview{TypeMeta: metav1.TypeMeta{APIVersion: "imagepolicy.k8s.io/v1alpha1", Kind: "ImageReview"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewDie) DieReleaseApplyConfiguration() (*ImageReviewApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewDie) DieMustReleaseApplyConfiguration() *ImageReviewApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewDieMut) DieReleaseApplyConfiguration() (*ImageReviewApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewDieMut) DieMustReleaseApplyConfiguration() *ImageReviewApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ImageReviewDieMut) DieFeedApplyConfiguration(ac *ImageReviewApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ImageReviewDieMut) DieStampApplyConfiguration(fn func(ac *ImageReviewApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -215,45 +176,6 @@ func (*ImageReviewContainerSpecDieMut) DieFrom(b diebase.DieMutBase[ImageReviewC
 
 var ImageReviewContainerSpecBlank = diebase.Blank[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewContainerSpecDie) DieReleaseApplyConfiguration() (*ImageReviewContainerSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewContainerSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewContainerSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewContainerSpecDie) DieMustReleaseApplyConfiguration() *ImageReviewContainerSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewContainerSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewContainerSpecDieMut) DieReleaseApplyConfiguration() (*ImageReviewContainerSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewContainerSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewContainerSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewContainerSpecDieMut) DieMustReleaseApplyConfiguration() *ImageReviewContainerSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewContainerSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ImageReviewContainerSpecDieMut) DieFeedApplyConfiguration(ac *ImageReviewContainerSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ImageReviewContainerSpecDieMut) DieStampApplyConfiguration(fn func(ac *ImageReviewContainerSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -305,45 +227,6 @@ func (*ImageReviewSpecDieMut) DieFrom(b diebase.DieMutBase[ImageReviewSpec, *Ima
 }
 
 var ImageReviewSpecBlank = diebase.Blank[ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewSpecDie) DieReleaseApplyConfiguration() (*ImageReviewSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewSpecDie) DieMustReleaseApplyConfiguration() *ImageReviewSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewSpecDieMut) DieReleaseApplyConfiguration() (*ImageReviewSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewSpecDieMut) DieMustReleaseApplyConfiguration() *ImageReviewSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ImageReviewSpecDieMut) DieFeedApplyConfiguration(ac *ImageReviewSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ImageReviewSpecDieMut) DieStampApplyConfiguration(fn func(ac *ImageReviewSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -425,45 +308,6 @@ func (*ImageReviewStatusDieMut) DieFrom(b diebase.DieMutBase[ImageReviewStatus, 
 
 var ImageReviewStatusBlank = diebase.Blank[ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewStatusDie) DieReleaseApplyConfiguration() (*ImageReviewStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewStatusDie) DieMustReleaseApplyConfiguration() *ImageReviewStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ImageReviewStatusDieMut) DieReleaseApplyConfiguration() (*ImageReviewStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ImageReviewStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ImageReviewStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ImageReviewStatusDieMut) DieMustReleaseApplyConfiguration() *ImageReviewStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ImageReviewStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ImageReviewStatusDieMut) DieFeedApplyConfiguration(ac *ImageReviewStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ImageReviewStatusDieMut) DieStampApplyConfiguration(fn func(ac *ImageReviewStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -530,9 +374,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "imagepolicy.k8s.io", Versio
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -550,6 +397,13 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"ImageReview": {Plural: "imagereviews", Singular: "imagereview", Subresources: []string{"status"}},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

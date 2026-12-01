@@ -303,6 +303,7 @@ type CustomResourceColumnDefinition = apiextensionsv1.CustomResourceColumnDefini
 type CustomResourceConversion = apiextensionsv1.CustomResourceConversion
 
 // +die:object:apiVersion=apiextensions.k8s.io/v1,kind=CustomResourceDefinition
+// +die:resource:scope=Cluster
 type CustomResourceDefinition = apiextensionsv1.CustomResourceDefinition
 
 // +die

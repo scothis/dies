@@ -54,6 +54,7 @@ func Resource(resource string) schema.GroupResource {
 }
 
 // +die:object:apiVersion=storage.k8s.io/v1alpha1,kind=VolumeAttachment
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type VolumeAttachment = storagev1alpha1.VolumeAttachment
 
@@ -70,6 +71,7 @@ type VolumeAttachmentSpec = storagev1alpha1.VolumeAttachmentSpec
 type VolumeAttachmentStatus = storagev1alpha1.VolumeAttachmentStatus
 
 // +die:object:apiVersion=storage.k8s.io/v1alpha1,kind=VolumeAttributesClass
+// +die:resource:scope=Cluster
 type VolumeAttributesClass = storagev1alpha1.VolumeAttributesClass
 
 // +die:object:apiVersion=storage.k8s.io/v1alpha1,kind=VolumeAttributesClassList

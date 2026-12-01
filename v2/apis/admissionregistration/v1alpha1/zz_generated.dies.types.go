@@ -90,9 +90,11 @@ const (
 type MatchResources = admissionregistrationv1alpha1.MatchResources
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1alpha1,kind=MutatingAdmissionPolicy
+// +die:resource:scope=Cluster
 type MutatingAdmissionPolicy = admissionregistrationv1alpha1.MutatingAdmissionPolicy
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1alpha1,kind=MutatingAdmissionPolicyBinding
+// +die:resource:scope=Cluster
 type MutatingAdmissionPolicyBinding = admissionregistrationv1alpha1.MutatingAdmissionPolicyBinding
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1alpha1,kind=MutatingAdmissionPolicyBindingList
@@ -170,10 +172,12 @@ type TypeChecking = admissionregistrationv1alpha1.TypeChecking
 const Update = admissionregistrationv1alpha1.Update
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1alpha1,kind=ValidatingAdmissionPolicy
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type ValidatingAdmissionPolicy = admissionregistrationv1alpha1.ValidatingAdmissionPolicy
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1alpha1,kind=ValidatingAdmissionPolicyBinding
+// +die:resource:scope=Cluster
 type ValidatingAdmissionPolicyBinding = admissionregistrationv1alpha1.ValidatingAdmissionPolicyBinding
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1alpha1,kind=ValidatingAdmissionPolicyBindingList

@@ -126,7 +126,7 @@ var (
 )
 
 // checkCategory reports whether each kind of a category of dies is a die of
-// it, or a list die, which is of both.
+// it, or a list of dies of it.
 func checkCategory(b schemes.Builder, c schemes.Category, gv schema.GroupVersion) error {
 	s := runtime.NewScheme()
 	if err := b.Add(s, c); err != nil {
@@ -141,7 +141,15 @@ func checkCategory(b schemes.Builder, c schemes.Category, gv schema.GroupVersion
 		if t.PkgPath() == metaPackage {
 			continue
 		}
-		if p := reflect.PointerTo(t); !p.Implements(want) && !p.Implements(listDie) {
+		p := reflect.PointerTo(t)
+		if p.Implements(listDie) {
+			if f, ok := t.FieldByName("Items"); ok && f.Type.Kind() == reflect.Slice && f.Type.Elem().Implements(want) {
+				continue
+			}
+			wrong = append(wrong, kind)
+			continue
+		}
+		if !p.Implements(want) {
 			wrong = append(wrong, kind)
 		}
 	}
@@ -182,13 +190,13 @@ func checkTypes(types, upstream func(*runtime.Scheme) error, gv schema.GroupVers
 }
 
 // CheckList reports whether T is still a list, with exactly type and list
-// metadata and items, as its list die is. Generated tests call it for every
-// list die.
+// metadata and items, as its lists of dies are. Generated tests call it for
+// every list.
 func CheckList[T any]() error {
 	have := WireFields[T]()
 	slices.Sort(have)
 	if want := []string{"apiVersion", "items", "kind", "metadata"}; !slices.Equal(have, want) {
-		return fmt.Errorf("the list die for %s does not match its type, which has fields %v rather than %v; regenerate the dies", reflect.TypeFor[T](), have, want)
+		return fmt.Errorf("the lists of dies for %s do not match its type, which has fields %v rather than %v; regenerate the dies", reflect.TypeFor[T](), have, want)
 	}
 	return nil
 }

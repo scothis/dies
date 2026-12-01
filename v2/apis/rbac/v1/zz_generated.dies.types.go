@@ -40,11 +40,13 @@ const AutoUpdateAnnotationKey = rbacv1.AutoUpdateAnnotationKey
 
 // +die:object:apiVersion=rbac.authorization.k8s.io/v1,kind=ClusterRole
 // +die:field:name=rules,listType=atomic
+// +die:resource:scope=Cluster
 type ClusterRole = rbacv1.ClusterRole
 
 // +die:object:apiVersion=rbac.authorization.k8s.io/v1,kind=ClusterRoleBinding
 // +die:field:name=subjects,listType=atomic
 // +die:field:name=roleRef,structType=atomic
+// +die:resource:scope=Cluster
 type ClusterRoleBinding = rbacv1.ClusterRoleBinding
 
 // +die:object:apiVersion=rbac.authorization.k8s.io/v1,kind=ClusterRoleBindingList

@@ -48,8 +48,10 @@ var (
 	_ diefields.DieObjectMutOf[diecoordinationv1beta1.Lease, *diecoordinationv1beta1.LeaseDie, *diecoordinationv1beta1.LeaseDieMut]                            = (*diecoordinationv1beta1.LeaseDieMut)(nil)
 	_ diefields.DieObjectOf[diecoordinationv1beta1.LeaseCandidate, *diecoordinationv1beta1.LeaseCandidateDie, *diecoordinationv1beta1.LeaseCandidateDieMut]    = (*diecoordinationv1beta1.LeaseCandidateDie)(nil)
 	_ diefields.DieObjectMutOf[diecoordinationv1beta1.LeaseCandidate, *diecoordinationv1beta1.LeaseCandidateDie, *diecoordinationv1beta1.LeaseCandidateDieMut] = (*diecoordinationv1beta1.LeaseCandidateDieMut)(nil)
-	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseCandidateDieMut]                                                                                         = (*diecoordinationv1beta1.LeaseCandidateListDie)(nil)
-	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseDieMut]                                                                                                  = (*diecoordinationv1beta1.LeaseListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseCandidateDie]                                                                                            = (*diecoordinationv1beta1.LeaseCandidateListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseCandidateDieMut]                                                                                         = (*diecoordinationv1beta1.LeaseCandidateListDieMut)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseDie]                                                                                                     = (*diecoordinationv1beta1.LeaseListDie)(nil)
+	_ dielists.DieListOf[*diecoordinationv1beta1.LeaseDieMut]                                                                                                  = (*diecoordinationv1beta1.LeaseListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

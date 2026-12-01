@@ -90,9 +90,11 @@ const (
 type MatchResources = admissionregistrationv1beta1.MatchResources
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=MutatingAdmissionPolicy
+// +die:resource:scope=Cluster
 type MutatingAdmissionPolicy = admissionregistrationv1beta1.MutatingAdmissionPolicy
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=MutatingAdmissionPolicyBinding
+// +die:resource:scope=Cluster
 type MutatingAdmissionPolicyBinding = admissionregistrationv1beta1.MutatingAdmissionPolicyBinding
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=MutatingAdmissionPolicyBindingList
@@ -124,6 +126,7 @@ type MutatingWebhook = admissionregistrationv1beta1.MutatingWebhook
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=MutatingWebhookConfiguration
 // +die:field:name=webhooks,listType=map,listMapKey=name
+// +die:resource:scope=Cluster
 type MutatingWebhookConfiguration = admissionregistrationv1beta1.MutatingWebhookConfiguration
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=MutatingWebhookConfigurationList
@@ -197,10 +200,12 @@ type TypeChecking = admissionregistrationv1beta1.TypeChecking
 const Update = admissionregistrationv1beta1.Update
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=ValidatingAdmissionPolicy
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type ValidatingAdmissionPolicy = admissionregistrationv1beta1.ValidatingAdmissionPolicy
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=ValidatingAdmissionPolicyBinding
+// +die:resource:scope=Cluster
 type ValidatingAdmissionPolicyBinding = admissionregistrationv1beta1.ValidatingAdmissionPolicyBinding
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=ValidatingAdmissionPolicyBindingList
@@ -241,6 +246,7 @@ type ValidatingWebhook = admissionregistrationv1beta1.ValidatingWebhook
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=ValidatingWebhookConfiguration
 // +die:field:name=webhooks,listType=map,listMapKey=name
+// +die:resource:scope=Cluster
 type ValidatingWebhookConfiguration = admissionregistrationv1beta1.ValidatingWebhookConfiguration
 
 // +die:object:apiVersion=admissionregistration.k8s.io/v1beta1,kind=ValidatingWebhookConfigurationList

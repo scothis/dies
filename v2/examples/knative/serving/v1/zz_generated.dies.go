@@ -148,25 +148,27 @@ func (d *ConfigurationDieMut) Status() *ConfigurationStatusDieMut {
 	return diefields.ChildMut(d, configurationFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // ConfigurationList is a list of Configuration resources
-type ConfigurationListDie struct {
-	dielists.List[*ConfigurationDieMut]
-}
+//
+// ConfigurationListDie is the ConfigurationList of immutable dies, ConfigurationDie.
+type ConfigurationListDie = dielists.List[*ConfigurationDie]
 
 // NewConfigurationList returns a list with items.
-func NewConfigurationList(items ...*ConfigurationDieMut) *ConfigurationListDie {
-	return &ConfigurationListDie{dielists.NewList("serving.knative.dev/v1", "ConfigurationList", items...)}
+func NewConfigurationList(items ...*ConfigurationDie) *ConfigurationListDie {
+	l := dielists.NewList("serving.knative.dev/v1", "ConfigurationList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *ConfigurationListDie) DeepCopy() *ConfigurationListDie {
-	return &ConfigurationListDie{l.DieCopy()}
-}
+// ConfigurationList is a list of Configuration resources
+//
+// ConfigurationListDieMut is the ConfigurationList of mutable dies, ConfigurationDieMut.
+type ConfigurationListDieMut = dielists.List[*ConfigurationDieMut]
 
-func (l *ConfigurationListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewConfigurationListMut returns a list with items.
+func NewConfigurationListMut(items ...*ConfigurationDieMut) *ConfigurationListDieMut {
+	l := dielists.NewList("serving.knative.dev/v1", "ConfigurationList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -572,23 +574,27 @@ func (d *RevisionDieMut) Status() *RevisionStatusDieMut {
 	return diefields.ChildMut(d, revisionFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // RevisionList is a list of Revision resources
-type RevisionListDie struct {
-	dielists.List[*RevisionDieMut]
-}
+//
+// RevisionListDie is the RevisionList of immutable dies, RevisionDie.
+type RevisionListDie = dielists.List[*RevisionDie]
 
 // NewRevisionList returns a list with items.
-func NewRevisionList(items ...*RevisionDieMut) *RevisionListDie {
-	return &RevisionListDie{dielists.NewList("serving.knative.dev/v1", "RevisionList", items...)}
+func NewRevisionList(items ...*RevisionDie) *RevisionListDie {
+	l := dielists.NewList("serving.knative.dev/v1", "RevisionList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *RevisionListDie) DeepCopy() *RevisionListDie { return &RevisionListDie{l.DieCopy()} }
+// RevisionList is a list of Revision resources
+//
+// RevisionListDieMut is the RevisionList of mutable dies, RevisionDieMut.
+type RevisionListDieMut = dielists.List[*RevisionDieMut]
 
-func (l *RevisionListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewRevisionListMut returns a list with items.
+func NewRevisionListMut(items ...*RevisionDieMut) *RevisionListDieMut {
+	l := dielists.NewList("serving.knative.dev/v1", "RevisionList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1930,23 +1936,27 @@ func (d *RouteDieMut) Status() *RouteStatusDieMut {
 	return diefields.ChildMut(d, routeFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // RouteList is a list of Route resources
-type RouteListDie struct {
-	dielists.List[*RouteDieMut]
-}
+//
+// RouteListDie is the RouteList of immutable dies, RouteDie.
+type RouteListDie = dielists.List[*RouteDie]
 
 // NewRouteList returns a list with items.
-func NewRouteList(items ...*RouteDieMut) *RouteListDie {
-	return &RouteListDie{dielists.NewList("serving.knative.dev/v1", "RouteList", items...)}
+func NewRouteList(items ...*RouteDie) *RouteListDie {
+	l := dielists.NewList("serving.knative.dev/v1", "RouteList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *RouteListDie) DeepCopy() *RouteListDie { return &RouteListDie{l.DieCopy()} }
+// RouteList is a list of Route resources
+//
+// RouteListDieMut is the RouteList of mutable dies, RouteDieMut.
+type RouteListDieMut = dielists.List[*RouteDieMut]
 
-func (l *RouteListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewRouteListMut returns a list with items.
+func NewRouteListMut(items ...*RouteDieMut) *RouteListDieMut {
+	l := dielists.NewList("serving.knative.dev/v1", "RouteList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2333,23 +2343,27 @@ func (d *ServiceDieMut) Status() *ServiceStatusDieMut {
 	return diefields.ChildMut(d, serviceFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // ServiceList is a list of Service resources
-type ServiceListDie struct {
-	dielists.List[*ServiceDieMut]
-}
+//
+// ServiceListDie is the ServiceList of immutable dies, ServiceDie.
+type ServiceListDie = dielists.List[*ServiceDie]
 
 // NewServiceList returns a list with items.
-func NewServiceList(items ...*ServiceDieMut) *ServiceListDie {
-	return &ServiceListDie{dielists.NewList("serving.knative.dev/v1", "ServiceList", items...)}
+func NewServiceList(items ...*ServiceDie) *ServiceListDie {
+	l := dielists.NewList("serving.knative.dev/v1", "ServiceList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *ServiceListDie) DeepCopy() *ServiceListDie { return &ServiceListDie{l.DieCopy()} }
+// ServiceList is a list of Service resources
+//
+// ServiceListDieMut is the ServiceList of mutable dies, ServiceDieMut.
+type ServiceListDieMut = dielists.List[*ServiceDieMut]
 
-func (l *ServiceListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewServiceListMut returns a list with items.
+func NewServiceListMut(items ...*ServiceDieMut) *ServiceListDieMut {
+	l := dielists.NewList("serving.knative.dev/v1", "ServiceList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2738,9 +2752,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "serving.knative.dev", Versi
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -2758,19 +2775,29 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ServiceList"), &ServiceListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Configuration"), &ConfigurationDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ConfigurationList"), &ConfigurationListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ConfigurationList"), &ConfigurationListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Revision"), &RevisionDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RevisionList"), &RevisionListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RevisionList"), &RevisionListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Route"), &RouteDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RouteList"), &RouteListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RouteList"), &RouteListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Service"), &ServiceDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ServiceList"), &ServiceListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ServiceList"), &ServiceListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"Configuration": {Plural: "configurations", Singular: "configuration", Namespaced: true},
+	"Revision":      {Plural: "revisions", Singular: "revision", Namespaced: true},
+	"Route":         {Plural: "routes", Singular: "route", Namespaced: true},
+	"Service":       {Plural: "services", Singular: "service", Namespaced: true},
+})
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false

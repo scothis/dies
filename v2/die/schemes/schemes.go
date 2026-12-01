@@ -22,9 +22,15 @@ limitations under the License.
 // clients and tools that take one, and an object of each category for a
 // kind.
 //
+// The [Default] composite has the kinds of every die package a program
+// imports, each registered as it is initialized:
+//
+//	c := dynamic.New(dyn, mapper, schemes.Default())
+//
 // A die package's SchemeBuilder is a [Builder], whose AddToScheme registers
 // its mutable dies, as a client decodes into them. AddToSchemeAs registers a
-// category of the package's, and AddToComposite each:
+// category of the package's, and AddToComposite each, for a composite of
+// only some kinds, such as a test's:
 //
 //	cs := schemes.NewComposite()
 //	if err := dieappsv1.SchemeBuilder.AddToComposite(cs); err != nil { ... }
@@ -48,12 +54,11 @@ const (
 	// A type that isn't a runtime.Object, as a cloned type isn't, isn't
 	// registered.
 	Types Category = iota
-	// Dies are the immutable dies, such as *DeploymentDie. A list die,
-	// which is one type, is registered as the list's die of both
-	// categories of dies.
+	// Dies are the immutable dies, such as *DeploymentDie, and lists of
+	// them, such as *DeploymentListDie.
 	Dies
-	// DieMuts are the mutable dies, such as *DeploymentDieMut, which a
-	// client decodes into.
+	// DieMuts are the mutable dies, such as *DeploymentDieMut, and lists
+	// of them, such as *DeploymentListDieMut, which a client decodes into.
 	DieMuts
 )
 
@@ -171,8 +176,7 @@ func (cs *Composite) Scheme(c Category) *runtime.Scheme {
 
 // SchemeFor returns the scheme an object's type is registered in, and its
 // category, to pass to a client or tool that takes a scheme, for it to work
-// with objects of that type. A type registered in more than one, such as a
-// list die, which is the list's die of both categories of dies, or
+// with objects of that type. A type registered in more than one, such as
 // apimachinery's meta types, which each scheme has, is found in the first
 // that has it of Types, DieMuts and Dies. An unstructured object's is the
 // scheme of Types, as a scheme takes an unstructured object's kind from the

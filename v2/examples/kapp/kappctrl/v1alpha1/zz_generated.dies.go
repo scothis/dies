@@ -1402,22 +1402,23 @@ func (d *AppFetchLocalRefDieMut) Name() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, appFetchLocalRefFields.Get().Name)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type AppListDie struct {
-	dielists.List[*AppDieMut]
-}
+// AppListDie is the AppList of immutable dies, AppDie.
+type AppListDie = dielists.List[*AppDie]
 
 // NewAppList returns a list with items.
-func NewAppList(items ...*AppDieMut) *AppListDie {
-	return &AppListDie{dielists.NewList("kappctrl.k14s.io/v1alpha1", "AppList", items...)}
+func NewAppList(items ...*AppDie) *AppListDie {
+	l := dielists.NewList("kappctrl.k14s.io/v1alpha1", "AppList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *AppListDie) DeepCopy() *AppListDie { return &AppListDie{l.DieCopy()} }
+// AppListDieMut is the AppList of mutable dies, AppDieMut.
+type AppListDieMut = dielists.List[*AppDieMut]
 
-func (l *AppListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewAppListMut returns a list with items.
+func NewAppListMut(items ...*AppDieMut) *AppListDieMut {
+	l := dielists.NewList("kappctrl.k14s.io/v1alpha1", "AppList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -3582,9 +3583,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "kappctrl.k14s.io", Version:
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -3596,13 +3600,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AppList"), &AppListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("App"), &AppDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AppList"), &AppListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("AppList"), &AppListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"App": {Plural: "apps", Singular: "app", Namespaced: true, Subresources: []string{"status"}},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

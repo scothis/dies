@@ -31,6 +31,7 @@ import (
 // [AddToScheme] registers its dies, not the upstream types.
 
 // +die:object:apiVersion=storage.k8s.io/v1,kind=CSIDriver
+// +die:resource:scope=Cluster
 type CSIDriver = storagev1.CSIDriver
 
 // +die:object:apiVersion=storage.k8s.io/v1,kind=CSIDriverList
@@ -42,6 +43,7 @@ type CSIDriverList = storagev1.CSIDriverList
 type CSIDriverSpec = storagev1.CSIDriverSpec
 
 // +die:object:apiVersion=storage.k8s.io/v1,kind=CSINode
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type CSINode = storagev1.CSINode
 
@@ -94,6 +96,7 @@ func Resource(resource string) schema.GroupResource {
 // +die:object:apiVersion=storage.k8s.io/v1,kind=StorageClass
 // +die:field:name=mountOptions,listType=atomic
 // +die:field:name=allowedTopologies,listType=atomic
+// +die:resource:scope=Cluster
 type StorageClass = storagev1.StorageClass
 
 // +die:object:apiVersion=storage.k8s.io/v1,kind=StorageClassList
@@ -117,6 +120,7 @@ const (
 type TokenRequest = storagev1.TokenRequest
 
 // +die:object:apiVersion=storage.k8s.io/v1,kind=VolumeAttachment
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type VolumeAttachment = storagev1.VolumeAttachment
 
@@ -133,6 +137,7 @@ type VolumeAttachmentSpec = storagev1.VolumeAttachmentSpec
 type VolumeAttachmentStatus = storagev1.VolumeAttachmentStatus
 
 // +die:object:apiVersion=storage.k8s.io/v1,kind=VolumeAttributesClass
+// +die:resource:scope=Cluster
 type VolumeAttributesClass = storagev1.VolumeAttributesClass
 
 // +die:object:apiVersion=storage.k8s.io/v1,kind=VolumeAttributesClassList

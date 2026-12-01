@@ -19,78 +19,81 @@ package die
 import (
 	"encoding/json"
 
-	"k8s.io/apimachinery/pkg/runtime"
-
+	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/internal/core"
+	"reconciler.io/dies/v2/die/internal/dies"
 )
 
 // ApplyConfiguration is a die's intent as an apply configuration, for clients
 // that take one, such as controller-runtime's client.Apply: what
-// [ReleaseApplyPatch] sends, the object's identity included. Any root die has one, with or without an apply configuration type
-// of its own.
+// [ReleaseApplyPatch] sends, the object's identity included. Every root
+// object die releases one, as an [ApplyConfigurationOf] its type, from its
+// DieReleaseApplyConfiguration.
 //
 // It is the intent when it was made, not after. A client decodes what the
-// server returns into it; [ApplyConfiguration.Result] has that.
-type ApplyConfiguration struct {
-	patch    []byte
-	identity struct {
-		APIVersion *string `json:"apiVersion"`
-		Kind       *string `json:"kind"`
-		Metadata   struct {
-			Name      *string `json:"name"`
-			Namespace *string `json:"namespace"`
-		} `json:"metadata"`
-	}
-	result []byte
+// server returns into it; its Result has that, and an ApplyConfigurationOf's
+// Applied has it as a die.
+type ApplyConfiguration = base.ApplyConfiguration
+
+// ApplyConfigurationOf is the apply configuration of a die of type D, whose
+// result, once a client has decoded it, is a D, from its Applied:
+//
+//	ac := d.DieMustReleaseApplyConfiguration()
+//	if err := c.Apply(ctx, ac, client.FieldOwner("me")); err != nil { ... }
+//	d = ac.MustApplied()
+//
+// A client that zeroes the apply configuration before decoding into it, as
+// controller-runtime's fake does, leaves it whole, but for the die it was
+// released from, which only an unstructured die's result needs, for its
+// mold.
+type ApplyConfigurationOf[D Die] = base.ApplyConfigurationOf[D]
+
+// ReleaseApplyConfiguration returns a root die's intent as an apply
+// configuration, or the part of it scopes keep, as [ReleaseApplyPatch] does,
+// as an object die's DieReleaseApplyConfiguration does. It returns an error
+// for a die within another.
+func ReleaseApplyConfiguration[D Die](d D, scopes ...Scope) (*ApplyConfigurationOf[D], error) {
+	return base.ReleaseApplyConfiguration(d, scopes...)
 }
 
-var _ runtime.ApplyConfiguration = (*ApplyConfiguration)(nil)
+// MustReleaseApplyConfiguration is [ReleaseApplyConfiguration], panicking
+// rather than returning an error.
+func MustReleaseApplyConfiguration[D Die](d D, scopes ...Scope) *ApplyConfigurationOf[D] {
+	return base.MustReleaseApplyConfiguration(d, scopes...)
+}
 
-// ReleaseApplyConfiguration returns a root die's intent as an apply configuration,
-// or the part of it scopes keep, as [ReleaseApplyPatch] does. It panics on
-// a die within another, as ReleaseApplyPatch does.
-func ReleaseApplyConfiguration(d Die, scopes ...Scope) (*ApplyConfiguration, error) {
-	r, err := scoped(d, "ReleaseApplyConfiguration", scopes)
+// FeedApplyConfiguration replaces a die's intent with an apply
+// configuration's, of any type, such as the fields a manager owns that
+// client-go's Extract functions return: each value it sets becomes intent,
+// over the die's value. A nil apply configuration clears the intent. The die
+// is mutable, and changed in place, as a mutable object die's
+// DieFeedApplyConfiguration does.
+func FeedApplyConfiguration(d MutableDie, ac any) error { return base.FeedApplyConfiguration(d, ac) }
+
+// ReleaseApplyConfigurationAs returns a root die's intent as an apply
+// configuration of type AC, such as one of client-go's, for code that needs
+// its type, as client-go's typed clientsets do: what an apply sends, the
+// object's identity included, or the part of it scopes keep.
+//
+//	ac, err := die.ReleaseApplyConfigurationAs[appsv1ac.DeploymentApplyConfiguration](d)
+func ReleaseApplyConfigurationAs[AC any](d Die, scopes ...Scope) (*AC, error) {
+	h, at := dies.MustStateOf(d)
+	if len(at) > 0 || h.View != nil {
+		return nil, core.Errorf("die: ReleaseApplyConfigurationAs is only supported on a root die, not at %s", at)
+	}
+	data, err := ReleaseApplyPatch(d, scopes...)
 	if err != nil {
 		return nil, err
 	}
-	if len(r.At) > 0 {
-		return nil, core.Errorf("die: ReleaseApplyConfiguration is only supported on a root die, not at %s", r.At)
-	}
-	patch, err := r.H.ApplyPatch()
-	if err != nil {
-		return nil, core.Errorf("die: encoding the intent of %T: %w", d, err)
-	}
-	ac := &ApplyConfiguration{patch: patch}
-	if err := json.Unmarshal(patch, &ac.identity); err != nil {
-		return nil, core.Errorf("die: decoding the identity of %T: %w", d, err)
+	ac := new(AC)
+	if err := json.Unmarshal(data, ac); err != nil {
+		return nil, core.Errorf("die: decoding the intent of %T as a %T: %w", d, ac, err)
 	}
 	return ac, nil
 }
 
-// MustReleaseApplyConfiguration is [ReleaseApplyConfiguration], panicking rather than returning an
-// error.
-func MustReleaseApplyConfiguration(d Die, scopes ...Scope) *ApplyConfiguration {
-	return core.Must(ReleaseApplyConfiguration(d, scopes...))
+// MustReleaseApplyConfigurationAs is [ReleaseApplyConfigurationAs],
+// panicking rather than returning an error.
+func MustReleaseApplyConfigurationAs[AC any](d Die, scopes ...Scope) *AC {
+	return core.Must(ReleaseApplyConfigurationAs[AC](d, scopes...))
 }
-
-func (*ApplyConfiguration) IsApplyConfiguration() {}
-
-func (ac *ApplyConfiguration) GetAPIVersion() *string { return ac.identity.APIVersion }
-func (ac *ApplyConfiguration) GetKind() *string       { return ac.identity.Kind }
-func (ac *ApplyConfiguration) GetName() *string       { return ac.identity.Metadata.Name }
-func (ac *ApplyConfiguration) GetNamespace() *string  { return ac.identity.Metadata.Namespace }
-
-// MarshalJSON encodes the intent, as an apply request's body.
-func (ac *ApplyConfiguration) MarshalJSON() ([]byte, error) { return ac.patch, nil }
-
-// UnmarshalJSON keeps what a client decodes into the apply configuration,
-// the object as the server returned it, for [ApplyConfiguration.Result].
-func (ac *ApplyConfiguration) UnmarshalJSON(data []byte) error {
-	ac.result = append([]byte(nil), data...)
-	return nil
-}
-
-// Result is the object as the server returned it from the apply, as JSON, or
-// nil before it is applied: to feed a die, die.FeedJSON(d, ac.Result()).
-func (ac *ApplyConfiguration) Result() []byte { return ac.result }

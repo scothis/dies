@@ -23,6 +23,7 @@ import (
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
+	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -63,12 +64,12 @@ func TestCompositeNewForOfEachCategory(t *testing.T) {
 			t.Errorf("%s: type %v, want %v", c, typ, reflect.TypeOf(want).Elem())
 		}
 	}
-	// a list die is the list's die of both categories of dies
+	// a list is of the category of its items
 	list := deployment.GroupVersion().WithKind("DeploymentList")
 	for c, want := range map[schemes.Category]reflect.Type{
 		schemes.Types:   reflect.TypeFor[appsv1.DeploymentList](),
 		schemes.Dies:    reflect.TypeFor[dieappsv1.DeploymentListDie](),
-		schemes.DieMuts: reflect.TypeFor[dieappsv1.DeploymentListDie](),
+		schemes.DieMuts: reflect.TypeFor[dieappsv1.DeploymentListDieMut](),
 	} {
 		if typ, ok := cs.TypeOf(list, c); !ok || typ != want {
 			t.Errorf("%s: list type %v, want %v", c, typ, want)
@@ -97,7 +98,8 @@ func TestCompositeSchemeFor(t *testing.T) {
 		{"a type", &appsv1.Deployment{}, schemes.Types, deployment},
 		{"an immutable die", dieappsv1.DeploymentBlank, schemes.Dies, deployment},
 		{"a mutable die", dieappsv1.DeploymentBlank.DieMutable(), schemes.DieMuts, deployment},
-		{"a list die", dieappsv1.NewDeploymentList(), schemes.DieMuts, deployment.GroupVersion().WithKind("DeploymentList")},
+		{"a list of immutable dies", dieappsv1.NewDeploymentList(), schemes.Dies, deployment.GroupVersion().WithKind("DeploymentList")},
+		{"a list of mutable dies", dieappsv1.NewDeploymentListMut(), schemes.DieMuts, deployment.GroupVersion().WithKind("DeploymentList")},
 		{"a meta type", &metav1.Status{}, schemes.Types, schema.GroupVersionKind{Version: "v1", Kind: "Status"}},
 		{"an unstructured object", u, schemes.Types, deployment},
 	} {
@@ -176,5 +178,87 @@ func TestBuilderAddsACategory(t *testing.T) {
 	}
 	if err := b.Add(runtime.NewScheme(), schemes.Category(3)); !errors.Is(err, schemes.ErrCategory) {
 		t.Errorf("error %v, want ErrCategory", err)
+	}
+}
+
+// A die package registers how its kinds are served, which a composite scheme
+// says of the kinds registered with it.
+func TestCompositeResource(t *testing.T) {
+	cs := composite(t)
+	for gvk, want := range map[schema.GroupVersionKind]schemes.Resource{
+		deployment:                         {Plural: "deployments", Singular: "deployment", Namespaced: true, Subresources: []string{"scale", "status"}},
+		{Version: "v1", Kind: "Namespace"}: {Plural: "namespaces", Singular: "namespace", Subresources: []string{"finalize", "status"}},
+		{Version: "v1", Kind: "Endpoints"}: {Plural: "endpoints", Singular: "endpoints", Namespaced: true},
+		{Group: "rbac.authorization.k8s.io", Version: "v1", Kind: "ClusterRole"}:         {Plural: "clusterroles", Singular: "clusterrole"},
+		{Group: "apiextensions.k8s.io", Version: "v1", Kind: "CustomResourceDefinition"}: {Plural: "customresourcedefinitions", Singular: "customresourcedefinition", Subresources: []string{"status"}},
+	} {
+		got, ok := cs.Resource(gvk)
+		if !ok || !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: resource %+v, %v; want %+v", gvk, got, ok, want)
+		}
+	}
+	if r, _ := cs.Resource(deployment); !r.HasSubresource("scale") {
+		t.Error("a deployment has no scale subresource")
+	}
+	// not of a list, nor of a kind the composite doesn't have
+	if _, ok := cs.Resource(deployment.GroupVersion().WithKind("DeploymentList")); ok {
+		t.Error("a list has a resource")
+	}
+	if _, ok := schemes.NewComposite().Resource(deployment); ok {
+		t.Error("an empty composite has a resource")
+	}
+	if got := cs.Resources()[deployment]; !got.Namespaced {
+		t.Errorf("resources %+v", got)
+	}
+}
+
+// A composite scheme's REST mapper maps its kinds to their resources, by
+// their names, plural and singular, in their scope.
+func TestCompositeRESTMapper(t *testing.T) {
+	m := composite(t).RESTMapper()
+	for gvk, want := range map[schema.GroupVersionKind]struct {
+		resource   string
+		namespaced bool
+	}{
+		deployment:                         {"deployments", true},
+		{Version: "v1", Kind: "Endpoints"}: {"endpoints", true},
+		{Group: "networking.k8s.io", Version: "v1", Kind: "IngressClass"}: {"ingressclasses", false},
+	} {
+		got, err := m.RESTMapping(gvk.GroupKind(), gvk.Version)
+		if err != nil {
+			t.Errorf("%s: %v", gvk, err)
+			continue
+		}
+		if got.Resource.Resource != want.resource || (got.Scope.Name() == meta.RESTScopeNameNamespace) != want.namespaced {
+			t.Errorf("%s: %s, %s", gvk, got.Resource, got.Scope.Name())
+		}
+	}
+	// a resource is found by its singular name too
+	if gvk, err := m.KindFor(deployment.GroupVersion().WithResource("deployment")); err != nil || gvk != deployment {
+		t.Errorf("by its singular name: %s, %v", gvk, err)
+	}
+}
+
+// A resource registered without names has its kind's guessed names; one
+// with names, such as a custom resource's from +kubebuilder:resource, keeps
+// them.
+func TestResourceNames(t *testing.T) {
+	gv := schema.GroupVersion{Group: "names.example.dev", Version: "v1"}
+	schemes.RegisterResources(gv, map[string]schemes.Resource{
+		"Policy":   {Namespaced: true},
+		"Sprocket": {Plural: "sprocketry", Singular: "sprock"},
+	})
+	cs := schemes.NewComposite()
+	cs.Scheme(schemes.Types).AddKnownTypeWithName(gv.WithKind("Policy"), &unstructured.Unstructured{})
+	cs.Scheme(schemes.Types).AddKnownTypeWithName(gv.WithKind("Sprocket"), &unstructured.Unstructured{})
+	for kind, want := range map[string][2]string{"Policy": {"policies", "policy"}, "Sprocket": {"sprocketry", "sprock"}} {
+		r, ok := cs.Resource(gv.WithKind(kind))
+		if !ok || r.Plural != want[0] || r.Singular != want[1] {
+			t.Errorf("%s: %+v, %v; want %v", kind, r, ok, want)
+		}
+	}
+	m, err := cs.RESTMapper().RESTMapping(schema.GroupKind{Group: gv.Group, Kind: "Sprocket"}, gv.Version)
+	if err != nil || m.Resource.Resource != "sprocketry" || m.Scope.Name() != meta.RESTScopeNameRoot {
+		t.Errorf("mapping %+v, %v", m, err)
 	}
 }

@@ -93,10 +93,14 @@ var (
 	_ diefields.DieObjectMutOf[dieresourcev1beta1.ResourceClaimTemplate, *dieresourcev1beta1.ResourceClaimTemplateDie, *dieresourcev1beta1.ResourceClaimTemplateDieMut] = (*dieresourcev1beta1.ResourceClaimTemplateDieMut)(nil)
 	_ diefields.DieObjectOf[dieresourcev1beta1.ResourceSlice, *dieresourcev1beta1.ResourceSliceDie, *dieresourcev1beta1.ResourceSliceDieMut]                            = (*dieresourcev1beta1.ResourceSliceDie)(nil)
 	_ diefields.DieObjectMutOf[dieresourcev1beta1.ResourceSlice, *dieresourcev1beta1.ResourceSliceDie, *dieresourcev1beta1.ResourceSliceDieMut]                         = (*dieresourcev1beta1.ResourceSliceDieMut)(nil)
-	_ dielists.DieListOf[*dieresourcev1beta1.DeviceClassDieMut]                                                                                                         = (*dieresourcev1beta1.DeviceClassListDie)(nil)
-	_ dielists.DieListOf[*dieresourcev1beta1.ResourceClaimDieMut]                                                                                                       = (*dieresourcev1beta1.ResourceClaimListDie)(nil)
-	_ dielists.DieListOf[*dieresourcev1beta1.ResourceClaimTemplateDieMut]                                                                                               = (*dieresourcev1beta1.ResourceClaimTemplateListDie)(nil)
-	_ dielists.DieListOf[*dieresourcev1beta1.ResourceSliceDieMut]                                                                                                       = (*dieresourcev1beta1.ResourceSliceListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.DeviceClassDie]                                                                                                            = (*dieresourcev1beta1.DeviceClassListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.DeviceClassDieMut]                                                                                                         = (*dieresourcev1beta1.DeviceClassListDieMut)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.ResourceClaimDie]                                                                                                          = (*dieresourcev1beta1.ResourceClaimListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.ResourceClaimDieMut]                                                                                                       = (*dieresourcev1beta1.ResourceClaimListDieMut)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.ResourceClaimTemplateDie]                                                                                                  = (*dieresourcev1beta1.ResourceClaimTemplateListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.ResourceClaimTemplateDieMut]                                                                                               = (*dieresourcev1beta1.ResourceClaimTemplateListDieMut)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.ResourceSliceDie]                                                                                                          = (*dieresourcev1beta1.ResourceSliceListDie)(nil)
+	_ dielists.DieListOf[*dieresourcev1beta1.ResourceSliceDieMut]                                                                                                       = (*dieresourcev1beta1.ResourceSliceListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

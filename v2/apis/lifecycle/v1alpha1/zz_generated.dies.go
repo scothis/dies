@@ -84,45 +84,6 @@ func (*EvictionDieMut) DieFrom(b diebase.DieMutBase[Eviction, *EvictionDie, *Evi
 
 var EvictionBlank = diebase.BlankOf[Eviction, *EvictionDie, *EvictionDieMut](Eviction{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "Eviction"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionDie) DieReleaseApplyConfiguration() (*EvictionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionDie) DieMustReleaseApplyConfiguration() *EvictionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionDieMut) DieReleaseApplyConfiguration() (*EvictionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionDieMut) DieMustReleaseApplyConfiguration() *EvictionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionDieMut) DieFeedApplyConfiguration(ac *EvictionApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionDieMut) DieStampApplyConfiguration(fn func(ac *EvictionApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -232,23 +193,27 @@ func (d *EvictionDieMut) Status() *EvictionStatusDieMut {
 	return diefields.ChildMut(d, evictionFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // EvictionList contains a list of Eviction resources.
-type EvictionListDie struct {
-	dielists.List[*EvictionDieMut]
-}
+//
+// EvictionListDie is the EvictionList of immutable dies, EvictionDie.
+type EvictionListDie = dielists.List[*EvictionDie]
 
 // NewEvictionList returns a list with items.
-func NewEvictionList(items ...*EvictionDieMut) *EvictionListDie {
-	return &EvictionListDie{dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionList", items...)}
+func NewEvictionList(items ...*EvictionDie) *EvictionListDie {
+	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *EvictionListDie) DeepCopy() *EvictionListDie { return &EvictionListDie{l.DieCopy()} }
+// EvictionList contains a list of Eviction resources.
+//
+// EvictionListDieMut is the EvictionList of mutable dies, EvictionDieMut.
+type EvictionListDieMut = dielists.List[*EvictionDieMut]
 
-func (l *EvictionListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewEvictionListMut returns a list with items.
+func NewEvictionListMut(items ...*EvictionDieMut) *EvictionListDieMut {
+	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -279,45 +244,6 @@ func (*EvictionPodReferenceDieMut) DieFrom(b diebase.DieMutBase[EvictionPodRefer
 }
 
 var EvictionPodReferenceBlank = diebase.Blank[EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionPodReferenceDie) DieReleaseApplyConfiguration() (*EvictionPodReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionPodReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionPodReferenceDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionPodReferenceDie) DieMustReleaseApplyConfiguration() *EvictionPodReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionPodReferenceApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionPodReferenceDieMut) DieReleaseApplyConfiguration() (*EvictionPodReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionPodReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionPodReferenceDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionPodReferenceDieMut) DieMustReleaseApplyConfiguration() *EvictionPodReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionPodReferenceApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionPodReferenceDieMut) DieFeedApplyConfiguration(ac *EvictionPodReferenceApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionPodReferenceDieMut) DieStampApplyConfiguration(fn func(ac *EvictionPodReferenceApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -404,45 +330,6 @@ func (*EvictionRequestDieMut) DieFrom(b diebase.DieMutBase[EvictionRequest, *Evi
 }
 
 var EvictionRequestBlank = diebase.BlankOf[EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut](EvictionRequest{TypeMeta: metav1.TypeMeta{APIVersion: "lifecycle.k8s.io/v1alpha1", Kind: "EvictionRequest"}})
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestDie) DieReleaseApplyConfiguration() (*EvictionRequestApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestDie) DieMustReleaseApplyConfiguration() *EvictionRequestApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestDieMut) DieReleaseApplyConfiguration() (*EvictionRequestApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestDieMut) DieMustReleaseApplyConfiguration() *EvictionRequestApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionRequestDieMut) DieFeedApplyConfiguration(ac *EvictionRequestApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionRequestDieMut) DieStampApplyConfiguration(fn func(ac *EvictionRequestApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -533,25 +420,27 @@ func (d *EvictionRequestDieMut) Status() *EvictionRequestStatusDieMut {
 	return diefields.ChildMut(d, evictionRequestFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // EvictionRequestList contains a list of EvictionRequests resources.
-type EvictionRequestListDie struct {
-	dielists.List[*EvictionRequestDieMut]
-}
+//
+// EvictionRequestListDie is the EvictionRequestList of immutable dies, EvictionRequestDie.
+type EvictionRequestListDie = dielists.List[*EvictionRequestDie]
 
 // NewEvictionRequestList returns a list with items.
-func NewEvictionRequestList(items ...*EvictionRequestDieMut) *EvictionRequestListDie {
-	return &EvictionRequestListDie{dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionRequestList", items...)}
+func NewEvictionRequestList(items ...*EvictionRequestDie) *EvictionRequestListDie {
+	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionRequestList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *EvictionRequestListDie) DeepCopy() *EvictionRequestListDie {
-	return &EvictionRequestListDie{l.DieCopy()}
-}
+// EvictionRequestList contains a list of EvictionRequests resources.
+//
+// EvictionRequestListDieMut is the EvictionRequestList of mutable dies, EvictionRequestDieMut.
+type EvictionRequestListDieMut = dielists.List[*EvictionRequestDieMut]
 
-func (l *EvictionRequestListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewEvictionRequestListMut returns a list with items.
+func NewEvictionRequestListMut(items ...*EvictionRequestDieMut) *EvictionRequestListDieMut {
+	l := dielists.NewList("lifecycle.k8s.io/v1alpha1", "EvictionRequestList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -582,45 +471,6 @@ func (*EvictionRequestPodReferenceDieMut) DieFrom(b diebase.DieMutBase[EvictionR
 }
 
 var EvictionRequestPodReferenceBlank = diebase.Blank[EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestPodReferenceDie) DieReleaseApplyConfiguration() (*EvictionRequestPodReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestPodReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestPodReferenceDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestPodReferenceDie) DieMustReleaseApplyConfiguration() *EvictionRequestPodReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestPodReferenceApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestPodReferenceDieMut) DieReleaseApplyConfiguration() (*EvictionRequestPodReferenceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestPodReferenceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestPodReferenceDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestPodReferenceDieMut) DieMustReleaseApplyConfiguration() *EvictionRequestPodReferenceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestPodReferenceApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionRequestPodReferenceDieMut) DieFeedApplyConfiguration(ac *EvictionRequestPodReferenceApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionRequestPodReferenceDieMut) DieStampApplyConfiguration(fn func(ac *EvictionRequestPodReferenceApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -691,45 +541,6 @@ func (*EvictionRequestSpecDieMut) DieFrom(b diebase.DieMutBase[EvictionRequestSp
 }
 
 var EvictionRequestSpecBlank = diebase.Blank[EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestSpecDie) DieReleaseApplyConfiguration() (*EvictionRequestSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestSpecDie) DieMustReleaseApplyConfiguration() *EvictionRequestSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestSpecDieMut) DieReleaseApplyConfiguration() (*EvictionRequestSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestSpecDieMut) DieMustReleaseApplyConfiguration() *EvictionRequestSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionRequestSpecDieMut) DieFeedApplyConfiguration(ac *EvictionRequestSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionRequestSpecDieMut) DieStampApplyConfiguration(fn func(ac *EvictionRequestSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -833,45 +644,6 @@ func (*EvictionRequestStatusDieMut) DieFrom(b diebase.DieMutBase[EvictionRequest
 
 var EvictionRequestStatusBlank = diebase.Blank[EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestStatusDie) DieReleaseApplyConfiguration() (*EvictionRequestStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestStatusDie) DieMustReleaseApplyConfiguration() *EvictionRequestStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestStatusDieMut) DieReleaseApplyConfiguration() (*EvictionRequestStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestStatusDieMut) DieMustReleaseApplyConfiguration() *EvictionRequestStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionRequestStatusDieMut) DieFeedApplyConfiguration(ac *EvictionRequestStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionRequestStatusDieMut) DieStampApplyConfiguration(fn func(ac *EvictionRequestStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -964,45 +736,6 @@ func (*EvictionRequestTargetDieMut) DieFrom(b diebase.DieMutBase[EvictionRequest
 
 var EvictionRequestTargetBlank = diebase.Blank[EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestTargetDie) DieReleaseApplyConfiguration() (*EvictionRequestTargetApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestTargetApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestTargetDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestTargetDie) DieMustReleaseApplyConfiguration() *EvictionRequestTargetApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestTargetApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionRequestTargetDieMut) DieReleaseApplyConfiguration() (*EvictionRequestTargetApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionRequestTargetApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionRequestTargetDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionRequestTargetDieMut) DieMustReleaseApplyConfiguration() *EvictionRequestTargetApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionRequestTargetApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionRequestTargetDieMut) DieFeedApplyConfiguration(ac *EvictionRequestTargetApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionRequestTargetDieMut) DieStampApplyConfiguration(fn func(ac *EvictionRequestTargetApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1057,45 +790,6 @@ func (*EvictionSpecDieMut) DieFrom(b diebase.DieMutBase[EvictionSpec, *EvictionS
 
 var EvictionSpecBlank = diebase.Blank[EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionSpecDie) DieReleaseApplyConfiguration() (*EvictionSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionSpecDie) DieMustReleaseApplyConfiguration() *EvictionSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionSpecDieMut) DieReleaseApplyConfiguration() (*EvictionSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionSpecDieMut) DieMustReleaseApplyConfiguration() *EvictionSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionSpecDieMut) DieFeedApplyConfiguration(ac *EvictionSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionSpecDieMut) DieStampApplyConfiguration(fn func(ac *EvictionSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1149,45 +843,6 @@ func (*EvictionStatusDieMut) DieFrom(b diebase.DieMutBase[EvictionStatus, *Evict
 }
 
 var EvictionStatusBlank = diebase.Blank[EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionStatusDie) DieReleaseApplyConfiguration() (*EvictionStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionStatusDie) DieMustReleaseApplyConfiguration() *EvictionStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionStatusDieMut) DieReleaseApplyConfiguration() (*EvictionStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionStatusDieMut) DieMustReleaseApplyConfiguration() *EvictionStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionStatusDieMut) DieFeedApplyConfiguration(ac *EvictionStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionStatusDieMut) DieStampApplyConfiguration(fn func(ac *EvictionStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1375,45 +1030,6 @@ func (*EvictionTargetDieMut) DieFrom(b diebase.DieMutBase[EvictionTarget, *Evict
 
 var EvictionTargetBlank = diebase.Blank[EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionTargetDie) DieReleaseApplyConfiguration() (*EvictionTargetApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionTargetApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionTargetDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionTargetDie) DieMustReleaseApplyConfiguration() *EvictionTargetApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionTargetApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EvictionTargetDieMut) DieReleaseApplyConfiguration() (*EvictionTargetApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EvictionTargetApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EvictionTargetDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EvictionTargetDieMut) DieMustReleaseApplyConfiguration() *EvictionTargetApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EvictionTargetApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EvictionTargetDieMut) DieFeedApplyConfiguration(ac *EvictionTargetApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EvictionTargetDieMut) DieStampApplyConfiguration(fn func(ac *EvictionTargetApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1467,45 +1083,6 @@ func (*RequesterDieMut) DieFrom(b diebase.DieMutBase[Requester, *RequesterDie, *
 }
 
 var RequesterBlank = diebase.Blank[Requester, *RequesterDie, *RequesterDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RequesterDie) DieReleaseApplyConfiguration() (*RequesterApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RequesterApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RequesterDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RequesterDie) DieMustReleaseApplyConfiguration() *RequesterApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RequesterApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RequesterDieMut) DieReleaseApplyConfiguration() (*RequesterApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RequesterApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RequesterDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RequesterDieMut) DieMustReleaseApplyConfiguration() *RequesterApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RequesterApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *RequesterDieMut) DieFeedApplyConfiguration(ac *RequesterApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *RequesterDieMut) DieStampApplyConfiguration(fn func(ac *RequesterApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1595,45 +1172,6 @@ func (*ResponderStatusDieMut) DieFrom(b diebase.DieMutBase[ResponderStatus, *Res
 }
 
 var ResponderStatusBlank = diebase.Blank[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ResponderStatusDie) DieReleaseApplyConfiguration() (*ResponderStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ResponderStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ResponderStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ResponderStatusDie) DieMustReleaseApplyConfiguration() *ResponderStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ResponderStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ResponderStatusDieMut) DieReleaseApplyConfiguration() (*ResponderStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ResponderStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ResponderStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ResponderStatusDieMut) DieMustReleaseApplyConfiguration() *ResponderStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ResponderStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ResponderStatusDieMut) DieFeedApplyConfiguration(ac *ResponderStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ResponderStatusDieMut) DieStampApplyConfiguration(fn func(ac *ResponderStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1791,45 +1329,6 @@ func (*TargetResponderDieMut) DieFrom(b diebase.DieMutBase[TargetResponder, *Tar
 
 var TargetResponderBlank = diebase.Blank[TargetResponder, *TargetResponderDie, *TargetResponderDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *TargetResponderDie) DieReleaseApplyConfiguration() (*TargetResponderApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[TargetResponderApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [TargetResponderDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *TargetResponderDie) DieMustReleaseApplyConfiguration() *TargetResponderApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[TargetResponderApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *TargetResponderDieMut) DieReleaseApplyConfiguration() (*TargetResponderApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[TargetResponderApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [TargetResponderDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *TargetResponderDieMut) DieMustReleaseApplyConfiguration() *TargetResponderApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[TargetResponderApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *TargetResponderDieMut) DieFeedApplyConfiguration(ac *TargetResponderApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *TargetResponderDieMut) DieStampApplyConfiguration(fn func(ac *TargetResponderApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1964,9 +1463,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "lifecycle.k8s.io", Version:
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -1984,15 +1486,23 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EvictionRequestList"), &EvictionRequestListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Eviction"), &EvictionDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EvictionList"), &EvictionListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EvictionList"), &EvictionListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EvictionRequest"), &EvictionRequestDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EvictionRequestList"), &EvictionRequestListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EvictionRequestList"), &EvictionRequestListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"Eviction":        {Plural: "evictions", Singular: "eviction", Namespaced: true, Subresources: []string{"status"}},
+	"EvictionRequest": {Plural: "evictionrequests", Singular: "evictionrequest", Namespaced: true, Subresources: []string{"status"}},
+})
 
 // RequesterListMap is the list map of an immutable die's Requester elements, keyed by name.
 type RequesterListMap = diefields.ListMap[Requester, *RequesterDie, string]

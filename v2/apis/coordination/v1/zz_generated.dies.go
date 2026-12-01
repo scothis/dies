@@ -61,45 +61,6 @@ func (*LeaseDieMut) DieFrom(b diebase.DieMutBase[Lease, *LeaseDie, *LeaseDieMut]
 
 var LeaseBlank = diebase.BlankOf[Lease, *LeaseDie, *LeaseDieMut](Lease{TypeMeta: metav1.TypeMeta{APIVersion: "coordination.k8s.io/v1", Kind: "Lease"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *LeaseDie) DieReleaseApplyConfiguration() (*LeaseApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[LeaseApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [LeaseDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *LeaseDie) DieMustReleaseApplyConfiguration() *LeaseApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[LeaseApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *LeaseDieMut) DieReleaseApplyConfiguration() (*LeaseApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[LeaseApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [LeaseDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *LeaseDieMut) DieMustReleaseApplyConfiguration() *LeaseApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[LeaseApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *LeaseDieMut) DieFeedApplyConfiguration(ac *LeaseApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *LeaseDieMut) DieStampApplyConfiguration(fn func(ac *LeaseApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -173,23 +134,27 @@ func (d *LeaseDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
 // More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
 func (d *LeaseDieMut) Spec() *LeaseSpecDieMut { return diefields.ChildMut(d, leaseFields.Get().Spec) }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // LeaseList is a list of Lease objects.
-type LeaseListDie struct {
-	dielists.List[*LeaseDieMut]
-}
+//
+// LeaseListDie is the LeaseList of immutable dies, LeaseDie.
+type LeaseListDie = dielists.List[*LeaseDie]
 
 // NewLeaseList returns a list with items.
-func NewLeaseList(items ...*LeaseDieMut) *LeaseListDie {
-	return &LeaseListDie{dielists.NewList("coordination.k8s.io/v1", "LeaseList", items...)}
+func NewLeaseList(items ...*LeaseDie) *LeaseListDie {
+	l := dielists.NewList("coordination.k8s.io/v1", "LeaseList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *LeaseListDie) DeepCopy() *LeaseListDie { return &LeaseListDie{l.DieCopy()} }
+// LeaseList is a list of Lease objects.
+//
+// LeaseListDieMut is the LeaseList of mutable dies, LeaseDieMut.
+type LeaseListDieMut = dielists.List[*LeaseDieMut]
 
-func (l *LeaseListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewLeaseListMut returns a list with items.
+func NewLeaseListMut(items ...*LeaseDieMut) *LeaseListDieMut {
+	l := dielists.NewList("coordination.k8s.io/v1", "LeaseList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -219,45 +184,6 @@ func (*LeaseSpecDieMut) DieFrom(b diebase.DieMutBase[LeaseSpec, *LeaseSpecDie, *
 }
 
 var LeaseSpecBlank = diebase.Blank[LeaseSpec, *LeaseSpecDie, *LeaseSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *LeaseSpecDie) DieReleaseApplyConfiguration() (*LeaseSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[LeaseSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [LeaseSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *LeaseSpecDie) DieMustReleaseApplyConfiguration() *LeaseSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[LeaseSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *LeaseSpecDieMut) DieReleaseApplyConfiguration() (*LeaseSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[LeaseSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [LeaseSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *LeaseSpecDieMut) DieMustReleaseApplyConfiguration() *LeaseSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[LeaseSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *LeaseSpecDieMut) DieFeedApplyConfiguration(ac *LeaseSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *LeaseSpecDieMut) DieStampApplyConfiguration(fn func(ac *LeaseSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -383,9 +309,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "coordination.k8s.io", Versi
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -399,13 +328,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("LeaseList"), &LeaseListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Lease"), &LeaseDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("LeaseList"), &LeaseListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("LeaseList"), &LeaseListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"Lease": {Plural: "leases", Singular: "lease", Namespaced: true},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

@@ -86,45 +86,6 @@ func (*CSIStorageCapacityDieMut) DieFrom(b diebase.DieMutBase[CSIStorageCapacity
 
 var CSIStorageCapacityBlank = diebase.BlankOf[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut](CSIStorageCapacity{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "CSIStorageCapacity"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CSIStorageCapacityDie) DieReleaseApplyConfiguration() (*CSIStorageCapacityApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CSIStorageCapacityApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CSIStorageCapacityDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CSIStorageCapacityDie) DieMustReleaseApplyConfiguration() *CSIStorageCapacityApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CSIStorageCapacityApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CSIStorageCapacityDieMut) DieReleaseApplyConfiguration() (*CSIStorageCapacityApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CSIStorageCapacityApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CSIStorageCapacityDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CSIStorageCapacityDieMut) DieMustReleaseApplyConfiguration() *CSIStorageCapacityApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CSIStorageCapacityApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CSIStorageCapacityDieMut) DieFeedApplyConfiguration(ac *CSIStorageCapacityApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CSIStorageCapacityDieMut) DieStampApplyConfiguration(fn func(ac *CSIStorageCapacityApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -300,25 +261,27 @@ func (d *CSIStorageCapacityDieMut) MaximumVolumeSize() diefields.OptionalMut[res
 	return diefields.OptionalMutOf(d, cSIStorageCapacityFields.Get().MaximumVolumeSize)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // CSIStorageCapacityList is a collection of CSIStorageCapacity objects.
-type CSIStorageCapacityListDie struct {
-	dielists.List[*CSIStorageCapacityDieMut]
-}
+//
+// CSIStorageCapacityListDie is the CSIStorageCapacityList of immutable dies, CSIStorageCapacityDie.
+type CSIStorageCapacityListDie = dielists.List[*CSIStorageCapacityDie]
 
 // NewCSIStorageCapacityList returns a list with items.
-func NewCSIStorageCapacityList(items ...*CSIStorageCapacityDieMut) *CSIStorageCapacityListDie {
-	return &CSIStorageCapacityListDie{dielists.NewList("storage.k8s.io/v1alpha1", "CSIStorageCapacityList", items...)}
+func NewCSIStorageCapacityList(items ...*CSIStorageCapacityDie) *CSIStorageCapacityListDie {
+	l := dielists.NewList("storage.k8s.io/v1alpha1", "CSIStorageCapacityList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *CSIStorageCapacityListDie) DeepCopy() *CSIStorageCapacityListDie {
-	return &CSIStorageCapacityListDie{l.DieCopy()}
-}
+// CSIStorageCapacityList is a collection of CSIStorageCapacity objects.
+//
+// CSIStorageCapacityListDieMut is the CSIStorageCapacityList of mutable dies, CSIStorageCapacityDieMut.
+type CSIStorageCapacityListDieMut = dielists.List[*CSIStorageCapacityDieMut]
 
-func (l *CSIStorageCapacityListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewCSIStorageCapacityListMut returns a list with items.
+func NewCSIStorageCapacityListMut(items ...*CSIStorageCapacityDieMut) *CSIStorageCapacityListDieMut {
+	l := dielists.NewList("storage.k8s.io/v1alpha1", "CSIStorageCapacityList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -351,45 +314,6 @@ func (*VolumeAttachmentDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachment, *V
 }
 
 var VolumeAttachmentBlank = diebase.BlankOf[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut](VolumeAttachment{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttachment"}})
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentDie) DieReleaseApplyConfiguration() (*VolumeAttachmentApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentDie) DieMustReleaseApplyConfiguration() *VolumeAttachmentApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentDieMut) DieReleaseApplyConfiguration() (*VolumeAttachmentApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentDieMut) DieMustReleaseApplyConfiguration() *VolumeAttachmentApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *VolumeAttachmentDieMut) DieFeedApplyConfiguration(ac *VolumeAttachmentApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *VolumeAttachmentDieMut) DieStampApplyConfiguration(fn func(ac *VolumeAttachmentApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -484,25 +408,27 @@ func (d *VolumeAttachmentDieMut) Status() *VolumeAttachmentStatusDieMut {
 	return diefields.ChildMut(d, volumeAttachmentFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // VolumeAttachmentList is a collection of VolumeAttachment objects.
-type VolumeAttachmentListDie struct {
-	dielists.List[*VolumeAttachmentDieMut]
-}
+//
+// VolumeAttachmentListDie is the VolumeAttachmentList of immutable dies, VolumeAttachmentDie.
+type VolumeAttachmentListDie = dielists.List[*VolumeAttachmentDie]
 
 // NewVolumeAttachmentList returns a list with items.
-func NewVolumeAttachmentList(items ...*VolumeAttachmentDieMut) *VolumeAttachmentListDie {
-	return &VolumeAttachmentListDie{dielists.NewList("storage.k8s.io/v1alpha1", "VolumeAttachmentList", items...)}
+func NewVolumeAttachmentList(items ...*VolumeAttachmentDie) *VolumeAttachmentListDie {
+	l := dielists.NewList("storage.k8s.io/v1alpha1", "VolumeAttachmentList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *VolumeAttachmentListDie) DeepCopy() *VolumeAttachmentListDie {
-	return &VolumeAttachmentListDie{l.DieCopy()}
-}
+// VolumeAttachmentList is a collection of VolumeAttachment objects.
+//
+// VolumeAttachmentListDieMut is the VolumeAttachmentList of mutable dies, VolumeAttachmentDieMut.
+type VolumeAttachmentListDieMut = dielists.List[*VolumeAttachmentDieMut]
 
-func (l *VolumeAttachmentListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewVolumeAttachmentListMut returns a list with items.
+func NewVolumeAttachmentListMut(items ...*VolumeAttachmentDieMut) *VolumeAttachmentListDieMut {
+	l := dielists.NewList("storage.k8s.io/v1alpha1", "VolumeAttachmentList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -535,45 +461,6 @@ func (*VolumeAttachmentSourceDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachme
 }
 
 var VolumeAttachmentSourceBlank = diebase.Blank[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentSourceDie) DieReleaseApplyConfiguration() (*VolumeAttachmentSourceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentSourceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentSourceDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentSourceDie) DieMustReleaseApplyConfiguration() *VolumeAttachmentSourceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentSourceApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentSourceDieMut) DieReleaseApplyConfiguration() (*VolumeAttachmentSourceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentSourceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentSourceDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentSourceDieMut) DieMustReleaseApplyConfiguration() *VolumeAttachmentSourceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentSourceApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *VolumeAttachmentSourceDieMut) DieFeedApplyConfiguration(ac *VolumeAttachmentSourceApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *VolumeAttachmentSourceDieMut) DieStampApplyConfiguration(fn func(ac *VolumeAttachmentSourceApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -648,45 +535,6 @@ func (*VolumeAttachmentSpecDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachment
 }
 
 var VolumeAttachmentSpecBlank = diebase.Blank[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentSpecDie) DieReleaseApplyConfiguration() (*VolumeAttachmentSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentSpecDie) DieMustReleaseApplyConfiguration() *VolumeAttachmentSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentSpecDieMut) DieReleaseApplyConfiguration() (*VolumeAttachmentSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentSpecDieMut) DieMustReleaseApplyConfiguration() *VolumeAttachmentSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *VolumeAttachmentSpecDieMut) DieFeedApplyConfiguration(ac *VolumeAttachmentSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *VolumeAttachmentSpecDieMut) DieStampApplyConfiguration(fn func(ac *VolumeAttachmentSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -765,45 +613,6 @@ func (*VolumeAttachmentStatusDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachme
 }
 
 var VolumeAttachmentStatusBlank = diebase.Blank[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentStatusDie) DieReleaseApplyConfiguration() (*VolumeAttachmentStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentStatusDie) DieMustReleaseApplyConfiguration() *VolumeAttachmentStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttachmentStatusDieMut) DieReleaseApplyConfiguration() (*VolumeAttachmentStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttachmentStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttachmentStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttachmentStatusDieMut) DieMustReleaseApplyConfiguration() *VolumeAttachmentStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttachmentStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *VolumeAttachmentStatusDieMut) DieFeedApplyConfiguration(ac *VolumeAttachmentStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *VolumeAttachmentStatusDieMut) DieStampApplyConfiguration(fn func(ac *VolumeAttachmentStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -914,45 +723,6 @@ func (*VolumeAttributesClassDieMut) DieFrom(b diebase.DieMutBase[VolumeAttribute
 }
 
 var VolumeAttributesClassBlank = diebase.BlankOf[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut](VolumeAttributesClass{TypeMeta: metav1.TypeMeta{APIVersion: "storage.k8s.io/v1alpha1", Kind: "VolumeAttributesClass"}})
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttributesClassDie) DieReleaseApplyConfiguration() (*VolumeAttributesClassApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttributesClassApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttributesClassDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttributesClassDie) DieMustReleaseApplyConfiguration() *VolumeAttributesClassApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttributesClassApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeAttributesClassDieMut) DieReleaseApplyConfiguration() (*VolumeAttributesClassApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeAttributesClassApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeAttributesClassDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeAttributesClassDieMut) DieMustReleaseApplyConfiguration() *VolumeAttributesClassApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeAttributesClassApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *VolumeAttributesClassDieMut) DieFeedApplyConfiguration(ac *VolumeAttributesClassApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *VolumeAttributesClassDieMut) DieStampApplyConfiguration(fn func(ac *VolumeAttributesClassApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1067,25 +837,27 @@ func (d *VolumeAttributesClassDieMut) Parameters() *diefields.MapMut[string, str
 	return diefields.MapMutOf(d, volumeAttributesClassFields.Get().Parameters)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // VolumeAttributesClassList is a collection of VolumeAttributesClass objects.
-type VolumeAttributesClassListDie struct {
-	dielists.List[*VolumeAttributesClassDieMut]
-}
+//
+// VolumeAttributesClassListDie is the VolumeAttributesClassList of immutable dies, VolumeAttributesClassDie.
+type VolumeAttributesClassListDie = dielists.List[*VolumeAttributesClassDie]
 
 // NewVolumeAttributesClassList returns a list with items.
-func NewVolumeAttributesClassList(items ...*VolumeAttributesClassDieMut) *VolumeAttributesClassListDie {
-	return &VolumeAttributesClassListDie{dielists.NewList("storage.k8s.io/v1alpha1", "VolumeAttributesClassList", items...)}
+func NewVolumeAttributesClassList(items ...*VolumeAttributesClassDie) *VolumeAttributesClassListDie {
+	l := dielists.NewList("storage.k8s.io/v1alpha1", "VolumeAttributesClassList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *VolumeAttributesClassListDie) DeepCopy() *VolumeAttributesClassListDie {
-	return &VolumeAttributesClassListDie{l.DieCopy()}
-}
+// VolumeAttributesClassList is a collection of VolumeAttributesClass objects.
+//
+// VolumeAttributesClassListDieMut is the VolumeAttributesClassList of mutable dies, VolumeAttributesClassDieMut.
+type VolumeAttributesClassListDieMut = dielists.List[*VolumeAttributesClassDieMut]
 
-func (l *VolumeAttributesClassListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewVolumeAttributesClassListMut returns a list with items.
+func NewVolumeAttributesClassListMut(items ...*VolumeAttributesClassDieMut) *VolumeAttributesClassListDieMut {
+	l := dielists.NewList("storage.k8s.io/v1alpha1", "VolumeAttributesClassList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1115,45 +887,6 @@ func (*VolumeErrorDieMut) DieFrom(b diebase.DieMutBase[VolumeError, *VolumeError
 }
 
 var VolumeErrorBlank = diebase.Blank[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeErrorDie) DieReleaseApplyConfiguration() (*VolumeErrorApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeErrorApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeErrorDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeErrorDie) DieMustReleaseApplyConfiguration() *VolumeErrorApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeErrorApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *VolumeErrorDieMut) DieReleaseApplyConfiguration() (*VolumeErrorApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[VolumeErrorApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [VolumeErrorDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *VolumeErrorDieMut) DieMustReleaseApplyConfiguration() *VolumeErrorApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[VolumeErrorApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *VolumeErrorDieMut) DieFeedApplyConfiguration(ac *VolumeErrorApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *VolumeErrorDieMut) DieStampApplyConfiguration(fn func(ac *VolumeErrorApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1219,9 +952,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "storage.k8s.io", Version: "
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -1243,17 +979,26 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("VolumeAttributesClassList"), &VolumeAttributesClassListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CSIStorageCapacity"), &CSIStorageCapacityDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CSIStorageCapacityList"), &CSIStorageCapacityListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CSIStorageCapacityList"), &CSIStorageCapacityListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("VolumeAttachment"), &VolumeAttachmentDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("VolumeAttachmentList"), &VolumeAttachmentListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("VolumeAttachmentList"), &VolumeAttachmentListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("VolumeAttributesClass"), &VolumeAttributesClassDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("VolumeAttributesClassList"), &VolumeAttributesClassListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("VolumeAttributesClassList"), &VolumeAttributesClassListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"CSIStorageCapacity":    {Plural: "csistoragecapacities", Singular: "csistoragecapacity", Namespaced: true},
+	"VolumeAttachment":      {Plural: "volumeattachments", Singular: "volumeattachment", Subresources: []string{"status"}},
+	"VolumeAttributesClass": {Plural: "volumeattributesclasses", Singular: "volumeattributesclass"},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

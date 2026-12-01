@@ -57,8 +57,10 @@ var (
 	_ diefields.DieObjectMutOf[dielifecyclev1alpha1.Eviction, *dielifecyclev1alpha1.EvictionDie, *dielifecyclev1alpha1.EvictionDieMut]                      = (*dielifecyclev1alpha1.EvictionDieMut)(nil)
 	_ diefields.DieObjectOf[dielifecyclev1alpha1.EvictionRequest, *dielifecyclev1alpha1.EvictionRequestDie, *dielifecyclev1alpha1.EvictionRequestDieMut]    = (*dielifecyclev1alpha1.EvictionRequestDie)(nil)
 	_ diefields.DieObjectMutOf[dielifecyclev1alpha1.EvictionRequest, *dielifecyclev1alpha1.EvictionRequestDie, *dielifecyclev1alpha1.EvictionRequestDieMut] = (*dielifecyclev1alpha1.EvictionRequestDieMut)(nil)
-	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionDieMut]                                                                                              = (*dielifecyclev1alpha1.EvictionListDie)(nil)
-	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionRequestDieMut]                                                                                       = (*dielifecyclev1alpha1.EvictionRequestListDie)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionDie]                                                                                                 = (*dielifecyclev1alpha1.EvictionListDie)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionDieMut]                                                                                              = (*dielifecyclev1alpha1.EvictionListDieMut)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionRequestDie]                                                                                          = (*dielifecyclev1alpha1.EvictionRequestListDie)(nil)
+	_ dielists.DieListOf[*dielifecyclev1alpha1.EvictionRequestDieMut]                                                                                       = (*dielifecyclev1alpha1.EvictionRequestListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

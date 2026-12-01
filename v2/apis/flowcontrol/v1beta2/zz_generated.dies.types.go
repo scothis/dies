@@ -65,6 +65,7 @@ const (
 )
 
 // +die:object:apiVersion=flowcontrol.apiserver.k8s.io/v1beta2,kind=FlowSchema
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type FlowSchema = flowcontrolv1beta2.FlowSchema
 
@@ -133,6 +134,7 @@ type NonResourcePolicyRule = flowcontrolv1beta2.NonResourcePolicyRule
 type PolicyRulesWithSubjects = flowcontrolv1beta2.PolicyRulesWithSubjects
 
 // +die:object:apiVersion=flowcontrol.apiserver.k8s.io/v1beta2,kind=PriorityLevelConfiguration
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type PriorityLevelConfiguration = flowcontrolv1beta2.PriorityLevelConfiguration
 

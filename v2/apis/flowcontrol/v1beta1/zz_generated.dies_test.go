@@ -65,8 +65,10 @@ var (
 	_ diefields.DieObjectMutOf[dieflowcontrolv1beta1.FlowSchema, *dieflowcontrolv1beta1.FlowSchemaDie, *dieflowcontrolv1beta1.FlowSchemaDieMut]                                                 = (*dieflowcontrolv1beta1.FlowSchemaDieMut)(nil)
 	_ diefields.DieObjectOf[dieflowcontrolv1beta1.PriorityLevelConfiguration, *dieflowcontrolv1beta1.PriorityLevelConfigurationDie, *dieflowcontrolv1beta1.PriorityLevelConfigurationDieMut]    = (*dieflowcontrolv1beta1.PriorityLevelConfigurationDie)(nil)
 	_ diefields.DieObjectMutOf[dieflowcontrolv1beta1.PriorityLevelConfiguration, *dieflowcontrolv1beta1.PriorityLevelConfigurationDie, *dieflowcontrolv1beta1.PriorityLevelConfigurationDieMut] = (*dieflowcontrolv1beta1.PriorityLevelConfigurationDieMut)(nil)
-	_ dielists.DieListOf[*dieflowcontrolv1beta1.FlowSchemaDieMut]                                                                                                                               = (*dieflowcontrolv1beta1.FlowSchemaListDie)(nil)
-	_ dielists.DieListOf[*dieflowcontrolv1beta1.PriorityLevelConfigurationDieMut]                                                                                                               = (*dieflowcontrolv1beta1.PriorityLevelConfigurationListDie)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1beta1.FlowSchemaDie]                                                                                                                                  = (*dieflowcontrolv1beta1.FlowSchemaListDie)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1beta1.FlowSchemaDieMut]                                                                                                                               = (*dieflowcontrolv1beta1.FlowSchemaListDieMut)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1beta1.PriorityLevelConfigurationDie]                                                                                                                  = (*dieflowcontrolv1beta1.PriorityLevelConfigurationListDie)(nil)
+	_ dielists.DieListOf[*dieflowcontrolv1beta1.PriorityLevelConfigurationDieMut]                                                                                                               = (*dieflowcontrolv1beta1.PriorityLevelConfigurationListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

@@ -31,6 +31,7 @@ import (
 // [AddToScheme] registers its dies, not the upstream types.
 
 // +die:object:apiVersion=certificates.k8s.io/v1alpha1,kind=ClusterTrustBundle
+// +die:resource:scope=Cluster
 type ClusterTrustBundle = certificatesv1alpha1.ClusterTrustBundle
 
 // +die:object:apiVersion=certificates.k8s.io/v1alpha1,kind=ClusterTrustBundleList

@@ -42,7 +42,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[dieschedulingv1.PriorityClass, *dieschedulingv1.PriorityClassDie, *dieschedulingv1.PriorityClassDieMut]    = (*dieschedulingv1.PriorityClassDie)(nil)
 	_ diefields.DieObjectMutOf[dieschedulingv1.PriorityClass, *dieschedulingv1.PriorityClassDie, *dieschedulingv1.PriorityClassDieMut] = (*dieschedulingv1.PriorityClassDieMut)(nil)
-	_ dielists.DieListOf[*dieschedulingv1.PriorityClassDieMut]                                                                         = (*dieschedulingv1.PriorityClassListDie)(nil)
+	_ dielists.DieListOf[*dieschedulingv1.PriorityClassDie]                                                                            = (*dieschedulingv1.PriorityClassListDie)(nil)
+	_ dielists.DieListOf[*dieschedulingv1.PriorityClassDieMut]                                                                         = (*dieschedulingv1.PriorityClassListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

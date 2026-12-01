@@ -1,0 +1,60 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package cache
+
+import (
+	"k8s.io/apimachinery/pkg/fields"
+	"k8s.io/apimachinery/pkg/labels"
+
+	"reconciler.io/dies/v2/die/client"
+)
+
+// query is what a List or Watch from the cache, or a handler, selects.
+type query struct {
+	namespace string
+	metadata  bool
+	labels    labels.Selector
+	fields    fields.Selector
+	noCopy    bool
+}
+
+// queryOf returns the query of a List or Watch, or false if the cache can't
+// serve it: of a continue token, an exact resource version, or a Watch from
+// a resource version, or of selectors that don't parse.
+func queryOf(o client.ListOptions, watch bool) (query, bool) {
+	if o.Continue != "" || o.ResourceVersionMatch == "Exact" {
+		return query{}, false
+	}
+	if watch && (o.SendInitialEvents != nil || (o.ResourceVersion != "" && o.ResourceVersion != "0")) {
+		return query{}, false
+	}
+	ls, err := labels.Parse(o.LabelSelector)
+	if err != nil {
+		return query{}, false
+	}
+	fs, err := fields.ParseSelector(o.FieldSelector)
+	if err != nil {
+		return query{}, false
+	}
+	return query{namespace: o.Namespace, metadata: o.MetadataOnly, labels: ls, fields: fs, noCopy: o.NoDeepCopy}, true
+}
+
+// cachedGet reports whether the cache serves a Get: of no resource
+// version, or "0", any.
+func cachedGet(o client.GetOptions) bool {
+	return o.ResourceVersion == "" || o.ResourceVersion == "0"
+}

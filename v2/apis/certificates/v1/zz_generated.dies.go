@@ -72,45 +72,6 @@ func (*CertificateSigningRequestDieMut) DieFrom(b diebase.DieMutBase[Certificate
 
 var CertificateSigningRequestBlank = diebase.BlankOf[CertificateSigningRequest, *CertificateSigningRequestDie, *CertificateSigningRequestDieMut](CertificateSigningRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "CertificateSigningRequest"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestDie) DieReleaseApplyConfiguration() (*CertificateSigningRequestApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestDie) DieMustReleaseApplyConfiguration() *CertificateSigningRequestApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestDieMut) DieReleaseApplyConfiguration() (*CertificateSigningRequestApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestDieMut) DieMustReleaseApplyConfiguration() *CertificateSigningRequestApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CertificateSigningRequestDieMut) DieFeedApplyConfiguration(ac *CertificateSigningRequestApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CertificateSigningRequestDieMut) DieStampApplyConfiguration(fn func(ac *CertificateSigningRequestApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -229,45 +190,6 @@ func (*CertificateSigningRequestConditionDieMut) DieFrom(b diebase.DieMutBase[Ce
 
 var CertificateSigningRequestConditionBlank = diebase.Blank[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, *CertificateSigningRequestConditionDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestConditionDie) DieReleaseApplyConfiguration() (*CertificateSigningRequestConditionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestConditionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestConditionDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestConditionDie) DieMustReleaseApplyConfiguration() *CertificateSigningRequestConditionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestConditionApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestConditionDieMut) DieReleaseApplyConfiguration() (*CertificateSigningRequestConditionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestConditionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestConditionDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestConditionDieMut) DieMustReleaseApplyConfiguration() *CertificateSigningRequestConditionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestConditionApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CertificateSigningRequestConditionDieMut) DieFeedApplyConfiguration(ac *CertificateSigningRequestConditionApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CertificateSigningRequestConditionDieMut) DieStampApplyConfiguration(fn func(ac *CertificateSigningRequestConditionApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -385,25 +307,27 @@ func (d *CertificateSigningRequestConditionDieMut) LastTransitionTime() diefield
 	return diefields.ValueMutOf(d, certificateSigningRequestConditionFields.Get().LastTransitionTime)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // CertificateSigningRequestList is a collection of CertificateSigningRequest objects
-type CertificateSigningRequestListDie struct {
-	dielists.List[*CertificateSigningRequestDieMut]
-}
+//
+// CertificateSigningRequestListDie is the CertificateSigningRequestList of immutable dies, CertificateSigningRequestDie.
+type CertificateSigningRequestListDie = dielists.List[*CertificateSigningRequestDie]
 
 // NewCertificateSigningRequestList returns a list with items.
-func NewCertificateSigningRequestList(items ...*CertificateSigningRequestDieMut) *CertificateSigningRequestListDie {
-	return &CertificateSigningRequestListDie{dielists.NewList("certificates.k8s.io/v1", "CertificateSigningRequestList", items...)}
+func NewCertificateSigningRequestList(items ...*CertificateSigningRequestDie) *CertificateSigningRequestListDie {
+	l := dielists.NewList("certificates.k8s.io/v1", "CertificateSigningRequestList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *CertificateSigningRequestListDie) DeepCopy() *CertificateSigningRequestListDie {
-	return &CertificateSigningRequestListDie{l.DieCopy()}
-}
+// CertificateSigningRequestList is a collection of CertificateSigningRequest objects
+//
+// CertificateSigningRequestListDieMut is the CertificateSigningRequestList of mutable dies, CertificateSigningRequestDieMut.
+type CertificateSigningRequestListDieMut = dielists.List[*CertificateSigningRequestDieMut]
 
-func (l *CertificateSigningRequestListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewCertificateSigningRequestListMut returns a list with items.
+func NewCertificateSigningRequestListMut(items ...*CertificateSigningRequestDieMut) *CertificateSigningRequestListDieMut {
+	l := dielists.NewList("certificates.k8s.io/v1", "CertificateSigningRequestList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -433,45 +357,6 @@ func (*CertificateSigningRequestSpecDieMut) DieFrom(b diebase.DieMutBase[Certifi
 }
 
 var CertificateSigningRequestSpecBlank = diebase.Blank[CertificateSigningRequestSpec, *CertificateSigningRequestSpecDie, *CertificateSigningRequestSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestSpecDie) DieReleaseApplyConfiguration() (*CertificateSigningRequestSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestSpecDie) DieMustReleaseApplyConfiguration() *CertificateSigningRequestSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestSpecDieMut) DieReleaseApplyConfiguration() (*CertificateSigningRequestSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestSpecDieMut) DieMustReleaseApplyConfiguration() *CertificateSigningRequestSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CertificateSigningRequestSpecDieMut) DieFeedApplyConfiguration(ac *CertificateSigningRequestSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CertificateSigningRequestSpecDieMut) DieStampApplyConfiguration(fn func(ac *CertificateSigningRequestSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -722,45 +607,6 @@ func (*CertificateSigningRequestStatusDieMut) DieFrom(b diebase.DieMutBase[Certi
 
 var CertificateSigningRequestStatusBlank = diebase.Blank[CertificateSigningRequestStatus, *CertificateSigningRequestStatusDie, *CertificateSigningRequestStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestStatusDie) DieReleaseApplyConfiguration() (*CertificateSigningRequestStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestStatusDie) DieMustReleaseApplyConfiguration() *CertificateSigningRequestStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CertificateSigningRequestStatusDieMut) DieReleaseApplyConfiguration() (*CertificateSigningRequestStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CertificateSigningRequestStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CertificateSigningRequestStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CertificateSigningRequestStatusDieMut) DieMustReleaseApplyConfiguration() *CertificateSigningRequestStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CertificateSigningRequestStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CertificateSigningRequestStatusDieMut) DieFeedApplyConfiguration(ac *CertificateSigningRequestStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CertificateSigningRequestStatusDieMut) DieStampApplyConfiguration(fn func(ac *CertificateSigningRequestStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -889,45 +735,6 @@ func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[ClusterTrustBundle
 
 var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut](ClusterTrustBundle{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "ClusterTrustBundle"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleDie) DieReleaseApplyConfiguration() (*ClusterTrustBundleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleDie) DieMustReleaseApplyConfiguration() *ClusterTrustBundleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleDieMut) DieReleaseApplyConfiguration() (*ClusterTrustBundleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleDieMut) DieMustReleaseApplyConfiguration() *ClusterTrustBundleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ClusterTrustBundleDieMut) DieFeedApplyConfiguration(ac *ClusterTrustBundleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ClusterTrustBundleDieMut) DieStampApplyConfiguration(fn func(ac *ClusterTrustBundleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1001,25 +808,27 @@ func (d *ClusterTrustBundleDieMut) Spec() *ClusterTrustBundleSpecDieMut {
 	return diefields.ChildMut(d, clusterTrustBundleFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // ClusterTrustBundleList is a collection of ClusterTrustBundle objects
-type ClusterTrustBundleListDie struct {
-	dielists.List[*ClusterTrustBundleDieMut]
-}
+//
+// ClusterTrustBundleListDie is the ClusterTrustBundleList of immutable dies, ClusterTrustBundleDie.
+type ClusterTrustBundleListDie = dielists.List[*ClusterTrustBundleDie]
 
 // NewClusterTrustBundleList returns a list with items.
-func NewClusterTrustBundleList(items ...*ClusterTrustBundleDieMut) *ClusterTrustBundleListDie {
-	return &ClusterTrustBundleListDie{dielists.NewList("certificates.k8s.io/v1", "ClusterTrustBundleList", items...)}
+func NewClusterTrustBundleList(items ...*ClusterTrustBundleDie) *ClusterTrustBundleListDie {
+	l := dielists.NewList("certificates.k8s.io/v1", "ClusterTrustBundleList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *ClusterTrustBundleListDie) DeepCopy() *ClusterTrustBundleListDie {
-	return &ClusterTrustBundleListDie{l.DieCopy()}
-}
+// ClusterTrustBundleList is a collection of ClusterTrustBundle objects
+//
+// ClusterTrustBundleListDieMut is the ClusterTrustBundleList of mutable dies, ClusterTrustBundleDieMut.
+type ClusterTrustBundleListDieMut = dielists.List[*ClusterTrustBundleDieMut]
 
-func (l *ClusterTrustBundleListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewClusterTrustBundleListMut returns a list with items.
+func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTrustBundleListDieMut {
+	l := dielists.NewList("certificates.k8s.io/v1", "ClusterTrustBundleList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1049,45 +858,6 @@ func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[ClusterTrustBu
 }
 
 var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleSpecDie) DieReleaseApplyConfiguration() (*ClusterTrustBundleSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleSpecDie) DieMustReleaseApplyConfiguration() *ClusterTrustBundleSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ClusterTrustBundleSpecDieMut) DieReleaseApplyConfiguration() (*ClusterTrustBundleSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ClusterTrustBundleSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ClusterTrustBundleSpecDieMut) DieMustReleaseApplyConfiguration() *ClusterTrustBundleSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ClusterTrustBundleSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ClusterTrustBundleSpecDieMut) DieFeedApplyConfiguration(ac *ClusterTrustBundleSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ClusterTrustBundleSpecDieMut) DieStampApplyConfiguration(fn func(ac *ClusterTrustBundleSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1210,45 +980,6 @@ func (*PodCertificateRequestDieMut) DieFrom(b diebase.DieMutBase[PodCertificateR
 
 var PodCertificateRequestBlank = diebase.BlankOf[PodCertificateRequest, *PodCertificateRequestDie, *PodCertificateRequestDieMut](PodCertificateRequest{TypeMeta: metav1.TypeMeta{APIVersion: "certificates.k8s.io/v1", Kind: "PodCertificateRequest"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodCertificateRequestDie) DieReleaseApplyConfiguration() (*PodCertificateRequestApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodCertificateRequestApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodCertificateRequestDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodCertificateRequestDie) DieMustReleaseApplyConfiguration() *PodCertificateRequestApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodCertificateRequestApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodCertificateRequestDieMut) DieReleaseApplyConfiguration() (*PodCertificateRequestApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodCertificateRequestApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodCertificateRequestDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodCertificateRequestDieMut) DieMustReleaseApplyConfiguration() *PodCertificateRequestApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodCertificateRequestApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PodCertificateRequestDieMut) DieFeedApplyConfiguration(ac *PodCertificateRequestApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PodCertificateRequestDieMut) DieStampApplyConfiguration(fn func(ac *PodCertificateRequestApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1334,25 +1065,27 @@ func (d *PodCertificateRequestDieMut) Status() *PodCertificateRequestStatusDieMu
 	return diefields.ChildMut(d, podCertificateRequestFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // PodCertificateRequestList is a collection of PodCertificateRequest objects
-type PodCertificateRequestListDie struct {
-	dielists.List[*PodCertificateRequestDieMut]
-}
+//
+// PodCertificateRequestListDie is the PodCertificateRequestList of immutable dies, PodCertificateRequestDie.
+type PodCertificateRequestListDie = dielists.List[*PodCertificateRequestDie]
 
 // NewPodCertificateRequestList returns a list with items.
-func NewPodCertificateRequestList(items ...*PodCertificateRequestDieMut) *PodCertificateRequestListDie {
-	return &PodCertificateRequestListDie{dielists.NewList("certificates.k8s.io/v1", "PodCertificateRequestList", items...)}
+func NewPodCertificateRequestList(items ...*PodCertificateRequestDie) *PodCertificateRequestListDie {
+	l := dielists.NewList("certificates.k8s.io/v1", "PodCertificateRequestList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *PodCertificateRequestListDie) DeepCopy() *PodCertificateRequestListDie {
-	return &PodCertificateRequestListDie{l.DieCopy()}
-}
+// PodCertificateRequestList is a collection of PodCertificateRequest objects
+//
+// PodCertificateRequestListDieMut is the PodCertificateRequestList of mutable dies, PodCertificateRequestDieMut.
+type PodCertificateRequestListDieMut = dielists.List[*PodCertificateRequestDieMut]
 
-func (l *PodCertificateRequestListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewPodCertificateRequestListMut returns a list with items.
+func NewPodCertificateRequestListMut(items ...*PodCertificateRequestDieMut) *PodCertificateRequestListDieMut {
+	l := dielists.NewList("certificates.k8s.io/v1", "PodCertificateRequestList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1383,45 +1116,6 @@ func (*PodCertificateRequestSpecDieMut) DieFrom(b diebase.DieMutBase[PodCertific
 }
 
 var PodCertificateRequestSpecBlank = diebase.Blank[PodCertificateRequestSpec, *PodCertificateRequestSpecDie, *PodCertificateRequestSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodCertificateRequestSpecDie) DieReleaseApplyConfiguration() (*PodCertificateRequestSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodCertificateRequestSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodCertificateRequestSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodCertificateRequestSpecDie) DieMustReleaseApplyConfiguration() *PodCertificateRequestSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodCertificateRequestSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodCertificateRequestSpecDieMut) DieReleaseApplyConfiguration() (*PodCertificateRequestSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodCertificateRequestSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodCertificateRequestSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodCertificateRequestSpecDieMut) DieMustReleaseApplyConfiguration() *PodCertificateRequestSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodCertificateRequestSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PodCertificateRequestSpecDieMut) DieFeedApplyConfiguration(ac *PodCertificateRequestSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PodCertificateRequestSpecDieMut) DieStampApplyConfiguration(fn func(ac *PodCertificateRequestSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1672,45 +1366,6 @@ func (*PodCertificateRequestStatusDieMut) DieFrom(b diebase.DieMutBase[PodCertif
 
 var PodCertificateRequestStatusBlank = diebase.Blank[PodCertificateRequestStatus, *PodCertificateRequestStatusDie, *PodCertificateRequestStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodCertificateRequestStatusDie) DieReleaseApplyConfiguration() (*PodCertificateRequestStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodCertificateRequestStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodCertificateRequestStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodCertificateRequestStatusDie) DieMustReleaseApplyConfiguration() *PodCertificateRequestStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodCertificateRequestStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodCertificateRequestStatusDieMut) DieReleaseApplyConfiguration() (*PodCertificateRequestStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodCertificateRequestStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodCertificateRequestStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodCertificateRequestStatusDieMut) DieMustReleaseApplyConfiguration() *PodCertificateRequestStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodCertificateRequestStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PodCertificateRequestStatusDieMut) DieFeedApplyConfiguration(ac *PodCertificateRequestStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PodCertificateRequestStatusDieMut) DieStampApplyConfiguration(fn func(ac *PodCertificateRequestStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1871,9 +1526,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "certificates.k8s.io", Versi
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -1895,17 +1553,26 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodCertificateRequestList"), &PodCertificateRequestListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CertificateSigningRequest"), &CertificateSigningRequestDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CertificateSigningRequestList"), &CertificateSigningRequestListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CertificateSigningRequestList"), &CertificateSigningRequestListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterTrustBundle"), &ClusterTrustBundleDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterTrustBundleList"), &ClusterTrustBundleListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("ClusterTrustBundleList"), &ClusterTrustBundleListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodCertificateRequest"), &PodCertificateRequestDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodCertificateRequestList"), &PodCertificateRequestListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PodCertificateRequestList"), &PodCertificateRequestListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"CertificateSigningRequest": {Plural: "certificatesigningrequests", Singular: "certificatesigningrequest", Subresources: []string{"approval", "status"}},
+	"ClusterTrustBundle":        {Plural: "clustertrustbundles", Singular: "clustertrustbundle"},
+	"PodCertificateRequest":     {Plural: "podcertificaterequests", Singular: "podcertificaterequest", Namespaced: true, Subresources: []string{"status"}},
+})
 
 // CertificateSigningRequestConditionListMap is the list map of an immutable die's CertificateSigningRequestCondition elements, keyed by type.
 type CertificateSigningRequestConditionListMap = diefields.ListMap[CertificateSigningRequestCondition, *CertificateSigningRequestConditionDie, RequestConditionType]

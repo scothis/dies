@@ -44,7 +44,8 @@ func TestDiesMatchTypes(t *testing.T) {
 var (
 	_ diefields.DieObjectOf[diestoragemigrationv1.StorageVersionMigration, *diestoragemigrationv1.StorageVersionMigrationDie, *diestoragemigrationv1.StorageVersionMigrationDieMut]    = (*diestoragemigrationv1.StorageVersionMigrationDie)(nil)
 	_ diefields.DieObjectMutOf[diestoragemigrationv1.StorageVersionMigration, *diestoragemigrationv1.StorageVersionMigrationDie, *diestoragemigrationv1.StorageVersionMigrationDieMut] = (*diestoragemigrationv1.StorageVersionMigrationDieMut)(nil)
-	_ dielists.DieListOf[*diestoragemigrationv1.StorageVersionMigrationDieMut]                                                                                                         = (*diestoragemigrationv1.StorageVersionMigrationListDie)(nil)
+	_ dielists.DieListOf[*diestoragemigrationv1.StorageVersionMigrationDie]                                                                                                            = (*diestoragemigrationv1.StorageVersionMigrationListDie)(nil)
+	_ dielists.DieListOf[*diestoragemigrationv1.StorageVersionMigrationDieMut]                                                                                                         = (*diestoragemigrationv1.StorageVersionMigrationListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

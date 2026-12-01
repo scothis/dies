@@ -146,24 +146,23 @@ func (d *PackageInstallDieMut) Status() *PackageInstallStatusDieMut {
 	return diefields.ChildMut(d, packageInstallFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type PackageInstallListDie struct {
-	dielists.List[*PackageInstallDieMut]
-}
+// PackageInstallListDie is the PackageInstallList of immutable dies, PackageInstallDie.
+type PackageInstallListDie = dielists.List[*PackageInstallDie]
 
 // NewPackageInstallList returns a list with items.
-func NewPackageInstallList(items ...*PackageInstallDieMut) *PackageInstallListDie {
-	return &PackageInstallListDie{dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageInstallList", items...)}
+func NewPackageInstallList(items ...*PackageInstallDie) *PackageInstallListDie {
+	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageInstallList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *PackageInstallListDie) DeepCopy() *PackageInstallListDie {
-	return &PackageInstallListDie{l.DieCopy()}
-}
+// PackageInstallListDieMut is the PackageInstallList of mutable dies, PackageInstallDieMut.
+type PackageInstallListDieMut = dielists.List[*PackageInstallDieMut]
 
-func (l *PackageInstallListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewPackageInstallListMut returns a list with items.
+func NewPackageInstallListMut(items ...*PackageInstallDieMut) *PackageInstallListDieMut {
+	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageInstallList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -812,24 +811,23 @@ func (d *PackageRepositoryFetchDieMut) Inline() *kappctrlv1alpha1.AppFetchInline
 	return diefields.ChildMut(d, packageRepositoryFetchFields.Get().Inline)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
-type PackageRepositoryListDie struct {
-	dielists.List[*PackageRepositoryDieMut]
-}
+// PackageRepositoryListDie is the PackageRepositoryList of immutable dies, PackageRepositoryDie.
+type PackageRepositoryListDie = dielists.List[*PackageRepositoryDie]
 
 // NewPackageRepositoryList returns a list with items.
-func NewPackageRepositoryList(items ...*PackageRepositoryDieMut) *PackageRepositoryListDie {
-	return &PackageRepositoryListDie{dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageRepositoryList", items...)}
+func NewPackageRepositoryList(items ...*PackageRepositoryDie) *PackageRepositoryListDie {
+	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageRepositoryList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *PackageRepositoryListDie) DeepCopy() *PackageRepositoryListDie {
-	return &PackageRepositoryListDie{l.DieCopy()}
-}
+// PackageRepositoryListDieMut is the PackageRepositoryList of mutable dies, PackageRepositoryDieMut.
+type PackageRepositoryListDieMut = dielists.List[*PackageRepositoryDieMut]
 
-func (l *PackageRepositoryListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewPackageRepositoryListMut returns a list with items.
+func NewPackageRepositoryListMut(items ...*PackageRepositoryDieMut) *PackageRepositoryListDieMut {
+	l := dielists.NewList("packaging.carvel.dev/v1alpha1", "PackageRepositoryList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1048,9 +1046,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "packaging.carvel.dev", Vers
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -1064,15 +1065,23 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PackageRepositoryList"), &PackageRepositoryListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PackageInstall"), &PackageInstallDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PackageInstallList"), &PackageInstallListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PackageInstallList"), &PackageInstallListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PackageRepository"), &PackageRepositoryDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PackageRepositoryList"), &PackageRepositoryListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("PackageRepositoryList"), &PackageRepositoryListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"PackageInstall":    {Plural: "packageinstalls", Singular: "packageinstall", Namespaced: true, Subresources: []string{"status"}},
+	"PackageRepository": {Plural: "packagerepositories", Singular: "packagerepository", Namespaced: true, Subresources: []string{"status"}},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

@@ -17,10 +17,7 @@ limitations under the License.
 package die
 
 import (
-	"reflect"
-
-	"reconciler.io/dies/v2/die/internal/core"
-	"reconciler.io/dies/v2/die/internal/refs"
+	"reconciler.io/dies/v2/die/base"
 )
 
 // A Scope narrows the intent a patch is released from, for that patch: the
@@ -29,55 +26,22 @@ import (
 // keeps. A scope can be kept in a variable and passed to several releases:
 //
 //	status := die.Subresource("status")
-//	body, err := die.ReleaseApplyPatchE(d, status)
+//	body, err := die.ReleaseApplyPatch(d, status)
 //
 // Scopes passed together each narrow what the one before kept.
-type Scope struct {
-	keep func(h *core.Holder, t reflect.Type) (*core.Holder, error)
-}
+type Scope = base.Scope
 
 // Only keeps the intent at and below the locations, such as
 // d.Spec().Replicas(), which are within the die released.
-func Only(at ...Located) Scope {
-	return Scope{func(h *core.Holder, _ reflect.Type) (*core.Holder, error) { return refs.Keep(h, at, true) }}
-}
+func Only(at ...Located) Scope { return base.Only(at...) }
 
 // Except keeps the intent but at and below the locations.
-func Except(at ...Located) Scope {
-	return Scope{func(h *core.Holder, _ reflect.Type) (*core.Holder, error) { return refs.Keep(h, at, false) }}
-}
+func Except(at ...Located) Scope { return base.Except(at...) }
 
 // Subresource keeps the intent for a subresource, such as "status", as the
 // fields its type marks as served through it.
-func Subresource(name string) Scope {
-	return Scope{func(h *core.Holder, t reflect.Type) (*core.Holder, error) {
-		return refs.Keep(h, refs.Subresources(t, func(s string) bool { return s == name }), true)
-	}}
-}
+func Subresource(name string) Scope { return base.Subresource(name) }
 
 // MainResource keeps the intent for the main resource, leaving out every
 // subresource's.
-func MainResource() Scope {
-	return Scope{func(h *core.Holder, t reflect.Type) (*core.Holder, error) {
-		return refs.Keep(h, refs.Subresources(t, func(s string) bool { return s != "" }), false)
-	}}
-}
-
-// scoped returns the state of a die with only the intent scopes keep, for a
-// release.
-func scoped(d Die, method string, scopes []Scope) (refs.Ref, error) {
-	r, err := refOf(d)
-	if err != nil || len(scopes) == 0 {
-		return r, err
-	}
-	h := r.Root(method)
-	for _, s := range scopes {
-		if s.keep == nil {
-			continue
-		}
-		if h, err = s.keep(h, r.T); err != nil {
-			return refs.Ref{}, err
-		}
-	}
-	return refs.Ref{H: h, T: r.T}, nil
-}
+func MainResource() Scope { return base.MainResource() }

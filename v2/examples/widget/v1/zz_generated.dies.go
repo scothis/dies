@@ -623,9 +623,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "example.dev", Version: "v1"
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -642,6 +645,13 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"Widget": {Plural: "widgets", Singular: "widget", Namespaced: true, Subresources: []string{"status"}},
+})
 
 // WidgetPortListMap is the list map of an immutable die's WidgetPort elements, keyed by name.
 type WidgetPortListMap = diefields.ListMap[WidgetPort, *WidgetPortDie, string]

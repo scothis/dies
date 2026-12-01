@@ -60,6 +60,7 @@ func Resource(resource string) schema.GroupResource {
 type ServerStorageVersion = apiserverinternalv1alpha1.ServerStorageVersion
 
 // +die:object:apiVersion=internal.apiserver.k8s.io/v1alpha1,kind=StorageVersion
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type StorageVersion = apiserverinternalv1alpha1.StorageVersion
 

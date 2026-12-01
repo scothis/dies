@@ -136,6 +136,7 @@ const (
 )
 
 // +die:object:apiVersion=scheduling.k8s.io/v1beta1,kind=PriorityClass
+// +die:resource:scope=Cluster
 type PriorityClass = schedulingv1beta1.PriorityClass
 
 // +die:object:apiVersion=scheduling.k8s.io/v1beta1,kind=PriorityClassList

@@ -88,7 +88,7 @@ func TestCheckRegisteredCategories(t *testing.T) {
 	}{
 		"the mutable dies as each": {
 			b:    schemes.NewBuilder(as(schemes.DieMuts)),
-			want: []string{"Dies: the dies of apps/v1 register kinds as other than dies of the category: [ControllerRevision DaemonSet", "Types: the types of apps/v1 don't register as upstream does"},
+			want: []string{"Dies: the dies of apps/v1 register kinds as other than dies of the category: [ControllerRevision ControllerRevisionList DaemonSet", "Types: the types of apps/v1 don't register as upstream does"},
 		},
 		"the types as each": {
 			b:    schemes.NewBuilder(as(schemes.Types)),

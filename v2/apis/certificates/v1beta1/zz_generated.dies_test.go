@@ -56,9 +56,12 @@ var (
 	_ diefields.DieObjectMutOf[diecertificatesv1beta1.ClusterTrustBundle, *diecertificatesv1beta1.ClusterTrustBundleDie, *diecertificatesv1beta1.ClusterTrustBundleDieMut]                      = (*diecertificatesv1beta1.ClusterTrustBundleDieMut)(nil)
 	_ diefields.DieObjectOf[diecertificatesv1beta1.PodCertificateRequest, *diecertificatesv1beta1.PodCertificateRequestDie, *diecertificatesv1beta1.PodCertificateRequestDieMut]                = (*diecertificatesv1beta1.PodCertificateRequestDie)(nil)
 	_ diefields.DieObjectMutOf[diecertificatesv1beta1.PodCertificateRequest, *diecertificatesv1beta1.PodCertificateRequestDie, *diecertificatesv1beta1.PodCertificateRequestDieMut]             = (*diecertificatesv1beta1.PodCertificateRequestDieMut)(nil)
-	_ dielists.DieListOf[*diecertificatesv1beta1.CertificateSigningRequestDieMut]                                                                                                               = (*diecertificatesv1beta1.CertificateSigningRequestListDie)(nil)
-	_ dielists.DieListOf[*diecertificatesv1beta1.ClusterTrustBundleDieMut]                                                                                                                      = (*diecertificatesv1beta1.ClusterTrustBundleListDie)(nil)
-	_ dielists.DieListOf[*diecertificatesv1beta1.PodCertificateRequestDieMut]                                                                                                                   = (*diecertificatesv1beta1.PodCertificateRequestListDie)(nil)
+	_ dielists.DieListOf[*diecertificatesv1beta1.CertificateSigningRequestDie]                                                                                                                  = (*diecertificatesv1beta1.CertificateSigningRequestListDie)(nil)
+	_ dielists.DieListOf[*diecertificatesv1beta1.CertificateSigningRequestDieMut]                                                                                                               = (*diecertificatesv1beta1.CertificateSigningRequestListDieMut)(nil)
+	_ dielists.DieListOf[*diecertificatesv1beta1.ClusterTrustBundleDie]                                                                                                                         = (*diecertificatesv1beta1.ClusterTrustBundleListDie)(nil)
+	_ dielists.DieListOf[*diecertificatesv1beta1.ClusterTrustBundleDieMut]                                                                                                                      = (*diecertificatesv1beta1.ClusterTrustBundleListDieMut)(nil)
+	_ dielists.DieListOf[*diecertificatesv1beta1.PodCertificateRequestDie]                                                                                                                      = (*diecertificatesv1beta1.PodCertificateRequestListDie)(nil)
+	_ dielists.DieListOf[*diecertificatesv1beta1.PodCertificateRequestDieMut]                                                                                                                   = (*diecertificatesv1beta1.PodCertificateRequestListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

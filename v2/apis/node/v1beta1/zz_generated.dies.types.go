@@ -50,6 +50,7 @@ func Resource(resource string) schema.GroupResource {
 }
 
 // +die:object:apiVersion=node.k8s.io/v1beta1,kind=RuntimeClass
+// +die:resource:scope=Cluster
 type RuntimeClass = nodev1beta1.RuntimeClass
 
 // +die:object:apiVersion=node.k8s.io/v1beta1,kind=RuntimeClassList

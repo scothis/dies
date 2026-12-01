@@ -42,6 +42,7 @@ var ErrUnexpectedEndOfGroupGenerated = schedulingv1.ErrUnexpectedEndOfGroupGener
 const GroupName = schedulingv1.GroupName
 
 // +die:object:apiVersion=scheduling.k8s.io/v1,kind=PriorityClass
+// +die:resource:scope=Cluster
 type PriorityClass = schedulingv1.PriorityClass
 
 // +die:object:apiVersion=scheduling.k8s.io/v1,kind=PriorityClassList

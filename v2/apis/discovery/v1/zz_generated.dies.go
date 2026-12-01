@@ -62,45 +62,6 @@ func (*EndpointDieMut) DieFrom(b diebase.DieMutBase[Endpoint, *EndpointDie, *End
 
 var EndpointBlank = diebase.Blank[Endpoint, *EndpointDie, *EndpointDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointDie) DieReleaseApplyConfiguration() (*EndpointApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointDie) DieMustReleaseApplyConfiguration() *EndpointApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointDieMut) DieReleaseApplyConfiguration() (*EndpointApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointDieMut) DieMustReleaseApplyConfiguration() *EndpointApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EndpointDieMut) DieFeedApplyConfiguration(ac *EndpointApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EndpointDieMut) DieStampApplyConfiguration(fn func(ac *EndpointApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -271,45 +232,6 @@ func (*EndpointConditionsDieMut) DieFrom(b diebase.DieMutBase[EndpointConditions
 
 var EndpointConditionsBlank = diebase.Blank[EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointConditionsDie) DieReleaseApplyConfiguration() (*EndpointConditionsApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointConditionsApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointConditionsDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointConditionsDie) DieMustReleaseApplyConfiguration() *EndpointConditionsApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointConditionsApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointConditionsDieMut) DieReleaseApplyConfiguration() (*EndpointConditionsApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointConditionsApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointConditionsDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointConditionsDieMut) DieMustReleaseApplyConfiguration() *EndpointConditionsApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointConditionsApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EndpointConditionsDieMut) DieFeedApplyConfiguration(ac *EndpointConditionsApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EndpointConditionsDieMut) DieStampApplyConfiguration(fn func(ac *EndpointConditionsApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -406,45 +328,6 @@ func (*EndpointHintsDieMut) DieFrom(b diebase.DieMutBase[EndpointHints, *Endpoin
 
 var EndpointHintsBlank = diebase.Blank[EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointHintsDie) DieReleaseApplyConfiguration() (*EndpointHintsApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointHintsApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointHintsDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointHintsDie) DieMustReleaseApplyConfiguration() *EndpointHintsApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointHintsApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointHintsDieMut) DieReleaseApplyConfiguration() (*EndpointHintsApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointHintsApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointHintsDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointHintsDieMut) DieMustReleaseApplyConfiguration() *EndpointHintsApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointHintsApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EndpointHintsDieMut) DieFeedApplyConfiguration(ac *EndpointHintsApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EndpointHintsDieMut) DieStampApplyConfiguration(fn func(ac *EndpointHintsApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -512,45 +395,6 @@ func (*EndpointPortDieMut) DieFrom(b diebase.DieMutBase[EndpointPort, *EndpointP
 }
 
 var EndpointPortBlank = diebase.Blank[EndpointPort, *EndpointPortDie, *EndpointPortDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointPortDie) DieReleaseApplyConfiguration() (*EndpointPortApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointPortApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointPortDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointPortDie) DieMustReleaseApplyConfiguration() *EndpointPortApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointPortApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointPortDieMut) DieReleaseApplyConfiguration() (*EndpointPortApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointPortApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointPortDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointPortDieMut) DieMustReleaseApplyConfiguration() *EndpointPortApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointPortApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EndpointPortDieMut) DieFeedApplyConfiguration(ac *EndpointPortApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EndpointPortDieMut) DieStampApplyConfiguration(fn func(ac *EndpointPortApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -695,45 +539,6 @@ func (*EndpointSliceDieMut) DieFrom(b diebase.DieMutBase[EndpointSlice, *Endpoin
 
 var EndpointSliceBlank = diebase.BlankOf[EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut](EndpointSlice{TypeMeta: metav1.TypeMeta{APIVersion: "discovery.k8s.io/v1", Kind: "EndpointSlice"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointSliceDie) DieReleaseApplyConfiguration() (*EndpointSliceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointSliceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointSliceDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointSliceDie) DieMustReleaseApplyConfiguration() *EndpointSliceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointSliceApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *EndpointSliceDieMut) DieReleaseApplyConfiguration() (*EndpointSliceApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[EndpointSliceApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [EndpointSliceDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *EndpointSliceDieMut) DieMustReleaseApplyConfiguration() *EndpointSliceApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[EndpointSliceApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *EndpointSliceDieMut) DieFeedApplyConfiguration(ac *EndpointSliceApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *EndpointSliceDieMut) DieStampApplyConfiguration(fn func(ac *EndpointSliceApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -861,25 +666,27 @@ func (d *EndpointSliceDieMut) Ports() *diefields.ListMut[EndpointPort, *Endpoint
 	return diefields.ListMutOf(d, endpointSliceFields.Get().Ports)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // EndpointSliceList represents a list of endpoint slices
-type EndpointSliceListDie struct {
-	dielists.List[*EndpointSliceDieMut]
-}
+//
+// EndpointSliceListDie is the EndpointSliceList of immutable dies, EndpointSliceDie.
+type EndpointSliceListDie = dielists.List[*EndpointSliceDie]
 
 // NewEndpointSliceList returns a list with items.
-func NewEndpointSliceList(items ...*EndpointSliceDieMut) *EndpointSliceListDie {
-	return &EndpointSliceListDie{dielists.NewList("discovery.k8s.io/v1", "EndpointSliceList", items...)}
+func NewEndpointSliceList(items ...*EndpointSliceDie) *EndpointSliceListDie {
+	l := dielists.NewList("discovery.k8s.io/v1", "EndpointSliceList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *EndpointSliceListDie) DeepCopy() *EndpointSliceListDie {
-	return &EndpointSliceListDie{l.DieCopy()}
-}
+// EndpointSliceList represents a list of endpoint slices
+//
+// EndpointSliceListDieMut is the EndpointSliceList of mutable dies, EndpointSliceDieMut.
+type EndpointSliceListDieMut = dielists.List[*EndpointSliceDieMut]
 
-func (l *EndpointSliceListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewEndpointSliceListMut returns a list with items.
+func NewEndpointSliceListMut(items ...*EndpointSliceDieMut) *EndpointSliceListDieMut {
+	l := dielists.NewList("discovery.k8s.io/v1", "EndpointSliceList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -909,45 +716,6 @@ func (*ForNodeDieMut) DieFrom(b diebase.DieMutBase[ForNode, *ForNodeDie, *ForNod
 }
 
 var ForNodeBlank = diebase.Blank[ForNode, *ForNodeDie, *ForNodeDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ForNodeDie) DieReleaseApplyConfiguration() (*ForNodeApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ForNodeApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ForNodeDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ForNodeDie) DieMustReleaseApplyConfiguration() *ForNodeApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ForNodeApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ForNodeDieMut) DieReleaseApplyConfiguration() (*ForNodeApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ForNodeApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ForNodeDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ForNodeDieMut) DieMustReleaseApplyConfiguration() *ForNodeApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ForNodeApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ForNodeDieMut) DieFeedApplyConfiguration(ac *ForNodeApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ForNodeDieMut) DieStampApplyConfiguration(fn func(ac *ForNodeApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1001,45 +769,6 @@ func (*ForZoneDieMut) DieFrom(b diebase.DieMutBase[ForZone, *ForZoneDie, *ForZon
 
 var ForZoneBlank = diebase.Blank[ForZone, *ForZoneDie, *ForZoneDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ForZoneDie) DieReleaseApplyConfiguration() (*ForZoneApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ForZoneApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ForZoneDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ForZoneDie) DieMustReleaseApplyConfiguration() *ForZoneApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ForZoneApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *ForZoneDieMut) DieReleaseApplyConfiguration() (*ForZoneApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[ForZoneApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [ForZoneDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *ForZoneDieMut) DieMustReleaseApplyConfiguration() *ForZoneApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[ForZoneApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *ForZoneDieMut) DieFeedApplyConfiguration(ac *ForZoneApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *ForZoneDieMut) DieStampApplyConfiguration(fn func(ac *ForZoneApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1072,9 +801,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "discovery.k8s.io", Version:
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -1088,13 +820,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EndpointSliceList"), &EndpointSliceListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EndpointSlice"), &EndpointSliceDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EndpointSliceList"), &EndpointSliceListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("EndpointSliceList"), &EndpointSliceListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"EndpointSlice": {Plural: "endpointslices", Singular: "endpointslice", Namespaced: true},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

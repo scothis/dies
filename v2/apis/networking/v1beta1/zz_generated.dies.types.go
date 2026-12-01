@@ -53,6 +53,7 @@ type HTTPIngressPath = networkingv1beta1.HTTPIngressPath
 type HTTPIngressRuleValue = networkingv1beta1.HTTPIngressRuleValue
 
 // +die:object:apiVersion=networking.k8s.io/v1beta1,kind=IPAddress
+// +die:resource:scope=Cluster
 type IPAddress = networkingv1beta1.IPAddress
 
 // +die:object:apiVersion=networking.k8s.io/v1beta1,kind=IPAddressList
@@ -70,6 +71,7 @@ type Ingress = networkingv1beta1.Ingress
 type IngressBackend = networkingv1beta1.IngressBackend
 
 // +die:object:apiVersion=networking.k8s.io/v1beta1,kind=IngressClass
+// +die:resource:scope=Cluster
 type IngressClass = networkingv1beta1.IngressClass
 
 // +die:object:apiVersion=networking.k8s.io/v1beta1,kind=IngressClassList
@@ -138,6 +140,7 @@ func Resource(resource string) schema.GroupResource {
 }
 
 // +die:object:apiVersion=networking.k8s.io/v1beta1,kind=ServiceCIDR
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type ServiceCIDR = networkingv1beta1.ServiceCIDR
 

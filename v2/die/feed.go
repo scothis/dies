@@ -204,11 +204,7 @@ func MustReleaseUnstructured(d DieObject) *unstructured.Unstructured {
 // ReleaseApplyPatch encodes a root die's intent as a server-side apply
 // request, or the part of it scopes keep, such as [Subresource]("status").
 func ReleaseApplyPatch(d Die, scopes ...Scope) ([]byte, error) {
-	r, err := scoped(d, "ReleaseApplyPatch", scopes)
-	if err != nil {
-		return nil, err
-	}
-	return r.ReleaseApplyPatch()
+	return base.ReleaseApplyPatch(d, scopes...)
 }
 
 // MustReleaseApplyPatch is [ReleaseApplyPatch], panicking rather than returning an
@@ -220,11 +216,7 @@ func MustReleaseApplyPatch(d Die, scopes ...Scope) []byte {
 // ReleaseMergePatch encodes a root die's intent as a JSON merge patch against
 // its base, or the part of it scopes keep, such as [Only](d.Spec()).
 func ReleaseMergePatch(d Die, scopes ...Scope) ([]byte, error) {
-	r, err := scoped(d, "ReleaseMergePatch", scopes)
-	if err != nil {
-		return nil, err
-	}
-	return r.ReleaseMergePatch()
+	return base.ReleaseMergePatch(d, scopes...)
 }
 
 // MustReleaseMergePatch is [ReleaseMergePatch], panicking rather than returning an

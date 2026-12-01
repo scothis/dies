@@ -206,6 +206,50 @@ func (*DieBase[T, D, M]) dieImmutableMarker() {}
 
 func (*DieMutBase[T, D, M]) dieMutableMarker() {}
 
+// immutableCopier is the form of [DieMutBase.DieImmutable] that doesn't name
+// the die's types.
+type immutableCopier interface{ dieImmutableAny() ImmutableDie }
+
+func (b *DieMutBase[T, D, M]) dieImmutableAny() ImmutableDie { return b.DieImmutable() }
+
+// ImmutableOf returns an immutable copy of a mutable die, as its DieImmutable
+// does, for code that doesn't name the die's types, such as a client that
+// decodes into a mutable die and returns the immutable die it was given.
+func ImmutableOf(m MutableDie) ImmutableDie { return m.(immutableCopier).dieImmutableAny() }
+
+// mutableCopier is the form of [DieBase.DieMutable] that doesn't name the
+// die's types.
+type mutableCopier interface{ dieMutableAny() MutableDie }
+
+func (b *DieBase[T, D, M]) dieMutableAny() MutableDie { return b.DieMutable() }
+
+// MutableOf returns a mutable copy of an immutable die, as its DieMutable
+// does, for code that doesn't name the die's types.
+func MutableOf(d ImmutableDie) MutableDie { return d.(mutableCopier).dieMutableAny() }
+
+// immutableDecoder is the form of decoding into an immutable die's mutable
+// die that doesn't name the die's types.
+type immutableDecoder interface {
+	dieUnmarshalAny(data []byte) (ImmutableDie, error)
+}
+
+func (*DieBase[T, D, M]) dieUnmarshalAny(data []byte) (ImmutableDie, error) {
+	var m M
+	m = m.DieFrom(DieMutBase[T, D, M]{})
+	if err := m.UnmarshalJSON(data); err != nil {
+		return nil, err
+	}
+	return m.DieImmutable(), nil
+}
+
+// UnmarshalImmutable returns a new immutable die of d's type, decoded from
+// JSON as its mutable die decodes it, for code that doesn't name the die's
+// types, such as a list of immutable dies. d is only its type: it may be a
+// zero die.
+func UnmarshalImmutable(d ImmutableDie, data []byte) (ImmutableDie, error) {
+	return d.(immutableDecoder).dieUnmarshalAny(data)
+}
+
 func init() {
 	core.StateOf = func(d any) (*core.Holder, Path, bool) {
 		s, ok := d.(dieState)

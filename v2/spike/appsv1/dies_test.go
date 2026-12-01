@@ -33,7 +33,8 @@ import (
 // serverDeployment is the state of a deployment as read from the API server.
 func serverDeployment() Deployment {
 	return Deployment{
-		TypeMeta: metav1.TypeMeta{APIVersion: "apps/v1", Kind: "Deployment"},
+		APIVersion: "apps/v1",
+		Kind:       "Deployment",
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      "my-app",
 			Namespace: "default",
@@ -427,8 +428,9 @@ func TestPresenceOfOptionalScalars(t *testing.T) {
 func TestEqualComparesIntent(t *testing.T) {
 	fed := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) {
 		dietesting.NoError(t, d.DieFeed(&Deployment{
-			TypeMeta:   metav1.TypeMeta{APIVersion: "apps/v1", Kind: "Deployment"},
-			ObjectMeta: metav1.ObjectMeta{Name: "x"},
+			APIVersion: "apps/v1",
+			Kind:       "Deployment",
+			Name:       "x",
 		}))
 	})
 	stamped := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.Metadata().Name().Set("x")) })

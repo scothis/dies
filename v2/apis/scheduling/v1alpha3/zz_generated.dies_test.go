@@ -91,9 +91,12 @@ var (
 	_ diefields.DieObjectMutOf[dieschedulingv1alpha3.PodGroup, *dieschedulingv1alpha3.PodGroupDie, *dieschedulingv1alpha3.PodGroupDieMut]                            = (*dieschedulingv1alpha3.PodGroupDieMut)(nil)
 	_ diefields.DieObjectOf[dieschedulingv1alpha3.Workload, *dieschedulingv1alpha3.WorkloadDie, *dieschedulingv1alpha3.WorkloadDieMut]                               = (*dieschedulingv1alpha3.WorkloadDie)(nil)
 	_ diefields.DieObjectMutOf[dieschedulingv1alpha3.Workload, *dieschedulingv1alpha3.WorkloadDie, *dieschedulingv1alpha3.WorkloadDieMut]                            = (*dieschedulingv1alpha3.WorkloadDieMut)(nil)
-	_ dielists.DieListOf[*dieschedulingv1alpha3.CompositePodGroupDieMut]                                                                                             = (*dieschedulingv1alpha3.CompositePodGroupListDie)(nil)
-	_ dielists.DieListOf[*dieschedulingv1alpha3.PodGroupDieMut]                                                                                                      = (*dieschedulingv1alpha3.PodGroupListDie)(nil)
-	_ dielists.DieListOf[*dieschedulingv1alpha3.WorkloadDieMut]                                                                                                      = (*dieschedulingv1alpha3.WorkloadListDie)(nil)
+	_ dielists.DieListOf[*dieschedulingv1alpha3.CompositePodGroupDie]                                                                                                = (*dieschedulingv1alpha3.CompositePodGroupListDie)(nil)
+	_ dielists.DieListOf[*dieschedulingv1alpha3.CompositePodGroupDieMut]                                                                                             = (*dieschedulingv1alpha3.CompositePodGroupListDieMut)(nil)
+	_ dielists.DieListOf[*dieschedulingv1alpha3.PodGroupDie]                                                                                                         = (*dieschedulingv1alpha3.PodGroupListDie)(nil)
+	_ dielists.DieListOf[*dieschedulingv1alpha3.PodGroupDieMut]                                                                                                      = (*dieschedulingv1alpha3.PodGroupListDieMut)(nil)
+	_ dielists.DieListOf[*dieschedulingv1alpha3.WorkloadDie]                                                                                                         = (*dieschedulingv1alpha3.WorkloadListDie)(nil)
+	_ dielists.DieListOf[*dieschedulingv1alpha3.WorkloadDieMut]                                                                                                      = (*dieschedulingv1alpha3.WorkloadListDieMut)(nil)
 )
 
 func TestDiesRegisterUpstreamKinds(t *testing.T) {

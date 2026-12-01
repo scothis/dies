@@ -134,12 +134,12 @@ func TestIgnoreFieldsByType(t *testing.T) {
 	assertDiffs(t, "cron jobs", x.CronJob, y.CronJob, `"api"`, ignore)
 	assertDiffs(t, "pairs", x, y, `"api"`, ignore)
 	// and within dies wherever they are, such as a list die's items
-	list := func(names ...string) *dieappsv1.DeploymentListDie {
+	list := func(names ...string) *dieappsv1.DeploymentListDieMut {
 		var items []*deploy
 		for _, n := range names {
 			items = append(items, named(t, "web").DieStamp(func(d *deploy) { dietesting.NoError(t, d.Metadata().ResourceVersion().Set(n)) }).DieMutable())
 		}
-		return dieappsv1.NewDeploymentList(items...)
+		return dieappsv1.NewDeploymentListMut(items...)
 	}
 	assertNoDiffs(t, "list items", list("1", "2"), list("3", "4"), diecmp.IgnoreFields(dieappsv1.DeploymentBlank.Metadata().ResourceVersion()))
 }

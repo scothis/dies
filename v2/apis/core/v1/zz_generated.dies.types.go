@@ -172,6 +172,7 @@ const (
 
 // +die:object:apiVersion=v1,kind=ComponentStatus
 // +die:field:name=conditions,listType=map,listMapKey=type
+// +die:resource:scope=Cluster
 type ComponentStatus = corev1.ComponentStatus
 
 // +die:object:apiVersion=v1,kind=ComponentStatusList
@@ -721,6 +722,7 @@ const (
 type NFSVolumeSource = corev1.NFSVolumeSource
 
 // +die:object:apiVersion=v1,kind=Namespace
+// +die:resource:scope=Cluster
 // +die:subresource:name=finalize
 // +die:subresource:name=status
 type Namespace = corev1.Namespace
@@ -765,6 +767,7 @@ type NamespaceStatus = corev1.NamespaceStatus
 const NamespaceTerminatingCause = corev1.NamespaceTerminatingCause
 
 // +die:object:apiVersion=v1,kind=Node
+// +die:resource:scope=Cluster
 // +die:subresource:name=proxy
 // +die:subresource:name=status
 type Node = corev1.Node
@@ -923,6 +926,7 @@ type ObjectReference = corev1.ObjectReference
 const ObjectTTLAnnotationKey = corev1.ObjectTTLAnnotationKey
 
 // +die:object:apiVersion=v1,kind=PersistentVolume
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type PersistentVolume = corev1.PersistentVolume
 

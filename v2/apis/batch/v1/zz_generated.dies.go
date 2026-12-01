@@ -64,45 +64,6 @@ func (*CronJobDieMut) DieFrom(b diebase.DieMutBase[CronJob, *CronJobDie, *CronJo
 
 var CronJobBlank = diebase.BlankOf[CronJob, *CronJobDie, *CronJobDieMut](CronJob{TypeMeta: metav1.TypeMeta{APIVersion: "batch/v1", Kind: "CronJob"}})
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CronJobDie) DieReleaseApplyConfiguration() (*CronJobApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CronJobApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CronJobDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CronJobDie) DieMustReleaseApplyConfiguration() *CronJobApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CronJobApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CronJobDieMut) DieReleaseApplyConfiguration() (*CronJobApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CronJobApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CronJobDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CronJobDieMut) DieMustReleaseApplyConfiguration() *CronJobApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CronJobApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CronJobDieMut) DieFeedApplyConfiguration(ac *CronJobApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CronJobDieMut) DieStampApplyConfiguration(fn func(ac *CronJobApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -192,23 +153,27 @@ func (d *CronJobDieMut) Status() *CronJobStatusDieMut {
 	return diefields.ChildMut(d, cronJobFields.Get().Status)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // CronJobList is a collection of cron jobs.
-type CronJobListDie struct {
-	dielists.List[*CronJobDieMut]
-}
+//
+// CronJobListDie is the CronJobList of immutable dies, CronJobDie.
+type CronJobListDie = dielists.List[*CronJobDie]
 
 // NewCronJobList returns a list with items.
-func NewCronJobList(items ...*CronJobDieMut) *CronJobListDie {
-	return &CronJobListDie{dielists.NewList("batch/v1", "CronJobList", items...)}
+func NewCronJobList(items ...*CronJobDie) *CronJobListDie {
+	l := dielists.NewList("batch/v1", "CronJobList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *CronJobListDie) DeepCopy() *CronJobListDie { return &CronJobListDie{l.DieCopy()} }
+// CronJobList is a collection of cron jobs.
+//
+// CronJobListDieMut is the CronJobList of mutable dies, CronJobDieMut.
+type CronJobListDieMut = dielists.List[*CronJobDieMut]
 
-func (l *CronJobListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewCronJobListMut returns a list with items.
+func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
+	l := dielists.NewList("batch/v1", "CronJobList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -238,45 +203,6 @@ func (*CronJobSpecDieMut) DieFrom(b diebase.DieMutBase[CronJobSpec, *CronJobSpec
 }
 
 var CronJobSpecBlank = diebase.Blank[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CronJobSpecDie) DieReleaseApplyConfiguration() (*CronJobSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CronJobSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CronJobSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CronJobSpecDie) DieMustReleaseApplyConfiguration() *CronJobSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CronJobSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CronJobSpecDieMut) DieReleaseApplyConfiguration() (*CronJobSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CronJobSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CronJobSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CronJobSpecDieMut) DieMustReleaseApplyConfiguration() *CronJobSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CronJobSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CronJobSpecDieMut) DieFeedApplyConfiguration(ac *CronJobSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CronJobSpecDieMut) DieStampApplyConfiguration(fn func(ac *CronJobSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -448,45 +374,6 @@ func (*CronJobStatusDieMut) DieFrom(b diebase.DieMutBase[CronJobStatus, *CronJob
 
 var CronJobStatusBlank = diebase.Blank[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CronJobStatusDie) DieReleaseApplyConfiguration() (*CronJobStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CronJobStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CronJobStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CronJobStatusDie) DieMustReleaseApplyConfiguration() *CronJobStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CronJobStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *CronJobStatusDieMut) DieReleaseApplyConfiguration() (*CronJobStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[CronJobStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [CronJobStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *CronJobStatusDieMut) DieMustReleaseApplyConfiguration() *CronJobStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[CronJobStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *CronJobStatusDieMut) DieFeedApplyConfiguration(ac *CronJobStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *CronJobStatusDieMut) DieStampApplyConfiguration(fn func(ac *CronJobStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -562,45 +449,6 @@ func (*JobDieMut) DieFrom(b diebase.DieMutBase[Job, *JobDie, *JobDieMut]) *JobDi
 }
 
 var JobBlank = diebase.BlankOf[Job, *JobDie, *JobDieMut](Job{TypeMeta: metav1.TypeMeta{APIVersion: "batch/v1", Kind: "Job"}})
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobDie) DieReleaseApplyConfiguration() (*JobApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobDie) DieMustReleaseApplyConfiguration() *JobApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobDieMut) DieReleaseApplyConfiguration() (*JobApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobDieMut) DieMustReleaseApplyConfiguration() *JobApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *JobDieMut) DieFeedApplyConfiguration(ac *JobApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *JobDieMut) DieStampApplyConfiguration(fn func(ac *JobApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -712,45 +560,6 @@ func (*JobConditionDieMut) DieFrom(b diebase.DieMutBase[JobCondition, *JobCondit
 
 var JobConditionBlank = diebase.Blank[JobCondition, *JobConditionDie, *JobConditionDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobConditionDie) DieReleaseApplyConfiguration() (*JobConditionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobConditionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobConditionDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobConditionDie) DieMustReleaseApplyConfiguration() *JobConditionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobConditionApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobConditionDieMut) DieReleaseApplyConfiguration() (*JobConditionApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobConditionApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobConditionDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobConditionDieMut) DieMustReleaseApplyConfiguration() *JobConditionApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobConditionApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *JobConditionDieMut) DieFeedApplyConfiguration(ac *JobConditionApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *JobConditionDieMut) DieStampApplyConfiguration(fn func(ac *JobConditionApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -834,23 +643,27 @@ func (d *JobConditionDieMut) Message() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, jobConditionFields.Get().Message)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // JobList is a collection of jobs.
-type JobListDie struct {
-	dielists.List[*JobDieMut]
-}
+//
+// JobListDie is the JobList of immutable dies, JobDie.
+type JobListDie = dielists.List[*JobDie]
 
 // NewJobList returns a list with items.
-func NewJobList(items ...*JobDieMut) *JobListDie {
-	return &JobListDie{dielists.NewList("batch/v1", "JobList", items...)}
+func NewJobList(items ...*JobDie) *JobListDie {
+	l := dielists.NewList("batch/v1", "JobList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *JobListDie) DeepCopy() *JobListDie { return &JobListDie{l.DieCopy()} }
+// JobList is a collection of jobs.
+//
+// JobListDieMut is the JobList of mutable dies, JobDieMut.
+type JobListDieMut = dielists.List[*JobDieMut]
 
-func (l *JobListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewJobListMut returns a list with items.
+func NewJobListMut(items ...*JobDieMut) *JobListDieMut {
+	l := dielists.NewList("batch/v1", "JobList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -881,45 +694,6 @@ func (*JobSchedulingConfigurationDieMut) DieFrom(b diebase.DieMutBase[JobSchedul
 }
 
 var JobSchedulingConfigurationBlank = diebase.Blank[JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobSchedulingConfigurationDie) DieReleaseApplyConfiguration() (*JobSchedulingConfigurationApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobSchedulingConfigurationApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobSchedulingConfigurationDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobSchedulingConfigurationDie) DieMustReleaseApplyConfiguration() *JobSchedulingConfigurationApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobSchedulingConfigurationApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobSchedulingConfigurationDieMut) DieReleaseApplyConfiguration() (*JobSchedulingConfigurationApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobSchedulingConfigurationApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobSchedulingConfigurationDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobSchedulingConfigurationDieMut) DieMustReleaseApplyConfiguration() *JobSchedulingConfigurationApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobSchedulingConfigurationApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *JobSchedulingConfigurationDieMut) DieFeedApplyConfiguration(ac *JobSchedulingConfigurationApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *JobSchedulingConfigurationDieMut) DieStampApplyConfiguration(fn func(ac *JobSchedulingConfigurationApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1040,45 +814,6 @@ func (*JobSpecDieMut) DieFrom(b diebase.DieMutBase[JobSpec, *JobSpecDie, *JobSpe
 }
 
 var JobSpecBlank = diebase.Blank[JobSpec, *JobSpecDie, *JobSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobSpecDie) DieReleaseApplyConfiguration() (*JobSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobSpecDie) DieMustReleaseApplyConfiguration() *JobSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobSpecDieMut) DieReleaseApplyConfiguration() (*JobSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobSpecDieMut) DieMustReleaseApplyConfiguration() *JobSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *JobSpecDieMut) DieFeedApplyConfiguration(ac *JobSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *JobSpecDieMut) DieStampApplyConfiguration(fn func(ac *JobSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -1536,45 +1271,6 @@ func (*JobStatusDieMut) DieFrom(b diebase.DieMutBase[JobStatus, *JobStatusDie, *
 
 var JobStatusBlank = diebase.Blank[JobStatus, *JobStatusDie, *JobStatusDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobStatusDie) DieReleaseApplyConfiguration() (*JobStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobStatusDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobStatusDie) DieMustReleaseApplyConfiguration() *JobStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobStatusApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobStatusDieMut) DieReleaseApplyConfiguration() (*JobStatusApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobStatusApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobStatusDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobStatusDieMut) DieMustReleaseApplyConfiguration() *JobStatusApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobStatusApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *JobStatusDieMut) DieFeedApplyConfiguration(ac *JobStatusApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *JobStatusDieMut) DieStampApplyConfiguration(fn func(ac *JobStatusApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1863,45 +1559,6 @@ func (*JobTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[JobTemplateSpec, *Job
 
 var JobTemplateSpecBlank = diebase.Blank[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobTemplateSpecDie) DieReleaseApplyConfiguration() (*JobTemplateSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobTemplateSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobTemplateSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobTemplateSpecDie) DieMustReleaseApplyConfiguration() *JobTemplateSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobTemplateSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *JobTemplateSpecDieMut) DieReleaseApplyConfiguration() (*JobTemplateSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[JobTemplateSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [JobTemplateSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *JobTemplateSpecDieMut) DieMustReleaseApplyConfiguration() *JobTemplateSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[JobTemplateSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *JobTemplateSpecDieMut) DieFeedApplyConfiguration(ac *JobTemplateSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *JobTemplateSpecDieMut) DieStampApplyConfiguration(fn func(ac *JobTemplateSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1970,45 +1627,6 @@ func (*PodFailurePolicyDieMut) DieFrom(b diebase.DieMutBase[PodFailurePolicy, *P
 
 var PodFailurePolicyBlank = diebase.Blank[PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyDie) DieReleaseApplyConfiguration() (*PodFailurePolicyApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyDie) DieMustReleaseApplyConfiguration() *PodFailurePolicyApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyDieMut) DieReleaseApplyConfiguration() (*PodFailurePolicyApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyDieMut) DieMustReleaseApplyConfiguration() *PodFailurePolicyApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PodFailurePolicyDieMut) DieFeedApplyConfiguration(ac *PodFailurePolicyApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PodFailurePolicyDieMut) DieStampApplyConfiguration(fn func(ac *PodFailurePolicyApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2073,45 +1691,6 @@ func (*PodFailurePolicyOnExitCodesRequirementDieMut) DieFrom(b diebase.DieMutBas
 }
 
 var PodFailurePolicyOnExitCodesRequirementBlank = diebase.Blank[PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) DieReleaseApplyConfiguration() (*PodFailurePolicyOnExitCodesRequirementApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyOnExitCodesRequirementApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyOnExitCodesRequirementDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyOnExitCodesRequirementDie) DieMustReleaseApplyConfiguration() *PodFailurePolicyOnExitCodesRequirementApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyOnExitCodesRequirementApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieReleaseApplyConfiguration() (*PodFailurePolicyOnExitCodesRequirementApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyOnExitCodesRequirementApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyOnExitCodesRequirementDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieMustReleaseApplyConfiguration() *PodFailurePolicyOnExitCodesRequirementApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyOnExitCodesRequirementApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieFeedApplyConfiguration(ac *PodFailurePolicyOnExitCodesRequirementApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PodFailurePolicyOnExitCodesRequirementDieMut) DieStampApplyConfiguration(fn func(ac *PodFailurePolicyOnExitCodesRequirementApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2228,45 +1807,6 @@ func (*PodFailurePolicyOnPodConditionsPatternDieMut) DieFrom(b diebase.DieMutBas
 
 var PodFailurePolicyOnPodConditionsPatternBlank = diebase.Blank[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyOnPodConditionsPatternDie) DieReleaseApplyConfiguration() (*PodFailurePolicyOnPodConditionsPatternApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyOnPodConditionsPatternApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyOnPodConditionsPatternDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyOnPodConditionsPatternDie) DieMustReleaseApplyConfiguration() *PodFailurePolicyOnPodConditionsPatternApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyOnPodConditionsPatternApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieReleaseApplyConfiguration() (*PodFailurePolicyOnPodConditionsPatternApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyOnPodConditionsPatternApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyOnPodConditionsPatternDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieMustReleaseApplyConfiguration() *PodFailurePolicyOnPodConditionsPatternApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyOnPodConditionsPatternApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieFeedApplyConfiguration(ac *PodFailurePolicyOnPodConditionsPatternApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PodFailurePolicyOnPodConditionsPatternDieMut) DieStampApplyConfiguration(fn func(ac *PodFailurePolicyOnPodConditionsPatternApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2337,45 +1877,6 @@ func (*PodFailurePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[PodFailurePolicy
 }
 
 var PodFailurePolicyRuleBlank = diebase.Blank[PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyRuleDie) DieReleaseApplyConfiguration() (*PodFailurePolicyRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyRuleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyRuleDie) DieMustReleaseApplyConfiguration() *PodFailurePolicyRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyRuleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *PodFailurePolicyRuleDieMut) DieReleaseApplyConfiguration() (*PodFailurePolicyRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[PodFailurePolicyRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [PodFailurePolicyRuleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *PodFailurePolicyRuleDieMut) DieMustReleaseApplyConfiguration() *PodFailurePolicyRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[PodFailurePolicyRuleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *PodFailurePolicyRuleDieMut) DieFeedApplyConfiguration(ac *PodFailurePolicyRuleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *PodFailurePolicyRuleDieMut) DieStampApplyConfiguration(fn func(ac *PodFailurePolicyRuleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2483,45 +1984,6 @@ func (*SuccessPolicyDieMut) DieFrom(b diebase.DieMutBase[SuccessPolicy, *Success
 
 var SuccessPolicyBlank = diebase.Blank[SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SuccessPolicyDie) DieReleaseApplyConfiguration() (*SuccessPolicyApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SuccessPolicyApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SuccessPolicyDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SuccessPolicyDie) DieMustReleaseApplyConfiguration() *SuccessPolicyApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SuccessPolicyApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SuccessPolicyDieMut) DieReleaseApplyConfiguration() (*SuccessPolicyApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SuccessPolicyApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SuccessPolicyDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SuccessPolicyDieMut) DieMustReleaseApplyConfiguration() *SuccessPolicyApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SuccessPolicyApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *SuccessPolicyDieMut) DieFeedApplyConfiguration(ac *SuccessPolicyApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *SuccessPolicyDieMut) DieStampApplyConfiguration(fn func(ac *SuccessPolicyApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2584,45 +2046,6 @@ func (*SuccessPolicyRuleDieMut) DieFrom(b diebase.DieMutBase[SuccessPolicyRule, 
 }
 
 var SuccessPolicyRuleBlank = diebase.Blank[SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SuccessPolicyRuleDie) DieReleaseApplyConfiguration() (*SuccessPolicyRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SuccessPolicyRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SuccessPolicyRuleDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SuccessPolicyRuleDie) DieMustReleaseApplyConfiguration() *SuccessPolicyRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SuccessPolicyRuleApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SuccessPolicyRuleDieMut) DieReleaseApplyConfiguration() (*SuccessPolicyRuleApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SuccessPolicyRuleApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SuccessPolicyRuleDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SuccessPolicyRuleDieMut) DieMustReleaseApplyConfiguration() *SuccessPolicyRuleApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SuccessPolicyRuleApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *SuccessPolicyRuleDieMut) DieFeedApplyConfiguration(ac *SuccessPolicyRuleApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *SuccessPolicyRuleDieMut) DieStampApplyConfiguration(fn func(ac *SuccessPolicyRuleApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -2727,45 +2150,6 @@ func (*UncountedTerminatedPodsDieMut) DieFrom(b diebase.DieMutBase[UncountedTerm
 
 var UncountedTerminatedPodsBlank = diebase.Blank[UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *UncountedTerminatedPodsDie) DieReleaseApplyConfiguration() (*UncountedTerminatedPodsApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[UncountedTerminatedPodsApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [UncountedTerminatedPodsDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *UncountedTerminatedPodsDie) DieMustReleaseApplyConfiguration() *UncountedTerminatedPodsApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[UncountedTerminatedPodsApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *UncountedTerminatedPodsDieMut) DieReleaseApplyConfiguration() (*UncountedTerminatedPodsApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[UncountedTerminatedPodsApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [UncountedTerminatedPodsDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *UncountedTerminatedPodsDieMut) DieMustReleaseApplyConfiguration() *UncountedTerminatedPodsApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[UncountedTerminatedPodsApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *UncountedTerminatedPodsDieMut) DieFeedApplyConfiguration(ac *UncountedTerminatedPodsApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *UncountedTerminatedPodsDieMut) DieStampApplyConfiguration(fn func(ac *UncountedTerminatedPodsApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -2810,9 +2194,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "batch", Version: "v1"}
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -2830,15 +2217,23 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("JobList"), &JobListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CronJob"), &CronJobDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CronJobList"), &CronJobListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("CronJobList"), &CronJobListDieMut{})
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("Job"), &JobDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("JobList"), &JobListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("JobList"), &JobListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"CronJob": {Plural: "cronjobs", Singular: "cronjob", Namespaced: true, Subresources: []string{"status"}},
+	"Job":     {Plural: "jobs", Singular: "job", Namespaced: true, Subresources: []string{"status"}},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

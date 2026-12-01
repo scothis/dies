@@ -63,45 +63,6 @@ func (*OverheadDieMut) DieFrom(b diebase.DieMutBase[Overhead, *OverheadDie, *Ove
 
 var OverheadBlank = diebase.Blank[Overhead, *OverheadDie, *OverheadDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *OverheadDie) DieReleaseApplyConfiguration() (*OverheadApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[OverheadApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [OverheadDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *OverheadDie) DieMustReleaseApplyConfiguration() *OverheadApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[OverheadApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *OverheadDieMut) DieReleaseApplyConfiguration() (*OverheadApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[OverheadApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [OverheadDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *OverheadDieMut) DieMustReleaseApplyConfiguration() *OverheadApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[OverheadApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *OverheadDieMut) DieFeedApplyConfiguration(ac *OverheadApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *OverheadDieMut) DieStampApplyConfiguration(fn func(ac *OverheadApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -159,45 +120,6 @@ func (*RuntimeClassDieMut) DieFrom(b diebase.DieMutBase[RuntimeClass, *RuntimeCl
 }
 
 var RuntimeClassBlank = diebase.BlankOf[RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut](RuntimeClass{TypeMeta: metav1.TypeMeta{APIVersion: "node.k8s.io/v1alpha1", Kind: "RuntimeClass"}})
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RuntimeClassDie) DieReleaseApplyConfiguration() (*RuntimeClassApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RuntimeClassApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RuntimeClassDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RuntimeClassDie) DieMustReleaseApplyConfiguration() *RuntimeClassApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RuntimeClassApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RuntimeClassDieMut) DieReleaseApplyConfiguration() (*RuntimeClassApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RuntimeClassApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RuntimeClassDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RuntimeClassDieMut) DieMustReleaseApplyConfiguration() *RuntimeClassApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RuntimeClassApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *RuntimeClassDieMut) DieFeedApplyConfiguration(ac *RuntimeClassApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *RuntimeClassDieMut) DieStampApplyConfiguration(fn func(ac *RuntimeClassApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -276,25 +198,27 @@ func (d *RuntimeClassDieMut) Spec() *RuntimeClassSpecDieMut {
 	return diefields.ChildMut(d, runtimeClassFields.Get().Spec)
 }
 
-// +kubebuilder:object:generate=false
-// +k8s:deepcopy-gen=false
-
 // RuntimeClassList is a list of RuntimeClass objects.
-type RuntimeClassListDie struct {
-	dielists.List[*RuntimeClassDieMut]
-}
+//
+// RuntimeClassListDie is the RuntimeClassList of immutable dies, RuntimeClassDie.
+type RuntimeClassListDie = dielists.List[*RuntimeClassDie]
 
 // NewRuntimeClassList returns a list with items.
-func NewRuntimeClassList(items ...*RuntimeClassDieMut) *RuntimeClassListDie {
-	return &RuntimeClassListDie{dielists.NewList("node.k8s.io/v1alpha1", "RuntimeClassList", items...)}
+func NewRuntimeClassList(items ...*RuntimeClassDie) *RuntimeClassListDie {
+	l := dielists.NewList("node.k8s.io/v1alpha1", "RuntimeClassList", items...)
+	return &l
 }
 
-// DeepCopy returns a copy of the list, with its items copied.
-func (l *RuntimeClassListDie) DeepCopy() *RuntimeClassListDie {
-	return &RuntimeClassListDie{l.DieCopy()}
-}
+// RuntimeClassList is a list of RuntimeClass objects.
+//
+// RuntimeClassListDieMut is the RuntimeClassList of mutable dies, RuntimeClassDieMut.
+type RuntimeClassListDieMut = dielists.List[*RuntimeClassDieMut]
 
-func (l *RuntimeClassListDie) DeepCopyObject() runtime.Object { return l.DeepCopy() }
+// NewRuntimeClassListMut returns a list with items.
+func NewRuntimeClassListMut(items ...*RuntimeClassDieMut) *RuntimeClassListDieMut {
+	l := dielists.NewList("node.k8s.io/v1alpha1", "RuntimeClassList", items...)
+	return &l
+}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -327,45 +251,6 @@ func (*RuntimeClassSpecDieMut) DieFrom(b diebase.DieMutBase[RuntimeClassSpec, *R
 }
 
 var RuntimeClassSpecBlank = diebase.Blank[RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]()
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RuntimeClassSpecDie) DieReleaseApplyConfiguration() (*RuntimeClassSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RuntimeClassSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RuntimeClassSpecDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RuntimeClassSpecDie) DieMustReleaseApplyConfiguration() *RuntimeClassSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RuntimeClassSpecApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *RuntimeClassSpecDieMut) DieReleaseApplyConfiguration() (*RuntimeClassSpecApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[RuntimeClassSpecApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [RuntimeClassSpecDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *RuntimeClassSpecDieMut) DieMustReleaseApplyConfiguration() *RuntimeClassSpecApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[RuntimeClassSpecApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *RuntimeClassSpecDieMut) DieFeedApplyConfiguration(ac *RuntimeClassSpecApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *RuntimeClassSpecDieMut) DieStampApplyConfiguration(fn func(ac *RuntimeClassSpecApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -472,45 +357,6 @@ func (*SchedulingDieMut) DieFrom(b diebase.DieMutBase[Scheduling, *SchedulingDie
 
 var SchedulingBlank = diebase.Blank[Scheduling, *SchedulingDie, *SchedulingDieMut]()
 
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SchedulingDie) DieReleaseApplyConfiguration() (*SchedulingApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SchedulingApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SchedulingDie.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SchedulingDie) DieMustReleaseApplyConfiguration() *SchedulingApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SchedulingApplyConfiguration](d)
-}
-
-// DieReleaseApplyConfiguration returns the die's intent as an apply
-// configuration: on a root, what an apply sends, the object's identity
-// included; on a die within another, its intent.
-func (d *SchedulingDieMut) DieReleaseApplyConfiguration() (*SchedulingApplyConfiguration, error) {
-	return diecodegen.ReleaseApplyConfiguration[SchedulingApplyConfiguration](d)
-}
-
-// DieMustReleaseApplyConfiguration is [SchedulingDieMut.DieReleaseApplyConfiguration],
-// panicking rather than returning an error.
-func (d *SchedulingDieMut) DieMustReleaseApplyConfiguration() *SchedulingApplyConfiguration {
-	return diecodegen.MustReleaseApplyConfiguration[SchedulingApplyConfiguration](d)
-}
-
-// DieFeedApplyConfiguration replaces the die's intent with an apply
-// configuration's, such as the fields a manager owns that Extract returns:
-// each value it sets becomes intent, over the die's value.
-func (d *SchedulingDieMut) DieFeedApplyConfiguration(ac *SchedulingApplyConfiguration) error {
-	return diecodegen.FeedApplyConfiguration(d, ac)
-}
-
-// DieStampApplyConfiguration passes the die's intent, as an apply
-// configuration, to fn, and feeds back what fn makes of it.
-func (d *SchedulingDieMut) DieStampApplyConfiguration(fn func(ac *SchedulingApplyConfiguration)) error {
-	return diecodegen.StampApplyConfiguration(d, fn)
-}
-
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -567,9 +413,12 @@ var SchemeGroupVersion = schema.GroupVersion{Group: "node.k8s.io", Version: "v1a
 // scheme of a composite scheme.
 var SchemeBuilder = dieschemes.NewBuilder(addKnownTypes)
 
-// AddToScheme registers this package's mutable dies, and list dies, with a
-// scheme, as the Go types of their kinds, in place of the upstream types,
-// for clients to decode into. SchemeBuilder.AddToSchemeAs registers
+// The default composite scheme has this package's kinds, as it's imported.
+var _ = dieschemes.Register(SchemeBuilder)
+
+// AddToScheme registers this package's mutable dies, and lists of them,
+// with a scheme, as the Go types of their kinds, in place of the upstream
+// types, for clients to decode into. SchemeBuilder.AddToSchemeAs registers
 // another category.
 var AddToScheme = SchemeBuilder.AddToScheme
 
@@ -583,13 +432,20 @@ func addKnownTypes(scheme *runtime.Scheme, c dieschemes.Category) error {
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RuntimeClassList"), &RuntimeClassListDie{})
 	case dieschemes.DieMuts:
 		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RuntimeClass"), &RuntimeClassDieMut{})
-		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RuntimeClassList"), &RuntimeClassListDie{})
+		scheme.AddKnownTypeWithName(SchemeGroupVersion.WithKind("RuntimeClassList"), &RuntimeClassListDieMut{})
 	default:
 		return dieschemes.CheckCategory(c)
 	}
 	metav1.AddToGroupVersion(scheme, SchemeGroupVersion)
 	return nil
 }
+
+// How the API server serves this package's kinds: by which names, in
+// namespaces or of the cluster, and with which subresources, for a
+// composite scheme to say.
+var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.Resource{
+	"RuntimeClass": {Plural: "runtimeclasses", Singular: "runtimeclass"},
+})
 
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{

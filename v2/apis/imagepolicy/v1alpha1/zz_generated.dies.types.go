@@ -42,6 +42,7 @@ var ErrUnexpectedEndOfGroupGenerated = imagepolicyv1alpha1.ErrUnexpectedEndOfGro
 const GroupName = imagepolicyv1alpha1.GroupName
 
 // +die:object:apiVersion=imagepolicy.k8s.io/v1alpha1,kind=ImageReview
+// +die:resource:scope=Cluster
 // +die:subresource:name=status
 type ImageReview = imagepolicyv1alpha1.ImageReview
 
