@@ -217,7 +217,8 @@ func TestApply(t *testing.T) {
 
 	ac := deployment(t).DieMustReleaseApplyConfiguration()
 	dietesting.NoError(t, c.Apply(ctx, ac, client.FieldOwner("a")))
-	var applied *dieappsv1.DeploymentDie = ac.MustApplied()
+	applied := ac.MustApplied()
+	_ = (*dieappsv1.DeploymentDie)(applied) // of the type it is
 	if applied.GetResourceVersion() == "" || applied.Spec().Replicas().Get() != 2 {
 		t.Errorf("applied %s", ac.Result())
 	}

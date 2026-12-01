@@ -18,6 +18,7 @@ package cache
 
 import (
 	"context"
+	"strconv"
 	"sync"
 	"time"
 
@@ -65,6 +66,12 @@ type view struct {
 	queue    []viewEvent
 	fallback context.CancelFunc
 	signal   chan struct{}
+	// seen is the newest resource version the view saw of the server, while
+	// it continued from it; floor is it as of the view's move back to the
+	// cache, whose sources may lag behind it, of which a change that old
+	// is passed over, so that the view never goes back
+	seen  uint64
+	floor uint64
 
 	done chan struct{}
 	once sync.Once
@@ -136,6 +143,7 @@ func (v *view) bind(srcs []*source) {
 	if v.fallback != nil {
 		v.fallback()
 		v.fallback = nil
+		v.floor = v.seen
 		moved = true
 	}
 	want := map[*source]bool{}
@@ -214,6 +222,18 @@ func (v *view) change(u *unstructured.Unstructured, deleted, initial bool, out f
 		return
 	}
 	prev, had := v.known[key]
+	// a change older than what the view told of is passed over, as of a
+	// source behind the server the view continued from: an object it hasn't
+	// told of, of a version it saw past, was deleted since
+	if rv, ok := versionOf(u); ok && !deleted {
+		if had {
+			if prv, ok := versionOf(prev); ok && rv < prv {
+				return
+			}
+		} else if rv <= v.floor {
+			return
+		}
+	}
 	if deleted || !v.k.matches(v.q, u) {
 		if had {
 			delete(v.known, key)
@@ -339,6 +359,11 @@ func (v *view) serve(rv string) {
 					continue
 				}
 				rv = e.Object.GetResourceVersion()
+				v.mu.Lock()
+				if n, ok := versionOf(e.Object); ok && n > v.seen {
+					v.seen = n
+				}
+				v.mu.Unlock()
 				if e.Type == watch.Bookmark {
 					continue
 				}
@@ -383,7 +408,18 @@ func (v *view) relist(ctx context.Context, o client.ListOptions) string {
 			v.emit(viewEvent{typ: watch.Deleted, obj: prev})
 		}
 	}
+	if n, err := strconv.ParseUint(l.ResourceVersion, 10, 64); err == nil && n > v.seen {
+		v.seen = n
+	}
 	return l.ResourceVersion
+}
+
+// versionOf returns an object's resource version as a number, as an API
+// server of etcd's are, which order its changes, or false if it isn't one,
+// when the view doesn't order them.
+func versionOf(u *unstructured.Unstructured) (uint64, bool) {
+	n, err := strconv.ParseUint(u.GetResourceVersion(), 10, 64)
+	return n, err == nil && n > 0
 }
 
 // channelSink passes a view's changes on to a watch's channel.

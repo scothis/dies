@@ -140,7 +140,7 @@ func (r *recorder) Patch(gvr schema.GroupVersionResource, obj runtime.Object, ns
 func (r *recorder) Delete(gvr schema.GroupVersionResource, ns, name string, opts ...metav1.DeleteOptions) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	obj, err := r.ObjectTracker.Get(gvr, ns, name)
+	obj, err := r.Get(gvr, ns, name)
 	if err != nil {
 		return err
 	}
@@ -149,9 +149,8 @@ func (r *recorder) Delete(gvr schema.GroupVersionResource, ns, name string, opts
 	}
 	// the deleted object is of the resource version of its deletion, as
 	// the API server's watches see it
+	obj = obj.DeepCopyObject()
 	if o, err := meta.Accessor(obj); err == nil {
-		obj = obj.DeepCopyObject()
-		o, _ = meta.Accessor(obj)
 		o.SetResourceVersion(r.nextRV())
 	}
 	r.record(gvr, watch.Deleted, obj)
@@ -200,7 +199,7 @@ func (t *managedTracker) watchFrom(gvr schema.GroupVersionResource, gvk schema.G
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	current := func() ([]watch.Event, error) {
-		obj, err := r.ObjectTracker.List(gvr, gvk, ns)
+		obj, err := r.List(gvr, gvk, ns)
 		if err != nil {
 			return nil, err
 		}

@@ -98,7 +98,7 @@ func (c *Client) ReactProxy(fn func(ctx context.Context, req stream.ProxyRequest
 
 // exists returns an error if an object doesn't exist.
 func (e *engine) exists(ctx context.Context, gvk schema.GroupVersionKind, key client.ObjectKey) error {
-	_, err := e.Client.Get(ctx, key, client.OfKind(gvk))
+	_, err := e.Get(ctx, key, client.OfKind(gvk))
 	return err
 }
 

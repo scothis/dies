@@ -38,7 +38,7 @@ type labelsOption struct{ labels.Selector }
 
 func (o labelsOption) applyToInform(r *registration) {
 	if o.Selector != nil {
-		r.labels = o.Selector.String()
+		r.labels = o.String()
 	}
 }
 
@@ -50,7 +50,7 @@ type fieldsOption struct{ fields.Selector }
 
 func (o fieldsOption) applyToInform(r *registration) {
 	if o.Selector != nil {
-		r.fields = o.Selector.String()
+		r.fields = o.String()
 	}
 }
 

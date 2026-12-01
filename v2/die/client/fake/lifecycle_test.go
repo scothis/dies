@@ -381,8 +381,8 @@ func TestStatusOwnsOnlyStatus(t *testing.T) {
 		t.Errorf("phase %q, labels %v", got.Status().Phase().Get(), got.GetLabels())
 	}
 	for _, f := range got.GetManagedFields() {
-		if f.Manager == "kubelet" && f.FieldsV1 != nil && strings.Contains(string(f.FieldsV1.Raw), "f:metadata") {
-			t.Errorf("the status writer owns metadata: %s", f.FieldsV1.Raw)
+		if f.Manager == "kubelet" && f.FieldsV1 != nil && strings.Contains(string(f.FieldsV1.GetRawBytes()), "f:metadata") {
+			t.Errorf("the status writer owns metadata: %s", f.FieldsV1.GetRawBytes())
 		}
 	}
 }

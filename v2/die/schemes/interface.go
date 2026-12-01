@@ -43,7 +43,7 @@ func SchemeFor(scheme Scheme, obj runtime.Object) (*runtime.Scheme, error) {
 		sf, _, err := s.SchemeFor(obj)
 		return sf, err
 	default:
-		return nil, fmt.Errorf("Unknown Scheme implementing type: %T", s)
+		return nil, fmt.Errorf("schemes: unknown Scheme implementation: %T", s)
 	}
 }
 
@@ -62,6 +62,6 @@ func TypesScheme(scheme Scheme) *runtime.Scheme {
 	case *Composite:
 		return s.Scheme(Types)
 	default:
-		panic(fmt.Errorf("Unknown Scheme implementing type: %T", s))
+		panic(fmt.Errorf("schemes: unknown Scheme implementation: %T", s))
 	}
 }

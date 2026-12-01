@@ -437,7 +437,8 @@ func TestApplyCustomKind(t *testing.T) {
 		dietesting.NoError(t, m.Spec().Ports().At("http").Port().Set(8080))
 		dietesting.NoError(t, m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
 	})
-	var cfg *die.ApplyConfigurationOf[*examplewidgetv1.WidgetDie] = widget.DieMustReleaseApplyConfiguration()
+	cfg := widget.DieMustReleaseApplyConfiguration()
+	_ = (*die.ApplyConfigurationOf[*examplewidgetv1.WidgetDie])(cfg) // of the type it is
 	got, err := widgets.Apply(ctx, cfg, client.FieldOwner("a"))
 	dietesting.NoError(t, err)
 	if port := got.Spec().Ports().At("http").Port().Get(); port != 8080 {

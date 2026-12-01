@@ -29,8 +29,8 @@ import (
 
 	"k8s.io/client-go/rest"
 
-	"reconciler.io/dies/v2/conformance/internal/harness"
 	"reconciler.io/dies/v2/clienttest"
+	"reconciler.io/dies/v2/conformance/internal/harness"
 	"reconciler.io/dies/v2/die/client/dynamic"
 	"reconciler.io/dies/v2/die/schemes"
 )

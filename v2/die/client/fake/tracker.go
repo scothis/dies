@@ -202,7 +202,7 @@ func (t *managedTracker) seed(u *unstructured.Unstructured) error {
 	if u.GetGeneration() == 0 {
 		u.SetGeneration(1)
 	}
-	if err := t.ObjectTracker.Create(m.Resource, u, u.GetNamespace()); err != nil {
+	if err := t.Create(m.Resource, u, u.GetNamespace()); err != nil {
 		return fmt.Errorf("fake: seeding %s %s/%s: %w", gvk, u.GetNamespace(), u.GetName(), err)
 	}
 	t.record(m.Resource, gvk)
@@ -292,7 +292,7 @@ func parts(p []string) []any {
 // live returns the object held for obj's name, or a new one of the kind,
 // and whether it was held.
 func (t *managedTracker) live(gvr schema.GroupVersionResource, gvk schema.GroupVersionKind, ns, name string) (*unstructured.Unstructured, bool, error) {
-	obj, err := t.ObjectTracker.Get(gvr, ns, name)
+	obj, err := t.Get(gvr, ns, name)
 	if apierrors.IsNotFound(err) {
 		u := &unstructured.Unstructured{}
 		u.SetGroupVersionKind(gvk)

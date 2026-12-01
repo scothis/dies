@@ -280,7 +280,7 @@ func (t *managedTracker) writeOver(gvr schema.GroupVersionResource, ns, sub stri
 	if err != nil {
 		return nil, err
 	}
-	return out, t.ObjectTracker.Update(gvr, out, ns, metav1.UpdateOptions{FieldManager: manager})
+	return out, t.Update(gvr, out, ns, metav1.UpdateOptions{FieldManager: manager})
 }
 
 // evict deletes a pod, as its Eviction's delete options say.

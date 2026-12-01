@@ -64,8 +64,8 @@ func existing() *corev1.Pod {
 
 // ref is the identity of the existing pod, as an immutable die.
 var ref = diecorev1.PodBlank.DieStamp(func(m *diecorev1.PodDieMut) {
-	m.Metadata().Namespace().Set("default")
-	m.Metadata().Name().Set("web")
+	_ = m.Metadata().Namespace().Set("default")
+	_ = m.Metadata().Name().Set("web")
 })
 
 // The untyped client is of unstructured objects, of the kind a call gives.
@@ -125,7 +125,7 @@ func TestTypedDies(t *testing.T) {
 
 	// write to the immutable die, and send only what was written
 	pod = pod.DieStamp(func(m *diecorev1.PodDieMut) {
-		m.Metadata().Labels().Set("tier", "frontend")
+		dietesting.NoError(t, m.Metadata().Labels().Set("tier", "frontend"))
 	})
 	pod, err = pods.Patch(ctx, client.KeyOf(pod), client.Intent(pod))
 	dietesting.NoError(t, err)
@@ -177,7 +177,7 @@ func TestCreateDelete(t *testing.T) {
 	ctx := context.Background()
 	pods := client.For[*diecorev1.PodDie](newClient(t))
 
-	in := ref.DieStamp(func(m *diecorev1.PodDieMut) { m.Spec().NodeName().Set("node-3") })
+	in := ref.DieStamp(func(m *diecorev1.PodDieMut) { dietesting.NoError(t, m.Spec().NodeName().Set("node-3")) })
 	out, err := pods.Create(ctx, in)
 	dietesting.NoError(t, err)
 	if out == in {
@@ -199,8 +199,8 @@ func TestStatusSubResource(t *testing.T) {
 	pod, err := pods.Get(ctx, client.KeyOf(ref))
 	dietesting.NoError(t, err)
 	pod = pod.DieStamp(func(m *diecorev1.PodDieMut) {
-		m.Status().Phase().Set(corev1.PodRunning)
-		m.Spec().NodeName().Set("ignored") // not of the status subresource
+		dietesting.NoError(t, m.Status().Phase().Set(corev1.PodRunning))
+		dietesting.NoError(t, m.Spec().NodeName().Set("ignored")) // not of the status subresource
 	})
 	data, err := client.Intent(pod).Data()
 	dietesting.NoError(t, err)

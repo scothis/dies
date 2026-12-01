@@ -86,13 +86,13 @@ func (t *managedTracker) delete(gvr schema.GroupVersionResource, ns, name string
 	}
 	held.SetDeletionGracePeriodSeconds(&grace)
 	held.SetResourceVersion(t.nextResourceVersion())
-	return t.ObjectTracker.Update(gvr, held, ns)
+	return t.Update(gvr, held, ns)
 }
 
 // remove removes an object, and collects the objects it owns, as policy
 // says.
 func (t *managedTracker) remove(gvr schema.GroupVersionResource, obj *unstructured.Unstructured, policy metav1.DeletionPropagation) error {
-	if err := t.ObjectTracker.Delete(gvr, obj.GetNamespace(), obj.GetName()); err != nil && !apierrors.IsNotFound(err) {
+	if err := t.Delete(gvr, obj.GetNamespace(), obj.GetName()); err != nil && !apierrors.IsNotFound(err) {
 		return err
 	}
 	return t.collect(obj.GetUID(), policy)
@@ -110,7 +110,7 @@ func (t *managedTracker) collect(owner types.UID, policy metav1.DeletionPropagat
 	}
 	t.mu.Unlock()
 	for gvr, gvk := range held {
-		list, err := t.ObjectTracker.List(gvr, gvk, "")
+		list, err := t.List(gvr, gvk, "")
 		if err != nil {
 			return err
 		}
@@ -132,7 +132,7 @@ func (t *managedTracker) collect(owner types.UID, policy metav1.DeletionPropagat
 				orphan := u.DeepCopy()
 				orphan.SetOwnerReferences(slices.Delete(slices.Clone(refs), i, i+1))
 				orphan.SetResourceVersion(t.nextResourceVersion())
-				if err := t.ObjectTracker.Update(gvr, orphan, orphan.GetNamespace()); err != nil {
+				if err := t.Update(gvr, orphan, orphan.GetNamespace()); err != nil {
 					return err
 				}
 				continue
@@ -159,7 +159,7 @@ func (t *managedTracker) deleteCollection(action clienttesting.DeleteCollectionA
 	if err != nil {
 		return err
 	}
-	list, err := t.ObjectTracker.List(gvr, gvk, action.GetNamespace())
+	list, err := t.List(gvr, gvk, action.GetNamespace())
 	if err != nil {
 		return err
 	}

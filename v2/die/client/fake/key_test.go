@@ -172,7 +172,7 @@ type podSpecable struct {
 
 func (p *podSpecable) DeepCopyObject() runtime.Object {
 	out := *p
-	p.ObjectMeta.DeepCopyInto(&out.ObjectMeta)
+	p.DeepCopyInto(&out.ObjectMeta)
 	p.Spec.Template.DeepCopyInto(&out.Spec.Template)
 	return &out
 }

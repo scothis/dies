@@ -78,8 +78,8 @@ func TestScale(t *testing.T) {
 		t.Errorf("after an update: scale %d, deployment %d, generation %d", s.Spec().Replicas().Get(), got.Spec().Replicas().Get(), got.GetGeneration())
 	}
 	for _, f := range got.GetManagedFields() {
-		if f.Manager == "hpa" && (f.Subresource != "scale" || !strings.Contains(string(f.FieldsV1.Raw), "f:replicas") || strings.Contains(string(f.FieldsV1.Raw), "f:template")) {
-			t.Errorf("the scaler owns %s of %q", f.FieldsV1.Raw, f.Subresource)
+		if f.Manager == "hpa" && (f.Subresource != "scale" || !strings.Contains(f.FieldsV1.GetRawString(), "f:replicas") || strings.Contains(f.FieldsV1.GetRawString(), "f:template")) {
+			t.Errorf("the scaler owns %s of %q", f.FieldsV1.GetRawString(), f.Subresource)
 		}
 	}
 

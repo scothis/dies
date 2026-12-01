@@ -116,7 +116,7 @@ func (t *managedTracker) serveList(a clienttesting.ListActionImpl) (runtime.Obje
 	if err := t.checkFields(gvk, fs); err != nil {
 		return nil, err
 	}
-	obj, err := t.ObjectTracker.List(gvr, gvk, ns)
+	obj, err := t.List(gvr, gvk, ns)
 	if err != nil {
 		return nil, err
 	}

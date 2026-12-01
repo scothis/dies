@@ -302,7 +302,8 @@ func TestApplyingAnyDie(t *testing.T) {
 	}
 	// the object as the server returned it, a die of the type applied, even
 	// though the fake zeroes the apply configuration before decoding into it
-	var applied *dieappsv1.DeploymentDie = ac.MustApplied()
+	applied := ac.MustApplied()
+	_ = (*dieappsv1.DeploymentDie)(applied) // of the type it is
 	if applied.GetResourceVersion() == "" || applied.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" || applied.DieIntent() != "" {
 		t.Errorf("result %s, intent %s", ac.Result(), applied.DieIntent())
 	}
@@ -311,7 +312,8 @@ func TestApplyingAnyDie(t *testing.T) {
 	if err := c.Apply(ctx, mac, client.FieldOwner("litmus")); err != nil {
 		t.Fatal(err)
 	}
-	var appliedMut *dieappsv1.DeploymentDieMut = mac.MustApplied()
+	appliedMut := mac.MustApplied()
+	_ = (*dieappsv1.DeploymentDieMut)(appliedMut) // of the type it is
 	if appliedMut.GetResourceVersion() == "" {
 		t.Errorf("result %s", mac.Result())
 	}

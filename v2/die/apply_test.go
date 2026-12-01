@@ -139,7 +139,8 @@ func TestApplied(t *testing.T) {
 	}
 	// a client decodes the result into the apply configuration
 	dietesting.NoError(t, json.Unmarshal([]byte(server), ac))
-	var applied *dieappsv1.DeploymentDie = ac.MustApplied()
+	applied := ac.MustApplied()
+	_ = (*dieappsv1.DeploymentDie)(applied) // of the type it is
 	if applied.GetResourceVersion() != "7" || applied.Spec().Replicas().Get() != 3 || applied.DieIntent() != "" {
 		t.Errorf("applied %s, intent %s", die.MustReleaseJSON(applied), applied.DieIntent())
 	}
@@ -151,7 +152,8 @@ func TestApplied(t *testing.T) {
 	// of a mutable die, a mutable die
 	mac := d.DieMutable().DieMustReleaseApplyConfiguration()
 	dietesting.NoError(t, json.Unmarshal([]byte(server), mac))
-	var m *dieappsv1.DeploymentDieMut = mac.MustApplied()
+	m := mac.MustApplied()
+	_ = (*dieappsv1.DeploymentDieMut)(m) // of the type it is
 	if m.GetResourceVersion() != "7" || m.DieIntent() != "" {
 		t.Errorf("applied %s, intent %s", die.MustReleaseJSON(m), m.DieIntent())
 	}

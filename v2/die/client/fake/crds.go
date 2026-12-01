@@ -70,7 +70,7 @@ func (t *managedTracker) resource(gvk schema.GroupVersionKind) (schemes.Resource
 // define serves the kinds of a custom resource definition written, and
 // accepts and establishes it.
 func (t *managedTracker) define(name string) error {
-	obj, err := t.ObjectTracker.Get(crdGVR, "", name)
+	obj, err := t.Get(crdGVR, "", name)
 	if apierrors.IsNotFound(err) {
 		return t.undefine(name)
 	}
@@ -163,7 +163,7 @@ func (t *managedTracker) define(name string) error {
 	u = u.DeepCopy()
 	u.Object["status"] = status
 	u.SetResourceVersion(t.nextResourceVersion())
-	return t.ObjectTracker.Update(crdGVR, u, "")
+	return t.Update(crdGVR, u, "")
 }
 
 func established(crd *apiextensionsv1.CustomResourceDefinition) bool {
@@ -192,7 +192,7 @@ func (t *managedTracker) undefine(name string) error {
 	t.rmu.Unlock()
 	for gvk, r := range kinds {
 		gvr := gvk.GroupVersion().WithResource(r.Named(gvk).Plural)
-		l, err := t.ObjectTracker.List(gvr, gvk, "")
+		l, err := t.List(gvr, gvk, "")
 		if err != nil {
 			continue
 		}
@@ -205,7 +205,7 @@ func (t *managedTracker) undefine(name string) error {
 			if err != nil {
 				return err
 			}
-			if err := t.ObjectTracker.Delete(gvr, o.GetNamespace(), o.GetName()); err != nil && !apierrors.IsNotFound(err) {
+			if err := t.Delete(gvr, o.GetNamespace(), o.GetName()); err != nil && !apierrors.IsNotFound(err) {
 				return err
 			}
 		}

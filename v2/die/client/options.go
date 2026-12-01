@@ -165,7 +165,7 @@ func (o HasLabels) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 type MatchingLabelsSelector struct{ labels.Selector }
 
 func (o MatchingLabelsSelector) ApplyToList(opts *ListOptions) {
-	opts.LabelSelector = and(opts.LabelSelector, o.Selector.String())
+	opts.LabelSelector = and(opts.LabelSelector, o.String())
 }
 func (o MatchingLabelsSelector) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 	o.ApplyToList(&opts.ListOptions)
@@ -189,7 +189,7 @@ func (o MatchingFields) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 type MatchingFieldsSelector struct{ fields.Selector }
 
 func (o MatchingFieldsSelector) ApplyToList(opts *ListOptions) {
-	opts.FieldSelector = and(opts.FieldSelector, o.Selector.String())
+	opts.FieldSelector = and(opts.FieldSelector, o.String())
 }
 func (o MatchingFieldsSelector) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
 	o.ApplyToList(&opts.ListOptions)
@@ -367,7 +367,7 @@ func (dryRunAll) ApplyToUpdate(opts *UpdateOptions) { opts.DryRun = []string{met
 func (dryRunAll) ApplyToPatch(opts *PatchOptions)   { opts.DryRun = []string{metav1.DryRunAll} }
 func (dryRunAll) ApplyToDelete(opts *DeleteOptions) { opts.DryRun = []string{metav1.DryRunAll} }
 func (dryRunAll) ApplyToDeleteAllOf(opts *DeleteAllOfOptions) {
-	opts.DeleteOptions.DryRun = []string{metav1.DryRunAll}
+	opts.DryRun = []string{metav1.DryRunAll}
 }
 
 // Preconditions are what must hold of an object for a delete to delete it:
