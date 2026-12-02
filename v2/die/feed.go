@@ -224,3 +224,21 @@ func ReleaseMergePatch(d Die, scopes ...Scope) ([]byte, error) {
 func MustReleaseMergePatch(d Die, scopes ...Scope) []byte {
 	return core.Must(ReleaseMergePatch(d, scopes...))
 }
+
+// ReleaseStrategicMergePatch encodes a root die's intent as a strategic merge
+// patch against its base, or the part of it scopes keep: of what differs,
+// merged by its Go type's patch strategies, as the API server merges a
+// built-in kind's, so that a list it merges by key, such as a pod's
+// containers, sends only the elements changed, by their keys, rather than
+// the whole list, as a merge patch does. A die without a Go type, as an
+// unstructured die, has no strategies, and errs: the API server doesn't
+// take a strategic merge patch of a custom resource either.
+func ReleaseStrategicMergePatch(d Die, scopes ...Scope) ([]byte, error) {
+	return base.ReleaseStrategicMergePatch(d, scopes...)
+}
+
+// MustReleaseStrategicMergePatch is [ReleaseStrategicMergePatch], panicking
+// rather than returning an error.
+func MustReleaseStrategicMergePatch(d Die, scopes ...Scope) []byte {
+	return core.Must(ReleaseStrategicMergePatch(d, scopes...))
+}

@@ -44,11 +44,22 @@ var ImageReference = jigs.Transform[sprocketv2.SprocketImage, string]{
 	},
 }
 
+// GearJig presents a v2 gear as a v1 gear, of the fields both have: v1's
+// ratio and v2's material are stashed, by the gears' names.
+var GearJig = jigs.NewJig(sprocketv1.GearBlank).
+	MustClamp(sprocketv2.GearBlank,
+		jigs.Bind(sprocketv1.GearBlank.Name(), sprocketv2.GearBlank.Name()),
+		jigs.Bind(sprocketv1.GearBlank.Teeth(), sprocketv2.GearBlank.Teeth()),
+	)
+
 // Conversion converts a Sprocket between v1 and v2, the hub. v1's lubricant
-// has no place in v2, nor v2's paused in v1: each is stashed in the other.
+// has no place in v2, nor v2's paused in v1: each is stashed in the other,
+// as are the fields of the gears of one version that the other's haven't:
+// v1's ratio and v2's material, by the gears' names.
 var Conversion = conversion.New(sprocketv2.SprocketBlank).
 	AddSpoke(sprocketv1.SprocketBlank,
 		jigs.Bind(sprocketv1.SprocketBlank.Spec().Size(), sprocketv2.SprocketBlank.Spec().Teeth()),
 		jigs.BindVia(sprocketv1.SprocketBlank.Spec().Image(), sprocketv2.SprocketBlank.Spec().Image(), ImageReference),
+		jigs.BindAll(sprocketv1.SprocketBlank.Spec().Gears(), jigs.EachVia(sprocketv2.SprocketBlank.Spec().Gears(), GearJig)),
 		jigs.Bind(sprocketv1.SprocketBlank.Status().ObservedGeneration(), sprocketv2.SprocketBlank.Status().ObservedGeneration()),
 	)

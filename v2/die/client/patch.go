@@ -71,26 +71,47 @@ func (p rawPatch) Data() ([]byte, error) { return p.data, nil }
 //	pod, err = pods.Patch(ctx, client.KeyOf(pod), client.Intent(pod))
 func Intent(d die.Die, scopes ...die.Scope) Patch { return intentPatch{d: d, scopes: scopes} }
 
+// StrategicIntent returns a strategic merge patch of a die's intent, as
+// [Intent] does a merge patch: of what was written to it, merged by its Go
+// type's patch strategies, so that a list the server merges by key, such as
+// a pod's containers, sends only the elements written. A die of a type
+// without strategies, as an unstructured die's, has no strategic merge
+// patch: its Data errs.
+func StrategicIntent(d die.Die, scopes ...die.Scope) Patch {
+	return intentPatch{d: d, scopes: scopes, strategic: true}
+}
+
 type intentPatch struct {
 	d      die.Die
 	scopes []die.Scope
+	// strategic is set for a strategic merge patch, rather than a merge
+	// patch
+	strategic bool
 	// subresource is the subresource the patch is sent to, or "" for the
 	// main resource, which scopes it when it has no scopes of its own.
 	subresource string
 }
 
-func (intentPatch) Type() types.PatchType { return types.MergePatchType }
+func (p intentPatch) Type() types.PatchType {
+	if p.strategic {
+		return types.StrategicMergePatchType
+	}
+	return types.MergePatchType
+}
 
 func (p intentPatch) Data() ([]byte, error) {
 	scopes := p.scopes
 	if len(scopes) == 0 {
 		scopes = intentScopes(p.d, p.subresource)
 	}
+	if p.strategic {
+		return die.ReleaseStrategicMergePatch(p.d, scopes...)
+	}
 	return die.ReleaseMergePatch(p.d, scopes...)
 }
 
 func (p intentPatch) forSubresource(subresource string) Patch {
-	return intentPatch{d: p.d, scopes: p.scopes, subresource: subresource}
+	return intentPatch{d: p.d, scopes: p.scopes, strategic: p.strategic, subresource: subresource}
 }
 
 // intentScopes returns the scope of the intent a patch sends without

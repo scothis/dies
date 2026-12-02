@@ -2133,12 +2133,13 @@ var NamedRuleWithOperationsBlank = diebase.Blank[NamedRuleWithOperations, *Named
 // +k8s:deepcopy-gen=false
 
 type namedRuleWithOperationsFieldsTable struct {
-	ResourceNames diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Operations    diefields.ListField[NamedRuleWithOperations, OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]]
-	APIGroups     diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIVersions   diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources     diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Scope         diefields.Field[NamedRuleWithOperations, *ScopeType]
+	ResourceNames      diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	Operations         diefields.ListField[NamedRuleWithOperations, OperationType, diefields.Value[OperationType], diefields.ValueMut[OperationType]]
+	APIGroups          diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	APIVersions        diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	Resources          diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	Scope              diefields.Field[NamedRuleWithOperations, *ScopeType]
+	RuleWithOperations diefields.Struct[NamedRuleWithOperations, RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]
 }
 
 var namedRuleWithOperationsFields = &diefields.Table[namedRuleWithOperationsFieldsTable]{Build: func() (f namedRuleWithOperationsFieldsTable) {
@@ -2149,6 +2150,7 @@ var namedRuleWithOperationsFields = &diefields.Table[namedRuleWithOperationsFiel
 	f.APIVersions = diefields.NewValueList[NamedRuleWithOperations, string]("apiVersions")
 	f.Resources = diefields.NewValueList[NamedRuleWithOperations, string]("resources")
 	f.Scope = diefields.NewField[NamedRuleWithOperations, *ScopeType]("scope")
+	f.RuleWithOperations = diefields.NewInlineStruct[NamedRuleWithOperations, RuleWithOperations, *RuleWithOperationsDie, *RuleWithOperationsDieMut]()
 	return
 }}
 
@@ -2210,6 +2212,12 @@ func (d *NamedRuleWithOperationsDie) Scope() diefields.Optional[ScopeType] {
 	return diefields.OptionalOf(d, namedRuleWithOperationsFields.Get().Scope)
 }
 
+// RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
+// RuleWithOperations is a tuple of Operations and Resources.
+func (d *NamedRuleWithOperationsDie) RuleWithOperations() *RuleWithOperationsDie {
+	return diefields.Child(d, namedRuleWithOperationsFields.Get().RuleWithOperations)
+}
+
 // resourceNames is an optional white list of names that the rule applies to.  An empty set means that everything is allowed.
 func (d *NamedRuleWithOperationsDieMut) ResourceNames() *diefields.ListMut[string, diefields.Value[string], diefields.ValueMut[string]] {
 	return diefields.ListMutOf(d, namedRuleWithOperationsFields.Get().ResourceNames)
@@ -2266,6 +2274,12 @@ func (d *NamedRuleWithOperationsDieMut) Resources() *diefields.ListMut[string, d
 // Default is "*".
 func (d *NamedRuleWithOperationsDieMut) Scope() diefields.OptionalMut[ScopeType] {
 	return diefields.OptionalMutOf(d, namedRuleWithOperationsFields.Get().Scope)
+}
+
+// RuleWithOperations is the RuleWithOperations this inlines, whose fields are this one's, on the wire.
+// RuleWithOperations is a tuple of Operations and Resources.
+func (d *NamedRuleWithOperationsDieMut) RuleWithOperations() *RuleWithOperationsDieMut {
+	return diefields.ChildMut(d, namedRuleWithOperationsFields.Get().RuleWithOperations)
 }
 
 // +kubebuilder:object:generate=false
@@ -2675,6 +2689,7 @@ type ruleWithOperationsFieldsTable struct {
 	APIVersions diefields.ListField[RuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
 	Resources   diefields.ListField[RuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
 	Scope       diefields.Field[RuleWithOperations, *ScopeType]
+	Rule        diefields.Struct[RuleWithOperations, Rule, *RuleDie, *RuleDieMut]
 }
 
 var ruleWithOperationsFields = &diefields.Table[ruleWithOperationsFieldsTable]{Build: func() (f ruleWithOperationsFieldsTable) {
@@ -2684,6 +2699,7 @@ var ruleWithOperationsFields = &diefields.Table[ruleWithOperationsFieldsTable]{B
 	f.APIVersions = diefields.NewValueList[RuleWithOperations, string]("apiVersions")
 	f.Resources = diefields.NewValueList[RuleWithOperations, string]("resources")
 	f.Scope = diefields.NewField[RuleWithOperations, *ScopeType]("scope")
+	f.Rule = diefields.NewInlineStruct[RuleWithOperations, Rule, *RuleDie, *RuleDieMut]()
 	return
 }}
 
@@ -2740,6 +2756,13 @@ func (d *RuleWithOperationsDie) Scope() diefields.Optional[ScopeType] {
 	return diefields.OptionalOf(d, ruleWithOperationsFields.Get().Scope)
 }
 
+// Rule is the Rule this inlines, whose fields are this one's, on the wire.
+// Rule is embedded, it describes other criteria of the rule, like
+// APIGroups, APIVersions, Resources, etc.
+func (d *RuleWithOperationsDie) Rule() *RuleDie {
+	return diefields.Child(d, ruleWithOperationsFields.Get().Rule)
+}
+
 // operations is the operations the admission hook cares about - CREATE, UPDATE, DELETE, CONNECT or *
 // for all of those operations and any future admission operations that are added.
 // If '*' is present, the length of the slice must be one.
@@ -2791,6 +2814,13 @@ func (d *RuleWithOperationsDieMut) Resources() *diefields.ListMut[string, diefie
 // Default is "*".
 func (d *RuleWithOperationsDieMut) Scope() diefields.OptionalMut[ScopeType] {
 	return diefields.OptionalMutOf(d, ruleWithOperationsFields.Get().Scope)
+}
+
+// Rule is the Rule this inlines, whose fields are this one's, on the wire.
+// Rule is embedded, it describes other criteria of the rule, like
+// APIGroups, APIVersions, Resources, etc.
+func (d *RuleWithOperationsDieMut) Rule() *RuleDieMut {
+	return diefields.ChildMut(d, ruleWithOperationsFields.Get().Rule)
 }
 
 // +kubebuilder:object:generate=false

@@ -350,3 +350,47 @@ func TestConvertRefusesUnknownVersions(t *testing.T) {
 		t.Error("expected an error for a version of another group")
 	}
 }
+
+// The fields of a list map's elements that the other version's elements
+// haven't are stashed, by element, and restored, by the elements' keys,
+// wherever they are.
+func TestConvertListElements(t *testing.T) {
+	v1 := `{
+		"apiVersion": "example.dev/v1",
+		"kind": "Sprocket",
+		"metadata": {"name": "chain"},
+		"spec": {
+			"gears": [{"name": "a", "teeth": 10, "ratio": "2:1"}, {"name": "b", "teeth": 20}]
+		}
+	}`
+	v2 := convert(t, v1, sprocketv2.SchemeGroupVersion)
+	var obj map[string]any
+	dietesting.NoError(t, json.Unmarshal([]byte(v2), &obj))
+	spec := obj["spec"].(map[string]any)
+	for _, g := range spec["gears"].([]any) {
+		if _, ok := g.(map[string]any)["ratio"]; ok {
+			t.Errorf("a v2 gear has a ratio: %v", g)
+		}
+	}
+	equalJSON(t, v1, convert(t, v2, sprocketv1.SchemeGroupVersion))
+
+	// a v2 sprocket's gears' material survives v1, and the gears' ratio a
+	// reordering in v2, as it's restored by the gears' names
+	v2 = strings.Replace(v2, `"gears":[{"name":"a","teeth":10},{"name":"b","teeth":20}]`, `"gears":[{"name":"b","teeth":20,"material":"steel"},{"name":"a","teeth":10}]`, 1)
+	if !strings.Contains(v2, `"material":"steel"`) {
+		t.Fatalf("the gears weren't reordered: %s", v2)
+	}
+	back := convert(t, v2, sprocketv1.SchemeGroupVersion)
+	equalJSON(t, `{
+		"apiVersion": "example.dev/v1",
+		"kind": "Sprocket",
+		"metadata": {"name": "chain", "annotations": {"conversion.dies.reconciler.io/v2": "{\"spec\":{\"gears\":{\"$elements\":[{\"material\":\"steel\",\"name\":\"b\"}]}}}"}},
+		"spec": {
+			"gears": [{"name": "b", "teeth": 20}, {"name": "a", "teeth": 10, "ratio": "2:1"}]
+		}
+	}`, back)
+	again := convert(t, back, sprocketv2.SchemeGroupVersion)
+	if !strings.Contains(again, `"material":"steel"`) {
+		t.Errorf("the material was lost: %s", again)
+	}
+}

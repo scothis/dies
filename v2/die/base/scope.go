@@ -112,3 +112,13 @@ func ReleaseMergePatch(d Die, scopes ...Scope) ([]byte, error) {
 	}
 	return r.ReleaseMergePatch()
 }
+
+// ReleaseStrategicMergePatch encodes a root die's intent as a strategic
+// merge patch against its base, or the part of it scopes keep.
+func ReleaseStrategicMergePatch(d Die, scopes ...Scope) ([]byte, error) {
+	r, err := scoped(d, "ReleaseStrategicMergePatch", scopes)
+	if err != nil {
+		return nil, err
+	}
+	return r.ReleaseStrategicMergePatch()
+}

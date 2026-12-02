@@ -260,6 +260,8 @@ type configurationStatusFieldsTable struct {
 	Annotations               diefields.MapField[ConfigurationStatus, string, string]
 	LatestReadyRevisionName   diefields.Field[ConfigurationStatus, string]
 	LatestCreatedRevisionName diefields.Field[ConfigurationStatus, string]
+	Status                    diefields.Struct[ConfigurationStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]
+	ConfigurationStatusFields diefields.Struct[ConfigurationStatus, ConfigurationStatusFields, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]
 }
 
 var configurationStatusFields = &diefields.Table[configurationStatusFieldsTable]{Build: func() (f configurationStatusFieldsTable) {
@@ -269,6 +271,8 @@ var configurationStatusFields = &diefields.Table[configurationStatusFieldsTable]
 	f.Annotations = diefields.NewMap[ConfigurationStatus, string, string]("annotations")
 	f.LatestReadyRevisionName = diefields.NewField[ConfigurationStatus, string]("latestReadyRevisionName")
 	f.LatestCreatedRevisionName = diefields.NewField[ConfigurationStatus, string]("latestCreatedRevisionName")
+	f.Status = diefields.NewInlineStruct[ConfigurationStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]()
+	f.ConfigurationStatusFields = diefields.NewInlineStruct[ConfigurationStatus, ConfigurationStatusFields, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]()
 	return
 }}
 
@@ -303,6 +307,16 @@ func (d *ConfigurationStatusDie) LatestCreatedRevisionName() diefields.Value[str
 	return diefields.ValueOf(d, configurationStatusFields.Get().LatestCreatedRevisionName)
 }
 
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *ConfigurationStatusDie) Status() *duckv1.StatusDie {
+	return diefields.Child(d, configurationStatusFields.Get().Status)
+}
+
+// ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
+func (d *ConfigurationStatusDie) ConfigurationStatusFields() *ConfigurationStatusFieldsDie {
+	return diefields.Child(d, configurationStatusFields.Get().ConfigurationStatusFields)
+}
+
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *ConfigurationStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
@@ -332,6 +346,16 @@ func (d *ConfigurationStatusDieMut) LatestReadyRevisionName() diefields.ValueMut
 // Configuration. It might not be ready yet, for that use LatestReadyRevisionName.
 func (d *ConfigurationStatusDieMut) LatestCreatedRevisionName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, configurationStatusFields.Get().LatestCreatedRevisionName)
+}
+
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *ConfigurationStatusDieMut) Status() *duckv1.StatusDieMut {
+	return diefields.ChildMut(d, configurationStatusFields.Get().Status)
+}
+
+// ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
+func (d *ConfigurationStatusDieMut) ConfigurationStatusFields() *ConfigurationStatusFieldsDieMut {
+	return diefields.ChildMut(d, configurationStatusFields.Get().ConfigurationStatusFields)
 }
 
 // +kubebuilder:object:generate=false
@@ -676,6 +700,7 @@ type revisionSpecFieldsTable struct {
 	TimeoutSeconds                diefields.Field[RevisionSpec, *int64]
 	ResponseStartTimeoutSeconds   diefields.Field[RevisionSpec, *int64]
 	IdleTimeoutSeconds            diefields.Field[RevisionSpec, *int64]
+	PodSpec                       diefields.Struct[RevisionSpec, diecorev1.PodSpec, *diecorev1.PodSpecDie, *diecorev1.PodSpecDieMut]
 }
 
 var revisionSpecFields = &diefields.Table[revisionSpecFieldsTable]{Build: func() (f revisionSpecFieldsTable) {
@@ -729,6 +754,7 @@ var revisionSpecFields = &diefields.Table[revisionSpecFieldsTable]{Build: func()
 	f.TimeoutSeconds = diefields.NewField[RevisionSpec, *int64]("timeoutSeconds")
 	f.ResponseStartTimeoutSeconds = diefields.NewField[RevisionSpec, *int64]("responseStartTimeoutSeconds")
 	f.IdleTimeoutSeconds = diefields.NewField[RevisionSpec, *int64]("idleTimeoutSeconds")
+	f.PodSpec = diefields.NewInlineStruct[RevisionSpec, diecorev1.PodSpec, *diecorev1.PodSpecDie, *diecorev1.PodSpecDieMut]()
 	return
 }}
 
@@ -1165,6 +1191,11 @@ func (d *RevisionSpecDie) IdleTimeoutSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, revisionSpecFields.Get().IdleTimeoutSeconds)
 }
 
+// PodSpec is the PodSpec this inlines, whose fields are this one's, on the wire.
+func (d *RevisionSpecDie) PodSpec() *diecorev1.PodSpecDie {
+	return diefields.Child(d, revisionSpecFields.Get().PodSpec)
+}
+
 // List of volumes that can be mounted by containers belonging to the pod.
 // More info: https://kubernetes.io/docs/concepts/storage/volumes
 func (d *RevisionSpecDieMut) Volumes() *diecorev1.VolumeListMapMut {
@@ -1598,6 +1629,11 @@ func (d *RevisionSpecDieMut) IdleTimeoutSeconds() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, revisionSpecFields.Get().IdleTimeoutSeconds)
 }
 
+// PodSpec is the PodSpec this inlines, whose fields are this one's, on the wire.
+func (d *RevisionSpecDieMut) PodSpec() *diecorev1.PodSpecDieMut {
+	return diefields.ChildMut(d, revisionSpecFields.Get().PodSpec)
+}
+
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
@@ -1639,6 +1675,7 @@ type revisionStatusFieldsTable struct {
 	InitContainerStatuses diefields.ListField[RevisionStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]
 	ActualReplicas        diefields.Field[RevisionStatus, *int32]
 	DesiredReplicas       diefields.Field[RevisionStatus, *int32]
+	Status                diefields.Struct[RevisionStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]
 }
 
 var revisionStatusFields = &diefields.Table[revisionStatusFieldsTable]{Build: func() (f revisionStatusFieldsTable) {
@@ -1651,6 +1688,7 @@ var revisionStatusFields = &diefields.Table[revisionStatusFieldsTable]{Build: fu
 	f.InitContainerStatuses = diefields.NewList[RevisionStatus, ContainerStatus, *ContainerStatusDie, *ContainerStatusDieMut]("initContainerStatuses")
 	f.ActualReplicas = diefields.NewField[RevisionStatus, *int32]("actualReplicas")
 	f.DesiredReplicas = diefields.NewField[RevisionStatus, *int32]("desiredReplicas")
+	f.Status = diefields.NewInlineStruct[RevisionStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]()
 	return
 }}
 
@@ -1709,6 +1747,11 @@ func (d *RevisionStatusDie) DesiredReplicas() diefields.Optional[int32] {
 	return diefields.OptionalOf(d, revisionStatusFields.Get().DesiredReplicas)
 }
 
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *RevisionStatusDie) Status() *duckv1.StatusDie {
+	return diefields.Child(d, revisionStatusFields.Get().Status)
+}
+
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *RevisionStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
@@ -1762,6 +1805,11 @@ func (d *RevisionStatusDieMut) ActualReplicas() diefields.OptionalMut[int32] {
 // DesiredReplicas reflects the desired amount of pods running this revision.
 func (d *RevisionStatusDieMut) DesiredReplicas() diefields.OptionalMut[int32] {
 	return diefields.OptionalMutOf(d, revisionStatusFields.Get().DesiredReplicas)
+}
+
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *RevisionStatusDieMut) Status() *duckv1.StatusDieMut {
+	return diefields.ChildMut(d, revisionStatusFields.Get().Status)
 }
 
 // +kubebuilder:object:generate=false
@@ -2051,6 +2099,8 @@ type routeStatusFieldsTable struct {
 	URL                diefields.Field[RouteStatus, *apis.URL]
 	Address            diefields.Struct[RouteStatus, duckv1.Addressable, *duckv1.AddressableDie, *duckv1.AddressableDieMut]
 	Traffic            diefields.ListField[RouteStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
+	Status             diefields.Struct[RouteStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]
+	RouteStatusFields  diefields.Struct[RouteStatus, RouteStatusFields, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]
 }
 
 var routeStatusFields = &diefields.Table[routeStatusFieldsTable]{Build: func() (f routeStatusFieldsTable) {
@@ -2061,6 +2111,8 @@ var routeStatusFields = &diefields.Table[routeStatusFieldsTable]{Build: func() (
 	f.URL = diefields.NewField[RouteStatus, *apis.URL]("url")
 	f.Address = diefields.NewStruct[RouteStatus, duckv1.Addressable, *duckv1.AddressableDie, *duckv1.AddressableDieMut]("address")
 	f.Traffic = diefields.NewList[RouteStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
+	f.Status = diefields.NewInlineStruct[RouteStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]()
+	f.RouteStatusFields = diefields.NewInlineStruct[RouteStatus, RouteStatusFields, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]()
 	return
 }}
 
@@ -2102,6 +2154,16 @@ func (d *RouteStatusDie) Traffic() *diefields.List[TrafficTarget, *TrafficTarget
 	return diefields.ListOf(d, routeStatusFields.Get().Traffic)
 }
 
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *RouteStatusDie) Status() *duckv1.StatusDie {
+	return diefields.Child(d, routeStatusFields.Get().Status)
+}
+
+// RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
+func (d *RouteStatusDie) RouteStatusFields() *RouteStatusFieldsDie {
+	return diefields.Child(d, routeStatusFields.Get().RouteStatusFields)
+}
+
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *RouteStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
@@ -2138,6 +2200,16 @@ func (d *RouteStatusDieMut) Address() *duckv1.AddressableDieMut {
 // LatestReadyRevisionName that we last observed.
 func (d *RouteStatusDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
 	return diefields.ListMutOf(d, routeStatusFields.Get().Traffic)
+}
+
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *RouteStatusDieMut) Status() *duckv1.StatusDieMut {
+	return diefields.ChildMut(d, routeStatusFields.Get().Status)
+}
+
+// RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
+func (d *RouteStatusDieMut) RouteStatusFields() *RouteStatusFieldsDieMut {
+	return diefields.ChildMut(d, routeStatusFields.Get().RouteStatusFields)
 }
 
 // +kubebuilder:object:generate=false
@@ -2404,14 +2476,18 @@ var ServiceSpecBlank = diebase.Blank[ServiceSpec, *ServiceSpecDie, *ServiceSpecD
 // +k8s:deepcopy-gen=false
 
 type serviceSpecFieldsTable struct {
-	Template diefields.Struct[ServiceSpec, RevisionTemplateSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]
-	Traffic  diefields.ListField[ServiceSpec, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
+	Template          diefields.Struct[ServiceSpec, RevisionTemplateSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]
+	Traffic           diefields.ListField[ServiceSpec, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
+	ConfigurationSpec diefields.Struct[ServiceSpec, ConfigurationSpec, *ConfigurationSpecDie, *ConfigurationSpecDieMut]
+	RouteSpec         diefields.Struct[ServiceSpec, RouteSpec, *RouteSpecDie, *RouteSpecDieMut]
 }
 
 var serviceSpecFields = &diefields.Table[serviceSpecFieldsTable]{Build: func() (f serviceSpecFieldsTable) {
 	_ = annotated
 	f.Template = diefields.NewStruct[ServiceSpec, RevisionTemplateSpec, *RevisionTemplateSpecDie, *RevisionTemplateSpecDieMut]("template")
 	f.Traffic = diefields.NewList[ServiceSpec, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
+	f.ConfigurationSpec = diefields.NewInlineStruct[ServiceSpec, ConfigurationSpec, *ConfigurationSpecDie, *ConfigurationSpecDieMut]()
+	f.RouteSpec = diefields.NewInlineStruct[ServiceSpec, RouteSpec, *RouteSpecDie, *RouteSpecDieMut]()
 	return
 }}
 
@@ -2426,6 +2502,21 @@ func (d *ServiceSpecDie) Traffic() *diefields.List[TrafficTarget, *TrafficTarget
 	return diefields.ListOf(d, serviceSpecFields.Get().Traffic)
 }
 
+// ConfigurationSpec is the ConfigurationSpec this inlines, whose fields are this one's, on the wire.
+// ServiceSpec inlines an unrestricted ConfigurationSpec.
+func (d *ServiceSpecDie) ConfigurationSpec() *ConfigurationSpecDie {
+	return diefields.Child(d, serviceSpecFields.Get().ConfigurationSpec)
+}
+
+// RouteSpec is the RouteSpec this inlines, whose fields are this one's, on the wire.
+// ServiceSpec inlines RouteSpec and restricts/defaults its fields
+// via webhook.  In particular, this spec can only reference this
+// Service's configuration and revisions (which also influences
+// defaults).
+func (d *ServiceSpecDie) RouteSpec() *RouteSpecDie {
+	return diefields.Child(d, serviceSpecFields.Get().RouteSpec)
+}
+
 // Template holds the latest specification for the Revision to be stamped out.
 func (d *ServiceSpecDieMut) Template() *RevisionTemplateSpecDieMut {
 	return diefields.ChildMut(d, serviceSpecFields.Get().Template)
@@ -2435,6 +2526,21 @@ func (d *ServiceSpecDieMut) Template() *RevisionTemplateSpecDieMut {
 // revisions and configurations.
 func (d *ServiceSpecDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
 	return diefields.ListMutOf(d, serviceSpecFields.Get().Traffic)
+}
+
+// ConfigurationSpec is the ConfigurationSpec this inlines, whose fields are this one's, on the wire.
+// ServiceSpec inlines an unrestricted ConfigurationSpec.
+func (d *ServiceSpecDieMut) ConfigurationSpec() *ConfigurationSpecDieMut {
+	return diefields.ChildMut(d, serviceSpecFields.Get().ConfigurationSpec)
+}
+
+// RouteSpec is the RouteSpec this inlines, whose fields are this one's, on the wire.
+// ServiceSpec inlines RouteSpec and restricts/defaults its fields
+// via webhook.  In particular, this spec can only reference this
+// Service's configuration and revisions (which also influences
+// defaults).
+func (d *ServiceSpecDieMut) RouteSpec() *RouteSpecDieMut {
+	return diefields.ChildMut(d, serviceSpecFields.Get().RouteSpec)
 }
 
 // +kubebuilder:object:generate=false
@@ -2478,6 +2584,9 @@ type serviceStatusFieldsTable struct {
 	URL                       diefields.Field[ServiceStatus, *apis.URL]
 	Address                   diefields.Struct[ServiceStatus, duckv1.Addressable, *duckv1.AddressableDie, *duckv1.AddressableDieMut]
 	Traffic                   diefields.ListField[ServiceStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]
+	Status                    diefields.Struct[ServiceStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]
+	ConfigurationStatusFields diefields.Struct[ServiceStatus, ConfigurationStatusFields, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]
+	RouteStatusFields         diefields.Struct[ServiceStatus, RouteStatusFields, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]
 }
 
 var serviceStatusFields = &diefields.Table[serviceStatusFieldsTable]{Build: func() (f serviceStatusFieldsTable) {
@@ -2490,6 +2599,9 @@ var serviceStatusFields = &diefields.Table[serviceStatusFieldsTable]{Build: func
 	f.URL = diefields.NewField[ServiceStatus, *apis.URL]("url")
 	f.Address = diefields.NewStruct[ServiceStatus, duckv1.Addressable, *duckv1.AddressableDie, *duckv1.AddressableDieMut]("address")
 	f.Traffic = diefields.NewList[ServiceStatus, TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut]("traffic")
+	f.Status = diefields.NewInlineStruct[ServiceStatus, duckv1.Status, *duckv1.StatusDie, *duckv1.StatusDieMut]()
+	f.ConfigurationStatusFields = diefields.NewInlineStruct[ServiceStatus, ConfigurationStatusFields, *ConfigurationStatusFieldsDie, *ConfigurationStatusFieldsDieMut]()
+	f.RouteStatusFields = diefields.NewInlineStruct[ServiceStatus, RouteStatusFields, *RouteStatusFieldsDie, *RouteStatusFieldsDieMut]()
 	return
 }}
 
@@ -2543,6 +2655,25 @@ func (d *ServiceStatusDie) Traffic() *diefields.List[TrafficTarget, *TrafficTarg
 	return diefields.ListOf(d, serviceStatusFields.Get().Traffic)
 }
 
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *ServiceStatusDie) Status() *duckv1.StatusDie {
+	return diefields.Child(d, serviceStatusFields.Get().Status)
+}
+
+// ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
+// In addition to inlining ConfigurationSpec, we also inline the fields
+// specific to ConfigurationStatus.
+func (d *ServiceStatusDie) ConfigurationStatusFields() *ConfigurationStatusFieldsDie {
+	return diefields.Child(d, serviceStatusFields.Get().ConfigurationStatusFields)
+}
+
+// RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
+// In addition to inlining RouteSpec, we also inline the fields
+// specific to RouteStatus.
+func (d *ServiceStatusDie) RouteStatusFields() *RouteStatusFieldsDie {
+	return diefields.Child(d, serviceStatusFields.Get().RouteStatusFields)
+}
+
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *ServiceStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
@@ -2591,6 +2722,25 @@ func (d *ServiceStatusDieMut) Address() *duckv1.AddressableDieMut {
 // LatestReadyRevisionName that we last observed.
 func (d *ServiceStatusDieMut) Traffic() *diefields.ListMut[TrafficTarget, *TrafficTargetDie, *TrafficTargetDieMut] {
 	return diefields.ListMutOf(d, serviceStatusFields.Get().Traffic)
+}
+
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+func (d *ServiceStatusDieMut) Status() *duckv1.StatusDieMut {
+	return diefields.ChildMut(d, serviceStatusFields.Get().Status)
+}
+
+// ConfigurationStatusFields is the ConfigurationStatusFields this inlines, whose fields are this one's, on the wire.
+// In addition to inlining ConfigurationSpec, we also inline the fields
+// specific to ConfigurationStatus.
+func (d *ServiceStatusDieMut) ConfigurationStatusFields() *ConfigurationStatusFieldsDieMut {
+	return diefields.ChildMut(d, serviceStatusFields.Get().ConfigurationStatusFields)
+}
+
+// RouteStatusFields is the RouteStatusFields this inlines, whose fields are this one's, on the wire.
+// In addition to inlining RouteSpec, we also inline the fields
+// specific to RouteStatus.
+func (d *ServiceStatusDieMut) RouteStatusFields() *RouteStatusFieldsDieMut {
+	return diefields.ChildMut(d, serviceStatusFields.Get().RouteStatusFields)
 }
 
 // +kubebuilder:object:generate=false

@@ -34,6 +34,70 @@ import (
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
+// GearDie is immutable: it reads.
+// [GearDieMut], its mutable die, also writes, as DieStamp passes it.
+type GearDie struct {
+	diebase.DieBase[Gear, *GearDie, *GearDieMut]
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+// GearDieMut is the mutable die of [Gear]: see [GearDie].
+type GearDieMut struct {
+	diebase.DieMutBase[Gear, *GearDie, *GearDieMut]
+}
+
+func (*GearDie) DieFrom(b diebase.DieBase[Gear, *GearDie, *GearDieMut]) *GearDie { return &GearDie{b} }
+
+func (*GearDieMut) DieFrom(b diebase.DieMutBase[Gear, *GearDie, *GearDieMut]) *GearDieMut {
+	return &GearDieMut{b}
+}
+
+var GearBlank = diebase.Blank[Gear, *GearDie, *GearDieMut]()
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
+type gearFieldsTable struct {
+	Name  diefields.Field[Gear, string]
+	Teeth diefields.Field[Gear, int32]
+	Ratio diefields.Field[Gear, string]
+}
+
+var gearFields = &diefields.Table[gearFieldsTable]{Build: func() (f gearFieldsTable) {
+	_ = annotated
+	f.Name = diefields.NewField[Gear, string]("name")
+	f.Teeth = diefields.NewField[Gear, int32]("teeth")
+	f.Ratio = diefields.NewField[Gear, string]("ratio")
+	return
+}}
+
+func (d *GearDie) Name() diefields.Value[string] { return diefields.ValueOf(d, gearFields.Get().Name) }
+
+func (d *GearDie) Teeth() diefields.Value[int32] { return diefields.ValueOf(d, gearFields.Get().Teeth) }
+
+// Ratio has no place in v2.
+func (d *GearDie) Ratio() diefields.Value[string] {
+	return diefields.ValueOf(d, gearFields.Get().Ratio)
+}
+
+func (d *GearDieMut) Name() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, gearFields.Get().Name)
+}
+
+func (d *GearDieMut) Teeth() diefields.ValueMut[int32] {
+	return diefields.ValueMutOf(d, gearFields.Get().Teeth)
+}
+
+// Ratio has no place in v2.
+func (d *GearDieMut) Ratio() diefields.ValueMut[string] {
+	return diefields.ValueMutOf(d, gearFields.Get().Ratio)
+}
+
+// +kubebuilder:object:generate=false
+// +k8s:deepcopy-gen=false
+
 // Sprocket is a toothed wheel.
 //
 // SprocketDie is immutable: it reads.
@@ -171,6 +235,7 @@ type sprocketSpecFieldsTable struct {
 	Size      diefields.Field[SprocketSpec, int32]
 	Image     diefields.Field[SprocketSpec, string]
 	Lubricant diefields.Field[SprocketSpec, string]
+	Gears     diefields.ListMapField[SprocketSpec, Gear, *GearDie, *GearDieMut, string]
 }
 
 var sprocketSpecFields = &diefields.Table[sprocketSpecFieldsTable]{Build: func() (f sprocketSpecFieldsTable) {
@@ -178,6 +243,7 @@ var sprocketSpecFields = &diefields.Table[sprocketSpecFieldsTable]{Build: func()
 	f.Size = diefields.NewField[SprocketSpec, int32]("size")
 	f.Image = diefields.NewField[SprocketSpec, string]("image")
 	f.Lubricant = diefields.NewField[SprocketSpec, string]("lubricant")
+	f.Gears = diefields.NewListMap[SprocketSpec, Gear, *GearDie, *GearDieMut]("gears", func(k string) []any { return []any{k} }, func(e Gear) string { return e.Name })
 	return
 }}
 
@@ -196,6 +262,11 @@ func (d *SprocketSpecDie) Lubricant() diefields.Value[string] {
 	return diefields.ValueOf(d, sprocketSpecFields.Get().Lubricant)
 }
 
+// Gears are a list map, whose elements' ratio has no place in v2.
+func (d *SprocketSpecDie) Gears() *GearListMap {
+	return diefields.ListMapOf(d, sprocketSpecFields.Get().Gears)
+}
+
 // Size is the number of teeth: v2 calls it teeth.
 func (d *SprocketSpecDieMut) Size() diefields.ValueMut[int32] {
 	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Size)
@@ -209,6 +280,11 @@ func (d *SprocketSpecDieMut) Image() diefields.ValueMut[string] {
 // Lubricant has no place in v2.
 func (d *SprocketSpecDieMut) Lubricant() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, sprocketSpecFields.Get().Lubricant)
+}
+
+// Gears are a list map, whose elements' ratio has no place in v2.
+func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
+	return diefields.ListMapMutOf(d, sprocketSpecFields.Get().Gears)
 }
 
 // +kubebuilder:object:generate=false
@@ -298,14 +374,26 @@ var _ = dieschemes.RegisterResources(SchemeGroupVersion, map[string]dieschemes.R
 	"Sprocket": {Plural: "sprockets", Singular: "sprocket", Namespaced: true, Subresources: []string{"status"}},
 })
 
+// GearListMap is the list map of an immutable die's Gear elements, keyed by name.
+type GearListMap = diefields.ListMap[Gear, *GearDie, string]
+
+// GearListMapMut is the list map of a mutable die's Gear elements, keyed by name.
+type GearListMapMut = diefields.ListMapMut[Gear, *GearDie, *GearDieMut, string]
+
 var annotated = diecodegen.Register(diecodegen.Package{
 	Types: []string{
 		"reconciler.io/dies/v2/examples/sprocket/v1",
 	},
 	Annotate: func() {
+		diecodegen.Annotate[Gear](map[string]string{
+			"Name": "required",
+		})
 		diecodegen.Object[Sprocket]("example.dev/v1", "Sprocket")
 		diecodegen.Annotate[Sprocket](map[string]string{
 			"Status": "subresource=status",
+		})
+		diecodegen.Annotate[SprocketSpec](map[string]string{
+			"Gears": "listMap=name",
 		})
 	},
 })
@@ -315,6 +403,7 @@ var _ = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/v2/examples/sprocket/v1",
 	},
 	Tables: func() {
+		gearFields.Get()
 		sprocketFields.Get()
 		sprocketSpecFields.Get()
 		sprocketStatusFields.Get()

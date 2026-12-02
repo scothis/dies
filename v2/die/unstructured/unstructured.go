@@ -112,9 +112,9 @@ func (d *Object) SetUnstructuredContent(map[string]any) {
 	panic(core.Errorf("die: SetUnstructuredContent: %w", core.ErrImmutable))
 }
 
-// SetUnstructuredContent replaces the base of the die and keeps its intent,
-// as decoding into it does. On a die within another, such as an item of a
-// list, it sets the content as intent.
+// SetUnstructuredContent replaces the value of the die, discarding its
+// intent, as decoding into it does. On a die within another, such as an
+// item of a list, it sets the content as intent.
 func (d *ObjectMut) SetUnstructuredContent(content map[string]any) {
 	h, at := dies.MustStateOf(d)
 	core.Check(setUnstructuredContent(h, at, content))
@@ -126,7 +126,7 @@ func setUnstructuredContent(h *core.Holder, at base.Path, content map[string]any
 		_, err := h.Write(at, nil, core.SetOp(core.OpSet, reflect.ValueOf(content)), false)
 		return err
 	}
-	return h.Commit(reflect.ValueOf(content), h.Ov, h.Wire, nil)
+	return h.Commit(reflect.ValueOf(content), nil, nil, nil)
 }
 
 // IsList reports whether the content is a list, with items, as an

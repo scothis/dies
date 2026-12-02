@@ -27,6 +27,7 @@ import (
 
 func TestDiesMatchTypes(t *testing.T) {
 	for _, check := range []func() error{
+		diecodegen.CheckManaged[sprocketv1.Gear],
 		diecodegen.CheckManaged[sprocketv1.Sprocket],
 		diecodegen.CheckManaged[sprocketv1.SprocketSpec],
 		diecodegen.CheckManaged[sprocketv1.SprocketStatus],

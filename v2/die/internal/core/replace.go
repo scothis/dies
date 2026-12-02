@@ -30,6 +30,19 @@ func ReplaceAt(h *Holder, at, rel Path, src Located) error {
 	if err != nil {
 		return err
 	}
+	if q, last := at.join(rel).flat(); last != nil {
+		// an inlined struct is replaced field by field, of what differs
+		for _, fd := range Describe(last.inline).Fields {
+			var fv reflect.Value
+			if present {
+				fv = after.FieldByIndex(fd.index)
+			}
+			if err := ReplaceValueAt(h, q, Path{FieldStep(fd.Wire)}, fv.IsValid() && !fv.IsZero(), fv); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	return ReplaceValueAt(h, at, rel, present, after)
 }
 

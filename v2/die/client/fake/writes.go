@@ -402,3 +402,28 @@ func jsonFields(t reflect.Type) map[string]reflect.Type {
 	}
 	return out
 }
+
+// asStored returns an object as the API server stores it: of a kind with a
+// Go type, other than a custom resource's, decoded into it and encoded
+// again, so that it has what its type always encodes, such as a
+// container's empty resources, as a write of it read back from the server
+// has, and that a write of what was read changes nothing.
+func (t *managedTracker) asStored(gvk schema.GroupVersionKind, u *unstructured.Unstructured) (*unstructured.Unstructured, error) {
+	if t.isCustom(gvk) {
+		return u, nil
+	}
+	typed, err := t.scheme.NewFor(gvk, schemes.Types)
+	if err != nil {
+		return u, nil
+	}
+	if err := runtime.DefaultUnstructuredConverter.FromUnstructured(u.Object, typed); err != nil {
+		return nil, apierrors.NewBadRequest(fmt.Sprintf("decoding %s %s: %v", gvk, u.GetName(), err))
+	}
+	content, err := runtime.DefaultUnstructuredConverter.ToUnstructured(typed)
+	if err != nil {
+		return nil, err
+	}
+	out := &unstructured.Unstructured{Object: content}
+	out.SetGroupVersionKind(gvk)
+	return out, normalize(out)
+}

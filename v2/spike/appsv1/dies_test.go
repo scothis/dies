@@ -319,16 +319,16 @@ func TestStampRecordsIntent(t *testing.T) {
 	)
 }
 
-func TestUnmarshalRebasesIntent(t *testing.T) {
+func TestRebaseKeepsIntent(t *testing.T) {
 	d := DeploymentBlank.DieMutable()
 	dietesting.NoError(t, d.DieFeed(new(serverDeployment())), d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox:2"))
 
-	// someone else scaled the deployment; decoding the latest state into the
-	// die keeps our intent on top of it
+	// someone else scaled the deployment; rebasing the die onto the latest
+	// state keeps our intent on top of it
 	latest := serverDeployment()
 	latest.Spec.Replicas = ptr.To[int32](5)
 	b, _ := json.Marshal(latest)
-	if err := json.Unmarshal(b, d); err != nil {
+	if err := d.DieRebase(&latest); err != nil {
 		t.Fatal(err)
 	}
 	if got := d.Spec().Replicas().Get(); got != 5 {
@@ -344,6 +344,16 @@ func TestUnmarshalRebasesIntent(t *testing.T) {
 	assertIntent(t, d.DieIntent())
 	if got := d.Spec().Template().Spec().Containers().At("app").Image().Get(); got != "busybox:2" {
 		t.Errorf("image %q, want busybox:2", got)
+	}
+
+	// decoding, unlike rebasing, makes the die what was decoded
+	dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox:3"))
+	if err := json.Unmarshal(b, d); err != nil {
+		t.Fatal(err)
+	}
+	assertIntent(t, d.DieIntent())
+	if got := d.Spec().Template().Spec().Containers().At("app").Image().Get(); got == "busybox:3" {
+		t.Errorf("image %q after decoding", got)
 	}
 
 	// an immutable die cannot be decoded into

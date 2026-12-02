@@ -188,6 +188,8 @@ func CommitWire(w *pnode, n *Onode) *pnode {
 	}
 	var out *pnode
 	switch {
+	case (n.Op == OpSet || n.Op == OpEmpty) && n.Wire != nil:
+		out = n.Wire.clone()
 	case n.Op == OpSet || n.Op == OpEmpty:
 		out = &pnode{loose: true}
 	case w == nil:
@@ -289,13 +291,25 @@ func (h *Holder) goStepPresent(root reflect.Type, p Path, i int) (bool, error) {
 // wire had them, written values as Go has them, unknown fields kept, and
 // absent values omitted.
 func (h *Holder) EncodeAt(p Path) (any, error) {
+	if q, last := p.flat(); len(q) != len(p) {
+		enc, err := h.EncodeAt(q)
+		if err != nil || last == nil {
+			return enc, err
+		}
+		// an inlined struct is of its own fields of what inlines it
+		m, _ := enc.(map[string]any)
+		out := map[string]any{}
+		for _, fd := range Describe(last.inline).Fields {
+			if v, ok := m[fd.Wire]; ok {
+				out[fd.Wire] = v
+			}
+		}
+		return out, nil
+	}
 	t := TypeAt(h.Base.Type(), p)
 	v, err := h.ValueAt(p)
 	if err != nil {
 		return nil, err
-	}
-	if !structured(t) {
-		return toJSON(v)
 	}
 	// a view has no presence of its own: its values follow the Go rule,
 	// with its intent, which is its source's, as a written die's do
@@ -305,12 +319,27 @@ func (h *Holder) EncodeAt(p Path) (any, error) {
 	}
 	for _, s := range p {
 		if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
-			w = nil
+			w = n.Wire
 		}
 		n, w = n.kid(s), w.kid(s)
 	}
 	if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
-		w = nil
+		w = n.Wire
+	}
+	if !structured(t) {
+		// a list of structs keeps its elements' presence, by index
+		if list := reflect.Indirect(v); w != nil && Deref(t).Kind() == reflect.Slice && structured(Deref(t).Elem()) && list.IsValid() && list.Kind() == reflect.Slice && !list.IsNil() {
+			arr := make([]any, list.Len())
+			for i := range list.Len() {
+				ev, err := encode(list.Index(i), Deref(t).Elem(), nil, w.kid(IndexStep(i)))
+				if err != nil {
+					return nil, err
+				}
+				arr[i] = ev
+			}
+			return arr, nil
+		}
+		return toJSON(v)
 	}
 	return encode(v, t, n, w)
 }
@@ -339,8 +368,9 @@ func encode(v reflect.Value, t reflect.Type, n *Onode, w *pnode) (any, error) {
 		case k != nil && k.removes():
 			continue
 		case k != nil && (k.Op == OpSet || k.Op == OpEmpty):
-			// written whole, from Go
-			kw = nil
+			// written whole: from Go, by the Go rule, or of the presence it
+			// was written with
+			kw = k.Wire
 		case k != nil && creates(k):
 		case strict:
 			if kw == nil {
@@ -407,7 +437,7 @@ func encodeField(fd *FieldDesc, v reflect.Value, n *Onode, w *pnode) (any, error
 		}
 		return obj, nil
 	}
-	if list := reflect.Indirect(v); list.Kind() == reflect.Slice && structured(list.Type().Elem()) && n == nil && w != nil {
+	if list := reflect.Indirect(v); list.Kind() == reflect.Slice && structured(list.Type().Elem()) && (n == nil || n.Op == OpSet) && w != nil {
 		arr := make([]any, list.Len())
 		for i := range list.Len() {
 			ev, err := encode(list.Index(i), list.Type().Elem(), nil, w.kid(IndexStep(i)))

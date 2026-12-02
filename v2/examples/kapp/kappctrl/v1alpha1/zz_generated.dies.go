@@ -1628,6 +1628,7 @@ type appStatusFieldsTable struct {
 	Conditions                    diefields.ListField[AppStatus, Condition, *ConditionDie, *ConditionDieMut]
 	FriendlyDescription           diefields.Field[AppStatus, string]
 	UsefulErrorMessage            diefields.Field[AppStatus, string]
+	GenericStatus                 diefields.Struct[AppStatus, GenericStatus, *GenericStatusDie, *GenericStatusDieMut]
 }
 
 var appStatusFields = &diefields.Table[appStatusFieldsTable]{Build: func() (f appStatusFieldsTable) {
@@ -1643,6 +1644,7 @@ var appStatusFields = &diefields.Table[appStatusFieldsTable]{Build: func() (f ap
 	f.Conditions = diefields.NewList[AppStatus, Condition, *ConditionDie, *ConditionDieMut]("conditions")
 	f.FriendlyDescription = diefields.NewField[AppStatus, string]("friendlyDescription")
 	f.UsefulErrorMessage = diefields.NewField[AppStatus, string]("usefulErrorMessage")
+	f.GenericStatus = diefields.NewInlineStruct[AppStatus, GenericStatus, *GenericStatusDie, *GenericStatusDieMut]()
 	return
 }}
 
@@ -1693,6 +1695,11 @@ func (d *AppStatusDie) UsefulErrorMessage() diefields.Value[string] {
 	return diefields.ValueOf(d, appStatusFields.Get().UsefulErrorMessage)
 }
 
+// GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
+func (d *AppStatusDie) GenericStatus() *GenericStatusDie {
+	return diefields.Child(d, appStatusFields.Get().GenericStatus)
+}
+
 func (d *AppStatusDieMut) ManagedAppName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, appStatusFields.Get().ManagedAppName)
 }
@@ -1738,6 +1745,11 @@ func (d *AppStatusDieMut) FriendlyDescription() diefields.ValueMut[string] {
 
 func (d *AppStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, appStatusFields.Get().UsefulErrorMessage)
+}
+
+// GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
+func (d *AppStatusDieMut) GenericStatus() *GenericStatusDieMut {
+	return diefields.ChildMut(d, appStatusFields.Get().GenericStatus)
 }
 
 // +kubebuilder:object:generate=false

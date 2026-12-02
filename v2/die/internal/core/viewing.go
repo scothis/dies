@@ -79,6 +79,10 @@ func BindingInfo(b Binding) (view, src Path, vroot, root reflect.Type) {
 	return b.view, b.src, b.vroot, b.root
 }
 
+// IsAggregate reports whether a binding binds a list map to the elements of
+// sources, which is written element by element, by key.
+func IsAggregate(b Binding) bool { return b.agg != nil }
+
 // wholeView is a view of the whole of a location in a source, as a type t.
 func WholeView(src source, at Path, t reflect.Type) *Viewing {
 	return &Viewing{Src: src, At: at, Binds: []Binding{{}}, Vtype: t}

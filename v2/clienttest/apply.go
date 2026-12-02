@@ -17,10 +17,14 @@ limitations under the License.
 package clienttest
 
 import (
+	"strings"
 	"testing"
+
+	appsv1 "k8s.io/api/apps/v1"
 
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 
+	dieappsv1 "reconciler.io/dies/v2/apis/apps/v1"
 	diecorev1 "reconciler.io/dies/v2/apis/core/v1"
 	"reconciler.io/dies/v2/die/client"
 )
@@ -57,5 +61,45 @@ var _ = register("ServerSideApply", func(t *testing.T, s *suite) {
 	}
 	if _, err := cms.Apply(ctx, cm(func(*diecorev1.ConfigMapDieMut) {}).DieMustReleaseApplyConfiguration()); err == nil {
 		t.Error("applied without a field owner")
+	}
+})
+
+var _ = register("ListMapOrderAndOwnership", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	deployments := client.For[*dieappsv1.DeploymentDie](s.Client)
+	applied, err := deployments.Apply(ctx, dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		_ = m.Metadata().Namespace().Set(s.namespace())
+		_ = m.Metadata().Name().Set("web")
+		_ = m.Spec().Selector().MatchLabels().Set("app", "web")
+		_ = m.Spec().Template().Metadata().Labels().Set("app", "web")
+		_ = m.Spec().Template().Spec().Containers().At("app").Image().Set("app:1")
+		_ = m.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
+	}).DieMustReleaseApplyConfiguration(), client.FieldOwner("a"))
+	s.noError(err)
+	// another manager reorders the containers, changing nothing else
+	reordered := applied.DieRelease()
+	cs := reordered.Spec.Template.Spec.Containers
+	cs[0], cs[1] = cs[1], cs[0]
+	updated, err := client.For[*appsv1.Deployment](s.Client).Update(ctx, reordered, client.FieldOwner("b"))
+	s.noError(err)
+	if got := updated.Spec.Template.Spec.Containers; got[0].Name != "sidecar" || got[1].Name != "app" {
+		t.Errorf("containers %v, %v", got[0].Name, got[1].Name)
+	}
+	// ownership is by key, not position: a still owns both, and b neither
+	owned := func(manager string) string {
+		for _, f := range updated.ManagedFields {
+			if f.Manager == manager && f.FieldsV1 != nil {
+				return f.FieldsV1.GetRawString()
+			}
+		}
+		return ""
+	}
+	for _, key := range []string{`k:{\"name\":\"app\"}`, `k:{\"name\":\"sidecar\"}`} {
+		if !strings.Contains(owned("a"), key) {
+			t.Errorf("a doesn't own %s: %s", key, owned("a"))
+		}
+		if strings.Contains(owned("b"), key) {
+			t.Errorf("b owns %s: %s", key, owned("b"))
+		}
 	}
 })

@@ -363,6 +363,7 @@ type packageInstallStatusFieldsTable struct {
 	UsefulErrorMessage   diefields.Field[PackageInstallStatus, string]
 	Version              diefields.Field[PackageInstallStatus, string]
 	LastAttemptedVersion diefields.Field[PackageInstallStatus, string]
+	GenericStatus        diefields.Struct[PackageInstallStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
 }
 
 var packageInstallStatusFields = &diefields.Table[packageInstallStatusFieldsTable]{Build: func() (f packageInstallStatusFieldsTable) {
@@ -373,6 +374,7 @@ var packageInstallStatusFields = &diefields.Table[packageInstallStatusFieldsTabl
 	f.UsefulErrorMessage = diefields.NewField[PackageInstallStatus, string]("usefulErrorMessage")
 	f.Version = diefields.NewField[PackageInstallStatus, string]("version")
 	f.LastAttemptedVersion = diefields.NewField[PackageInstallStatus, string]("lastAttemptedVersion")
+	f.GenericStatus = diefields.NewInlineStruct[PackageInstallStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
 	return
 }}
 
@@ -406,6 +408,11 @@ func (d *PackageInstallStatusDie) LastAttemptedVersion() diefields.Value[string]
 	return diefields.ValueOf(d, packageInstallStatusFields.Get().LastAttemptedVersion)
 }
 
+// GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
+func (d *PackageInstallStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatusDie {
+	return diefields.Child(d, packageInstallStatusFields.Get().GenericStatus)
+}
+
 // Populated based on metadata.generation when controller
 // observes a change to the resource; if this value is
 // out of data, other status fields do not reflect latest state
@@ -434,6 +441,11 @@ func (d *PackageInstallStatusDieMut) Version() diefields.ValueMut[string] {
 // It does _not_ indicate it was successfully installed.
 func (d *PackageInstallStatusDieMut) LastAttemptedVersion() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, packageInstallStatusFields.Get().LastAttemptedVersion)
+}
+
+// GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
+func (d *PackageInstallStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericStatusDieMut {
+	return diefields.ChildMut(d, packageInstallStatusFields.Get().GenericStatus)
 }
 
 // +kubebuilder:object:generate=false
@@ -943,6 +955,7 @@ type packageRepositoryStatusFieldsTable struct {
 	Conditions                    diefields.ListField[PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]
 	FriendlyDescription           diefields.Field[PackageRepositoryStatus, string]
 	UsefulErrorMessage            diefields.Field[PackageRepositoryStatus, string]
+	GenericStatus                 diefields.Struct[PackageRepositoryStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
 }
 
 var packageRepositoryStatusFields = &diefields.Table[packageRepositoryStatusFieldsTable]{Build: func() (f packageRepositoryStatusFieldsTable) {
@@ -956,6 +969,7 @@ var packageRepositoryStatusFields = &diefields.Table[packageRepositoryStatusFiel
 	f.Conditions = diefields.NewList[PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]("conditions")
 	f.FriendlyDescription = diefields.NewField[PackageRepositoryStatus, string]("friendlyDescription")
 	f.UsefulErrorMessage = diefields.NewField[PackageRepositoryStatus, string]("usefulErrorMessage")
+	f.GenericStatus = diefields.NewInlineStruct[PackageRepositoryStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
 	return
 }}
 
@@ -998,6 +1012,11 @@ func (d *PackageRepositoryStatusDie) UsefulErrorMessage() diefields.Value[string
 	return diefields.ValueOf(d, packageRepositoryStatusFields.Get().UsefulErrorMessage)
 }
 
+// GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
+func (d *PackageRepositoryStatusDie) GenericStatus() *kappctrlv1alpha1.GenericStatusDie {
+	return diefields.Child(d, packageRepositoryStatusFields.Get().GenericStatus)
+}
+
 func (d *PackageRepositoryStatusDieMut) Fetch() *kappctrlv1alpha1.AppStatusFetchDieMut {
 	return diefields.ChildMut(d, packageRepositoryStatusFields.Get().Fetch)
 }
@@ -1035,6 +1054,11 @@ func (d *PackageRepositoryStatusDieMut) FriendlyDescription() diefields.ValueMut
 
 func (d *PackageRepositoryStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, packageRepositoryStatusFields.Get().UsefulErrorMessage)
+}
+
+// GenericStatus is the GenericStatus this inlines, whose fields are this one's, on the wire.
+func (d *PackageRepositoryStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericStatusDieMut {
+	return diefields.ChildMut(d, packageRepositoryStatusFields.Get().GenericStatus)
 }
 
 // SchemeGroupVersion is the group version of this package's object dies.

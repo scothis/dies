@@ -135,6 +135,16 @@ func (l *ListMapMut[C, CD, CDM, K]) Replace(src base.LocatedAs[[]C]) error {
 }
 
 // Len returns the number of elements.
+// Get returns a copy of the list, or nil when it is absent, as a whole
+// value, of the elements in list order.
+func (l *ListMap[C, CD, K]) Get() []C {
+	v := core.Must(l.h.ValueAt(l.at))
+	if !v.IsValid() || v.IsNil() {
+		return nil
+	}
+	return v.Convert(reflect.TypeFor[[]C]()).Interface().([]C)
+}
+
 func (l *ListMap[C, CD, K]) Len() int {
 	list := core.Must(l.h.ValueAt(l.at))
 	return list.Len()
@@ -352,6 +362,19 @@ func (m *MapMut[K, V]) Replace(src base.LocatedAs[map[K]V]) error {
 }
 
 // Len returns the number of entries.
+// Get returns a copy of the map, or nil when it is absent, as a whole
+// value: of a named map type, convert it, for its methods:
+//
+//	limits := corev1.ResourceList(resources.Limits().Get())
+//	cpu := limits.Cpu()
+func (m *Map[K, V]) Get() map[K]V {
+	v := core.Must(m.h.ValueAt(m.at))
+	if !v.IsValid() || v.IsNil() {
+		return nil
+	}
+	return v.Convert(reflect.TypeFor[map[K]V]()).Interface().(map[K]V)
+}
+
 func (m *Map[K, V]) Len() int {
 	v := core.Must(m.h.ValueAt(m.at))
 	return v.Len()

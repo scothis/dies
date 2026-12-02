@@ -27,6 +27,7 @@ import (
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	utiljson "k8s.io/apimachinery/pkg/util/json"
+	"k8s.io/apimachinery/pkg/util/strategicpatch"
 	"sigs.k8s.io/yaml"
 
 	"reconciler.io/dies/v2/die/internal/core"
@@ -78,8 +79,8 @@ func (r Ref) CopyOf(mutable bool) (*core.Holder, error) {
 		if err != nil {
 			return nil, err
 		}
-		out := &core.Holder{Base: v, Mutable: mutable, Schema: h.Schema.At(r.At)}
-		out.ObserversOf(h, r.At)
+		out := &core.Holder{Base: v, Mutable: mutable, Schema: h.Schema.At(core.Flat(r.At))}
+		out.ObserversOf(h, core.Flat(r.At))
 		return out, nil
 	}
 	out := &core.Holder{Base: h.Base, Ov: h.Ov, Wire: h.Wire, Mutable: mutable, Schema: h.Schema}
@@ -191,6 +192,39 @@ func (r Ref) ReleaseMergePatch() ([]byte, error) {
 	return patch, nil
 }
 
+// ReleaseStrategicMergePatch encodes a root die's intent as a strategic
+// merge patch against its base: of the differences of its value to its
+// base, merged as its Go type's patch strategies say, as the API server
+// merges them, which a type without them, as an unstructured die's, can't.
+func (r Ref) ReleaseStrategicMergePatch() ([]byte, error) {
+	h := r.Root("ReleaseStrategicMergePatch")
+	t := core.Deref(h.Base.Type())
+	if t.Kind() != reflect.Struct {
+		return nil, core.Errorf("die: a strategic merge patch is of a Go type's patch strategies, which %s hasn't: release a merge patch", h.Base.Type())
+	}
+	before, err := (&core.Holder{Base: h.Base, Wire: h.Wire}).EncodeAt(nil)
+	if err != nil {
+		return nil, err
+	}
+	after, err := h.EncodeAt(nil)
+	if err != nil {
+		return nil, err
+	}
+	a, err := json.Marshal(before)
+	if err != nil {
+		return nil, err
+	}
+	b, err := json.Marshal(after)
+	if err != nil {
+		return nil, err
+	}
+	patch, err := strategicpatch.CreateTwoWayMergePatch(a, b, reflect.New(t).Interface())
+	if err != nil {
+		return nil, core.Errorf("die: encoding the intent of %s as a strategic merge patch: %w", r.T, err)
+	}
+	return patch, nil
+}
+
 // Tare returns a new holder of the die's value with its intent folded in.
 func (r Ref) Tare() (*core.Holder, error) {
 	h := r.Root("DieTare")
@@ -213,6 +247,9 @@ func (r Ref) Replace(h *core.Holder, err error) error {
 
 // Clear records that the value is absent, or resets a root to the zero value.
 func (r Ref) Clear() error {
+	if ok, err := r.H.WriteInline(r.At, core.OpClear, reflect.Value{}); ok {
+		return err
+	}
 	if len(r.At) == 0 {
 		return r.Feed(reflect.Zero(r.T))
 	}
@@ -224,6 +261,9 @@ func (r Ref) Clear() error {
 // die within another, as intent.
 func (r Ref) Feed(v reflect.Value) error {
 	v = core.DeepCopy(v)
+	if ok, err := r.H.WriteInline(r.At, core.OpSet, v); ok {
+		return err
+	}
 	if len(r.At) == 0 && r.H.View == nil {
 		if err := core.CheckKeys(v); err != nil {
 			return err
@@ -326,12 +366,14 @@ func (r Ref) Stamp(fn func(p any)) error {
 		_, err := r.H.Write(r.At, nil, core.SetOp(core.OpSet, after), false)
 		return err
 	}
-	ov, err := core.DiffInto(r.H.Ov, r.At, r.T, before, after)
+	// of an inlined struct, its fields are those of what inlines it
+	at := core.Flat(r.At)
+	ov, err := core.DiffInto(r.H.Ov, at, r.T, before, after)
 	if err != nil {
 		return err
 	}
 	if r.H.View == nil {
-		if err := core.CheckRekeyed(&core.Holder{Base: r.H.Base, Ov: ov}, r.At); err != nil {
+		if err := core.CheckRekeyed(&core.Holder{Base: r.H.Base, Ov: ov}, at); err != nil {
 			return err
 		}
 	}
@@ -351,8 +393,8 @@ func (r Ref) FeedPatch(method string, kind core.PatchKind, patch []byte) error {
 	return err
 }
 
-// Unmarshal replaces the base and keeps the intent, so the intent is
-// reapplied on top of the decoded value.
+// Unmarshal replaces the value, discarding the intent, so the die is what
+// was decoded, as a value decoded into anew would be.
 func (r Ref) Unmarshal(data []byte) error {
 	if len(r.At) > 0 || r.H.View != nil {
 		panic(core.Errorf("die: can only unmarshal into a root die"))
@@ -368,7 +410,20 @@ func (r Ref) Unmarshal(data []byte) error {
 	if err != nil {
 		return err
 	}
-	return r.H.Commit(v, r.H.Ov, w, nil)
+	return r.H.Commit(v, nil, w, nil)
+}
+
+// Rebase replaces a root's base, keeping its intent, which is then over the
+// new base.
+func (r Ref) Rebase(v reflect.Value) error {
+	if len(r.At) > 0 || r.H.View != nil {
+		panic(core.Errorf("die: can only rebase a root die"))
+	}
+	v = core.DeepCopy(v)
+	if err := core.CheckKeys(v); err != nil {
+		return err
+	}
+	return r.H.Commit(v, r.H.Ov, nil, nil)
 }
 
 // Keep returns a new holder of a root's value keeping the intent at the

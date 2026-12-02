@@ -2281,14 +2281,16 @@ var ConfigMapEnvSourceBlank = diebase.Blank[ConfigMapEnvSource, *ConfigMapEnvSou
 // +k8s:deepcopy-gen=false
 
 type configMapEnvSourceFieldsTable struct {
-	Name     diefields.Field[ConfigMapEnvSource, string]
-	Optional diefields.Field[ConfigMapEnvSource, *bool]
+	Name                 diefields.Field[ConfigMapEnvSource, string]
+	Optional             diefields.Field[ConfigMapEnvSource, *bool]
+	LocalObjectReference diefields.Struct[ConfigMapEnvSource, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]
 }
 
 var configMapEnvSourceFields = &diefields.Table[configMapEnvSourceFieldsTable]{Build: func() (f configMapEnvSourceFieldsTable) {
 	_ = annotated
 	f.Name = diefields.NewField[ConfigMapEnvSource, string]("name")
 	f.Optional = diefields.NewField[ConfigMapEnvSource, *bool]("optional")
+	f.LocalObjectReference = diefields.NewInlineStruct[ConfigMapEnvSource, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]()
 	return
 }}
 
@@ -2307,6 +2309,12 @@ func (d *ConfigMapEnvSourceDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, configMapEnvSourceFields.Get().Optional)
 }
 
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The ConfigMap to select from.
+func (d *ConfigMapEnvSourceDie) LocalObjectReference() *LocalObjectReferenceDie {
+	return diefields.Child(d, configMapEnvSourceFields.Get().LocalObjectReference)
+}
+
 // Name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
@@ -2320,6 +2328,12 @@ func (d *ConfigMapEnvSourceDieMut) Name() diefields.ValueMut[string] {
 // Specify whether the ConfigMap must be defined
 func (d *ConfigMapEnvSourceDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, configMapEnvSourceFields.Get().Optional)
+}
+
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The ConfigMap to select from.
+func (d *ConfigMapEnvSourceDieMut) LocalObjectReference() *LocalObjectReferenceDieMut {
+	return diefields.ChildMut(d, configMapEnvSourceFields.Get().LocalObjectReference)
 }
 
 // +kubebuilder:object:generate=false
@@ -2355,9 +2369,10 @@ var ConfigMapKeySelectorBlank = diebase.Blank[ConfigMapKeySelector, *ConfigMapKe
 // +k8s:deepcopy-gen=false
 
 type configMapKeySelectorFieldsTable struct {
-	Name     diefields.Field[ConfigMapKeySelector, string]
-	Key      diefields.Field[ConfigMapKeySelector, string]
-	Optional diefields.Field[ConfigMapKeySelector, *bool]
+	Name                 diefields.Field[ConfigMapKeySelector, string]
+	Key                  diefields.Field[ConfigMapKeySelector, string]
+	Optional             diefields.Field[ConfigMapKeySelector, *bool]
+	LocalObjectReference diefields.Struct[ConfigMapKeySelector, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]
 }
 
 var configMapKeySelectorFields = &diefields.Table[configMapKeySelectorFieldsTable]{Build: func() (f configMapKeySelectorFieldsTable) {
@@ -2365,6 +2380,7 @@ var configMapKeySelectorFields = &diefields.Table[configMapKeySelectorFieldsTabl
 	f.Name = diefields.NewField[ConfigMapKeySelector, string]("name")
 	f.Key = diefields.NewField[ConfigMapKeySelector, string]("key")
 	f.Optional = diefields.NewField[ConfigMapKeySelector, *bool]("optional")
+	f.LocalObjectReference = diefields.NewInlineStruct[ConfigMapKeySelector, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]()
 	return
 }}
 
@@ -2389,6 +2405,12 @@ func (d *ConfigMapKeySelectorDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, configMapKeySelectorFields.Get().Optional)
 }
 
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The ConfigMap to select from.
+func (d *ConfigMapKeySelectorDie) LocalObjectReference() *LocalObjectReferenceDie {
+	return diefields.Child(d, configMapKeySelectorFields.Get().LocalObjectReference)
+}
+
 // Name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
@@ -2408,6 +2430,12 @@ func (d *ConfigMapKeySelectorDieMut) Key() diefields.ValueMut[string] {
 // Specify whether the ConfigMap or its key must be defined
 func (d *ConfigMapKeySelectorDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, configMapKeySelectorFields.Get().Optional)
+}
+
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The ConfigMap to select from.
+func (d *ConfigMapKeySelectorDieMut) LocalObjectReference() *LocalObjectReferenceDieMut {
+	return diefields.ChildMut(d, configMapKeySelectorFields.Get().LocalObjectReference)
 }
 
 // ConfigMapList is a resource containing a list of ConfigMap objects.
@@ -2582,9 +2610,10 @@ var ConfigMapProjectionBlank = diebase.Blank[ConfigMapProjection, *ConfigMapProj
 // +k8s:deepcopy-gen=false
 
 type configMapProjectionFieldsTable struct {
-	Name     diefields.Field[ConfigMapProjection, string]
-	Items    diefields.ListField[ConfigMapProjection, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]
-	Optional diefields.Field[ConfigMapProjection, *bool]
+	Name                 diefields.Field[ConfigMapProjection, string]
+	Items                diefields.ListField[ConfigMapProjection, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]
+	Optional             diefields.Field[ConfigMapProjection, *bool]
+	LocalObjectReference diefields.Struct[ConfigMapProjection, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]
 }
 
 var configMapProjectionFields = &diefields.Table[configMapProjectionFieldsTable]{Build: func() (f configMapProjectionFieldsTable) {
@@ -2592,6 +2621,7 @@ var configMapProjectionFields = &diefields.Table[configMapProjectionFieldsTable]
 	f.Name = diefields.NewField[ConfigMapProjection, string]("name")
 	f.Items = diefields.NewList[ConfigMapProjection, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]("items")
 	f.Optional = diefields.NewField[ConfigMapProjection, *bool]("optional")
+	f.LocalObjectReference = diefields.NewInlineStruct[ConfigMapProjection, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]()
 	return
 }}
 
@@ -2621,6 +2651,11 @@ func (d *ConfigMapProjectionDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, configMapProjectionFields.Get().Optional)
 }
 
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+func (d *ConfigMapProjectionDie) LocalObjectReference() *LocalObjectReferenceDie {
+	return diefields.Child(d, configMapProjectionFields.Get().LocalObjectReference)
+}
+
 // Name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
@@ -2645,6 +2680,11 @@ func (d *ConfigMapProjectionDieMut) Items() *diefields.ListMut[KeyToPath, *KeyTo
 // optional specify whether the ConfigMap or its keys must be defined
 func (d *ConfigMapProjectionDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, configMapProjectionFields.Get().Optional)
+}
+
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+func (d *ConfigMapProjectionDieMut) LocalObjectReference() *LocalObjectReferenceDieMut {
+	return diefields.ChildMut(d, configMapProjectionFields.Get().LocalObjectReference)
 }
 
 // +kubebuilder:object:generate=false
@@ -2685,11 +2725,12 @@ var ConfigMapVolumeSourceBlank = diebase.Blank[ConfigMapVolumeSource, *ConfigMap
 // +k8s:deepcopy-gen=false
 
 type configMapVolumeSourceFieldsTable struct {
-	Name        diefields.Field[ConfigMapVolumeSource, string]
-	Items       diefields.ListField[ConfigMapVolumeSource, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]
-	DefaultMode diefields.Field[ConfigMapVolumeSource, *int32]
-	Optional    diefields.Field[ConfigMapVolumeSource, *bool]
-	DefaultUser diefields.Field[ConfigMapVolumeSource, *int64]
+	Name                 diefields.Field[ConfigMapVolumeSource, string]
+	Items                diefields.ListField[ConfigMapVolumeSource, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]
+	DefaultMode          diefields.Field[ConfigMapVolumeSource, *int32]
+	Optional             diefields.Field[ConfigMapVolumeSource, *bool]
+	DefaultUser          diefields.Field[ConfigMapVolumeSource, *int64]
+	LocalObjectReference diefields.Struct[ConfigMapVolumeSource, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]
 }
 
 var configMapVolumeSourceFields = &diefields.Table[configMapVolumeSourceFieldsTable]{Build: func() (f configMapVolumeSourceFieldsTable) {
@@ -2699,6 +2740,7 @@ var configMapVolumeSourceFields = &diefields.Table[configMapVolumeSourceFieldsTa
 	f.DefaultMode = diefields.NewField[ConfigMapVolumeSource, *int32]("defaultMode")
 	f.Optional = diefields.NewField[ConfigMapVolumeSource, *bool]("optional")
 	f.DefaultUser = diefields.NewField[ConfigMapVolumeSource, *int64]("defaultUser")
+	f.LocalObjectReference = diefields.NewInlineStruct[ConfigMapVolumeSource, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]()
 	return
 }}
 
@@ -2746,6 +2788,11 @@ func (d *ConfigMapVolumeSourceDie) DefaultUser() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, configMapVolumeSourceFields.Get().DefaultUser)
 }
 
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+func (d *ConfigMapVolumeSourceDie) LocalObjectReference() *LocalObjectReferenceDie {
+	return diefields.Child(d, configMapVolumeSourceFields.Get().LocalObjectReference)
+}
+
 // Name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
@@ -2788,6 +2835,11 @@ func (d *ConfigMapVolumeSourceDieMut) Optional() diefields.OptionalMut[bool] {
 // (Alpha) This field requires the AtomicWriteVolumeUserFields feature gate to be enabled.
 func (d *ConfigMapVolumeSourceDieMut) DefaultUser() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, configMapVolumeSourceFields.Get().DefaultUser)
+}
+
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+func (d *ConfigMapVolumeSourceDieMut) LocalObjectReference() *LocalObjectReferenceDieMut {
+	return diefields.ChildMut(d, configMapVolumeSourceFields.Get().LocalObjectReference)
 }
 
 // +kubebuilder:object:generate=false
@@ -5705,6 +5757,7 @@ type ephemeralContainerFieldsTable struct {
 	StdinOnce                diefields.Field[EphemeralContainer, bool]
 	TTY                      diefields.Field[EphemeralContainer, bool]
 	TargetContainerName      diefields.Field[EphemeralContainer, string]
+	EphemeralContainerCommon diefields.Struct[EphemeralContainer, EphemeralContainerCommon, *EphemeralContainerCommonDie, *EphemeralContainerCommonDieMut]
 }
 
 var ephemeralContainerFields = &diefields.Table[ephemeralContainerFieldsTable]{Build: func() (f ephemeralContainerFieldsTable) {
@@ -5737,6 +5790,7 @@ var ephemeralContainerFields = &diefields.Table[ephemeralContainerFieldsTable]{B
 	f.StdinOnce = diefields.NewField[EphemeralContainer, bool]("stdinOnce")
 	f.TTY = diefields.NewField[EphemeralContainer, bool]("tty")
 	f.TargetContainerName = diefields.NewField[EphemeralContainer, string]("targetContainerName")
+	f.EphemeralContainerCommon = diefields.NewInlineStruct[EphemeralContainer, EphemeralContainerCommon, *EphemeralContainerCommonDie, *EphemeralContainerCommonDieMut]()
 	return
 }}
 
@@ -5932,6 +5986,15 @@ func (d *EphemeralContainerDie) TargetContainerName() diefields.Value[string] {
 	return diefields.ValueOf(d, ephemeralContainerFields.Get().TargetContainerName)
 }
 
+// EphemeralContainerCommon is the EphemeralContainerCommon this inlines, whose fields are this one's, on the wire.
+// Ephemeral containers have all of the fields of Container, plus additional fields
+// specific to ephemeral containers. Fields in common with Container are in the
+// following inlined struct so than an EphemeralContainer may easily be converted
+// to a Container.
+func (d *EphemeralContainerDie) EphemeralContainerCommon() *EphemeralContainerCommonDie {
+	return diefields.Child(d, ephemeralContainerFields.Get().EphemeralContainerCommon)
+}
+
 // Name of the ephemeral container specified as a DNS_LABEL.
 // This name must be unique among all containers, init containers and ephemeral containers.
 func (d *EphemeralContainerDieMut) Name() diefields.ValueMut[string] {
@@ -6122,6 +6185,15 @@ func (d *EphemeralContainerDieMut) TTY() diefields.ValueMut[bool] {
 // support namespace targeting then the result of setting this field is undefined.
 func (d *EphemeralContainerDieMut) TargetContainerName() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, ephemeralContainerFields.Get().TargetContainerName)
+}
+
+// EphemeralContainerCommon is the EphemeralContainerCommon this inlines, whose fields are this one's, on the wire.
+// Ephemeral containers have all of the fields of Container, plus additional fields
+// specific to ephemeral containers. Fields in common with Container are in the
+// following inlined struct so than an EphemeralContainer may easily be converted
+// to a Container.
+func (d *EphemeralContainerDieMut) EphemeralContainerCommon() *EphemeralContainerCommonDieMut {
+	return diefields.ChildMut(d, ephemeralContainerFields.Get().EphemeralContainerCommon)
 }
 
 // +kubebuilder:object:generate=false
@@ -14580,6 +14652,7 @@ type persistentVolumeSpecFieldsTable struct {
 	VolumeMode                    diefields.Field[PersistentVolumeSpec, *PersistentVolumeMode]
 	NodeAffinity                  diefields.Struct[PersistentVolumeSpec, VolumeNodeAffinity, *VolumeNodeAffinityDie, *VolumeNodeAffinityDieMut]
 	VolumeAttributesClassName     diefields.Field[PersistentVolumeSpec, *string]
+	PersistentVolumeSource        diefields.Struct[PersistentVolumeSpec, PersistentVolumeSource, *PersistentVolumeSourceDie, *PersistentVolumeSourceDieMut]
 }
 
 var persistentVolumeSpecFields = &diefields.Table[persistentVolumeSpecFieldsTable]{Build: func() (f persistentVolumeSpecFieldsTable) {
@@ -14615,6 +14688,7 @@ var persistentVolumeSpecFields = &diefields.Table[persistentVolumeSpecFieldsTabl
 	f.VolumeMode = diefields.NewField[PersistentVolumeSpec, *PersistentVolumeMode]("volumeMode")
 	f.NodeAffinity = diefields.NewStruct[PersistentVolumeSpec, VolumeNodeAffinity, *VolumeNodeAffinityDie, *VolumeNodeAffinityDieMut]("nodeAffinity")
 	f.VolumeAttributesClassName = diefields.NewField[PersistentVolumeSpec, *string]("volumeAttributesClassName")
+	f.PersistentVolumeSource = diefields.NewInlineStruct[PersistentVolumeSpec, PersistentVolumeSource, *PersistentVolumeSourceDie, *PersistentVolumeSourceDieMut]()
 	return
 }}
 
@@ -14832,6 +14906,12 @@ func (d *PersistentVolumeSpecDie) VolumeAttributesClassName() diefields.Optional
 	return diefields.OptionalOf(d, persistentVolumeSpecFields.Get().VolumeAttributesClassName)
 }
 
+// PersistentVolumeSource is the PersistentVolumeSource this inlines, whose fields are this one's, on the wire.
+// persistentVolumeSource is the actual volume backing the persistent volume.
+func (d *PersistentVolumeSpecDie) PersistentVolumeSource() *PersistentVolumeSourceDie {
+	return diefields.Child(d, persistentVolumeSpecFields.Get().PersistentVolumeSource)
+}
+
 // capacity is the description of the persistent volume's resources and capacity.
 // More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#capacity
 func (d *PersistentVolumeSpecDieMut) Capacity() *diefields.MapMut[ResourceName, resource.Quantity] {
@@ -15044,6 +15124,12 @@ func (d *PersistentVolumeSpecDieMut) NodeAffinity() *VolumeNodeAffinityDieMut {
 // PersistentVolumeClaims during the binding process.
 func (d *PersistentVolumeSpecDieMut) VolumeAttributesClassName() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, persistentVolumeSpecFields.Get().VolumeAttributesClassName)
+}
+
+// PersistentVolumeSource is the PersistentVolumeSource this inlines, whose fields are this one's, on the wire.
+// persistentVolumeSource is the actual volume backing the persistent volume.
+func (d *PersistentVolumeSpecDieMut) PersistentVolumeSource() *PersistentVolumeSourceDieMut {
+	return diefields.ChildMut(d, persistentVolumeSpecFields.Get().PersistentVolumeSource)
 }
 
 // +kubebuilder:object:generate=false
@@ -20033,6 +20119,7 @@ type probeFieldsTable struct {
 	SuccessThreshold              diefields.Field[Probe, int32]
 	FailureThreshold              diefields.Field[Probe, int32]
 	TerminationGracePeriodSeconds diefields.Field[Probe, *int64]
+	ProbeHandler                  diefields.Struct[Probe, ProbeHandler, *ProbeHandlerDie, *ProbeHandlerDieMut]
 }
 
 var probeFields = &diefields.Table[probeFieldsTable]{Build: func() (f probeFieldsTable) {
@@ -20047,6 +20134,7 @@ var probeFields = &diefields.Table[probeFieldsTable]{Build: func() (f probeField
 	f.SuccessThreshold = diefields.NewField[Probe, int32]("successThreshold")
 	f.FailureThreshold = diefields.NewField[Probe, int32]("failureThreshold")
 	f.TerminationGracePeriodSeconds = diefields.NewField[Probe, *int64]("terminationGracePeriodSeconds")
+	f.ProbeHandler = diefields.NewInlineStruct[Probe, ProbeHandler, *ProbeHandlerDie, *ProbeHandlerDieMut]()
 	return
 }}
 
@@ -20109,6 +20197,12 @@ func (d *ProbeDie) TerminationGracePeriodSeconds() diefields.Optional[int64] {
 	return diefields.OptionalOf(d, probeFields.Get().TerminationGracePeriodSeconds)
 }
 
+// ProbeHandler is the ProbeHandler this inlines, whose fields are this one's, on the wire.
+// The action taken to determine the health of a container
+func (d *ProbeDie) ProbeHandler() *ProbeHandlerDie {
+	return diefields.Child(d, probeFields.Get().ProbeHandler)
+}
+
 // Exec specifies a command to execute in the container.
 func (d *ProbeDieMut) Exec() *ExecActionDieMut { return diefields.ChildMut(d, probeFields.Get().Exec) }
 
@@ -20168,6 +20262,12 @@ func (d *ProbeDieMut) FailureThreshold() diefields.ValueMut[int32] {
 // Minimum value is 1. spec.terminationGracePeriodSeconds is used if unset.
 func (d *ProbeDieMut) TerminationGracePeriodSeconds() diefields.OptionalMut[int64] {
 	return diefields.OptionalMutOf(d, probeFields.Get().TerminationGracePeriodSeconds)
+}
+
+// ProbeHandler is the ProbeHandler this inlines, whose fields are this one's, on the wire.
+// The action taken to determine the health of a container
+func (d *ProbeDieMut) ProbeHandler() *ProbeHandlerDieMut {
+	return diefields.ChildMut(d, probeFields.Get().ProbeHandler)
 }
 
 // +kubebuilder:object:generate=false
@@ -22981,14 +23081,16 @@ var SecretEnvSourceBlank = diebase.Blank[SecretEnvSource, *SecretEnvSourceDie, *
 // +k8s:deepcopy-gen=false
 
 type secretEnvSourceFieldsTable struct {
-	Name     diefields.Field[SecretEnvSource, string]
-	Optional diefields.Field[SecretEnvSource, *bool]
+	Name                 diefields.Field[SecretEnvSource, string]
+	Optional             diefields.Field[SecretEnvSource, *bool]
+	LocalObjectReference diefields.Struct[SecretEnvSource, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]
 }
 
 var secretEnvSourceFields = &diefields.Table[secretEnvSourceFieldsTable]{Build: func() (f secretEnvSourceFieldsTable) {
 	_ = annotated
 	f.Name = diefields.NewField[SecretEnvSource, string]("name")
 	f.Optional = diefields.NewField[SecretEnvSource, *bool]("optional")
+	f.LocalObjectReference = diefields.NewInlineStruct[SecretEnvSource, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]()
 	return
 }}
 
@@ -23007,6 +23109,12 @@ func (d *SecretEnvSourceDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, secretEnvSourceFields.Get().Optional)
 }
 
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The Secret to select from.
+func (d *SecretEnvSourceDie) LocalObjectReference() *LocalObjectReferenceDie {
+	return diefields.Child(d, secretEnvSourceFields.Get().LocalObjectReference)
+}
+
 // Name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
@@ -23020,6 +23128,12 @@ func (d *SecretEnvSourceDieMut) Name() diefields.ValueMut[string] {
 // Specify whether the Secret must be defined
 func (d *SecretEnvSourceDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, secretEnvSourceFields.Get().Optional)
+}
+
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The Secret to select from.
+func (d *SecretEnvSourceDieMut) LocalObjectReference() *LocalObjectReferenceDieMut {
+	return diefields.ChildMut(d, secretEnvSourceFields.Get().LocalObjectReference)
 }
 
 // +kubebuilder:object:generate=false
@@ -23055,9 +23169,10 @@ var SecretKeySelectorBlank = diebase.Blank[SecretKeySelector, *SecretKeySelector
 // +k8s:deepcopy-gen=false
 
 type secretKeySelectorFieldsTable struct {
-	Name     diefields.Field[SecretKeySelector, string]
-	Key      diefields.Field[SecretKeySelector, string]
-	Optional diefields.Field[SecretKeySelector, *bool]
+	Name                 diefields.Field[SecretKeySelector, string]
+	Key                  diefields.Field[SecretKeySelector, string]
+	Optional             diefields.Field[SecretKeySelector, *bool]
+	LocalObjectReference diefields.Struct[SecretKeySelector, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]
 }
 
 var secretKeySelectorFields = &diefields.Table[secretKeySelectorFieldsTable]{Build: func() (f secretKeySelectorFieldsTable) {
@@ -23065,6 +23180,7 @@ var secretKeySelectorFields = &diefields.Table[secretKeySelectorFieldsTable]{Bui
 	f.Name = diefields.NewField[SecretKeySelector, string]("name")
 	f.Key = diefields.NewField[SecretKeySelector, string]("key")
 	f.Optional = diefields.NewField[SecretKeySelector, *bool]("optional")
+	f.LocalObjectReference = diefields.NewInlineStruct[SecretKeySelector, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]()
 	return
 }}
 
@@ -23088,6 +23204,12 @@ func (d *SecretKeySelectorDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, secretKeySelectorFields.Get().Optional)
 }
 
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The name of the secret in the pod's namespace to select from.
+func (d *SecretKeySelectorDie) LocalObjectReference() *LocalObjectReferenceDie {
+	return diefields.Child(d, secretKeySelectorFields.Get().LocalObjectReference)
+}
+
 // Name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
@@ -23106,6 +23228,12 @@ func (d *SecretKeySelectorDieMut) Key() diefields.ValueMut[string] {
 // Specify whether the Secret or its key must be defined
 func (d *SecretKeySelectorDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, secretKeySelectorFields.Get().Optional)
+}
+
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+// The name of the secret in the pod's namespace to select from.
+func (d *SecretKeySelectorDieMut) LocalObjectReference() *LocalObjectReferenceDieMut {
+	return diefields.ChildMut(d, secretKeySelectorFields.Get().LocalObjectReference)
 }
 
 // SecretList is a list of Secret.
@@ -23168,9 +23296,10 @@ var SecretProjectionBlank = diebase.Blank[SecretProjection, *SecretProjectionDie
 // +k8s:deepcopy-gen=false
 
 type secretProjectionFieldsTable struct {
-	Name     diefields.Field[SecretProjection, string]
-	Items    diefields.ListField[SecretProjection, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]
-	Optional diefields.Field[SecretProjection, *bool]
+	Name                 diefields.Field[SecretProjection, string]
+	Items                diefields.ListField[SecretProjection, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]
+	Optional             diefields.Field[SecretProjection, *bool]
+	LocalObjectReference diefields.Struct[SecretProjection, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]
 }
 
 var secretProjectionFields = &diefields.Table[secretProjectionFieldsTable]{Build: func() (f secretProjectionFieldsTable) {
@@ -23178,6 +23307,7 @@ var secretProjectionFields = &diefields.Table[secretProjectionFieldsTable]{Build
 	f.Name = diefields.NewField[SecretProjection, string]("name")
 	f.Items = diefields.NewList[SecretProjection, KeyToPath, *KeyToPathDie, *KeyToPathDieMut]("items")
 	f.Optional = diefields.NewField[SecretProjection, *bool]("optional")
+	f.LocalObjectReference = diefields.NewInlineStruct[SecretProjection, LocalObjectReference, *LocalObjectReferenceDie, *LocalObjectReferenceDieMut]()
 	return
 }}
 
@@ -23207,6 +23337,11 @@ func (d *SecretProjectionDie) Optional() diefields.Optional[bool] {
 	return diefields.OptionalOf(d, secretProjectionFields.Get().Optional)
 }
 
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+func (d *SecretProjectionDie) LocalObjectReference() *LocalObjectReferenceDie {
+	return diefields.Child(d, secretProjectionFields.Get().LocalObjectReference)
+}
+
 // Name of the referent.
 // This field is effectively required, but due to backwards compatibility is
 // allowed to be empty. Instances of this type with an empty value here are
@@ -23231,6 +23366,11 @@ func (d *SecretProjectionDieMut) Items() *diefields.ListMut[KeyToPath, *KeyToPat
 // optional field specify whether the Secret or its key must be defined
 func (d *SecretProjectionDieMut) Optional() diefields.OptionalMut[bool] {
 	return diefields.OptionalMutOf(d, secretProjectionFields.Get().Optional)
+}
+
+// LocalObjectReference is the LocalObjectReference this inlines, whose fields are this one's, on the wire.
+func (d *SecretProjectionDieMut) LocalObjectReference() *LocalObjectReferenceDieMut {
+	return diefields.ChildMut(d, secretProjectionFields.Get().LocalObjectReference)
 }
 
 // +kubebuilder:object:generate=false
@@ -26518,6 +26658,7 @@ type volumeFieldsTable struct {
 	CSI                   diefields.Struct[Volume, CSIVolumeSource, *CSIVolumeSourceDie, *CSIVolumeSourceDieMut]
 	Ephemeral             diefields.Struct[Volume, EphemeralVolumeSource, *EphemeralVolumeSourceDie, *EphemeralVolumeSourceDieMut]
 	Image                 diefields.Struct[Volume, ImageVolumeSource, *ImageVolumeSourceDie, *ImageVolumeSourceDieMut]
+	VolumeSource          diefields.Struct[Volume, VolumeSource, *VolumeSourceDie, *VolumeSourceDieMut]
 }
 
 var volumeFields = &diefields.Table[volumeFieldsTable]{Build: func() (f volumeFieldsTable) {
@@ -26553,6 +26694,7 @@ var volumeFields = &diefields.Table[volumeFieldsTable]{Build: func() (f volumeFi
 	f.CSI = diefields.NewStruct[Volume, CSIVolumeSource, *CSIVolumeSourceDie, *CSIVolumeSourceDieMut]("csi")
 	f.Ephemeral = diefields.NewStruct[Volume, EphemeralVolumeSource, *EphemeralVolumeSourceDie, *EphemeralVolumeSourceDieMut]("ephemeral")
 	f.Image = diefields.NewStruct[Volume, ImageVolumeSource, *ImageVolumeSourceDie, *ImageVolumeSourceDieMut]("image")
+	f.VolumeSource = diefields.NewInlineStruct[Volume, VolumeSource, *VolumeSourceDie, *VolumeSourceDieMut]()
 	return
 }}
 
@@ -26788,6 +26930,14 @@ func (d *VolumeDie) Ephemeral() *EphemeralVolumeSourceDie {
 // The field spec.securityContext.fsGroupChangePolicy has no effect on this volume type.
 func (d *VolumeDie) Image() *ImageVolumeSourceDie {
 	return diefields.Child(d, volumeFields.Get().Image)
+}
+
+// VolumeSource is the VolumeSource this inlines, whose fields are this one's, on the wire.
+// volumeSource represents the location and type of the mounted volume.
+// If not specified, the Volume is implied to be an EmptyDir.
+// This implied behavior is deprecated and will be removed in a future version.
+func (d *VolumeDie) VolumeSource() *VolumeSourceDie {
+	return diefields.Child(d, volumeFields.Get().VolumeSource)
 }
 
 // name of the volume.
@@ -27030,6 +27180,14 @@ func (d *VolumeDieMut) Ephemeral() *EphemeralVolumeSourceDieMut {
 // The field spec.securityContext.fsGroupChangePolicy has no effect on this volume type.
 func (d *VolumeDieMut) Image() *ImageVolumeSourceDieMut {
 	return diefields.ChildMut(d, volumeFields.Get().Image)
+}
+
+// VolumeSource is the VolumeSource this inlines, whose fields are this one's, on the wire.
+// volumeSource represents the location and type of the mounted volume.
+// If not specified, the Volume is implied to be an EmptyDir.
+// This implied behavior is deprecated and will be removed in a future version.
+func (d *VolumeDieMut) VolumeSource() *VolumeSourceDieMut {
+	return diefields.ChildMut(d, volumeFields.Get().VolumeSource)
 }
 
 // +kubebuilder:object:generate=false

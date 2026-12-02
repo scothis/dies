@@ -1194,14 +1194,16 @@ var IngressRuleBlank = diebase.Blank[IngressRule, *IngressRuleDie, *IngressRuleD
 // +k8s:deepcopy-gen=false
 
 type ingressRuleFieldsTable struct {
-	Host diefields.Field[IngressRule, string]
-	HTTP diefields.Struct[IngressRule, HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
+	Host             diefields.Field[IngressRule, string]
+	HTTP             diefields.Struct[IngressRule, HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]
+	IngressRuleValue diefields.Struct[IngressRule, IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]
 }
 
 var ingressRuleFields = &diefields.Table[ingressRuleFieldsTable]{Build: func() (f ingressRuleFieldsTable) {
 	_ = annotated
 	f.Host = diefields.NewField[IngressRule, string]("host")
 	f.HTTP = diefields.NewStruct[IngressRule, HTTPIngressRuleValue, *HTTPIngressRuleValueDie, *HTTPIngressRuleValueDieMut]("http")
+	f.IngressRuleValue = diefields.NewInlineStruct[IngressRule, IngressRuleValue, *IngressRuleValueDie, *IngressRuleValueDieMut]()
 	return
 }}
 
@@ -1237,6 +1239,16 @@ func (d *IngressRuleDie) HTTP() *HTTPIngressRuleValueDie {
 	return diefields.Child(d, ingressRuleFields.Get().HTTP)
 }
 
+// IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
+// IngressRuleValue represents a rule to route requests for this IngressRule.
+// If unspecified, the rule defaults to a http catch-all. Whether that sends
+// just traffic matching the host to the default backend or all traffic to the
+// default backend, is left to the controller fulfilling the Ingress. Http is
+// currently the only supported IngressRuleValue.
+func (d *IngressRuleDie) IngressRuleValue() *IngressRuleValueDie {
+	return diefields.Child(d, ingressRuleFields.Get().IngressRuleValue)
+}
+
 // host is the fully qualified domain name of a network host, as defined by RFC 3986.
 // Note the following deviations from the "host" part of the
 // URI as defined in RFC 3986:
@@ -1267,6 +1279,16 @@ func (d *IngressRuleDieMut) Host() diefields.ValueMut[string] {
 // http is a HTTP IngressRuleValue, which contains a list of http selectors
 func (d *IngressRuleDieMut) HTTP() *HTTPIngressRuleValueDieMut {
 	return diefields.ChildMut(d, ingressRuleFields.Get().HTTP)
+}
+
+// IngressRuleValue is the IngressRuleValue this inlines, whose fields are this one's, on the wire.
+// IngressRuleValue represents a rule to route requests for this IngressRule.
+// If unspecified, the rule defaults to a http catch-all. Whether that sends
+// just traffic matching the host to the default backend or all traffic to the
+// default backend, is left to the controller fulfilling the Ingress. Http is
+// currently the only supported IngressRuleValue.
+func (d *IngressRuleDieMut) IngressRuleValue() *IngressRuleValueDieMut {
+	return diefields.ChildMut(d, ingressRuleFields.Get().IngressRuleValue)
 }
 
 // +kubebuilder:object:generate=false

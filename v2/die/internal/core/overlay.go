@@ -40,8 +40,12 @@ const (
 // path. Nodes are never modified after they are shared, so dies can share
 // overlays freely and a write only copies the nodes along its path.
 type Onode struct {
-	Op    Op
-	Val   reflect.Value
+	Op  Op
+	Val reflect.Value
+	// Wire is the presence of a value set whole, as of a list an element of
+	// which was written by index, or nil, of a value from Go, whose fields
+	// follow the Go rule
+	Wire  *pnode
 	Kids  map[string]*Onode
 	Steps map[string]Step
 	Order []string
@@ -51,7 +55,7 @@ func (n *Onode) clone() *Onode {
 	if n == nil {
 		return &Onode{}
 	}
-	c := &Onode{Op: n.Op, Val: n.Val}
+	c := &Onode{Op: n.Op, Val: n.Val, Wire: n.Wire}
 	if len(n.Order) > 0 {
 		c.Kids = maps.Clone(n.Kids)
 		c.Steps = maps.Clone(n.Steps)
@@ -105,8 +109,14 @@ func with(n *Onode, p Path, fn func(*Onode) *Onode) *Onode {
 }
 
 func SetOp(o Op, v reflect.Value) func(*Onode) *Onode {
+	return SetOpWire(o, v, nil)
+}
+
+// SetOpWire is [SetOp] of a value of known presence, which its encoding
+// keeps, rather than following the Go rule.
+func SetOpWire(o Op, v reflect.Value, w *pnode) func(*Onode) *Onode {
 	return func(n *Onode) *Onode {
-		n.Op, n.Val = o, v
+		n.Op, n.Val, n.Wire = o, v, w
 		n.Kids, n.Steps, n.Order = nil, nil, nil
 		return n
 	}

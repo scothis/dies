@@ -131,6 +131,9 @@ func describeMembers(ms []*Member) string {
 }
 
 // fieldAt returns the descriptor of the field at a path.
+// FieldAt returns the field at a path of a type.
+func FieldAt(root reflect.Type, p Path) *FieldDesc { return fieldAt(root, p) }
+
 func fieldAt(root reflect.Type, p Path) *FieldDesc {
 	return Describe(Deref(TypeAt(root, p[:len(p)-1]))).Field(p[len(p)-1].name)
 }
@@ -351,10 +354,10 @@ func (v *Viewing) create(b Binding, rest Path, o Op, val reflect.Value) error {
 		panic(Errorf("die: adding %s%s is ambiguous: it could go to %s", b.view, rest[0], describeMembers(candidates)))
 	}
 	m := candidates[0]
-	if m.View != nil {
-		panic(Errorf("die: adding %s%s would go to %s, whose elements are presented by a jig, which can't create them", b.view, rest[0], m.Src))
-	}
 	at := v.At.join(m.Src)
+	if m.View != nil {
+		return v.createVia(b, m, at, rest, o, val)
+	}
 	if len(v.Src.listKeys(at, v.keys(b))) > 0 {
 		return v.writeSource(at.child(rest[0]).join(rest[1:]), o, val, TypeAt(v.Vtype, b.view.join(rest)))
 	}
@@ -372,6 +375,45 @@ func (v *Viewing) create(b Binding, rest Path, o Op, val reflect.Value) error {
 		return err
 	}
 	out := reflect.Append(DeepCopy(list), adapt(ev, list.Type().Elem()))
+	return v.writeSource(at, OpSet, out, nil)
+}
+
+// createVia adds an element to a source list whose elements a jig
+// presents: a new element of the source's type, written through the jig, of
+// the element's keys and then what's written, added to the list by its own
+// keys, or appended, of a list without them. What the jig doesn't bind of
+// the element written isn't in the source's element: it has no place there.
+func (v *Viewing) createVia(b Binding, m *Member, at Path, rest Path, o Op, val reflect.Value) error {
+	lt := v.Src.typeAt(at)
+	if lt == nil {
+		return Errorf("die: the elements of %s are presented by a jig, which needs a typed source", b.view)
+	}
+	st := Deref(Deref(lt).Elem())
+	binds, ok := m.View.BindingsFor(st)
+	if !ok {
+		return Errorf("die: the jig for %s has no bindings for %s", b.view, st)
+	}
+	el := &Holder{Base: reflect.New(st).Elem(), Mutable: true}
+	ev := &Viewing{Src: HolderSource{H: el}, Binds: binds, Vtype: m.View.Type}
+	elemType := TypeAt(v.Vtype, b.view).Elem()
+	if err := ev.write(nil, OpSet, newElem(elemType, rest[0])); err != nil {
+		return err
+	}
+	if err := ev.write(rest[1:], o, val); err != nil {
+		return err
+	}
+	sv, err := el.Materialize()
+	if err != nil {
+		return err
+	}
+	if keys := v.Src.listKeys(at, nil); len(keys) > 0 {
+		return v.writeSource(at.child(KeyStepOf(st, keys, sv)), OpSet, sv, nil)
+	}
+	list, err := v.Src.valueAt(at, nil)
+	if err != nil {
+		return err
+	}
+	out := reflect.Append(DeepCopy(list), adapt(sv, list.Type().Elem()))
 	return v.writeSource(at, OpSet, out, nil)
 }
 

@@ -44,6 +44,18 @@ type SprocketSpec struct {
 	Image string `json:"image,omitempty"`
 	// Lubricant has no place in v2.
 	Lubricant string `json:"lubricant,omitempty"`
+	// Gears are a list map, whose elements' ratio has no place in v2.
+	// +listType=map
+	// +listMapKey=name
+	Gears []Gear `json:"gears,omitempty"`
+}
+
+// +die
+type Gear struct {
+	Name  string `json:"name"`
+	Teeth int32  `json:"teeth,omitempty"`
+	// Ratio has no place in v2.
+	Ratio string `json:"ratio,omitempty"`
 }
 
 // +die

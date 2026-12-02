@@ -39,7 +39,28 @@ func NewField[T, V any](wire string) Field[T, V] {
 
 // Struct is a struct field of T, held by value or pointer, whose dies are CD
 // and CDM.
-type Struct[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]] struct{ fd *core.FieldDesc }
+type Struct[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]] struct {
+	fd *core.FieldDesc
+	// inline is the step of a struct T inlines, rather than a field
+	inline *core.Step
+}
+
+// NewInlineStruct is the struct T inlines, as an embedded struct without a
+// json name, whose fields are T's on the wire: its die is at T's location,
+// of its fields, and its whole value is them, so that a write of it whole
+// writes only them, not T's own.
+func NewInlineStruct[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]]() Struct[T, C, CD, CDM] {
+	s := core.InlineStep(reflect.TypeFor[T](), reflect.TypeFor[C]())
+	return Struct[T, C, CD, CDM]{inline: &s}
+}
+
+// step returns the step of a struct field.
+func (f Struct[T, C, CD, CDM]) step() core.Step {
+	if f.inline != nil {
+		return *f.inline
+	}
+	return core.FieldStep(f.fd.Wire)
+}
 
 func NewStruct[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]](wire string) Struct[T, C, CD, CDM] {
 	fd := lookup[T](wire, nil)
@@ -108,14 +129,14 @@ func lookup[T any](wire string, want reflect.Type) *core.FieldDesc {
 // attached to it.
 func Child[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]](d base.LocatedAs[T], f Struct[T, C, CD, CDM]) CD {
 	h, at := dies.MustStateOf(d)
-	return dies.WrapDie[C, CD](h, core.ChildPath(at, core.FieldStep(f.fd.Wire)))
+	return dies.WrapDie[C, CD](h, core.ChildPath(at, f.step()))
 }
 
 // ChildMut returns the mutable die for a struct field of a mutable die,
 // attached to it.
 func ChildMut[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]](d base.LocatedAs[T], f Struct[T, C, CD, CDM]) CDM {
 	h, at := dies.MustStateOf(d)
-	return dies.WrapDieMut[C, CD](h, core.ChildPath(at, core.FieldStep(f.fd.Wire)))
+	return dies.WrapDieMut[C, CD](h, core.ChildPath(at, f.step()))
 }
 
 // ListMapOf returns the collection for a list-map field of an immutable die,

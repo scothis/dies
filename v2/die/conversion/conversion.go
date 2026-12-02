@@ -34,9 +34,17 @@ limitations under the License.
 // [Converter.WithStashAnnotation]), as the part of
 // the original that a conversion back wouldn't restore. Converting back
 // restores the stash, filling only what the conversion leaves unset, and
-// removes the annotation, so a round trip changes nothing. A stash keeps
-// whole values: a list whose elements lose a field is stashed whole, and
-// isn't restored over the list the conversion back writes.
+// removes the annotation, so a round trip changes nothing.
+//
+// A list map whose elements differ between versions is bound element by
+// element, by [jigs.BindAll] with [jigs.EachVia] and a jig of the elements:
+// each element is converted through the jig, and what an element loses is
+// stashed with its keys, and restored to the element of the same keys,
+// wherever it is, so that reordering the list in the other version loses
+// nothing. Another list is bound whole, by a lossless transform.
+//
+// A conversion converts each object back as well, to find what it drops, as
+// a transform is a function whose losses only converting back reveals.
 package conversion
 
 import (
@@ -71,6 +79,9 @@ type spoke struct {
 	newHub   func() base.MutableDie
 	hold     func(hub base.MutableDie) (base.MutableDie, error)
 	paths    []core.Path
+	// aggregates are the paths of paths bound to the elements of sources,
+	// which are written element by element
+	aggregates map[int]bool
 }
 
 // toHub writes a spoke into an empty hub, through the jig.
@@ -101,7 +112,7 @@ func (s *spoke) copy(from, to base.Die) error {
 	if !ok || !ok2 {
 		return core.Errorf("conversion: %T or %T is not a die", from, to)
 	}
-	for _, p := range s.paths {
+	for i, p := range s.paths {
 		has, err := fh.Has(core.JoinPath(fat, p))
 		if err != nil {
 			return err
@@ -113,8 +124,33 @@ func (s *spoke) copy(from, to base.Die) error {
 		if err != nil {
 			return err
 		}
+		if s.aggregates[i] {
+			// a list map bound to the elements of sources is written
+			// element by element, each by its keys, through the jig of the
+			// elements, which binds what of each the other version has
+			if err := writeElements(th, tat, p, v, to.DieRootType()); err != nil {
+				return fmt.Errorf("conversion: writing %s: %w", p, err)
+			}
+			continue
+		}
 		if _, err := th.Write(tat, p, core.SetOp(core.OpSet, v), false); err != nil {
 			return fmt.Errorf("conversion: writing %s: %w", p, err)
+		}
+	}
+	return nil
+}
+
+// writeElements writes the elements of a list map, each at its keys.
+func writeElements(h *core.Holder, at, p core.Path, list reflect.Value, root reflect.Type) error {
+	for list.Kind() == reflect.Pointer {
+		list = list.Elem()
+	}
+	fd := core.FieldAt(root, core.JoinPath(at, p))
+	for i := range list.Len() {
+		e := list.Index(i)
+		step := core.KeyStepOf(e.Type(), fd.Keys, e)
+		if _, err := h.Write(at, core.JoinPath(p, core.Path{step}), core.SetOp(core.OpSet, e), false); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -192,9 +228,11 @@ func (c *Converter) AddSpoke[S any, SD fields.DieObjectOf[S, SD, SDM], SDM field
 			return v, err
 		},
 	}
-	for _, b := range bindings {
+	s.aggregates = map[int]bool{}
+	for i, b := range bindings {
 		view, _, _, _ := core.BindingInfo(b)
 		s.paths = append(s.paths, view)
+		s.aggregates[i] = core.IsAggregate(b)
 	}
 	out := c.clone()
 	out.spokes[gv] = s
@@ -332,8 +370,8 @@ func convert(obj map[string]any, blank func() base.MutableDie, there, back func(
 	if err != nil {
 		return nil, err
 	}
-	fill(out, stashed)
-	if dropped := drops(obj, again); len(dropped) > 0 {
+	fill(converted.DieRootType(), out, stashed)
+	if dropped := drops(d.DieRootType(), obj, again); len(dropped) > 0 {
 		if err := stash(out, key, dropped); err != nil {
 			return nil, err
 		}
@@ -341,9 +379,17 @@ func convert(obj map[string]any, blank func() base.MutableDie, there, back func(
 	return out, nil
 }
 
-// drops returns what of want isn't in got: the fields whose values got
-// doesn't have, recursively within objects.
-func drops(want, got map[string]any) map[string]any {
+// elementsKey is the field of a stash of a list map whose elements lost
+// fields, rather than the list itself: the stash of each element that lost
+// fields, with its keys. A field name of Kubernetes' APIs never has a $.
+const elementsKey = "$elements"
+
+// drops returns what of want isn't in got, of values of a type: the fields
+// whose values got doesn't have, recursively within objects, and within the
+// elements of list maps, of the elements of the same keys, stashed with
+// their keys, as an element-wise binding, of jigs.BindAll, loses them.
+// Another list is bound whole, by a lossless transform, so it loses none.
+func drops(t reflect.Type, want, got map[string]any) map[string]any {
 	out := map[string]any{}
 	for k, w := range want {
 		g, ok := got[k]
@@ -351,29 +397,135 @@ func drops(want, got map[string]any) map[string]any {
 			out[k] = w
 			continue
 		}
-		wm, wok := w.(map[string]any)
-		gm, gok := g.(map[string]any)
-		if wok && gok {
-			if d := drops(wm, gm); len(d) > 0 {
-				out[k] = d
+		fd := core.FieldOf(t, k)
+		ft := valueType(t, fd)
+		switch wv := w.(type) {
+		case map[string]any:
+			if gm, ok := g.(map[string]any); ok {
+				if d := drops(ft, wv, gm); len(d) > 0 {
+					out[k] = d
+				}
+			}
+		case []any:
+			gl, ok := g.([]any)
+			keys := keysOf(fd)
+			if !ok || ft == nil || len(keys) == 0 {
+				continue
+			}
+			if d := listDrops(core.Deref(ft).Elem(), keys, wv, gl); len(d) > 0 {
+				out[k] = map[string]any{elementsKey: d}
 			}
 		}
 	}
 	return out
 }
 
-// fill sets what of from isn't in into, recursively within objects.
-func fill(into, from map[string]any) {
+// valueType returns the type of a field's value, or, of a map's, its
+// elements', or nil if it isn't known.
+func valueType(t reflect.Type, fd *core.FieldDesc) reflect.Type {
+	if fd != nil {
+		return fd.Typ
+	}
+	if t != nil {
+		if d := core.Deref(t); d.Kind() == reflect.Map {
+			return d.Elem()
+		}
+	}
+	return nil
+}
+
+func keysOf(fd *core.FieldDesc) []string {
+	if fd == nil || fd.Kind != core.KindListMap {
+		return nil
+	}
+	return fd.Keys
+}
+
+// listDrops returns the stashes of the elements of a list map, of a type,
+// that lost fields, with their keys: of the elements of the same keys.
+func listDrops(elem reflect.Type, keys []string, want, got []any) []any {
+	var out []any
+	for _, w := range want {
+		wm, ok := w.(map[string]any)
+		if !ok {
+			continue
+		}
+		gm := byKeys(got, keys, wm)
+		if gm == nil {
+			continue
+		}
+		d := drops(elem, wm, gm)
+		if len(d) == 0 {
+			continue
+		}
+		for _, key := range keys {
+			if v, ok := wm[key]; ok {
+				d[key] = v
+			}
+		}
+		out = append(out, d)
+	}
+	return out
+}
+
+// byKeys returns the element of a list map of the same keys as another.
+func byKeys(list []any, keys []string, like map[string]any) map[string]any {
+	for _, e := range list {
+		em, ok := e.(map[string]any)
+		if !ok {
+			continue
+		}
+		same := true
+		for _, key := range keys {
+			if fmt.Sprint(em[key]) != fmt.Sprint(like[key]) {
+				same = false
+				break
+			}
+		}
+		if same {
+			return em
+		}
+	}
+	return nil
+}
+
+// fill sets what of from isn't in into, of values of a type, recursively
+// within objects, and within the elements of list maps, as drops stashed
+// them: of the element of the same keys, if there is one, wherever it is.
+func fill(t reflect.Type, into, from map[string]any) {
 	for k, f := range from {
 		i, ok := into[k]
+		fd := core.FieldOf(t, k)
+		ft := valueType(t, fd)
+		fm, fok := f.(map[string]any)
+		if elements, isElements := fm[elementsKey].([]any); fok && isElements {
+			if list, ok := i.([]any); ok && ft != nil {
+				fillElements(core.Deref(ft).Elem(), keysOf(fd), list, elements)
+			}
+			continue
+		}
 		if !ok {
 			into[k] = f
 			continue
 		}
-		im, iok := i.(map[string]any)
-		fm, fok := f.(map[string]any)
-		if iok && fok {
-			fill(im, fm)
+		if im, iok := i.(map[string]any); iok && fok {
+			fill(ft, im, fm)
+		}
+	}
+}
+
+// fillElements fills the elements of a list map of their stashes, by keys.
+func fillElements(elem reflect.Type, keys []string, list, stashed []any) {
+	if len(keys) == 0 {
+		return
+	}
+	for _, st := range stashed {
+		sm, ok := st.(map[string]any)
+		if !ok {
+			continue
+		}
+		if em := byKeys(list, keys, sm); em != nil {
+			fill(elem, em, sm)
 		}
 	}
 }

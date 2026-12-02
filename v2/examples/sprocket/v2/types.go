@@ -44,6 +44,18 @@ type SprocketSpec struct {
 	Image SprocketImage `json:"image,omitempty"`
 	// Paused is new in v2.
 	Paused bool `json:"paused,omitempty"`
+	// Gears are a list map, whose elements' material is new in v2.
+	// +listType=map
+	// +listMapKey=name
+	Gears []Gear `json:"gears,omitempty"`
+}
+
+// +die
+type Gear struct {
+	Name  string `json:"name"`
+	Teeth int32  `json:"teeth,omitempty"`
+	// Material is new in v2.
+	Material string `json:"material,omitempty"`
 }
 
 // +die

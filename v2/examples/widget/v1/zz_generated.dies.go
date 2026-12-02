@@ -318,14 +318,16 @@ var WidgetGadgetBlank = diebase.Blank[WidgetGadget, *WidgetGadgetDie, *WidgetGad
 // +k8s:deepcopy-gen=false
 
 type widgetGadgetFieldsTable struct {
-	Label diefields.Field[WidgetGadget, string]
-	Parts diefields.ListField[WidgetGadget, gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut]
+	Label      diefields.Field[WidgetGadget, string]
+	Parts      diefields.ListField[WidgetGadget, gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut]
+	GadgetSpec diefields.Struct[WidgetGadget, gadgetv1.GadgetSpec, *gadgetv1.GadgetSpecDie, *gadgetv1.GadgetSpecDieMut]
 }
 
 var widgetGadgetFields = &diefields.Table[widgetGadgetFieldsTable]{Build: func() (f widgetGadgetFieldsTable) {
 	_ = annotated
 	f.Label = diefields.NewField[WidgetGadget, string]("label")
 	f.Parts = diefields.NewList[WidgetGadget, gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut]("parts")
+	f.GadgetSpec = diefields.NewInlineStruct[WidgetGadget, gadgetv1.GadgetSpec, *gadgetv1.GadgetSpecDie, *gadgetv1.GadgetSpecDieMut]()
 	return
 }}
 
@@ -337,12 +339,22 @@ func (d *WidgetGadgetDie) Parts() *diefields.List[gadgetv1.GadgetPart, *gadgetv1
 	return diefields.ListOf(d, widgetGadgetFields.Get().Parts)
 }
 
+// GadgetSpec is the GadgetSpec this inlines, whose fields are this one's, on the wire.
+func (d *WidgetGadgetDie) GadgetSpec() *gadgetv1.GadgetSpecDie {
+	return diefields.Child(d, widgetGadgetFields.Get().GadgetSpec)
+}
+
 func (d *WidgetGadgetDieMut) Label() diefields.ValueMut[string] {
 	return diefields.ValueMutOf(d, widgetGadgetFields.Get().Label)
 }
 
 func (d *WidgetGadgetDieMut) Parts() *diefields.ListMut[gadgetv1.GadgetPart, *gadgetv1.GadgetPartDie, *gadgetv1.GadgetPartDieMut] {
 	return diefields.ListMutOf(d, widgetGadgetFields.Get().Parts)
+}
+
+// GadgetSpec is the GadgetSpec this inlines, whose fields are this one's, on the wire.
+func (d *WidgetGadgetDieMut) GadgetSpec() *gadgetv1.GadgetSpecDieMut {
+	return diefields.ChildMut(d, widgetGadgetFields.Get().GadgetSpec)
 }
 
 // +kubebuilder:object:generate=false

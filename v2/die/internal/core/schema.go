@@ -83,6 +83,19 @@ type structDesc struct {
 	byWire map[string]*FieldDesc
 }
 
+// FieldOf returns the field of a struct type of a wire name, through
+// pointers, or nil if the type isn't a struct, or hasn't the field.
+func FieldOf(t reflect.Type, wire string) *FieldDesc {
+	if t == nil {
+		return nil
+	}
+	t = Deref(t)
+	if t.Kind() != reflect.Struct {
+		return nil
+	}
+	return Describe(t).byWire[wire]
+}
+
 func (sd *structDesc) Field(wire string) *FieldDesc {
 	fd, ok := sd.byWire[wire]
 	if !ok {
@@ -300,6 +313,8 @@ func TypeAt(t reflect.Type, p Path) reflect.Type {
 		switch {
 		case t.Kind() == reflect.Interface:
 			return t
+		case s.kind == stepInline:
+			t = s.inline
 		case s.kind == stepField && t.Kind() == reflect.Struct:
 			t = Describe(t).Field(s.name).Typ
 		default:

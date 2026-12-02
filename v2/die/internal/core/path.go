@@ -34,6 +34,11 @@ const (
 	// list as it is, and never recorded in the overlay: a write through it
 	// sets the whole list, as befits a list without keys.
 	stepIndex
+	// stepInline is a struct inlined in another, as an embedded struct
+	// without a json name is: its fields are the other's, on the wire, so
+	// the step is resolved where a path is used, and never recorded: a path
+	// within it is the other's, and its whole value is the fields it has.
+	stepInline
 )
 
 // Step is one element of a wire path: a field, a list-map element selected by
@@ -48,6 +53,53 @@ type Step struct {
 	elem reflect.Type
 	// index is the index of a stepIndex
 	index int
+	// inline is the type of a stepInline's struct, and fieldIndex where it
+	// is in the struct inlining it
+	inline     reflect.Type
+	fieldIndex []int
+}
+
+// InlineStep is the struct of a type that another inlines, as an embedded
+// struct without a json name.
+func InlineStep(enclosing, inlined reflect.Type) Step {
+	e := Deref(enclosing)
+	for i := range e.NumField() {
+		f := e.Field(i)
+		if f.Anonymous && Deref(f.Type) == inlined {
+			return Step{kind: stepInline, name: f.Name, inline: inlined, fieldIndex: f.Index}
+		}
+	}
+	panic(Errorf("die: %s doesn't inline %s", enclosing, inlined))
+}
+
+// flat returns a path without its inline steps, which are resolved where
+// it's used, and the last step if it is one.
+func (p Path) flat() (Path, *Step) {
+	var last *Step
+	if len(p) > 0 && p[len(p)-1].kind == stepInline {
+		last = &p[len(p)-1]
+	}
+	inline := false
+	for _, s := range p {
+		inline = inline || s.kind == stepInline
+	}
+	if !inline {
+		return p, nil
+	}
+	out := make(Path, 0, len(p))
+	for _, s := range p {
+		if s.kind != stepInline {
+			out = append(out, s)
+		}
+	}
+	return out, last
+}
+
+// Flat returns a path without its inline steps, as a write or the overlay
+// knows it.
+func Flat(p Path) Path {
+	out, _ := p.flat()
+	return out
 }
 
 func FieldStep(name string) Step { return Step{kind: stepField, name: name} }
@@ -86,6 +138,8 @@ func (s Step) id() string {
 		return "m" + s.name
 	case stepIndex:
 		return "i" + strconv.Itoa(s.index)
+	case stepInline:
+		return "n" + s.name
 	}
 	return "f" + s.name
 }
@@ -102,6 +156,9 @@ func (s Step) String() string {
 		return "[" + strconv.Quote(s.name) + "]"
 	case stepIndex:
 		return "[" + strconv.Itoa(s.index) + "]"
+	case stepInline:
+		// an inlined struct is where it's inlined, on the wire
+		return ""
 	}
 	return "." + s.name
 }
@@ -138,6 +195,8 @@ func ParsePath(s string) Path {
 }
 
 func (p Path) String() string {
+	// an inlined struct is where it's inlined, on the wire
+	p, _ = p.flat()
 	if len(p) == 0 {
 		return "."
 	}

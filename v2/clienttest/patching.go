@@ -110,3 +110,30 @@ var _ = register("RequireResourceVersion", func(t *testing.T, s *suite) {
 		t.Errorf("an update of the object read: %v", err)
 	}
 })
+
+var _ = register("StrategicIntent", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	_, err := client.For[*appsv1.Deployment](s.Client).Create(ctx, s.deployment("web", 1))
+	s.noError(err)
+	deployments := client.For[*dieappsv1.DeploymentDie](s.Client)
+	read, err := deployments.Get(ctx, s.key("web"))
+	s.noError(err)
+	// another writer adds a container after the read
+	other := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		_ = m.Spec().Template().Spec().Containers().At("sidecar").Image().Set("sidecar:1")
+	})
+	_, err = deployments.Patch(ctx, s.key("web"), client.StrategicIntent(other))
+	s.noError(err)
+	// the strategic intent of the read sends only the container it wrote,
+	// by its name, so the other writer's survives, which a merge patch of
+	// the whole list wouldn't keep
+	changed := read.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
+		_ = m.Spec().Template().Spec().Containers().At("app").Image().Set("app:2")
+	})
+	patched, err := deployments.Patch(ctx, s.key("web"), client.StrategicIntent(changed))
+	s.noError(err)
+	cs := patched.Spec().Template().Spec().Containers()
+	if cs.At("app").Image().Get() != "app:2" || cs.At("sidecar").Image().Get() != "sidecar:1" {
+		t.Errorf("containers %v", patched.DieRelease().Spec.Template.Spec.Containers)
+	}
+})

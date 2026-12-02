@@ -40,6 +40,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"sync"
+	"unsafe"
 
 	"reconciler.io/dies/v2/die/internal/core"
 	"reconciler.io/dies/v2/die/internal/refs"
@@ -477,7 +479,47 @@ func (b *DieBase[T, D, M]) UnmarshalJSON([]byte) error {
 // returning a mutable one.
 
 // self returns the mutable die at this die's location.
-func (b *DieMutBase[T, D, M]) self() M { return wrapMut[T, D, M](b.hold(), b.at) }
+// self returns the die whose base this is: the die itself, as every
+// mutable die embeds its base first, so that the die's whole-die methods
+// return it, as its field writes do; or, of a die laid out otherwise, a new
+// die of the same state.
+func (b *DieMutBase[T, D, M]) self() M {
+	if baseFirst[T, D, M]() {
+		var m M
+		*(*unsafe.Pointer)(unsafe.Pointer(&m)) = unsafe.Pointer(b)
+		return m
+	}
+	return wrapMut[T, D, M](b.hold(), b.at)
+}
+
+// baseFirsts caches, by mutable die type, whether the die embeds its base
+// at its start, through bases embedding bases, as generated dies and those
+// of this module do, so that a pointer to its base is a pointer to it.
+var baseFirsts sync.Map
+
+func baseFirst[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]]() bool {
+	t := reflect.TypeFor[M]()
+	if v, ok := baseFirsts.Load(t); ok {
+		return v.(bool)
+	}
+	want := reflect.TypeFor[DieMutBase[T, D, M]]()
+	ok := false
+	if t.Kind() == reflect.Pointer {
+		for s := t.Elem(); s.Kind() == reflect.Struct && s.NumField() > 0; {
+			f := s.Field(0)
+			if !f.Anonymous || f.Offset != 0 {
+				break
+			}
+			if f.Type == want {
+				ok = true
+				break
+			}
+			s = f.Type
+		}
+	}
+	baseFirsts.Store(t, ok)
+	return ok
+}
 
 // DieClear records that the value is absent: null in patches, or a removed
 // element. On a root it resets to the zero value.
@@ -491,6 +533,21 @@ func (b *DieMutBase[T, D, M]) DieFeed(r *T) error {
 		return b.ref().Feed(reflect.Zero(reflect.TypeFor[T]()))
 	}
 	return b.ref().Feed(reflect.ValueOf(r).Elem())
+}
+
+// DieRebase replaces a root die's value with a copy of what r points to,
+// keeping its intent, which is then over the new value: as after a
+// conflict, rebasing what the die would write onto the object as the server
+// now has it, to write again. Unlike decoding, or [DieMutBase.DieFeed], it
+// doesn't discard the intent. It panics on a die within another.
+//
+//	latest, err := deployments.Get(ctx, client.KeyOf(d)) // of another client, say
+//	err = d.DieRebase(latest.DieRelease())
+func (b *DieMutBase[T, D, M]) DieRebase(r *T) error {
+	if r == nil {
+		return b.ref().Rebase(reflect.Zero(reflect.TypeFor[T]()))
+	}
+	return b.ref().Rebase(reflect.ValueOf(r).Elem())
 }
 
 // DieReplace replaces the value with a copy of src's, of a die or handle of
@@ -595,8 +652,9 @@ func (b *DieMutBase[T, D, M]) DieTare() {
 // [DieBase.Equal] does.
 func (b *DieMutBase[T, D, M]) Equal(o M) bool { return core.Must(equal(b.ref(), o)) }
 
-// UnmarshalJSON replaces the base and keeps the intent, so the intent is
-// reapplied on top of the decoded value.
+// UnmarshalJSON replaces the value, discarding the intent, so the die is
+// what was decoded, as a die read from a server is what the server has.
+// Feed the die, or stamp it, after decoding to write intent over it.
 func (b *DieMutBase[T, D, M]) UnmarshalJSON(data []byte) error { return b.ref().Unmarshal(data) }
 
 // Error is a die's error. Writes return one, for content a die can't hold,

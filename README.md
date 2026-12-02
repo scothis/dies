@@ -136,6 +136,8 @@ err := errors.Join(
 
 Bytes, which are a base64 string on the wire, and types with JSON of their own stay `die.Value`s.
 
+A struct embedded without a json name, as a `Volume` embeds its `VolumeSource`, is flattened, as on the wire: `vol.Secret()` reaches the source's field directly. The embedded struct has an accessor of its own too, named for its type, for code that works with it whole: `vol.VolumeSource()` is a die of the volume's source fields, and feeding, clearing or replacing it changes only those fields, not the volume's name.
+
 ### Immutable and mutable dies
 
 Every die type comes in two: an immutable die, such as `DeploymentDie`, and a mutable die, such as `DeploymentDieMut`. An immutable die only reads. It has no methods that write, and nothing writes to it, so a die you hold never changes underneath you. A mutable die also writes, in place.
@@ -193,7 +195,7 @@ Feeds take a mutable die and return only an error, as writes do. Releases take a
 
 When a die decodes JSON or YAML, it records which fields were present and keeps any fields its Go type doesn't have, such as fields added in a newer version of the API. Encoding it again gives back what it read: an update from a die doesn't drop fields it doesn't know about.
 
-Dies are `json.Marshaler`s. Mutable dies are also `json.Unmarshaler`s; an immutable die's `UnmarshalJSON` fails with `die.ErrImmutable`. Dies for objects also implement `runtime.Object` and `metav1.Object`, so Kubernetes libraries and clients take them directly.
+Dies are `json.Marshaler`s. Mutable dies are also `json.Unmarshaler`s, and decoding replaces a die's value and discards its intent, so a die decoded from a server's response is exactly what the server has; `DieRebase` replaces a root's value keeping its intent on top, as after a conflict, to write again. An immutable die's `UnmarshalJSON` fails with `die.ErrImmutable`. Dies for objects also implement `runtime.Object` and `metav1.Object`, so Kubernetes libraries and clients take them directly.
 
 For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml")` returns an immutable die of a file, and `die.MustFeedYAMLFile` panics rather than returning an error, for fixtures in package variables.
 
@@ -318,6 +320,10 @@ patched, err := current.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 ```
 
 The patch is sent with the current die, which has no intent, so the patched die is exactly what the server returned. Each step is a die of its own, and none of them changes another.
+
+### Strategic merge patches
+
+`die.ReleaseStrategicMergePatch(d, scopes...)` releases the intent as a strategic merge patch, merged by the Go type's patch strategies, as the API server merges a built-in kind: a list it merges by key, such as a pod's containers, sends only the elements written, by their keys, so a container another writer added meanwhile survives, where a merge patch would send the whole list. The dies client sends one with `client.StrategicIntent(d)`. A die without a Go type, such as an unstructured die, has no strategies, and the API server doesn't take a strategic merge patch of a custom resource either: use a merge patch or an apply.
 
 ### Choosing what to send
 
@@ -512,7 +518,7 @@ A conversion needs every version of the resource, so define it in a central loca
 
 The bindings needn't cover every field, as a field of one version may have no place in the other. What a conversion drops, it stashes in an annotation of the converted object, named for the version it came from: `conversion.dies.reconciler.io/v1` holds what a conversion from v1 dropped. Converting back restores the stash and removes the annotation, so a round trip changes nothing. A restore fills only fields the conversion left unset, so a stale stash can't overwrite a value changed in the other version. `WithStashAnnotation` sets another prefix for the annotations. The prefix becomes part of the stored data: a stash under an old prefix isn't restored after you change it.
 
-A stash keeps whole values. If a list's elements lose a field in the other version, the whole list is stashed. The stash isn't restored over the list the conversion back writes, so that field is lost. See [`v2/examples/sprocket`](v2/examples/sprocket) for a complete example, with a renamed field, a field whose shape changes, and a field in each version that the other doesn't have.
+A list map whose elements differ between versions binds element by element, through a jig of the elements: `jigs.BindAll(v1.Spec().Gears(), jigs.EachVia(v2.Spec().Gears(), GearJig))`. Each element converts through the jig, and what an element loses is stashed with its keys and restored to the element with the same keys, wherever it is, so reordering the list in the other version loses nothing. Any other list binds whole, through a lossless transform. See [`v2/examples/sprocket`](v2/examples/sprocket) for a complete example, with a renamed field, a field whose shape changes, a field in each version that the other doesn't have, and gears whose fields differ between versions.
 
 Each version's group, version and kind are those its die package records from the type's `+die:object` marker, so only object dies can be versions. A definition that can't convert panics: a spoke of another kind, a second conversion of the same version, or a binding to another type. Each of these is a mistake in the code. `AddSpoke` and `WithStashAnnotation` return a new converter, leaving the one they're called on unchanged. `Convert` returns an error for problems at run time: an object of another kind, a version the converter doesn't know, or a value a transform can't represent.
 

@@ -1346,9 +1346,10 @@ var DeviceAllocationConfigurationBlank = diebase.Blank[DeviceAllocationConfigura
 // +k8s:deepcopy-gen=false
 
 type deviceAllocationConfigurationFieldsTable struct {
-	Source   diefields.Field[DeviceAllocationConfiguration, AllocationConfigSource]
-	Requests diefields.ListField[DeviceAllocationConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
-	Opaque   diefields.Struct[DeviceAllocationConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	Source              diefields.Field[DeviceAllocationConfiguration, AllocationConfigSource]
+	Requests            diefields.ListField[DeviceAllocationConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
+	Opaque              diefields.Struct[DeviceAllocationConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	DeviceConfiguration diefields.Struct[DeviceAllocationConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
 var deviceAllocationConfigurationFields = &diefields.Table[deviceAllocationConfigurationFieldsTable]{Build: func() (f deviceAllocationConfigurationFieldsTable) {
@@ -1356,6 +1357,7 @@ var deviceAllocationConfigurationFields = &diefields.Table[deviceAllocationConfi
 	f.Source = diefields.NewField[DeviceAllocationConfiguration, AllocationConfigSource]("source")
 	f.Requests = diefields.NewValueList[DeviceAllocationConfiguration, string]("requests")
 	f.Opaque = diefields.NewStruct[DeviceAllocationConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
+	f.DeviceConfiguration = diefields.NewInlineStruct[DeviceAllocationConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
 	return
 }}
 
@@ -1381,6 +1383,11 @@ func (d *DeviceAllocationConfigurationDie) Opaque() *OpaqueDeviceConfigurationDi
 	return diefields.Child(d, deviceAllocationConfigurationFields.Get().Opaque)
 }
 
+// DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
+func (d *DeviceAllocationConfigurationDie) DeviceConfiguration() *DeviceConfigurationDie {
+	return diefields.Child(d, deviceAllocationConfigurationFields.Get().DeviceConfiguration)
+}
+
 // Source records whether the configuration comes from a class and thus
 // is not something that a normal user would have been able to set
 // or from a claim.
@@ -1401,6 +1408,11 @@ func (d *DeviceAllocationConfigurationDieMut) Requests() *diefields.ListMut[stri
 // Opaque provides driver-specific configuration parameters.
 func (d *DeviceAllocationConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 	return diefields.ChildMut(d, deviceAllocationConfigurationFields.Get().Opaque)
+}
+
+// DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
+func (d *DeviceAllocationConfigurationDieMut) DeviceConfiguration() *DeviceConfigurationDieMut {
+	return diefields.ChildMut(d, deviceAllocationConfigurationFields.Get().DeviceConfiguration)
 }
 
 // +kubebuilder:object:generate=false
@@ -1838,14 +1850,16 @@ var DeviceClaimConfigurationBlank = diebase.Blank[DeviceClaimConfiguration, *Dev
 // +k8s:deepcopy-gen=false
 
 type deviceClaimConfigurationFieldsTable struct {
-	Requests diefields.ListField[DeviceClaimConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
-	Opaque   diefields.Struct[DeviceClaimConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	Requests            diefields.ListField[DeviceClaimConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
+	Opaque              diefields.Struct[DeviceClaimConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	DeviceConfiguration diefields.Struct[DeviceClaimConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
 var deviceClaimConfigurationFields = &diefields.Table[deviceClaimConfigurationFieldsTable]{Build: func() (f deviceClaimConfigurationFieldsTable) {
 	_ = annotated
 	f.Requests = diefields.NewValueList[DeviceClaimConfiguration, string]("requests")
 	f.Opaque = diefields.NewStruct[DeviceClaimConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
+	f.DeviceConfiguration = diefields.NewInlineStruct[DeviceClaimConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
 	return
 }}
 
@@ -1864,6 +1878,11 @@ func (d *DeviceClaimConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
 	return diefields.Child(d, deviceClaimConfigurationFields.Get().Opaque)
 }
 
+// DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
+func (d *DeviceClaimConfigurationDie) DeviceConfiguration() *DeviceConfigurationDie {
+	return diefields.Child(d, deviceClaimConfigurationFields.Get().DeviceConfiguration)
+}
+
 // Requests lists the names of requests where the configuration applies.
 // If empty, it applies to all requests.
 //
@@ -1877,6 +1896,11 @@ func (d *DeviceClaimConfigurationDieMut) Requests() *diefields.ListMut[string, d
 // Opaque provides driver-specific configuration parameters.
 func (d *DeviceClaimConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 	return diefields.ChildMut(d, deviceClaimConfigurationFields.Get().Opaque)
+}
+
+// DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
+func (d *DeviceClaimConfigurationDieMut) DeviceConfiguration() *DeviceConfigurationDieMut {
+	return diefields.ChildMut(d, deviceClaimConfigurationFields.Get().DeviceConfiguration)
 }
 
 // +kubebuilder:object:generate=false
@@ -2034,12 +2058,14 @@ var DeviceClassConfigurationBlank = diebase.Blank[DeviceClassConfiguration, *Dev
 // +k8s:deepcopy-gen=false
 
 type deviceClassConfigurationFieldsTable struct {
-	Opaque diefields.Struct[DeviceClassConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	Opaque              diefields.Struct[DeviceClassConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	DeviceConfiguration diefields.Struct[DeviceClassConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
 var deviceClassConfigurationFields = &diefields.Table[deviceClassConfigurationFieldsTable]{Build: func() (f deviceClassConfigurationFieldsTable) {
 	_ = annotated
 	f.Opaque = diefields.NewStruct[DeviceClassConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
+	f.DeviceConfiguration = diefields.NewInlineStruct[DeviceClassConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
 	return
 }}
 
@@ -2048,9 +2074,19 @@ func (d *DeviceClassConfigurationDie) Opaque() *OpaqueDeviceConfigurationDie {
 	return diefields.Child(d, deviceClassConfigurationFields.Get().Opaque)
 }
 
+// DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
+func (d *DeviceClassConfigurationDie) DeviceConfiguration() *DeviceConfigurationDie {
+	return diefields.Child(d, deviceClassConfigurationFields.Get().DeviceConfiguration)
+}
+
 // Opaque provides driver-specific configuration parameters.
 func (d *DeviceClassConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 	return diefields.ChildMut(d, deviceClassConfigurationFields.Get().Opaque)
+}
+
+// DeviceConfiguration is the DeviceConfiguration this inlines, whose fields are this one's, on the wire.
+func (d *DeviceClassConfigurationDieMut) DeviceConfiguration() *DeviceConfigurationDieMut {
+	return diefields.ChildMut(d, deviceClassConfigurationFields.Get().DeviceConfiguration)
 }
 
 // DeviceClassList is a collection of classes.

@@ -190,6 +190,12 @@ func (t *managedTracker) seed(u *unstructured.Unstructured) error {
 	if u.GetDeletionTimestamp() != nil && len(u.GetFinalizers()) == 0 {
 		return fmt.Errorf("fake: seeding %s %s/%s: it has a deletion timestamp but no finalizers, so it would already be gone", gvk, u.GetNamespace(), u.GetName())
 	}
+	// held as the API server holds it, of its Go type's encoding
+	stored, err := t.asStored(gvk, u)
+	if err != nil {
+		return fmt.Errorf("fake: seeding %s %s/%s: %w", gvk, u.GetNamespace(), u.GetName(), err)
+	}
+	u.Object = stored.Object
 	if u.GetResourceVersion() == "" {
 		u.SetResourceVersion(t.nextResourceVersion())
 	}
@@ -365,6 +371,10 @@ func (t *managedTracker) writeObject(gvr schema.GroupVersionResource, ns, sub st
 		return nil, false, nil, fmt.Errorf("fake: writing a %T: only unstructured objects are held", written)
 	}
 	out = t.split(gvk, out, live, exists, sub)
+	// as stored, so that what the write changes is of what's held
+	if out, err = t.asStored(gvk, out); err != nil {
+		return nil, false, nil, err
+	}
 	if exists {
 		if err := t.keepServerFields(gvk, out, live); err != nil {
 			return nil, false, nil, err
@@ -381,6 +391,9 @@ func (t *managedTracker) writeObject(gvr schema.GroupVersionResource, ns, sub st
 		old = live
 	}
 	if out, err = t.admit(gvk, out, old); err != nil {
+		return nil, false, nil, err
+	}
+	if out, err = t.asStored(gvk, out); err != nil {
 		return nil, false, nil, err
 	}
 	if err := t.validateSchema(gvk, out); err != nil {

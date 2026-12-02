@@ -307,6 +307,36 @@ type wfield struct {
 	doc     []string
 	// accessor is the die method name.
 	accessor string
+	// inline is set for a struct inlined, as an embedded struct without a
+	// json name, whose accessor is its die, at the location of the die of
+	// the struct inlining it
+	inline bool
+}
+
+// inlines returns the structs a struct inlines, embedded without a json
+// name, that have dies, of their accessors: named after their types, as
+// VolumeSource of a Volume, of the struct's fields, which a die of it reads
+// and writes as a whole.
+func (pg *pkgGen) inlines(st *types.Struct) []wfield {
+	var out []wfield
+	for i := range st.NumFields() {
+		f := st.Field(i)
+		jsonTag := reflect.StructTag(st.Tag(i)).Get("json")
+		name, _, _ := strings.Cut(jsonTag, ",")
+		if !f.Embedded() || name != "" || !f.Exported() {
+			continue
+		}
+		t := deref(f.Type())
+		if n, ok := types.Unalias(t).(*types.Named); ok && n.Obj().Pkg() != nil && n.Obj().Pkg().Path() == "k8s.io/apimachinery/pkg/apis/meta/v1" && n.Obj().Name() == "TypeMeta" {
+			continue
+		}
+		if !pg.hasDie(t) {
+			continue
+		}
+		doc := append([]string{f.Name() + " is the " + f.Name() + " this inlines, whose fields are this one's, on the wire."}, docText(pg.g.fieldDocs[f])...)
+		out = append(out, wfield{v: f, accessor: f.Name(), doc: doc, inline: true})
+	}
+	return out
 }
 
 func (pg *pkgGen) flatten(n *types.Named, st *types.Struct) []wfield {
@@ -492,7 +522,7 @@ func (pg *pkgGen) emit() error {
 		}
 		name, dname := tg.name(), tg.name()+"Die"
 		mname := dname + "Mut"
-		fields := pg.flatten(tg.named, tg.st)
+		fields := append(pg.flatten(tg.named, tg.st), pg.inlines(tg.st)...)
 		if err := pg.checkAccessors(tg, fields); err != nil {
 			return err
 		}
@@ -990,6 +1020,11 @@ func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
 func (pg *pkgGen) fieldRef(tg *target, wf wfield) (string, string) {
 	t := tg.name()
 	ft := types.Unalias(wf.v.Type())
+	if wf.inline {
+		c, cd, cdm := pg.typeExpr(deref(ft)), pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
+		return fmt.Sprintf("die.Struct[%s, %s, %s, %s]", t, c, cd, cdm),
+			fmt.Sprintf("die.NewInlineStruct[%s, %s, %s, %s]()", t, c, cd, cdm)
+	}
 	switch pg.kind(wf) {
 	case fChild:
 		c, cd, cdm := pg.typeExpr(deref(ft)), pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))

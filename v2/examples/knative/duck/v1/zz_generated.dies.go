@@ -1748,6 +1748,7 @@ type sourceStatusFieldsTable struct {
 	SinkCACerts          diefields.Field[SourceStatus, *string]
 	SinkAudience         diefields.Field[SourceStatus, *string]
 	Auth                 diefields.Struct[SourceStatus, AuthStatus, *AuthStatusDie, *AuthStatusDieMut]
+	Status               diefields.Struct[SourceStatus, Status, *StatusDie, *StatusDieMut]
 }
 
 var sourceStatusFields = &diefields.Table[sourceStatusFieldsTable]{Build: func() (f sourceStatusFieldsTable) {
@@ -1760,6 +1761,7 @@ var sourceStatusFields = &diefields.Table[sourceStatusFieldsTable]{Build: func()
 	f.SinkCACerts = diefields.NewField[SourceStatus, *string]("sinkCACerts")
 	f.SinkAudience = diefields.NewField[SourceStatus, *string]("sinkAudience")
 	f.Auth = diefields.NewStruct[SourceStatus, AuthStatus, *AuthStatusDie, *AuthStatusDieMut]("auth")
+	f.Status = diefields.NewInlineStruct[SourceStatus, Status, *StatusDie, *StatusDieMut]()
 	return
 }}
 
@@ -1811,6 +1813,16 @@ func (d *SourceStatusDie) Auth() *AuthStatusDie {
 	return diefields.Child(d, sourceStatusFields.Get().Auth)
 }
 
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+// inherits Status, which currently provides:
+//   - ObservedGeneration - the 'Generation' of the Service that was last
+//     processed by the controller.
+//   - Conditions - the latest available observations of a resource's current
+//     state.
+func (d *SourceStatusDie) Status() *StatusDie {
+	return diefields.Child(d, sourceStatusFields.Get().Status)
+}
+
 // ObservedGeneration is the 'Generation' of the Service that
 // was last processed by the controller.
 func (d *SourceStatusDieMut) ObservedGeneration() diefields.ValueMut[int64] {
@@ -1857,6 +1869,16 @@ func (d *SourceStatusDieMut) SinkAudience() diefields.OptionalMut[string] {
 // name in the resource status.
 func (d *SourceStatusDieMut) Auth() *AuthStatusDieMut {
 	return diefields.ChildMut(d, sourceStatusFields.Get().Auth)
+}
+
+// Status is the Status this inlines, whose fields are this one's, on the wire.
+// inherits Status, which currently provides:
+//   - ObservedGeneration - the 'Generation' of the Service that was last
+//     processed by the controller.
+//   - Conditions - the latest available observations of a resource's current
+//     state.
+func (d *SourceStatusDieMut) Status() *StatusDieMut {
+	return diefields.ChildMut(d, sourceStatusFields.Get().Status)
 }
 
 // +kubebuilder:object:generate=false

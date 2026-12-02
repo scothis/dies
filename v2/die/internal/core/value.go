@@ -76,6 +76,13 @@ func (h *Holder) Root() any {
 // valueAt returns a private copy of the value at p: base with the overlay
 // applied. Only the overlay along p and below it is consulted.
 func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
+	if q, last := p.flat(); len(q) != len(p) {
+		v, err := h.ValueAt(q)
+		if err != nil || last == nil {
+			return v, err
+		}
+		return inlined(v, *last), nil
+	}
 	if h.View != nil {
 		return h.View.valueAt(p)
 	}
@@ -110,6 +117,19 @@ func (h *Holder) ValueAt(p Path) (reflect.Value, error) {
 }
 
 func (h *Holder) Has(p Path) (bool, error) {
+	if q, last := p.flat(); len(q) != len(p) {
+		if last == nil {
+			return h.Has(q)
+		}
+		// an inlined struct is there if any of its fields is
+		for _, fd := range Describe(last.inline).Fields {
+			has, err := h.Has(q.child(FieldStep(fd.Wire)))
+			if err != nil || has {
+				return has, err
+			}
+		}
+		return false, nil
+	}
 	if h.View != nil {
 		return h.View.has(p)
 	}
@@ -172,6 +192,10 @@ func (h *Holder) Has(p Path) (bool, error) {
 // place. An immutable root returns a new holder, while an immutable child
 // cannot be written.
 func (h *Holder) Write(at, rel Path, fn func(*Onode) *Onode, union bool) (*Holder, error) {
+	if q, last := at.join(rel).flat(); last != nil {
+		panic(Errorf("die: %s is a struct inlined in %s: write its fields, as WriteInline does", last.inline, q))
+	}
+	at, rel = Flat(at), Flat(rel)
 	if h.View != nil {
 		n := fn(&Onode{})
 		if err := h.View.write(at.join(rel), n.Op, n.Val); err != nil {
@@ -266,7 +290,27 @@ func (h *Holder) element(p Path) (*Holder, error) {
 	if !l.IsValid() || i >= l.Len() {
 		return nil, nil
 	}
-	return &Holder{Base: l.Index(i), Mutable: true}, nil
+	return &Holder{Base: l.Index(i), Mutable: true, Wire: h.wireAt(p[:len(p)-1]).kid(p[len(p)-1])}, nil
+}
+
+// wireAt returns the presence of the value at p: the base's, or of a value
+// the overlay set whole, the presence it was set with, or nil, of a value
+// whose fields follow the Go rule.
+func (h *Holder) wireAt(p Path) *pnode {
+	n, w := h.Ov, h.Wire
+	if h.View != nil {
+		return nil
+	}
+	for _, s := range p {
+		if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
+			w = n.Wire
+		}
+		n, w = n.kid(s), w.kid(s)
+	}
+	if n != nil && (n.Op == OpSet || n.Op == OpEmpty) {
+		w = n.Wire
+	}
+	return w
 }
 
 // writeElement writes through the k-th step of full, an index step, by
@@ -282,11 +326,28 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 		// as reflect's Index does; Len says how long the list is
 		panic(Errorf("die: %s is out of range", full[:k+1]))
 	}
+	// the list is set whole, of the presence its elements had, so that what
+	// was on the wire of the others is kept, as of the element written
+	lw := h.wireAt(lp)
+	var nw *pnode
+	if lw != nil {
+		nw = &pnode{loose: lw.loose, extra: lw.extra}
+	}
 	if len(rest) == 0 && fn(&Onode{}).removes() {
 		out := reflect.MakeSlice(l.Type(), 0, l.Len()-1)
 		l = reflect.AppendSlice(reflect.AppendSlice(out, l.Slice(0, i)), l.Slice(i+1, l.Len()))
+		if nw != nil {
+			for j := range l.Len() + 1 {
+				switch {
+				case j < i:
+					nw.setKid(IndexStep(j), lw.kid(IndexStep(j)))
+				case j > i:
+					nw.setKid(IndexStep(j-1), lw.kid(IndexStep(j)))
+				}
+			}
+		}
 	} else {
-		e := &Holder{Base: l.Index(i), Mutable: true}
+		e := &Holder{Base: l.Index(i), Mutable: true, Wire: lw.kid(IndexStep(i))}
 		if _, err := e.Write(nil, rest, fn, union); err != nil {
 			return nil, err
 		}
@@ -295,18 +356,96 @@ func (h *Holder) writeElement(at, full Path, k int, fn func(*Onode) *Onode, unio
 			return nil, err
 		}
 		l.Index(i).Set(v)
+		if nw != nil {
+			for j := range l.Len() {
+				nw.setKid(IndexStep(j), lw.kid(IndexStep(j)))
+			}
+			ew := CommitWire(e.Wire, e.Ov)
+			if ew == nil {
+				ew = &pnode{loose: true}
+			}
+			nw.setKid(IndexStep(i), ew)
+		}
 	}
 	// the list is written at the same depth of at, so that writing through
 	// a child of an immutable die is still refused
 	if len(at) > k {
 		at = lp
 	}
-	return h.Write(at, lp[len(at):], SetOp(OpSet, l), false)
+	return h.Write(at, lp[len(at):], SetOpWire(OpSet, l, nw), false)
 }
 
 // Replace replaces the overlay of a die at at, notifying observers of the
 // change there.
-func (h *Holder) Replace(at Path, ov *Onode) (*Holder, error) { return h.replace(at, at, ov) }
+func (h *Holder) Replace(at Path, ov *Onode) (*Holder, error) {
+	at = Flat(at)
+	return h.replace(at, at, ov)
+}
+
+// inlined returns the struct a value inlines, of an inline step, or its
+// zero value, as of an embedded pointer that's nil.
+func inlined(v reflect.Value, s Step) reflect.Value {
+	for v.IsValid() && (v.Kind() == reflect.Pointer || v.Kind() == reflect.Interface) {
+		if v.IsNil() {
+			return reflect.New(s.inline).Elem()
+		}
+		v = v.Elem()
+	}
+	if !v.IsValid() || v.Kind() != reflect.Struct {
+		return reflect.New(s.inline).Elem()
+	}
+	f, err := v.FieldByIndexErr(s.fieldIndex)
+	if err != nil {
+		return reflect.New(s.inline).Elem()
+	}
+	for f.Kind() == reflect.Pointer {
+		if f.IsNil() {
+			return reflect.New(s.inline).Elem()
+		}
+		f = f.Elem()
+	}
+	return f
+}
+
+// WriteInline writes the whole of a struct another inlines, at a path whose
+// last step is an inline step, as writes of each of its fields: set, of a
+// field of v that isn't its zero value, or else cleared, as v hasn't it,
+// leaving the fields of the struct inlining it, such as a volume's name,
+// as they are. It reports false of another path, for the caller to write.
+func (h *Holder) WriteInline(at Path, o Op, v reflect.Value) (bool, error) {
+	q, last := at.flat()
+	if last == nil {
+		return false, nil
+	}
+	for v.IsValid() && v.Kind() == reflect.Pointer {
+		if v.IsNil() {
+			v = reflect.Value{}
+			break
+		}
+		v = v.Elem()
+	}
+	for _, fd := range Describe(last.inline).Fields {
+		var fv reflect.Value
+		if o != OpClear && v.IsValid() {
+			fv = v.FieldByIndex(fd.index)
+		}
+		op := SetOp(OpSet, fv)
+		if !fv.IsValid() || fv.IsZero() {
+			has, err := h.Has(q.child(FieldStep(fd.Wire)))
+			if err != nil {
+				return true, err
+			}
+			if !has {
+				continue
+			}
+			op = SetOp(OpClear, reflect.Value{})
+		}
+		if _, err := h.Write(q, Path{FieldStep(fd.Wire)}, op, false); err != nil {
+			return true, err
+		}
+	}
+	return true, nil
+}
 
 // replace replaces the overlay of a die at at, notifying observers of a
 // change at written.
