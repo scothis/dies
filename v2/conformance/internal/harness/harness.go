@@ -33,6 +33,7 @@ import (
 
 	"reconciler.io/dies/v2/apis"
 	diecorev1 "reconciler.io/dies/v2/apis/core/v1"
+	dieclient "reconciler.io/dies/v2/die/client"
 	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 	"reconciler.io/dies/v2/examples/sprocket"
@@ -96,7 +97,7 @@ func Molds(t testing.TB, config *rest.Config) *dieunstructured.Molds {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return dieunstructured.NewMolds(dc.OpenAPIV3())
+	return dieunstructured.NewMolds(dieclient.OpenAPISpecs(dc.OpenAPIV3()))
 }
 
 // MoldedBlank makes an unstructured blank of a kind, in its mold, waiting

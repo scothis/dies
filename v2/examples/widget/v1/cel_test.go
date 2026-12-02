@@ -27,11 +27,19 @@ import (
 	widgetv1 "reconciler.io/dies/v2/examples/widget/v1"
 )
 
-func widget(t *testing.T, name string, ports map[string]int32) *widgetv1.WidgetDie {
+// port is a widget's port, of a name and number.
+type port struct {
+	name   string
+	number int32
+}
+
+// widget returns a widget of a name and its ports, in order, so that each
+// port's index is known.
+func widget(t *testing.T, name string, ports ...port) *widgetv1.WidgetDie {
 	return widgetv1.WidgetBlank.DieStamp(func(d *widgetv1.WidgetDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set(name))
-		for n, p := range ports {
-			dietesting.NoError(t, d.Spec().Ports().At(n).Port().Set(p))
+		for _, p := range ports {
+			dietesting.NoError(t, d.Spec().Ports().At(p.name).Port().Set(p.number))
 		}
 	})
 }
@@ -49,13 +57,13 @@ func messages(t *testing.T, errs []error) []string {
 // evaluated as the API server evaluates a CRD's, located from the root.
 func TestCELRules(t *testing.T) {
 	ctx := context.Background()
-	errs, err := cel.ValidateCreate(ctx, widget(t, "web", map[string]int32{"http": 80}))
+	errs, err := cel.ValidateCreate(ctx, widget(t, "web", port{"http", 80}))
 	dietesting.NoError(t, err)
 	if len(errs) != 0 {
 		t.Errorf("a valid widget: %v", errs)
 	}
 
-	errs, err = cel.ValidateCreate(ctx, widget(t, "a-widget-with-a-long-name", map[string]int32{"telnet": 23, "admin": 8443}))
+	errs, err = cel.ValidateCreate(ctx, widget(t, "a-widget-with-a-long-name", port{"telnet", 23}, port{"admin", 8443}))
 	dietesting.NoError(t, err)
 	got := strings.Join(messages(t, errs.ToAggregate().Errors()), "\n")
 	for _, want := range []string{
@@ -71,7 +79,7 @@ func TestCELRules(t *testing.T) {
 
 	// a die within a widget is validated by its own rules, located from
 	// the widget
-	w := widget(t, "web", map[string]int32{"admin": 8443})
+	w := widget(t, "web", port{"admin", 8443})
 	errs, err = cel.Rules(ctx, w.Spec().Ports().At("admin"), nil)
 	dietesting.NoError(t, err)
 	if len(errs) != 1 || errs[0].Field != "spec.ports[0]" {
@@ -79,7 +87,7 @@ func TestCELRules(t *testing.T) {
 	}
 
 	// the CEL rules aren't die.ValidateCreate's
-	errs, err = die.ValidateCreate(ctx, widget(t, "web", map[string]int32{"telnet": 23}))
+	errs, err = die.ValidateCreate(ctx, widget(t, "web", port{"telnet", 23}))
 	dietesting.NoError(t, err)
 	if len(errs) != 0 {
 		t.Errorf("die.ValidateCreate: %v", errs)
@@ -89,7 +97,7 @@ func TestCELRules(t *testing.T) {
 // A transition rule compares the value with the old one, in an update.
 func TestCELTransitionRules(t *testing.T) {
 	ctx := context.Background()
-	old := widget(t, "web", nil).DieStamp(func(d *widgetv1.WidgetDieMut) {
+	old := widget(t, "web").DieStamp(func(d *widgetv1.WidgetDieMut) {
 		dietesting.NoError(t, d.Spec().Match().Note().Set("first"))
 	})
 	changed := old.DieStamp(func(d *widgetv1.WidgetDieMut) {

@@ -13,6 +13,10 @@ linters:
     # generated dies are linted as hand-written code is, so that they lint
     # cleanly wherever they're generated, whatever a codebase excludes
     generated: disable
+    # client-go's JSONPath parser, copied unchanged, so that it updates by
+    # copying again
+    paths:
+      - die/internal/jsonpath
 
 formatters:
   enable:

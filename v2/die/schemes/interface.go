@@ -19,9 +19,7 @@ package schemes
 import (
 	"fmt"
 
-	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/client-go/tools/reference"
 )
 
 var (
@@ -45,14 +43,6 @@ func SchemeFor(scheme Scheme, obj runtime.Object) (*runtime.Scheme, error) {
 	default:
 		return nil, fmt.Errorf("schemes: unknown Scheme implementation: %T", s)
 	}
-}
-
-func GetReference(scheme Scheme, obj runtime.Object) (*corev1.ObjectReference, error) {
-	s, err := SchemeFor(scheme, obj)
-	if err != nil {
-		return nil, err
-	}
-	return reference.GetReference(s, obj)
 }
 
 func TypesScheme(scheme Scheme) *runtime.Scheme {

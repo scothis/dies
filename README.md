@@ -448,7 +448,8 @@ A mold gives material its shape. Here, a mold is a kind's OpenAPI v3 schema as t
 ```go
 dc, err := discovery.NewDiscoveryClientForConfig(restConfig)
 // ...
-molds := dieunstructured.NewMolds(dc.OpenAPIV3())
+molds := dieunstructured.NewMolds(client.OpenAPISpecs(dc.OpenAPIV3()))
+// or, of a dies client's discovery: molds, err := client.MoldsOf(c)
 
 blank, err := molds.Blank(schema.GroupVersionKind{Group: "example.dev", Version: "v1", Kind: "Widget"})
 // ...
@@ -458,6 +459,8 @@ widget, err := blank.DieStampE(func(d *dieunstructured.ObjectMut) error {
 	return d.Node().Field("spec").Field("match").Field("note").Clear()
 })
 ```
+
+Molds read OpenAPI documents from a `dieunstructured.Specs`, so the dies' core doesn't depend on client-go: `client.OpenAPISpecs` adapts client-go's OpenAPI client, and `dieunstructured.StaticSpecs` are documents at hand, such as a server's saved for a test.
 
 Dies make no requests of their own: `Molds` reads the schemas through the OpenAPI client you give it, such as a discovery client's `OpenAPIV3()`, or client-go's cached client in front of it. It reads each group version's schema once, when it first makes a blank of one of its kinds, and keeps it until the server changes it. `molds.Cast(d)` returns an immutable unstructured die in its kind's mold, and `molds.CastMut(d)` gives a mutable one its mold in place, such as an item of a list a client listed into. `dieunstructured.BlankFor(apiVersion, kind)` makes a blank without a mold.
 

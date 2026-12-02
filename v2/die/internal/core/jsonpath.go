@@ -22,7 +22,7 @@ import (
 	"slices"
 	"strings"
 
-	"k8s.io/client-go/util/jsonpath"
+	"reconciler.io/dies/v2/die/internal/jsonpath"
 )
 
 // JSONPath expressions, as kubectl and client-go write them

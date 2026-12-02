@@ -22,7 +22,6 @@ import (
 	"testing"
 
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/client-go/openapi"
 
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/base"
@@ -75,29 +74,30 @@ const thingSchema = `{"components": {"schemas": {
 	}
 }}}`
 
-type fakeOpenAPI struct {
-	docs  map[string]string
+// fakeSpecs are documents of group versions, counting the reads of their
+// revisions.
+type fakeSpecs struct {
+	docs  map[schema.GroupVersion]string
 	calls int
 }
 
-func (f *fakeOpenAPI) Paths() (map[string]openapi.GroupVersion, error) {
+func (f *fakeSpecs) Revisions() (map[schema.GroupVersion]string, error) {
 	f.calls++
-	paths := map[string]openapi.GroupVersion{}
-	for path, doc := range f.docs {
-		paths[path] = fakeGroupVersion{path: path, doc: doc}
+	out := map[schema.GroupVersion]string{}
+	for gv := range f.docs {
+		out[gv] = "1"
 	}
-	return paths, nil
+	return out, nil
 }
 
-type fakeGroupVersion struct{ path, doc string }
+func (f *fakeSpecs) Spec(gv schema.GroupVersion) ([]byte, error) { return []byte(f.docs[gv]), nil }
 
-func (g fakeGroupVersion) Schema(string) ([]byte, error) { return []byte(g.doc), nil }
-func (g fakeGroupVersion) ServerRelativeURL() string     { return "/openapi/v3/" + g.path }
+var acmeV1 = schema.GroupVersion{Group: "acme.dev", Version: "v1"}
 
 var thingGVK = schema.GroupVersionKind{Group: "acme.dev", Version: "v1", Kind: "Thing"}
 
 func thingMolds() *dieunstructured.Molds {
-	return dieunstructured.NewMolds(&fakeOpenAPI{docs: map[string]string{"apis/acme.dev/v1": thingSchema}})
+	return dieunstructured.NewMolds(&fakeSpecs{docs: map[schema.GroupVersion]string{acmeV1: thingSchema}})
 }
 
 // a thing as the server has it
@@ -231,7 +231,7 @@ func TestMoldsGoTypedKinds(t *testing.T) {
 	} {
 		t.Run(c.definition, func(t *testing.T) {
 			doc := strings.ReplaceAll(thingSchema, "dev.acme.v1.Thing", c.definition)
-			molds := dieunstructured.NewMolds(&fakeOpenAPI{docs: map[string]string{"apis/acme.dev/v1": doc}})
+			molds := dieunstructured.NewMolds(dieunstructured.StaticSpecs{acmeV1: []byte(doc)})
 			blank, err := molds.Blank(thingGVK)
 			if err != nil {
 				t.Fatal(err)
@@ -247,7 +247,7 @@ func TestMoldsGoTypedKinds(t *testing.T) {
 }
 
 func TestMoldsErrors(t *testing.T) {
-	api := &fakeOpenAPI{docs: map[string]string{"apis/acme.dev/v1": thingSchema}}
+	api := &fakeSpecs{docs: map[schema.GroupVersion]string{acmeV1: thingSchema}}
 	molds := dieunstructured.NewMolds(api)
 	if _, err := molds.Blank(schema.GroupVersionKind{Group: "acme.dev", Version: "v1", Kind: "Other"}); err == nil || !strings.Contains(err.Error(), "no kind Other") {
 		t.Errorf("err %v", err)
@@ -257,7 +257,7 @@ func TestMoldsErrors(t *testing.T) {
 	if _, err := molds.Blank(schema.GroupVersionKind{Group: "new.dev", Version: "v1", Kind: "Thing"}); err == nil || !strings.Contains(err.Error(), "no OpenAPI schema for new.dev/v1") {
 		t.Errorf("err %v", err)
 	}
-	api.docs["apis/new.dev/v1"] = strings.ReplaceAll(thingSchema, `"group": "acme.dev"`, `"group": "new.dev"`)
+	api.docs[schema.GroupVersion{Group: "new.dev", Version: "v1"}] = strings.ReplaceAll(thingSchema, `"group": "acme.dev"`, `"group": "new.dev"`)
 	if _, err := molds.Blank(schema.GroupVersionKind{Group: "new.dev", Version: "v1", Kind: "Thing"}); err != nil {
 		t.Errorf("err %v", err)
 	}
@@ -266,7 +266,7 @@ func TestMoldsErrors(t *testing.T) {
 		t.Errorf("err %v", err)
 	}
 	if api.calls != 3 {
-		t.Errorf("paths read %d times, want 3", api.calls)
+		t.Errorf("revisions read %d times, want 3", api.calls)
 	}
 }
 

@@ -97,7 +97,7 @@ func newThingClient(t *testing.T) (client.Client, *dynamicfake.FakeDynamicClient
 // thingRef is the identity of the existing thing, as a die of its mold.
 func thingRef(t *testing.T) *dieunstructured.Object {
 	t.Helper()
-	molds := dieunstructured.NewMolds(fakeOpenAPI{"apis/acme.dev/v1": thingSchema})
+	molds := dieunstructured.NewMolds(client.OpenAPISpecs(fakeOpenAPI{"apis/acme.dev/v1": thingSchema}))
 	return molds.MustBlank(thingGVK).DieStamp(func(m *dieunstructured.ObjectMut) {
 		dietesting.NoError(t, m.Node().Field("metadata").Field("namespace").Set("default"))
 		dietesting.NoError(t, m.Node().Field("metadata").Field("name").Set("web"))

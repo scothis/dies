@@ -24,7 +24,6 @@ import (
 	"sync"
 
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"k8s.io/client-go/openapi"
 
 	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/internal/core"
@@ -46,11 +45,12 @@ import (
 // is a list map, which, if the server's list is atomic, replaces the list
 // with what the die sent.
 //
-// Molds reads the schemas through an OpenAPI client, such as a discovery
-// client's OpenAPIV3(), or client-go's cached client in front of it; dies
-// make no requests of their own. Each group version's schema is read once,
-// when a blank of one of its kinds is first made, and kept, unless the server
-// changes it.
+// Molds reads the schemas from [Specs]: a server's, through an OpenAPI
+// client, as reconciler.io/dies/v2/die/client's OpenAPISpecs adapts
+// client-go's, such as a discovery client's OpenAPIV3(); or documents at
+// hand, [StaticSpecs]. Dies make no requests of their own. Each group
+// version's schema is read once, when a blank of one of its kinds is first
+// made, and kept, unless its revision changes.
 //
 // Caveats:
 //
@@ -70,19 +70,58 @@ import (
 //     DieStampE keep it; a die passed to a client directly loses it, as do the
 //     items of a list a client lists into. For gives them their mold.
 type Molds struct {
-	client openapi.Client
+	specs Specs
 
 	mu sync.Mutex
-	// paths are the group versions the server has schemas for
-	paths map[string]openapi.GroupVersion
-	// docs are the parsed schemas of a group version, by its URL, which
-	// changes when the schema does
-	docs map[string]map[schema.GroupVersionKind]*core.Schema
+	// revisions are the revisions of the group versions there are
+	// documents of
+	revisions map[schema.GroupVersion]string
+	// docs are the parsed schemas of a group version's document, by its
+	// revision
+	docs map[docKey]map[schema.GroupVersionKind]*core.Schema
 }
 
-// NewMolds returns the molds of the schemas an OpenAPI client reads.
-func NewMolds(client openapi.Client) *Molds {
-	return &Molds{client: client, docs: map[string]map[schema.GroupVersionKind]*core.Schema{}}
+type docKey struct {
+	gv       schema.GroupVersion
+	revision string
+}
+
+// Specs are the OpenAPI v3 documents of a server's group versions, which
+// molds are made of, as a server publishes them at /openapi/v3:
+// reconciler.io/dies/v2/die/client's OpenAPISpecs reads a server's through
+// client-go's OpenAPI client, and [StaticSpecs] are documents at hand.
+type Specs interface {
+	// Revisions returns the group versions there are documents of, each
+	// with a revision that changes when its document does, such as the
+	// hash a server's document URL has.
+	Revisions() (map[schema.GroupVersion]string, error)
+	// Spec returns a group version's document, as JSON.
+	Spec(gv schema.GroupVersion) ([]byte, error)
+}
+
+// StaticSpecs are OpenAPI v3 documents at hand, of group versions, as JSON,
+// such as a server's saved for a test, which don't change.
+type StaticSpecs map[schema.GroupVersion][]byte
+
+func (s StaticSpecs) Revisions() (map[schema.GroupVersion]string, error) {
+	out := make(map[schema.GroupVersion]string, len(s))
+	for gv := range s {
+		out[gv] = "static"
+	}
+	return out, nil
+}
+
+func (s StaticSpecs) Spec(gv schema.GroupVersion) ([]byte, error) {
+	doc, ok := s[gv]
+	if !ok {
+		return nil, core.Errorf("die: no OpenAPI document of %s", gv)
+	}
+	return doc, nil
+}
+
+// NewMolds returns the molds of the schemas of OpenAPI documents.
+func NewMolds(specs Specs) *Molds {
+	return &Molds{specs: specs, docs: map[docKey]map[schema.GroupVersionKind]*core.Schema{}}
 }
 
 // Blank returns an immutable, empty die of a kind, in its mold. It returns an
@@ -149,26 +188,23 @@ func (m *Molds) moldOf(d base.DieObject) (*core.Holder, *core.Schema, error) {
 func (m *Molds) schemaOf(gvk schema.GroupVersionKind) (*core.Schema, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	path := "apis/" + gvk.Group + "/" + gvk.Version
-	if gvk.Group == "" {
-		path = "api/" + gvk.Version
-	}
-	gv, ok := m.paths[path]
+	gv := gvk.GroupVersion()
+	revision, ok := m.revisions[gv]
 	if !ok {
 		// the server may have started serving it since, as for a new CRD
-		paths, err := m.client.Paths()
+		revisions, err := m.specs.Revisions()
 		if err != nil {
-			return nil, core.Errorf("die: reading the server's OpenAPI paths: %w", err)
+			return nil, core.Errorf("die: reading the OpenAPI documents there are: %w", err)
 		}
-		m.paths = paths
-		if gv, ok = paths[path]; !ok {
-			return nil, core.Errorf("die: the server has no OpenAPI schema for %s; a CRD's schema is published shortly after the CRD is established", gvk.GroupVersion())
+		m.revisions = revisions
+		if revision, ok = revisions[gv]; !ok {
+			return nil, core.Errorf("die: the server has no OpenAPI schema for %s; a CRD's schema is published shortly after the CRD is established", gv)
 		}
 	}
-	key := gv.ServerRelativeURL()
+	key := docKey{gv, revision}
 	kinds, ok := m.docs[key]
 	if !ok {
-		raw, err := gv.Schema("application/json")
+		raw, err := m.specs.Spec(gv)
 		if err != nil {
 			return nil, core.Errorf("die: reading the OpenAPI schema for %s: %w", gvk.GroupVersion(), err)
 		}
