@@ -29,7 +29,7 @@ replace reconciler.io/dies/v2 => ../
 
 Consumers ignore `replace`, so they get the matching version. Within the repository, the module beside it is built, so the repository builds, tidies and tests before the version's tags exist. A release is then one commit, with all three tags on it.
 
-`go.work` is only for development: one `go test` across modules, and editors. Consumers resolve versions from each published `go.mod` only, and `go mod tidy` and `GOWORK=off` ignore `go.work`. CI builds and tidies each module without it (`hack/test.sh`), so a published `go.mod` can't depend on the workspace.
+`go.work` is only for development: one `go test` across modules, and editors. Consumers resolve versions from each published `go.mod` only, and `go mod tidy` and `GOWORK=off` ignore `go.work`. `hack/test.sh` checks each module is tidy without it, and builds each released module without it, so a published `go.mod` can't depend on the workspace.
 
 `hack/verify-versions.sh`, which CI runs through `make verify`, checks that:
 

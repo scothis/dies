@@ -2,8 +2,11 @@
 
 # Runs the local test suites: every module of the workspace but conformance,
 # the client's with the race detector. Every module, conformance's included,
-# is also checked to build on its own, without the workspace, as its
-# published go.mod says, and to be tidy. With COVERAGE=1, each module's tests
+# is checked to be tidy, and each released module to build on its own,
+# without the workspace, as its published go.mod says, which consumers build
+# by. An unreleased module is only ever built in the workspace, and built on
+# its own it would compile its dependencies again, of other versions than
+# the workspace's, for nothing. With COVERAGE=1, each module's tests
 # write cover.out, of every package of the dies they cover, wherever it is.
 # hack/conformance.sh runs the conformance suites.
 
@@ -19,7 +22,9 @@ for dir in $(modules); do
     (
         cd "$dir"
         GOWORK=off go mod tidy -diff
-        GOWORK=off go build ./...
+        if released "$dir"; then
+            GOWORK=off go build ./...
+        fi
         go vet ./...
         if [ "$dir" = "./conformance" ]; then
             exit 0

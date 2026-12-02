@@ -79,6 +79,9 @@ func register(name string, run func(t *testing.T, s *suite)) bool {
 func Run(t *testing.T, env Env) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			// each test is of its own namespace and API group, so they run
+			// together, as clients of one server do
+			t.Parallel()
 			tc.run(t, &suite{Env: env, t: t})
 		})
 	}

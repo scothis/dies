@@ -4,3 +4,4 @@ diegen-*
 cover-*.out
 coverage.out
 dist/
+bin/

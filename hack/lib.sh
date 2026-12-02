@@ -43,3 +43,14 @@ cover_flags() {
         echo "-covermode=atomic -coverpkg=reconciler.io/dies/... -coverprofile=${1:-cover.out}"
     fi
 }
+
+# released reports whether a module, by its directory, is released.
+released() {
+    local dir=${1#./}
+    for r in "${RELEASED_DIRS[@]}"; do
+        if [ "${dir:-.}" = "$r" ]; then
+            return 0
+        fi
+    done
+    return 1
+}

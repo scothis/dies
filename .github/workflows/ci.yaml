@@ -23,8 +23,6 @@ jobs:
           cache-dependency-path: "**/go.sum"
       - name: Verify generated code and tidy modules are committed, and versions in sync
         run: make verify
-      - name: Lint
-        run: make lint
       - name: Test, and run conformance against a real API server, with coverage
         # the control plane runs in Docker, which the runner has
         run: make coverage
@@ -33,6 +31,39 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.out
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: Read the version of golangci-lint
+        id: golangci-lint
+        run: echo "version=$(sed -n 's/^GOLANGCI_LINT_VERSION=//p' hack/lint.sh)" >> "$GITHUB_OUTPUT"
+      - name: Install golangci-lint
+        uses: reconcilerio/go-install-action@v1
+        with:
+          package: github.com/golangci/golangci-lint/v2/cmd/golangci-lint
+          version: ${{ steps.golangci-lint.outputs.version }}
+          download-url-template: https://github.com/golangci/golangci-lint/releases/download/${version}/golangci-lint-${version:1}-${os}-${arch}.tar.gz
+          download-path-within-archive: golangci-lint-${version:1}-${os}-${arch}/golangci-lint
+          toolchain: auto
+          output-dir: /usr/local/bin
+          output-path-env: GOLANGCI_LINT
+      - name: Cache golangci-lint's analysis
+        # each run's, restored for the next, so that only what changed is
+        # analyzed again
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/golangci-lint
+          key: golangci-lint-${{ runner.os }}-${{ steps.golangci-lint.outputs.version }}-${{ github.sha }}
+          restore-keys: |
+            golangci-lint-${{ runner.os }}-${{ steps.golangci-lint.outputs.version }}-
+      - name: Lint
+        run: make lint
 
   conformance-cluster:
     # dies with a real cluster: kind, with an aggregated API behind an
@@ -57,6 +88,7 @@ jobs:
     if: always()
     needs:
       - test
+      - lint
       - conformance-cluster
     runs-on: ubuntu-latest
     steps:
