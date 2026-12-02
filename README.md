@@ -61,16 +61,26 @@ v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented
 
 ## Getting started
 
+Dies are three modules, released together at the same version, so require them at the same one:
+
 ```sh
-go get reconciler.io/dies/v2
+go get reconciler.io/dies/v2@v2.37.0 reconciler.io/dies/apis/v2@v2.37.0 reconciler.io/dies/client/v2@v2.37.0
 ```
 
-Dies for the built-in APIs are in `reconciler.io/dies/v2/apis/<group>/<version>`, following the layout of `k8s.io/api`. Each die package aliases the upstream package's types and constants, and re-exports its functions and variables, so one import gives you both the types and their dies, and the helpers that go with the types, such as `diemetav1.Now()`.
+| Module | What it has |
+|---|---|
+| `reconciler.io/dies/v2` | The die API (`die`, `fields`, `jigs`, `conversion`, `validation`, unstructured dies, …) and the generator, `diegen`. It depends on apimachinery, not on Kubernetes' API types or client-go. |
+| `reconciler.io/dies/apis/v2` | Dies for the built-in APIs: `k8s.io/api`, apiextensions and kube-aggregator. |
+| `reconciler.io/dies/client/v2` | A client of dies, its informer cache, fake and streams, CEL validation and a conversion webhook: what needs client-go or the API server's code. |
+
+A version is `v2.<Kubernetes minor>.<patch>`: `v2.37.x` is of Kubernetes 1.37, its `k8s.io/api` and client-go `v0.37.x`. A patch has the dies' fixes and features; a Kubernetes minor, and its API's changes, comes with a new minor. Use only the core and `apis` for dies of the built-in APIs, and add `client` to read and write them.
+
+Dies for the built-in APIs are in `reconciler.io/dies/apis/v2/<group>/<version>`, following the layout of `k8s.io/api`. Each die package aliases the upstream package's types and constants, and re-exports its functions and variables, so one import gives you both the types and their dies, and the helpers that go with the types, such as `diemetav1.Now()`.
 
 ```go
 import (
-	dieappsv1 "reconciler.io/dies/v2/apis/apps/v1"
-	diecorev1 "reconciler.io/dies/v2/apis/core/v1"
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 )
 
 deployment, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
@@ -348,7 +358,7 @@ Two methods of the die help too:
 
 ## Dies with Kubernetes clients
 
-Each die package registers its object dies, and the list dies for them, in a scheme. Use `AddToScheme` from one version package, such as `dieappsv1.AddToScheme`, from one group, such as `reconciler.io/dies/v2/apis/apps`, or from every group, with `reconciler.io/dies/v2/apis`. With the dies in a client's scheme, you read and write objects as dies:
+Each die package registers its object dies, and the list dies for them, in a scheme. Use `AddToScheme` from one version package, such as `dieappsv1.AddToScheme`, from one group, such as `reconciler.io/dies/apis/v2/apps`, or from every group, with `reconciler.io/dies/apis/v2`. With the dies in a client's scheme, you read and write objects as dies:
 
 ```go
 scheme := runtime.NewScheme()
@@ -515,7 +525,7 @@ workload := jigs.NewJig(WorkloadBlank).MustClampUnknownKinds(
 )
 ```
 
-See [`v2/examples/jigs/v1`](v2/examples/jigs/v1) for complete examples.
+See [`examples/jigs/v1`](examples/jigs/v1) for complete examples.
 
 ## Conversion
 
@@ -538,11 +548,11 @@ A conversion needs every version of the resource, so define it in a central loca
 
 The bindings needn't cover every field, as a field of one version may have no place in the other. What a conversion drops, it stashes in an annotation of the converted object, named for the version it came from: `conversion.dies.reconciler.io/v1` holds what a conversion from v1 dropped. Converting back restores the stash and removes the annotation, so a round trip changes nothing. A restore fills only fields the conversion left unset, so a stale stash can't overwrite a value changed in the other version. `WithStashAnnotation` sets another prefix for the annotations. The prefix becomes part of the stored data: a stash under an old prefix isn't restored after you change it.
 
-A list map whose elements differ between versions binds element by element, through a jig of the elements: `jigs.BindAll(v1.Spec().Gears(), jigs.EachVia(v2.Spec().Gears(), GearJig))`. Each element converts through the jig, and what an element loses is stashed with its keys and restored to the element with the same keys, wherever it is, so reordering the list in the other version loses nothing. Any other list binds whole, through a lossless transform. See [`v2/examples/sprocket`](v2/examples/sprocket) for a complete example, with a renamed field, a field whose shape changes, a field in each version that the other doesn't have, and gears whose fields differ between versions.
+A list map whose elements differ between versions binds element by element, through a jig of the elements: `jigs.BindAll(v1.Spec().Gears(), jigs.EachVia(v2.Spec().Gears(), GearJig))`. Each element converts through the jig, and what an element loses is stashed with its keys and restored to the element with the same keys, wherever it is, so reordering the list in the other version loses nothing. Any other list binds whole, through a lossless transform. See [`examples/sprocket`](examples/sprocket) for a complete example, with a renamed field, a field whose shape changes, a field in each version that the other doesn't have, and gears whose fields differ between versions.
 
 Each version's group, version and kind are those its die package records from the type's `+die:object` marker, so only object dies can be versions. A definition that can't convert panics: a spoke of another kind, a second conversion of the same version, or a binding to another type. Each of these is a mistake in the code. `AddSpoke` and `WithStashAnnotation` return a new converter, leaving the one they're called on unchanged. `Convert` returns an error for problems at run time: an object of another kind, a version the converter doesn't know, or a value a transform can't represent.
 
-`reconciler.io/dies/v2/die/conversion/webhook` serves a converter as the webhook:
+`reconciler.io/dies/client/v2/conversion/webhook` serves a converter as the webhook:
 
 ```go
 mux.Handle("/convert/sprockets", webhook.Handler(sprocket.Conversion))
@@ -576,7 +586,7 @@ err := die.ObserveAt(deployment, func(m *dieappsv1.DeploymentDieMut) die.ValueMu
 
 A mutable list map's `DieObserveEach` observes each of its elements. The observer is called once for each element a change added, removed or changed, with the element's die and its own change, so elements come matched by key, and elements that didn't change aren't called. Its change holds immutable dies of the element: for an added element, `Before.DieHas()` is false, and for a removed one, `After.DieHas()` is false and the die it's called with reads as absent. Register it on a mutable die, or for an immutable die, within a stamp of its root.
 
-The condition sets in [`v2/examples/conditions`](v2/examples/conditions) keep a happy condition, such as Ready, the aggregate of the conditions it depends on, observing the whole list. `conditions.LastTransitionTime` observes each condition, and updates its `lastTransitionTime` when it changes:
+The condition sets in [`examples/conditions`](examples/conditions) keep a happy condition, such as Ready, the aggregate of the conditions it depends on, observing the whole list. `conditions.LastTransitionTime` observes each condition, and updates its `lastTransitionTime` when it changes:
 
 ```go
 ready := conditions.NewConditionSet("Ready", "Configured", "Deployed")
@@ -698,7 +708,7 @@ Gated markers that shape a die, such as `+k8s:alpha(…)=+k8s:listType=map`, don
 
 #### CEL rules
 
-kubebuilder's CEL rules, `+kubebuilder:validation:XValidation` on a field, its items or a type, are evaluated by [`reconciler.io/dies/v2/die/validation/cel`](v2/die/validation/cel), a package of its own, as it brings CEL and much of the API server with it. Its `ValidateCreate` and `ValidateUpdate` are `die`'s with the rules' errors, and `Rules` returns those alone. Rules are evaluated by apiextensions-apiserver's own validator, against a structural schema built from the die's type as controller-gen builds a CRD's, so a rule means what it means to the server, transition rules of `oldSelf` included:
+kubebuilder's CEL rules, `+kubebuilder:validation:XValidation` on a field, its items or a type, are evaluated by [`reconciler.io/dies/client/v2/validation/cel`](client/validation/cel), a package of its own, as it brings CEL and much of the API server with it. Its `ValidateCreate` and `ValidateUpdate` are `die`'s with the rules' errors, and `Rules` returns those alone. Rules are evaluated by apiextensions-apiserver's own validator, against a structural schema built from the die's type as controller-gen builds a CRD's, so a rule means what it means to the server, transition rules of `oldSelf` included:
 
 ```go
 // +kubebuilder:validation:XValidation:rule="self == oldSelf",message="the note may not change"
@@ -865,9 +875,9 @@ The generated `zz_generated.dies_test.go` checks that each die still matches its
 
 ## Conformance
 
-[`v2/conformance`](v2/conformance) tests dies against real Kubernetes API servers, in two suites.
+[`conformance`](conformance) tests dies against real Kubernetes API servers, in two suites.
 
-**[`apiserver`](v2/conformance/apiserver)** checks the dies themselves. It runs etcd and kube-apiserver in Docker, for the Kubernetes version the dies are generated from, with every API version enabled and no controllers, and connects envtest to them. It checks that:
+**[`apiserver`](conformance/apiserver)** checks the dies themselves. It runs etcd and kube-apiserver in Docker, for the Kubernetes version the dies are generated from, with every API version enabled and no controllers, and connects envtest to them. It checks that:
 
 - every die agrees with the server's OpenAPI schema on how each field merges
 - applies own exactly what they set, and merge list maps by key
@@ -879,15 +889,15 @@ The generated `zz_generated.dies_test.go` checks that each die still matches its
 It needs only Docker, and is skipped without it, unless `CI` is set:
 
 ```sh
-cd v2/conformance && go test ./apiserver/...
+make conformance
 ```
 
-**[`cluster`](v2/conformance/cluster)** checks dies with a real cluster, of any Kubernetes version or distribution. It doesn't care which APIs the cluster serves. It checks that server-side apply and merge patches from dies work as they should, and that unstructured dies find the schemas of the kinds the cluster serves: built-in kinds, custom resources, and an API served through an APIService. If dies behave strangely on your distribution, this is the suite to run against it.
+**[`cluster`](conformance/cluster)** checks dies with a real cluster, of any Kubernetes version or distribution. It doesn't care which APIs the cluster serves. It checks that server-side apply and merge patches from dies work as they should, and that unstructured dies find the schemas of the kinds the cluster serves: built-in kinds, custom resources, and an API served through an APIService. If dies behave strangely on your distribution, this is the suite to run against it.
 
 It changes the cluster, so it only runs against a cluster you name. It installs a CRD, which it removes afterwards, and creates a labeled namespace for each test, which it deletes afterwards. That takes a cluster admin's permissions:
 
 ```sh
-cd v2/conformance && DIES_CLUSTER_CONTEXT=my-cluster go test -count=1 ./cluster/...
+DIES_CLUSTER_CONTEXT=my-cluster make conformance
 ```
 
 The tests of an aggregated API need Kubernetes' sample-apiserver, which serves `wardle.example.com` behind an APIService, and are skipped without it. `./hack/conformance-cluster.sh` creates a kind cluster with sample-apiserver installed, runs the suite and deletes the cluster. It keeps the cluster's kubeconfig apart from yours, and `--keep` keeps the cluster.

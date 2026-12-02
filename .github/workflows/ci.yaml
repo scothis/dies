@@ -14,30 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the release tags, for hack/verify-versions.sh
+          fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
-          go-version-file: v2/go.mod
-          cache-dependency-path: v2/go.sum
-      - name: Ensure generated code is committed
-        run: ./hack/update-codegen.sh && git diff --exit-code
-      - name: Test
-        run: go test ./... -coverpkg=./... -coverprofile cover.out
-        working-directory: v2
-      - name: Test examples with their own modules
-        run: |
-          for m in examples/clients examples/kapp/sources; do
-            (cd "$m" && go test ./...)
-          done
-        working-directory: v2
-      - name: Conformance against a real API server
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: Verify generated code and tidy modules are committed, and versions in sync
+        run: make verify
+      - name: Lint
+        run: make lint
+      - name: Test, and run conformance against a real API server, with coverage
         # the control plane runs in Docker, which the runner has
-        run: go test ./apiserver/... -coverpkg=reconciler.io/dies/v2/apis/...,reconciler.io/dies/v2/die/...,reconciler.io/dies/v2/examples/... -coverprofile cover.out
-        working-directory: v2/conformance
+        run: make coverage
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: v2/cover.out,v2/conformance/cover.out
+          files: coverage.out
 
   conformance-cluster:
     # dies with a real cluster: kind, with an aggregated API behind an
@@ -47,15 +42,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: v2/go.mod
-          cache-dependency-path: v2/go.sum
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
       - name: Conformance against a kind cluster
-        run: ./hack/conformance-cluster.sh
+        run: make conformance-cluster
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
-          files: v2/conformance/cover.out
+          files: conformance/cover-cluster.out
 
   # a single check for branch protection to require
   ci:

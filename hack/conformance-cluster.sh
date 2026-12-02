@@ -10,7 +10,7 @@
 #
 #   DIES_CLUSTER_CONTEXT=<kubeconfig context> go test -count=1 ./cluster/...
 #
-# from v2/conformance.
+# from conformance.
 
 set -o errexit
 set -o nounset
@@ -53,6 +53,6 @@ kubectl --context "${context}" apply -f hack/conformance/sample-apiserver.yaml
 kubectl --context "${context}" -n wardle rollout status deployment/sample-apiserver --timeout 3m
 kubectl --context "${context}" wait apiservice/v1alpha1.wardle.example.com --for condition=Available --timeout 2m
 
-cd v2/conformance
+cd conformance
 # never cached: the result is the cluster's
-DIES_CLUSTER_CONTEXT="${context}" go test -count=1 -coverpkg=reconciler.io/dies/v2/apis/...,reconciler.io/dies/v2/die/...,reconciler.io/dies/v2/examples/... -coverprofile cover.out ./cluster/... "$@"
+DIES_CLUSTER_CONTEXT="${context}" go test -count=1 -covermode=atomic -coverpkg=reconciler.io/dies/... -coverprofile cover-cluster.out ./cluster/... "$@"

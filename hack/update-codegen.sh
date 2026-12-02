@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 
+# Generates the dies and tidies every module, as CI checks they are; then
+# hack/verify-versions.sh, hack/lint.sh and hack/test.sh check them.
+
 set -o errexit
 set -o nounset
 set -o pipefail
 
-cd $(dirname "${BASH_SOURCE[0]}")/../v2
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+source hack/lib.sh
 
-# golangci-lint, with the linters it enables by default, as users' codebases
-# run it; .golangci.yaml lints generated code too
-GOLANGCI_LINT="go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0"
-
-go generate ./...
-for dir in $(find . -name "go.mod" -exec dirname {} \;); do
-    echo "For $dir"
-    (cd "$dir" && go mod tidy && $GOLANGCI_LINT run ./... && go test ./...)
+(cd apis && go generate ./...)
+(cd examples && go generate ./...)
+# each module tidied on its own, of its own requirements: go work sync would
+# raise the released modules' to those of the unreleased ones, such as the
+# examples' controller-runtime's
+for dir in $(modules); do
+    (cd "$dir" && GOWORK=off go mod tidy)
 done
-

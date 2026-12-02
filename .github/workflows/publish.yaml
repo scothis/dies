@@ -3,8 +3,9 @@ name: Publish
 on:
   push:
     tags:
-      # semver tags
-      - 'v2/v[0-9]+\.[0-9]+\.[0-9]+'
+      # the core's release tags, v2.<minor>.<patch>, which the apis and
+      # client modules' tags, of the same version, accompany
+      - 'v2\.[0-9]+\.[0-9]+'
 
 jobs:
   publish:
@@ -13,22 +14,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version-file: v2/go.mod
-          cache-dependency-path: v2/go.sum
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
       - name: Build
-        run: |
-          set -euo pipefail
-
-          GOOS=linux GOARCH=amd64 go -C v2 build -o ../diegen-linux-amd64 ./diegen
-          GOOS=linux GOARCH=arm64 go -C v2 build -o ../diegen-linux-arm64 ./diegen
-          GOOS=darwin GOARCH=arm64 go -C v2 build -o ../diegen-darwin-arm64 ./diegen
-          GOOS=windows GOARCH=amd64 go -C v2 build -o ../diegen-windows-amd64.exe ./diegen
-          GOOS=windows GOARCH=arm64 go -C v2 build -o ../diegen-windows-arm64.exe ./diegen
+        run: make dist
       - name: Draft GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           draft: true
           files: |
-            diegen-*
+            dist/diegen-*
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,13 @@
+go 1.27
+
+use (
+	.
+	./apis
+	./client
+	./conformance
+	./examples
+	./examples/clients
+	./examples/kapp/sources
+	./examples/knative/sources
+	./tests
+)

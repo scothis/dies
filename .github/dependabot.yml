@@ -6,11 +6,15 @@ updates:
     interval: daily
 - package-ecosystem: gomod
   directories:
-  - "/v2"
-  - "/v2/examples/clients"
-  - "/v2/examples/kapp/sources"
-  - "/v2/examples/knative/sources"
-  - "/v2/conformance"
+  - "/"
+  - "/apis"
+  - "/client"
+  - "/examples"
+  - "/examples/clients"
+  - "/examples/kapp/sources"
+  - "/examples/knative/sources"
+  - "/tests"
+  - "/conformance"
   schedule:
     interval: daily
   ignore:

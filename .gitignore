@@ -1,3 +1,6 @@
 .vscode
 cover.out
 diegen-*
+cover-*.out
+coverage.out
+dist/
