@@ -18,13 +18,13 @@ package cache_test
 
 import (
 	"context"
-	"errors"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/types"
@@ -81,15 +81,16 @@ func TestSelectors(t *testing.T) {
 	if len(both.Items) != 2 {
 		t.Errorf("both %v", both.Items)
 	}
-	// a list the source doesn't hold all of goes to the server
-	if _, err := pods.List(ctx); !errors.Is(err, errBoom) {
+	// a list the source doesn't hold all of isn't the cache's
+	if _, err := pods.List(ctx); !cache.IsNotCached(err) {
 		t.Errorf("a list of all: %v", err)
 	}
-	// a get of an object held is served, one not held may be the server's
+	// a get of an object held is served, one not held is not found, as it
+	// isn't informed of, though the server may have it
 	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "api"}); err != nil {
 		t.Errorf("a get of an object held: %v", err)
 	}
-	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "db"}); !errors.Is(err, errBoom) {
+	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "db"}); !apierrors.IsNotFound(err) {
 		t.Errorf("a get of an object not held: %v", err)
 	}
 }
@@ -131,8 +132,8 @@ func TestIndex(t *testing.T) {
 	if len(l.Items) != 1 || l.Items[0].GetNamespace() != "a" {
 		t.Errorf("owned by a: %v", l.Items)
 	}
-	// a field neither indexed nor selected by goes to the server
-	if _, err := pods.List(ctx, client.MatchingFields{"status.phase": "Running"}); !errors.Is(err, errBoom) {
+	// a field neither indexed nor selected by isn't the cache's
+	if _, err := pods.List(ctx, client.MatchingFields{"status.phase": "Running"}); !cache.IsNotCached(err) {
 		t.Errorf("a list by another field: %v", err)
 	}
 	if err := c.IndexField(podGVK, "spec.nodeName", byNode); err == nil {

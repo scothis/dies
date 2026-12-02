@@ -112,9 +112,6 @@ func (s sourceSpec) covers(namespace string, metadata bool) bool {
 	return !slices.Contains(s.excluded(), namespace)
 }
 
-// selected reports whether a source's selectors select fewer than all.
-func (s sourceSpec) selected() bool { return s.labels != "" || s.fields != "" }
-
 // serves reports whether a source holds every object selectors select.
 func (s sourceSpec) serves(ls labels.Selector, fs fields.Selector) bool {
 	return impliesLabels(ls, mustLabels(s.labels)) && impliesFields(fs, mustFields(s.fields))
@@ -533,16 +530,20 @@ func (k *kindCache) synced(r registration) bool {
 	return len(srcs) > 0
 }
 
-// get returns an object from the cache, or false if the cache doesn't
-// serve it: of a namespace and representation no source covers, or that
-// a source of selectors doesn't hold, which the server may.
-func (k *kindCache) get(ctx context.Context, key client.ObjectKey, metadata, noCopy bool) (*unstructured.Unstructured, bool, error) {
+// get returns an object from the cache, or why the cache can't answer:
+// of a namespace and representation no source covers. An object the
+// sources don't hold is NotFound, even of sources of selectors, which it
+// may be outside of, as controller-runtime's cache has it.
+func (k *kindCache) get(ctx context.Context, key client.ObjectKey, metadata, noCopy bool) (*unstructured.Unstructured, string, error) {
 	if k.namespaced && key.Namespace == "" {
-		return nil, false, nil
+		return nil, "", apierrors.NewNotFound(k.resource, key.Name)
 	}
 	srcs, served, err := k.await(ctx, key.Namespace, metadata, nil, nil, true)
-	if !served || err != nil {
-		return nil, served, err
+	if !served {
+		return nil, uncovered(key.Namespace, metadata, nil, nil), nil
+	}
+	if err != nil {
+		return nil, "", err
 	}
 	s := srcs[0]
 	storeKey := key.Name
@@ -551,15 +552,32 @@ func (k *kindCache) get(ctx context.Context, key client.ObjectKey, metadata, noC
 	}
 	obj, exists, err := s.inf.GetIndexer().GetByKey(storeKey)
 	if err != nil {
-		return nil, true, err
+		return nil, "", err
 	}
 	if !exists {
-		if s.spec.selected() {
-			return nil, false, nil
-		}
-		return nil, true, apierrors.NewNotFound(k.resource, key.Name)
+		return nil, "", apierrors.NewNotFound(k.resource, key.Name)
 	}
-	return s.out(obj.(*unstructured.Unstructured), metadata, noCopy), true, nil
+	return s.out(obj.(*unstructured.Unstructured), metadata, noCopy), "", nil
+}
+
+// uncovered says what read no informer covers.
+func uncovered(namespace string, metadata bool, ls labels.Selector, fs fields.Selector) string {
+	what := "the objects"
+	if metadata {
+		what = "the metadata of the objects"
+	}
+	where := "of all namespaces"
+	if namespace != "" {
+		where = "of namespace " + namespace
+	}
+	sel := ""
+	if ls != nil && !ls.Empty() {
+		sel += " selected by " + ls.String()
+	}
+	if fs != nil && !fs.Empty() {
+		sel += " and " + fs.String()
+	}
+	return "isn't informed of all " + what + " " + where + sel
 }
 
 // fieldValues returns the values of an object's field: of an index's
@@ -601,12 +619,11 @@ func (k *kindCache) matches(q query, u *unstructured.Unstructured) bool {
 	return true
 }
 
-// servesFields reports whether the cache can select by a query's fields:
-// those every kind has, those indexed, and those the sources serving it
-// were selected by, which the server checked are fields of the kind.
-func (k *kindCache) servesFields(q query, srcs []*source) bool {
+// unservedField returns a field of a query the cache can't select by, or
+// "".
+func (k *kindCache) unservedField(q query, srcs []*source) string {
 	if q.fields == nil {
-		return true
+		return ""
 	}
 	for _, r := range q.fields.Requirements() {
 		if r.Field == "metadata.name" || r.Field == "metadata.namespace" {
@@ -617,24 +634,27 @@ func (k *kindCache) servesFields(q query, srcs []*source) bool {
 		}
 		for _, s := range srcs {
 			if !slices.ContainsFunc(mustFields(s.spec.fields).Requirements(), func(o fields.Requirement) bool { return o.Field == r.Field }) {
-				return false
+				return r.Field
 			}
 		}
 	}
-	return true
+	return ""
 }
 
-// list returns the objects from the cache a query selects, or false if
-// the cache doesn't serve it.
-func (k *kindCache) list(ctx context.Context, q query) (*lists.List[*unstructured.Unstructured], bool, error) {
+// list returns the objects from the cache a query selects, or why the
+// cache can't answer it.
+func (k *kindCache) list(ctx context.Context, q query) (*lists.List[*unstructured.Unstructured], string, error) {
 	srcs, served, err := k.await(ctx, q.namespace, q.metadata, q.labels, q.fields, false)
-	if !served || err != nil {
-		return nil, served, err
+	if !served {
+		return nil, uncovered(q.namespace, q.metadata, q.labels, q.fields), nil
+	}
+	if err != nil {
+		return nil, "", err
 	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if !k.servesFields(q, srcs) {
-		return nil, false, nil
+	if f := k.unservedField(q, srcs); f != "" {
+		return nil, "has no index of field " + f, nil
 	}
 	out := &lists.List[*unstructured.Unstructured]{Items: []*unstructured.Unstructured{}}
 	out.SetGroupVersionKind(k.gvk.GroupVersion().WithKind(k.gvk.Kind + "List"))
@@ -644,7 +664,7 @@ func (k *kindCache) list(ctx context.Context, q query) (*lists.List[*unstructure
 	for _, s := range srcs {
 		objs, err := k.candidates(s, q)
 		if err != nil {
-			return nil, true, err
+			return nil, "", err
 		}
 		for _, obj := range objs {
 			if u := obj.(*unstructured.Unstructured); k.matches(q, u) {
@@ -658,8 +678,19 @@ func (k *kindCache) list(ctx context.Context, q query) (*lists.List[*unstructure
 		}
 		return strings.Compare(a.GetName(), b.GetName())
 	})
-	return out, true, nil
+	// a limit is the first items, and the rest can't be continued from the
+	// cache, as controller-runtime's cache has it
+	if q.limit > 0 && int64(len(out.Items)) > q.limit {
+		out.Items = out.Items[:q.limit]
+		out.SetContinue(continueNotSupported)
+	}
+	return out, "", nil
 }
+
+// continueNotSupported is the continue token of a list from the cache that
+// a limit cut short, as controller-runtime's cache's is, which can't be
+// continued.
+const continueNotSupported = "continue-not-supported"
 
 // candidates returns the objects of a source a query may select: of an
 // index of a field it requires a value of, or of its namespace, or all.
@@ -683,13 +714,16 @@ func (k *kindCache) candidates(s *source, q query) ([]any, error) {
 }
 
 // watch returns a watch from the cache of the objects a query selects, or
-// false if the cache doesn't serve it. It ends when ctx is done.
-func (k *kindCache) watch(ctx context.Context, q query) (client.Watcher[*unstructured.Unstructured], bool, error) {
+// why the cache can't answer it. It ends when ctx is done.
+func (k *kindCache) watch(ctx context.Context, q query) (client.Watcher[*unstructured.Unstructured], string, error) {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	srcs := k.sourcesFor(q.namespace, q.metadata, q.labels, q.fields, false)
-	if len(srcs) == 0 || !k.servesFields(q, srcs) {
-		return nil, false, nil
+	if len(srcs) == 0 {
+		return nil, uncovered(q.namespace, q.metadata, q.labels, q.fields), nil
+	}
+	if f := k.unservedField(q, srcs); f != "" {
+		return nil, "has no index of field " + f, nil
 	}
 	cs := newChannelSink()
 	v := newView(k, q, cs, 0)
@@ -702,7 +736,7 @@ func (k *kindCache) watch(ctx context.Context, q query) (client.Watcher[*unstruc
 		case <-v.done:
 		}
 	}()
-	return cs.watcher(v), true, nil
+	return cs.watcher(v), "", nil
 }
 
 // handle returns a view of what an informer informs of, of a handler.

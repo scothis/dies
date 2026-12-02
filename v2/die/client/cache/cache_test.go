@@ -158,15 +158,36 @@ func TestServedFromCache(t *testing.T) {
 		t.Errorf("%d requests of the server: %v", n, f.Dynamic.Actions())
 	}
 
-	// unless they ask for the server, or ask what the cache can't do
+	// unless they ask for the server; what the cache can't answer is an
+	// error, of reading from the server, rather than a read of it, as
+	// controller-runtime's cache has it
 	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "web"}, client.Uncached); !errors.Is(err, errBoom) {
 		t.Errorf("an uncached get: %v", err)
 	}
 	if _, err := pods.List(ctx, client.Uncached); !errors.Is(err, errBoom) {
 		t.Errorf("an uncached list: %v", err)
 	}
-	if _, err := pods.List(ctx, client.ListOptions{GVK: podGVK, ListOptions: metav1.ListOptions{FieldSelector: "spec.nodeName=node-1"}}); !errors.Is(err, errBoom) {
-		t.Errorf("a list by a field selector: %v", err)
+	if _, err := pods.List(ctx, client.ListOptions{GVK: podGVK, ListOptions: metav1.ListOptions{FieldSelector: "spec.nodeName=node-1"}}); !cache.IsNotCached(err) {
+		t.Errorf("a list by a field not indexed: %v", err)
+	}
+	if _, err := pods.List(ctx, client.ListOptions{GVK: podGVK, ListOptions: metav1.ListOptions{Continue: "next"}}); !cache.IsNotCached(err) {
+		t.Errorf("a list continued: %v", err)
+	}
+	if _, err := pods.Watch(ctx, client.ListOptions{GVK: podGVK, ListOptions: metav1.ListOptions{ResourceVersion: "1"}}); !cache.IsNotCached(err) {
+		t.Errorf("a watch from a resource version: %v", err)
+	}
+	// a resource version is ignored, as only the server honors it, and a
+	// limit is the first items, which can't be continued
+	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "web"}, client.GetOptions{GVK: podGVK, GetOptions: metav1.GetOptions{ResourceVersion: "1"}}); err != nil {
+		t.Errorf("a get of a resource version: %v", err)
+	}
+	first, err := pods.List(ctx, client.ListOptions{GVK: podGVK, ListOptions: metav1.ListOptions{Limit: 1}})
+	dietesting.NoError(t, err)
+	if len(first.Items) != 1 || first.Continue != "continue-not-supported" {
+		t.Errorf("a list of a limit: %d items, continue %q", len(first.Items), first.Continue)
+	}
+	if n := len(f.Dynamic.Actions()); n != 2 {
+		t.Errorf("%d requests of the server, of 2 uncached: %v", n, f.Dynamic.Actions())
 	}
 
 	// writes reach the cache by its watch
@@ -249,9 +270,13 @@ func TestNamespaceYields(t *testing.T) {
 	f, c := newCache(t)
 	pods := client.For[*diecorev1.PodDie](c)
 	inform(t, ctx, c, cache.Namespace("a"))
-	// all namespaces aren't informed, so a list of all is the server's
+	// all namespaces aren't informed, so a list of all isn't the cache's:
+	// it is the server's, asked for
 	f.Dynamic.ClearActions()
-	all, err := pods.List(ctx)
+	if _, err := pods.List(ctx); !cache.IsNotCached(err) {
+		t.Errorf("a list of all namespaces: %v", err)
+	}
+	all, err := pods.List(ctx, client.Uncached)
 	dietesting.NoError(t, err)
 	if acts := f.Dynamic.Actions(); len(acts) != 1 || acts[0].GetVerb() != "list" || len(all.Items) != 2 {
 		t.Errorf("listed %d by %v", len(all.Items), acts)
@@ -283,7 +308,7 @@ func TestNamespaceYields(t *testing.T) {
 	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "api"}); err != nil {
 		t.Errorf("get in a: %v", err)
 	}
-	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "b", Name: "web"}); !errors.Is(err, errBoom) {
+	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "b", Name: "web"}); !cache.IsNotCached(err) {
 		t.Errorf("get in b, no longer informed: %v", err)
 	}
 	quiet(t, w)
@@ -329,7 +354,7 @@ func TestMetadataYields(t *testing.T) {
 		t.Errorf("a pod in a: %v", err)
 	}
 	// a whole pod in b isn't cached
-	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "b", Name: "web"}); !errors.Is(err, errBoom) {
+	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "b", Name: "web"}); !cache.IsNotCached(err) {
 		t.Errorf("a pod in b: %v", err)
 	}
 	u, err := c.Get(ctx, client.ObjectKey{Namespace: "b", Name: "web"}, client.OfKind(podGVK), client.MetadataOnly)

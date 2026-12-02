@@ -25,9 +25,10 @@ limitations under the License.
 //	pod, err := pods.Get(ctx, key) // from the cache
 //
 // An informer informs while the context it was started with lasts. Every
-// Get, List and Watch of a kind it informs is served from the cache, unless
-// it asks for [client.Uncached], or the cache can't serve it (see
-// [Client]); every other request goes to the client. Its objects are held as
+// Get, List and Watch of a kind it informs is the cache's, unless it asks
+// for [client.Uncached]: the cache answers it, or, if it can't, returns an
+// [ErrNotCached], never asking the server itself, as controller-runtime's
+// cache doesn't (see [Client]). Every other request goes to the client. Its objects are held as
 // unstructured objects, which a typed client converts, as it would the
 // client's.
 //
@@ -57,6 +58,7 @@ package cache
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 
@@ -72,24 +74,32 @@ import (
 	"reconciler.io/dies/v2/die/schemes"
 )
 
-// Client is a client that reads the kinds it informs from its cache. A Get,
-// List or Watch is sent to the client it caches for when:
+// Client is a client that reads the kinds it informs from its cache. A
+// read is routed before it's made, as controller-runtime's client routes
+// it: a Get, List or Watch is sent to the client it caches for when its kind
+// isn't informed, or it asks for [client.Uncached]; otherwise it's the
+// cache's. The cache answers it, or returns an [ErrNotCached] saying why it
+// can't, for the caller to read it Uncached, as controller-runtime's cache
+// does, rather than read from the server behind the caller's back:
 //
-//   - it asks for [client.Uncached]
-//   - no informer covers its kind, namespace and representation: a read of
-//     whole objects isn't served by an informer of their metadata, nor a
-//     read of all namespaces by informers of some
-//   - it asks for what the cache can't do: a field selector of other fields
-//     than metadata.name and metadata.namespace, a continue token, an exact
-//     resource version of a List, or a Watch from a resource version other
-//     than "" or "0"
+//   - no informer covers its namespace and representation: a read of whole
+//     objects isn't answered by an informer of their metadata, nor a read of
+//     all namespaces by informers of some, nor a List or Watch of all by
+//     informers of selectors
+//   - it asks for what the cache can't do: a field selector of a field it
+//     has no index of, a continue token, an exact resource version of a
+//     List, or a Watch from a resource version other than "" or "0", or of
+//     initial events
 //
-// A read served from the cache waits for its informers to sync, while its
-// context lasts. A List's limit is ignored: the cache lists all, without a
-// continue token. A Get of an object a source of selectors doesn't hold is
-// sent, as the server may have it. A field selector is served of the fields
-// every kind has, those indexed, and those its sources were selected by;
-// another is sent. client.NoDeepCopy reads the cache's own objects. A Watch
+// A read of the cache waits for its informers to sync, while its context
+// lasts. A Get's resource version is ignored, as controller-runtime's cache
+// ignores it. A List's limit is its first items, with a continue token of
+// "continue-not-supported", as controller-runtime's cache's. A Get of an
+// object the informers don't hold is NotFound, even of informers of
+// selectors, which it may be outside of, as controller-runtime's cache has
+// it. A field selector is answered of the fields every kind has, those
+// indexed, and those its sources were selected by.
+// client.NoDeepCopy reads the cache's own objects. A Watch
 // served from the cache starts with an ADDED event of each object, as a
 // watch from no resource version does; once no informer serves it, it
 // continues from the server, from where the cache was. A Get of the status
@@ -334,38 +344,87 @@ func (c *Client) Untyped() client.Client        { return c }
 func (c *Client) Scheme() *schemes.Composite    { return c.c.Scheme() }
 func (c *Client) RESTMapper() meta.RESTMapper   { return c.c.RESTMapper() }
 
+// A read is routed before it's made, as controller-runtime's client routes
+// it: a read of a kind informed is the cache's, and a read of a kind not
+// informed, or [client.Uncached], is the server's. The cache never asks the
+// server what it can't answer itself, as controller-runtime's cache
+// doesn't: a read of an informed kind it can't answer, such as of a
+// namespace or a selector its informers don't hold all of, a page after the
+// first, or a field it has no index of, is an [ErrNotCached], which says to
+// read it Uncached; a Get of an object its informers don't hold is
+// NotFound, even of informers of selectors, which the object may be outside
+// of; a resource version, which only the server can honor, is ignored, but
+// for an exact one, and a limit is the first items, as controller-runtime's
+// cache lists them.
+
+// ErrNotCached is the error of a read of an informed kind that the cache
+// can't answer: it doesn't ask the server, as controller-runtime's cache
+// doesn't, so the caller may, by [client.Uncached].
+type ErrNotCached struct {
+	GVK schema.GroupVersionKind
+	// Reason is what the cache can't answer.
+	Reason string
+}
+
+func (e *ErrNotCached) Error() string {
+	return fmt.Sprintf("cache: %s %s: read it from the server, client.Uncached", e.GVK, e.Reason)
+}
+
+// IsNotCached reports whether an error is an [ErrNotCached].
+func IsNotCached(err error) bool {
+	var e *ErrNotCached
+	return errors.As(err, &e)
+}
+
 func (c *Client) Get(ctx context.Context, key client.ObjectKey, opts ...client.GetOption) (*unstructured.Unstructured, error) {
 	o := client.ApplyGetOptions(opts...)
-	if kc := c.informed(o.GVK); kc != nil && !o.Uncached && cachedGet(o) {
-		if u, served, err := kc.get(ctx, key, o.MetadataOnly, o.NoDeepCopy); served {
-			return u, err
-		}
+	kc := c.informed(o.GVK)
+	if kc == nil || o.Uncached {
+		return c.c.Get(ctx, key, opts...)
 	}
-	return c.c.Get(ctx, key, opts...)
+	u, reason, err := kc.get(ctx, key, o.MetadataOnly, o.NoDeepCopy)
+	if reason != "" {
+		return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
+	}
+	return u, err
 }
 
 func (c *Client) List(ctx context.Context, opts ...client.ListOption) (*lists.List[*unstructured.Unstructured], error) {
 	o := client.ApplyListOptions(opts...)
-	if kc := c.informed(o.GVK); kc != nil && !o.Uncached {
-		if q, ok := queryOf(o, false); ok {
-			if l, served, err := kc.list(ctx, q); served {
-				return l, err
-			}
+	kc := c.informed(o.GVK)
+	if kc == nil || o.Uncached {
+		return c.c.List(ctx, opts...)
+	}
+	q, reason, err := queryOf(o, false)
+	if err != nil {
+		return nil, err
+	}
+	if reason == "" {
+		var l *lists.List[*unstructured.Unstructured]
+		if l, reason, err = kc.list(ctx, q); reason == "" {
+			return l, err
 		}
 	}
-	return c.c.List(ctx, opts...)
+	return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
 }
 
 func (c *Client) Watch(ctx context.Context, opts ...client.ListOption) (client.Watcher[*unstructured.Unstructured], error) {
 	o := client.ApplyListOptions(opts...)
-	if kc := c.informed(o.GVK); kc != nil && !o.Uncached {
-		if q, ok := queryOf(o, true); ok {
-			if w, served, err := kc.watch(ctx, q); served {
-				return w, err
-			}
+	kc := c.informed(o.GVK)
+	if kc == nil || o.Uncached {
+		return c.c.Watch(ctx, opts...)
+	}
+	q, reason, err := queryOf(o, true)
+	if err != nil {
+		return nil, err
+	}
+	if reason == "" {
+		var w client.Watcher[*unstructured.Unstructured]
+		if w, reason, err = kc.watch(ctx, q); reason == "" {
+			return w, err
 		}
 	}
-	return c.c.Watch(ctx, opts...)
+	return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
 }
 
 func (c *Client) Create(ctx context.Context, obj *unstructured.Unstructured, opts ...client.CreateOption) (*unstructured.Unstructured, error) {
@@ -411,10 +470,13 @@ type statusClient struct {
 
 func (s statusClient) Get(ctx context.Context, key client.ObjectKey, opts ...client.GetOption) (*unstructured.Unstructured, error) {
 	o := client.ApplyGetOptions(opts...)
-	if kc := s.c.informed(o.GVK); kc != nil && !o.Uncached && cachedGet(o) {
-		if u, served, err := kc.get(ctx, key, false, o.NoDeepCopy); served {
-			return u, err
-		}
+	kc := s.c.informed(o.GVK)
+	if kc == nil || o.Uncached {
+		return s.SubResourceClient.Get(ctx, key, opts...)
 	}
-	return s.SubResourceClient.Get(ctx, key, opts...)
+	u, reason, err := kc.get(ctx, key, false, o.NoDeepCopy)
+	if reason != "" {
+		return nil, &ErrNotCached{GVK: o.GVK, Reason: reason}
+	}
+	return u, err
 }

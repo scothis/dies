@@ -17,6 +17,7 @@ limitations under the License.
 package cache
 
 import (
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/fields"
 	"k8s.io/apimachinery/pkg/labels"
 
@@ -30,31 +31,34 @@ type query struct {
 	labels    labels.Selector
 	fields    fields.Selector
 	noCopy    bool
+	// limit is the most items a List returns, or 0 for all
+	limit int64
 }
 
-// queryOf returns the query of a List or Watch, or false if the cache can't
-// serve it: of a continue token, an exact resource version, or a Watch from
-// a resource version, or of selectors that don't parse.
-func queryOf(o client.ListOptions, watch bool) (query, bool) {
-	if o.Continue != "" || o.ResourceVersionMatch == "Exact" {
-		return query{}, false
-	}
-	if watch && (o.SendInitialEvents != nil || (o.ResourceVersion != "" && o.ResourceVersion != "0")) {
-		return query{}, false
+// queryOf returns the query of a List or Watch, or why the cache can't
+// answer it: of a continue token, which pages only the server's lists, an
+// exact resource version, or, of a Watch, a resource version or initial
+// events, which only the server's history has; or an error of selectors
+// that don't parse, as the server's would be. A List's other resource
+// versions are ignored, as controller-runtime's cache ignores them.
+func queryOf(o client.ListOptions, watch bool) (query, string, error) {
+	switch {
+	case o.Continue != "":
+		return query{}, "can't continue a list from the cache", nil
+	case o.ResourceVersionMatch == "Exact":
+		return query{}, "can't list an exact resource version from the cache", nil
+	case watch && o.SendInitialEvents != nil:
+		return query{}, "can't stream a list from the cache", nil
+	case watch && o.ResourceVersion != "" && o.ResourceVersion != "0":
+		return query{}, "can't watch from a resource version from the cache", nil
 	}
 	ls, err := labels.Parse(o.LabelSelector)
 	if err != nil {
-		return query{}, false
+		return query{}, "", apierrors.NewBadRequest(err.Error())
 	}
 	fs, err := fields.ParseSelector(o.FieldSelector)
 	if err != nil {
-		return query{}, false
+		return query{}, "", apierrors.NewBadRequest(err.Error())
 	}
-	return query{namespace: o.Namespace, metadata: o.MetadataOnly, labels: ls, fields: fs, noCopy: o.NoDeepCopy}, true
-}
-
-// cachedGet reports whether the cache serves a Get: of no resource
-// version, or "0", any.
-func cachedGet(o client.GetOptions) bool {
-	return o.ResourceVersion == "" || o.ResourceVersion == "0"
+	return query{namespace: o.Namespace, metadata: o.MetadataOnly, labels: ls, fields: fs, noCopy: o.NoDeepCopy, limit: o.Limit}, "", nil
 }

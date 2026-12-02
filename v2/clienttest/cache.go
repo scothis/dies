@@ -22,6 +22,7 @@ import (
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/watch"
 
@@ -79,7 +80,12 @@ var _ = register("InformerSelectorsAndHandlers", func(t *testing.T, s *suite) {
 	if len(l.Items) != 1 || l.Items[0].Name != "web" {
 		t.Errorf("web: %v", l.Items)
 	}
-	if _, err := cms.Get(ctx, s.key("db")); err != nil {
+	// an object not selected isn't the cache's, as controller-runtime's
+	// cache has it, but the server's, asked for
+	if _, err := cms.Get(ctx, s.key("db")); !apierrors.IsNotFound(err) {
+		t.Errorf("a get of an object not selected, from the cache: %v", err)
+	}
+	if _, err := cms.Get(ctx, s.key("db"), client.Uncached); err != nil {
 		t.Errorf("a get of an object not selected, from the server: %v", err)
 	}
 	added := make(chan string, 10)
