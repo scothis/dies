@@ -103,6 +103,17 @@ func (f HandlerFuncs) OnDelete(obj *unstructured.Unstructured) {
 // is stopped, or the function returned is called. Each change is of a copy
 // of the object, which the handler may keep.
 func (i *Informer) AddHandler(h Handler) (remove func(), err error) {
+	r, err := i.Handle(h)
+	if err != nil {
+		return nil, err
+	}
+	return r.Remove, nil
+}
+
+// Handle adds a handler as [Informer.AddHandler] does, returning its
+// registration, which says when the handler has been told of every object
+// there when it was added, as a client-go informer's registration does.
+func (i *Informer) Handle(h Handler) (*Registration, error) {
 	select {
 	case <-i.done:
 		return nil, fmt.Errorf("cache: the informer of %s was stopped", i.kc.gvk)
@@ -112,8 +123,18 @@ func (i *Informer) AddHandler(h Handler) (remove func(), err error) {
 	i.mu.Lock()
 	i.handlers = append(i.handlers, v)
 	i.mu.Unlock()
-	return v.Stop, nil
+	return &Registration{v: v}, nil
 }
+
+// Registration is a handler added to an informer.
+type Registration struct{ v *view }
+
+// Remove removes the handler: it is told of nothing more.
+func (r *Registration) Remove() { r.v.Stop() }
+
+// HasSynced reports whether the handler has been told of every object
+// there when it was added, as of the initial list.
+func (r *Registration) HasSynced() bool { return r.v.synced() }
 
 // TypedHandler is told of the changes of objects of type O.
 type TypedHandler[O client.Object] struct {

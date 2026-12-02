@@ -20,6 +20,7 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -264,4 +265,31 @@ func TestNoDeepCopyAndStatus(t *testing.T) {
 	if st.GetName() != "web" {
 		t.Errorf("status of %s", st.GetName())
 	}
+}
+
+// A handler's registration is synced once the handler has been told of the
+// objects there when it was added: before then, it isn't.
+func TestHandlerRegistrationSynced(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	_, c := newCache(t)
+	i := inform(t, ctx, c, cache.Namespace("a"))
+	dietesting.NoError(t, i.WaitForSync(ctx))
+	release := make(chan struct{})
+	var told atomic.Int32
+	r, err := i.Handle(cache.HandlerFuncs{AddFunc: func(*unstructured.Unstructured, bool) {
+		<-release
+		told.Add(1)
+	}})
+	dietesting.NoError(t, err)
+	time.Sleep(50 * time.Millisecond)
+	if r.HasSynced() {
+		t.Error("synced before the handler was told of the objects there")
+	}
+	close(release)
+	eventually(t, "the registration syncs", r.HasSynced)
+	if told.Load() == 0 {
+		t.Error("synced without the handler told of web")
+	}
+	r.Remove()
 }

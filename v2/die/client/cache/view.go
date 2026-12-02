@@ -60,10 +60,12 @@ type view struct {
 	sink   sink
 	resync time.Duration
 
-	mu       sync.Mutex
-	bound    map[*source]toolscache.ResourceEventHandlerRegistration
-	known    map[string]*unstructured.Unstructured
-	queue    []viewEvent
+	mu    sync.Mutex
+	bound map[*source]toolscache.ResourceEventHandlerRegistration
+	known map[string]*unstructured.Unstructured
+	queue []viewEvent
+	// pending counts the changes queued, or being passed on
+	pending  int
 	fallback context.CancelFunc
 	signal   chan struct{}
 	// seen is the newest resource version the view saw of the server, while
@@ -256,7 +258,25 @@ func (v *view) change(u *unstructured.Unstructured, deleted, initial bool, out f
 // emit queues a change. It is called with mu held.
 func (v *view) emit(e viewEvent) {
 	v.queue = append(v.queue, e)
+	v.pending++
 	v.notify()
+}
+
+// synced reports whether the view has passed on what its sources held
+// when it was bound to them: each has told it of them, and the changes
+// queued have been passed on.
+func (v *view) synced() bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if v.pending > 0 {
+		return false
+	}
+	for _, reg := range v.bound {
+		if !reg.HasSynced() {
+			return false
+		}
+	}
+	return true
 }
 
 func (v *view) notify() {
@@ -283,6 +303,9 @@ func (v *view) pump() {
 			if !v.sink.deliver(e, v.done) {
 				return
 			}
+			v.mu.Lock()
+			v.pending--
+			v.mu.Unlock()
 		}
 	}
 }

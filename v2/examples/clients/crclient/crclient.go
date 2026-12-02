@@ -23,6 +23,12 @@ limitations under the License.
 //
 //	var c client.WithWatch = crclient.New(fake.New(schemes.Default()))
 //
+// A manager of dies, [NewManager], has the dies client as its client and a
+// dies cache, [Cache], as its cache, for controllers of dies; see
+// manager.go. Any manager, of dies or of controller-runtime's own cache,
+// has a dies client beside its client, of the same informers,
+// [DiesClient]: see dies.go.
+//
 // Its objects are of any type the dies client has: Go types, mutable dies,
 // unstructured objects and dies, and lists of any of them, such as a
 // lists.List of immutable dies. An immutable die can't be written to, so it
@@ -129,6 +135,11 @@ func (c *Client) kindOf(obj runtime.Object) (client.OfKind, error) {
 }
 
 func (c *Client) Get(ctx context.Context, key crclient.ObjectKey, obj crclient.Object, opts ...crclient.GetOption) error {
+	return c.get(ctx, key, obj, nil, opts...)
+}
+
+// get is Get, with options of the dies client's.
+func (c *Client) get(ctx context.Context, key crclient.ObjectKey, obj crclient.Object, extra []client.GetOption, opts ...crclient.GetOption) error {
 	if err := writable(obj); err != nil {
 		return err
 	}
@@ -137,7 +148,7 @@ func (c *Client) Get(ctx context.Context, key crclient.ObjectKey, obj crclient.O
 		return err
 	}
 	o := (&crclient.GetOptions{}).ApplyOptions(opts)
-	u, err := c.c.Get(ctx, key, kind, rawGet(*o.AsGetOptions()))
+	u, err := c.c.Get(ctx, key, append([]client.GetOption{kind, rawGet(*o.AsGetOptions())}, extra...)...)
 	if err != nil {
 		return err
 	}
@@ -145,6 +156,11 @@ func (c *Client) Get(ctx context.Context, key crclient.ObjectKey, obj crclient.O
 }
 
 func (c *Client) List(ctx context.Context, list crclient.ObjectList, opts ...crclient.ListOption) error {
+	return c.list(ctx, list, nil, opts...)
+}
+
+// list is List, with options of the dies client's.
+func (c *Client) list(ctx context.Context, list crclient.ObjectList, extra []client.ListOption, opts ...crclient.ListOption) error {
 	proto, err := c.itemOf(list)
 	if err != nil {
 		return err
@@ -154,7 +170,7 @@ func (c *Client) List(ctx context.Context, list crclient.ObjectList, opts ...crc
 		return err
 	}
 	o := (&crclient.ListOptions{}).ApplyOptions(opts)
-	got, err := c.c.List(ctx, kind, client.InNamespace(o.Namespace), rawList(*o.AsListOptions()))
+	got, err := c.c.List(ctx, append([]client.ListOption{kind, client.InNamespace(o.Namespace), rawList(*o.AsListOptions())}, extra...)...)
 	if err != nil {
 		return err
 	}
