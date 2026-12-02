@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: v2/go.mod
+          cache-dependency-path: v2/go.sum
       - name: Ensure generated code is committed
         run: ./hack/update-codegen.sh && git diff --exit-code
       - name: Test
@@ -47,6 +48,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: v2/go.mod
+          cache-dependency-path: v2/go.sum
       - name: Conformance against a kind cluster
         run: ./hack/conformance-cluster.sh
       - name: Upload coverage to Codecov
