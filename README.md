@@ -495,7 +495,24 @@ if ok {
 }
 ```
 
-A jig holds nothing of its own. Its writes go to the source, and the source's patches carry them. `Hold` takes a `die.ImmutableDie` and returns an immutable die of the jig's type, which reads; `HoldMut` takes a `die.MutableDie` and returns a mutable one, which also writes. A read-only jig of a mutable die would see its writes, so `Hold` doesn't take one. Either takes unstructured dies too, and `HoldUnstructured` takes an `*unstructured.Unstructured`, which the jig changes in place. `jigs.BindVia` converts between shapes that differ. See [`v2/examples/jigs/v1`](v2/examples/jigs/v1) for a complete example.
+A jig holds nothing of its own. Its writes go to the source, and the source's patches carry them. `Hold` takes a `die.ImmutableDie` and returns an immutable die of the jig's type, which reads; `HoldMut` takes a `die.MutableDie` and returns a mutable one, which also writes. A read-only jig of a mutable die would see its writes, so `Hold` doesn't take one. Either takes unstructured dies too, and `HoldUnstructured` takes an `*unstructured.Unstructured`, which the jig changes in place. `jigs.BindVia` converts between shapes that differ, and `jigs.Elements` lifts a transform of elements to lists of them, matching each element to the source element of the same key, so what the jig doesn't show of each is kept.
+
+`jigs.BindAll` binds a jig's list map to several source locations at once, such as a pod template's containers and init containers. Each element goes back to the location it came from. `jigs.All` finds the elements with a JSONPath expression, each match an element, with wildcards and unions. Bindings are values, so a jig can be built at run time, such as from a ServiceBinding `ClusterWorkloadResourceMapping`, which says by JSONPath where a kind keeps its containers, with an element jig presenting each container by paths within it:
+
+```go
+container := jigs.NewJig(diecorev1.ContainerBlank).MustClampUnknownKinds(
+	jigs.BindPath(diecorev1.ContainerBlank.Name(), ".id"),
+	jigs.BindPath(diecorev1.ContainerBlank.Env(), ".vars"),
+)
+workload := jigs.NewJig(WorkloadBlank).MustClampUnknownKinds(
+	jigs.BindPath(WorkloadBlank.Metadata(), ".metadata"),
+	jigs.BindPath(WorkloadBlank.PodAnnotations(), ".spec.podMetadata.annotations"),
+	jigs.BindAll(WorkloadBlank.Containers(), jigs.AllVia(".spec.steps[*]", container)),
+	jigs.BindPath(WorkloadBlank.Volumes(), ".spec.volumes"),
+)
+```
+
+See [`v2/examples/jigs/v1`](v2/examples/jigs/v1) for complete examples.
 
 ## Conversion
 

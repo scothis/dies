@@ -469,8 +469,9 @@ func (d *PodSpecableDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
 
-// Workload presents what a ServiceBinding projects into a workload: every
-// container, wherever it is, and the volumes.
+// Workload presents what a ServiceBinding projects into a workload: its
+// metadata, the pod template's annotations, every container, wherever it
+// is, and the volumes.
 //
 // WorkloadDie is immutable: it reads.
 // [WorkloadDieMut], its mutable die, also writes, as DieStamp passes it.
@@ -500,16 +501,31 @@ var WorkloadBlank = diebase.Blank[Workload, *WorkloadDie, *WorkloadDieMut]()
 // +k8s:deepcopy-gen=false
 
 type workloadFieldsTable struct {
-	Containers diefields.ListMapField[Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
-	Volumes    diefields.ListMapField[Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string]
+	Metadata       diefields.Struct[Workload, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	PodAnnotations diefields.MapField[Workload, string, string]
+	Containers     diefields.ListMapField[Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
+	Volumes        diefields.ListMapField[Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string]
 }
 
 var workloadFields = &diefields.Table[workloadFieldsTable]{Build: func() (f workloadFieldsTable) {
 	_ = annotated
+	f.Metadata = diefields.NewStruct[Workload, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.PodAnnotations = diefields.NewMap[Workload, string, string]("podAnnotations")
 	f.Containers = diefields.NewListMap[Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
 	f.Volumes = diefields.NewListMap[Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut]("volumes", func(k string) []any { return []any{k} }, func(e diecorev1.Volume) string { return e.Name })
 	return
 }}
+
+func (d *WorkloadDie) Metadata() *diemetav1.ObjectMetaDie {
+	return diefields.Child(d, workloadFields.Get().Metadata)
+}
+
+// PodAnnotations are the pod template's annotations, not the workload's:
+// a ServiceBinding writes a binding's overridden values there, which a
+// downward API volume projects into the pod.
+func (d *WorkloadDie) PodAnnotations() *diefields.Map[string, string] {
+	return diefields.MapOf(d, workloadFields.Get().PodAnnotations)
+}
 
 func (d *WorkloadDie) Containers() *diecorev1.ContainerListMap {
 	return diefields.ListMapOf(d, workloadFields.Get().Containers)
@@ -517,6 +533,17 @@ func (d *WorkloadDie) Containers() *diecorev1.ContainerListMap {
 
 func (d *WorkloadDie) Volumes() *diecorev1.VolumeListMap {
 	return diefields.ListMapOf(d, workloadFields.Get().Volumes)
+}
+
+func (d *WorkloadDieMut) Metadata() *diemetav1.ObjectMetaDieMut {
+	return diefields.ChildMut(d, workloadFields.Get().Metadata)
+}
+
+// PodAnnotations are the pod template's annotations, not the workload's:
+// a ServiceBinding writes a binding's overridden values there, which a
+// downward API volume projects into the pod.
+func (d *WorkloadDieMut) PodAnnotations() *diefields.MapMut[string, string] {
+	return diefields.MapMutOf(d, workloadFields.Get().PodAnnotations)
 }
 
 func (d *WorkloadDieMut) Containers() *diecorev1.ContainerListMapMut {

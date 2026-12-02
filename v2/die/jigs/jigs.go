@@ -117,6 +117,47 @@ type Transform[S, V any] struct {
 	From func(v V, s S) S
 }
 
+// Elements lifts a transform of elements to one of lists of them: each jig
+// element is presented of its source element, and written back over the
+// source element of the same key, so that what the jig doesn't show of each,
+// as a legacy condition's lastUpdateTime, is kept, as a transform's From
+// keeps what the jig doesn't show of a value. A jig element of a key the
+// source hasn't is written over the zero source element. The lists are in
+// the jig's order; a nil list is nil.
+//
+//	var Conditions = jigs.Elements(Condition,
+//		func(c appsv1.DeploymentCondition) string { return string(c.Type) },
+//		func(c metav1.Condition) string { return c.Type },
+//	)
+func Elements[S, V any, K comparable](t Transform[S, V], sourceKey func(S) K, jigKey func(V) K) Transform[[]S, []V] {
+	return Transform[[]S, []V]{
+		To: func(s []S) []V {
+			if s == nil {
+				return nil
+			}
+			out := make([]V, len(s))
+			for i, e := range s {
+				out[i] = t.To(e)
+			}
+			return out
+		},
+		From: func(v []V, s []S) []S {
+			if v == nil {
+				return nil
+			}
+			prev := make(map[K]S, len(s))
+			for _, e := range s {
+				prev[sourceKey(e)] = e
+			}
+			out := make([]S, len(v))
+			for i, e := range v {
+				out[i] = t.From(e, prev[jigKey(e)])
+			}
+			return out
+		},
+	}
+}
+
 // CheckTransform checks the laws of a transform over sample source values,
 // and jig values written to each of them.
 func CheckTransform[S, V any](t Transform[S, V], sources []S, jigs []V) error {

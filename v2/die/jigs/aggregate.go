@@ -42,8 +42,52 @@ func (v *Jig[V, VD, VDM]) erased() *core.ViewSource {
 }
 
 func (v *Jig[V, VD, VDM]) bindingsFor(t reflect.Type) ([]Binding, bool) {
+	if t == nil {
+		// an untyped source, such as an element of an unstructured object,
+		// is presented by the bindings by path
+		return v.unknown, v.unknown != nil
+	}
 	b, ok := v.sources[t]
 	return b, ok
+}
+
+// All is every location a JSONPath expression matches in an untyped source,
+// as an unstructured object, each an element of the aggregate, found when
+// the aggregate's elements are listed, as what it matches changes: for a
+// jig clamped by kind, or of unknown kinds, whose paths are a kind's own.
+// An expression with wildcards, unions or filters matches several, of
+// several lists, such as a pod template's containers and init containers:
+//
+//	jigs.BindAll(WorkloadBlank.Containers(), jigs.All[corev1.Container](".spec.template.spec['containers','initContainers'][*]"))
+//
+// A list element matched by index is found by the aggregate's keys. The
+// matches are elements, not a list, so an aggregate of only them can't add
+// one: it changes and removes those there.
+func All[X any](expr string) Member[X] {
+	return Member[X]{core.Member{Expr: expr}}
+}
+
+// AllVia is [All], of locations presented as the aggregate's elements by a
+// jig of them, by its bindings by path, as a ClusterWorkloadResourceMapping
+// presents a container by paths within it.
+func AllVia[X any, XD base.DieOf[X, XD, XDM], XDM base.DieMutOf[X, XD, XDM]](expr string, jig *Jig[X, XD, XDM]) Member[X] {
+	return Member[X]{core.Member{Expr: expr, View: jig.erased()}}
+}
+
+// AllIn is [All] of a typed source: every location an expression matches,
+// relative to a location of the source's type, for a jig clamped to it:
+//
+//	jigs.AllIn[corev1.Container](dieappsv1.DeploymentBlank.Spec().Template().Spec(), "['containers','initContainers'][*]")
+func AllIn[X any](source base.Located, expr string) Member[X] {
+	root, err := core.RootOf(source)
+	return Member[X]{core.Member{Src: source.DiePath(), Root: root, Expr: expr, Err: err}}
+}
+
+// AllInVia is [AllIn], of locations presented as the aggregate's elements by
+// a jig of them.
+func AllInVia[X any, XD base.DieOf[X, XD, XDM], XDM base.DieMutOf[X, XD, XDM]](source base.Located, expr string, jig *Jig[X, XD, XDM]) Member[X] {
+	root, err := core.RootOf(source)
+	return Member[X]{core.Member{Src: source.DiePath(), Root: root, Expr: expr, View: jig.erased(), Err: err}}
 }
 
 // Each is a source list whose elements are the aggregate's elements.

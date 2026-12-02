@@ -24,6 +24,10 @@ import (
 type Member struct {
 	Src  Path
 	Root reflect.Type
+	// Expr, if set, makes the member every location a JSONPath expression
+	// matches, relative to Src, each an element: resolved each time the
+	// aggregate's elements are listed, as what it matches may change
+	Expr string
 	// single members are one value, present when set, rather than a list
 	Single bool
 	// view presents source elements of another type as X
@@ -157,10 +161,12 @@ func (v *Viewing) elements(b Binding) ([]element, error) {
 			if detached != nil {
 				src, sat = HolderSource{H: detached}, nil
 			}
-			if src.typeAt(sat) == nil {
-				return Errorf("die: the elements of %s are presented by a jig, which needs a typed source", b.view)
+			// an untyped source's elements are presented by the jig's
+			// bindings by path, of unknown kinds
+			var st reflect.Type
+			if t := src.typeAt(sat); t != nil {
+				st = Deref(t)
 			}
-			st := Deref(src.typeAt(sat))
 			binds, ok := m.View.BindingsFor(st)
 			if !ok {
 				return Errorf("die: the jig for %s has no bindings for %s", b.view, st)
@@ -181,6 +187,19 @@ func (v *Viewing) elements(b Binding) ([]element, error) {
 	for i := range b.agg.Members {
 		m := &b.agg.Members[i]
 		at := v.At.join(m.Src)
+		if m.Expr != "" {
+			matches, err := v.Src.find(at, m.Expr)
+			if err != nil {
+				return nil, err
+			}
+			for _, p := range matches {
+				p = v.keyed(b, m, p)
+				if err := add(m, p, -1, nil); err != nil {
+					return nil, err
+				}
+			}
+			continue
+		}
 		if m.Single {
 			has, err := v.Src.has(at)
 			if err != nil {
@@ -329,13 +348,69 @@ func (v *Viewing) writeAggregate(b Binding, rest Path, o Op, val reflect.Value) 
 	}
 }
 
+// keyed returns the path of an element an expression matched in a list of
+// an untyped source by index, which the source finds by key, as the view's
+// keys say: the element's, of its own fields, or of those an element jig
+// binds each key to, when it binds it to a field of the element. An element
+// that can't be found by key, as of a jig binding a key deeper, is found by
+// index.
+func (v *Viewing) keyed(b Binding, m *Member, p Path) Path {
+	n := len(p)
+	if n == 0 || p[n-1].kind != stepIndex || v.Src.typeAt(p[:n-1]) != nil {
+		return p
+	}
+	keys := v.keys(b)
+	raw, err := v.Src.valueAt(p, anyType)
+	if err != nil || len(keys) == 0 {
+		return p
+	}
+	obj, ok := raw.Interface().(map[string]any)
+	if !ok {
+		return p
+	}
+	fields := keys
+	if m.View != nil {
+		binds, ok := m.View.BindingsFor(nil)
+		if !ok {
+			return p
+		}
+		fields = make([]string, len(keys))
+		for i, k := range keys {
+			for _, vb := range binds {
+				if len(vb.view) == 1 && vb.view[0].kind == stepField && vb.view[0].name == k &&
+					len(vb.src) == 1 && vb.src[0].kind == stepField && vb.tf == nil {
+					fields[i] = vb.src[0].name
+				}
+			}
+			if fields[i] == "" {
+				return p
+			}
+		}
+	}
+	elem := TypeAt(v.Vtype, b.view).Elem()
+	vals := make([]any, len(keys))
+	for i, k := range keys {
+		kv, err := fromUnstructured(obj[fields[i]], Describe(elem).Field(k).Typ)
+		if err != nil {
+			return p
+		}
+		vals[i] = kv.Interface()
+	}
+	if m.View != nil {
+		// the source's key fields aren't the view's: matched as they are
+		return p[:n-1].child(Step{kind: stepKey, keys: fields, vals: vals})
+	}
+	return p[:n-1].child(KeyStep(elem, keys, vals))
+}
+
 // lists are the members that are lists, optionally including those whose
 // elements are presented by a view.
 func (v *Viewing) lists(b Binding, viewed bool) []*Member {
 	var out []*Member
 	for i := range b.agg.Members {
 		m := &b.agg.Members[i]
-		if !m.Single && (viewed || m.View == nil) {
+		// the matches of an expression are elements, not a list to add to
+		if !m.Single && m.Expr == "" && (viewed || m.View == nil) {
 			out = append(out, m)
 		}
 	}
@@ -350,6 +425,9 @@ func (v *Viewing) create(b Binding, rest Path, o Op, val reflect.Value) error {
 		return nil
 	}
 	candidates := v.lists(b, true)
+	if len(candidates) == 0 {
+		panic(Errorf("die: can't add %s%s: no source list takes new elements", b.view, rest[0]))
+	}
 	if len(candidates) != 1 {
 		panic(Errorf("die: adding %s%s is ambiguous: it could go to %s", b.view, rest[0], describeMembers(candidates)))
 	}

@@ -27,6 +27,8 @@ import (
 // container goes back to the list it is in, but adding one is ambiguous.
 var WorkloadJig = jigs.NewJig(WorkloadBlank).
 	MustClamp(dieappsv1.DeploymentBlank,
+		jigs.Bind(WorkloadBlank.Metadata(), dieappsv1.DeploymentBlank.Metadata()),
+		jigs.Bind(WorkloadBlank.PodAnnotations(), dieappsv1.DeploymentBlank.Spec().Template().Metadata().Annotations()),
 		jigs.BindAll(WorkloadBlank.Containers(),
 			jigs.Each(dieappsv1.DeploymentBlank.Spec().Template().Spec().Containers()),
 			jigs.Each(dieappsv1.DeploymentBlank.Spec().Template().Spec().InitContainers()),
@@ -35,6 +37,8 @@ var WorkloadJig = jigs.NewJig(WorkloadBlank).
 	).
 	// any unstructured workload, by the paths ServiceBinding uses by default
 	MustClampUnknownKinds(
+		jigs.BindPath(WorkloadBlank.Metadata(), ".metadata"),
+		jigs.BindPath(WorkloadBlank.PodAnnotations(), ".spec.template.metadata.annotations"),
 		jigs.BindAll(WorkloadBlank.Containers(),
 			jigs.EachAt[diecorev1.Container](".spec.template.spec.containers"),
 			jigs.EachAt[diecorev1.Container](".spec.template.spec.initContainers"),

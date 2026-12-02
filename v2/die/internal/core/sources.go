@@ -43,11 +43,18 @@ type source interface {
 	listKeys(p Path, view []string) []string
 	// intent is the source's recorded intent, at paths within it
 	intent() *Onode
+	// find returns the paths a JSONPath expression matches, relative to a
+	// path of the source
+	find(at Path, expr string) ([]Path, error)
 	String() string
 }
 
 // holderSource is a typed die.
 type HolderSource struct{ H *Holder }
+
+func (s HolderSource) find(at Path, expr string) ([]Path, error) {
+	return ResolveJSONPath(s.H, at, expr)
+}
 
 func (s HolderSource) valueAt(p Path, t reflect.Type) (reflect.Value, error) {
 	v, err := s.H.ValueAt(p)
@@ -89,6 +96,10 @@ func (u UnstructuredSource) Mutable() bool { return true }
 
 func (u UnstructuredSource) intent() *Onode { return nil }
 
+func (u UnstructuredSource) find(at Path, expr string) ([]Path, error) {
+	return ResolveJSONPath(&Holder{Base: reflect.ValueOf(u.Obj.Object)}, at, expr)
+}
+
 func (u UnstructuredSource) typeAt(Path) reflect.Type { return nil }
 
 func (u UnstructuredSource) listKeys(_ Path, view []string) []string { return view }
@@ -97,6 +108,12 @@ func (u UnstructuredSource) get(p Path) (any, bool, error) {
 	var cur any = u.Obj.Object
 	for _, s := range p {
 		switch s.kind {
+		case stepIndex:
+			l, _ := cur.([]any)
+			if s.index >= len(l) {
+				return nil, false, nil
+			}
+			cur = l[s.index]
 		case stepKey:
 			l, _ := cur.([]any)
 			i, err := findUnstructured(l, s)
@@ -175,6 +192,25 @@ func (u UnstructuredSource) write(p Path, o Op, val reflect.Value, t reflect.Typ
 // needed, with their key fields set.
 func update(cur any, p Path, fn func(old any) (v any, remove bool)) (any, error) {
 	s := p[0]
+	if s.kind == stepIndex {
+		l, _ := cur.([]any)
+		if s.index >= len(l) {
+			return nil, Errorf("die: %s is out of range", s)
+		}
+		if len(p) == 1 {
+			v, remove := fn(l[s.index])
+			if remove {
+				return append(l[:s.index:s.index], l[s.index+1:]...), nil
+			}
+			l[s.index] = v
+			return l, nil
+		}
+		var err error
+		if l[s.index], err = update(l[s.index], p[1:], fn); err != nil {
+			return nil, err
+		}
+		return l, nil
+	}
 	if s.kind == stepKey {
 		l, _ := cur.([]any)
 		i, err := findUnstructured(l, s)
@@ -234,7 +270,7 @@ func update(cur any, p Path, fn func(old any) (v any, remove bool)) (any, error)
 func findUnstructured(l []any, s Step) (int, error) {
 	found := -1
 	for i, el := range l {
-		match, err := matchesUnstructured(el, s)
+		match, err := matchesDynamic(el, s)
 		if err != nil {
 			return -1, err
 		}
@@ -337,6 +373,10 @@ func normalize(v any) any {
 // dieSource is an unstructured die. Unlike an unstructured object, it records
 // what a view writes as intent, so patches carry it.
 type DieSource struct{ H *Holder }
+
+func (s DieSource) find(at Path, expr string) ([]Path, error) {
+	return ResolveJSONPath(s.H, at, expr)
+}
 
 func (s DieSource) valueAt(p Path, t reflect.Type) (reflect.Value, error) {
 	v, err := s.H.ValueAt(p)

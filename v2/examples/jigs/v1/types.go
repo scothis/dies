@@ -58,11 +58,17 @@ type Conditioned struct {
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
 }
 
-// Workload presents what a ServiceBinding projects into a workload: every
-// container, wherever it is, and the volumes.
+// Workload presents what a ServiceBinding projects into a workload: its
+// metadata, the pod template's annotations, every container, wherever it
+// is, and the volumes.
 //
 // +die
 type Workload struct {
+	metav1.ObjectMeta `json:"metadata,omitempty"`
+	// PodAnnotations are the pod template's annotations, not the workload's:
+	// a ServiceBinding writes a binding's overridden values there, which a
+	// downward API volume projects into the pod.
+	PodAnnotations map[string]string `json:"podAnnotations,omitempty"`
 	// +listType=map
 	// +listMapKey=name
 	Containers []corev1.Container `json:"containers,omitempty"`
