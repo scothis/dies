@@ -44,13 +44,50 @@ var checkKeys = []string{
 	"minLength", "maxLength", "maxBytes",
 	"minItems", "maxItems", "unique",
 	"minProperties", "maxProperties",
-	"immutable", "update",
+	"immutable", "update", "forbidden",
+	// required is a check only when gated: otherwise, it is the field's
+	"required",
 }
 
 // checkKey reports whether a die tag option is a value check, of the value
-// or, prefixed each., of its items.
+// or, prefixed each., of its items, either gated by a stability level or a
+// validation option, prefixed alpha., beta., ifEnabled(F). or
+// ifDisabled(F).
 func checkKey(k string) bool {
-	return slices.Contains(checkKeys, strings.TrimPrefix(k, "each."))
+	gate, rest := splitGate(k)
+	rest = strings.TrimPrefix(rest, "each.")
+	if rest == "required" {
+		return gate != ""
+	}
+	return slices.Contains(checkKeys, rest)
+}
+
+// splitGate splits the gates off a die tag option's key, as many as it has,
+// such as beta.ifEnabled(F). of beta.ifEnabled(F).maxItems.
+func splitGate(k string) (gate, rest string) {
+	rest = k
+	for {
+		switch {
+		case strings.HasPrefix(rest, "alpha."), strings.HasPrefix(rest, "beta."):
+			i := strings.IndexByte(rest, '.') + 1
+			gate, rest = gate+rest[:i], rest[i:]
+		case strings.HasPrefix(rest, "ifEnabled("), strings.HasPrefix(rest, "ifDisabled("):
+			i := strings.Index(rest, ").")
+			if i < 0 {
+				return gate, rest
+			}
+			gate, rest = gate+rest[:i+2], rest[i+2:]
+		case strings.HasPrefix(rest, "each."):
+			// a gate of an item's check: each.beta.maxLength
+			g, r := splitGate(rest[len("each."):])
+			if g == "" {
+				return gate, rest
+			}
+			return gate + g, "each." + r
+		default:
+			return gate, rest
+		}
+	}
 }
 
 // setCheck returns the checks with the option for key replaced, or added in
@@ -63,15 +100,25 @@ func setCheck(checks []string, key, opt string) []string {
 	if opt != "" {
 		out = append(out, opt)
 	}
-	rank := func(o string) int {
+	// ungated checks first, then by gate, each in the order of checkKeys,
+	// a value's before its items'
+	rank := func(o string) (string, int) {
 		k, _, _ := strings.Cut(o, "=")
-		r := slices.Index(checkKeys, strings.TrimPrefix(k, "each."))
-		if strings.HasPrefix(k, "each.") {
+		gate, rest := splitGate(k)
+		r := slices.Index(checkKeys, strings.TrimPrefix(rest, "each."))
+		if strings.HasPrefix(rest, "each.") {
 			r += len(checkKeys)
 		}
-		return r
+		return gate, r
 	}
-	slices.SortStableFunc(out, func(a, b string) int { return rank(a) - rank(b) })
+	slices.SortStableFunc(out, func(a, b string) int {
+		ga, ra := rank(a)
+		gb, rb := rank(b)
+		if c := strings.Compare(ga, gb); c != 0 {
+			return c
+		}
+		return ra - rb
+	})
 	return out
 }
 
@@ -89,22 +136,106 @@ var kubebuilderChecks = map[string]string{
 var declarativeChecks = []string{"format", "minimum", "maximum", "minLength", "maxLength", "maxBytes", "minItems", "maxItems", "minProperties", "maxProperties"}
 
 // valueChecks returns the die tag options of a field's value checks: those
-// of its type's markers, then its own over them.
-func (g *generator) valueChecks(m map[string][]string, t types.Type) []string {
+// of its type's markers, then its own over them, from its doc lines. Markers
+// gated by a stability level or a validation option, such as
+// +k8s:beta(since: "1.36")=+k8s:maxItems=16, are checks of their gates.
+func (g *generator) valueChecks(doc []string, t types.Type) []string {
 	var checks []string
 	n := namedOf(t)
+	item := itemOf(t)
+	in := namedOf(item)
+	add := func(lines []string, gate string) {
+		m := markers(lines)
+		checks = g.addChecks(checks, m, n, gate)
+		for _, v := range m["eachVal"] {
+			checks = g.addChecks(checks, markers([]string{v}), in, gate+"each.")
+		}
+		if gate != "" {
+			// a gated +k8s:required is a check of its gate, needing the
+			// value present and not empty, as +k8s:required does
+			if _, ok := m["required"]; ok {
+				checks = setCheck(checks, gate+"required", gate+"required")
+			}
+		}
+	}
 	if n != nil {
 		checks = g.addChecks(checks, markers(g.typeDocs[n.Obj()]), n, "")
+		for _, gm := range gatedMarkers(g.typeDocs[n.Obj()]) {
+			checks = g.addChecks(checks, markers(gm.lines), n, gm.gate)
+		}
 	}
-	item := itemOf(t)
-	if in := namedOf(item); in != nil {
+	if in != nil {
 		checks = g.addChecks(checks, markers(g.typeDocs[in.Obj()]), in, "each.")
+		for _, gm := range gatedMarkers(g.typeDocs[in.Obj()]) {
+			checks = g.addChecks(checks, markers(gm.lines), in, gm.gate+"each.")
+		}
 	}
-	checks = g.addChecks(checks, m, n, "")
-	for _, v := range m["eachVal"] {
-		checks = g.addChecks(checks, markers([]string{v}), namedOf(item), "each.")
+	add(doc, "")
+	for _, gm := range gatedMarkers(doc) {
+		add(gm.lines, gm.gate)
 	}
 	return checks
+}
+
+// gated is a marker gated by a stability level or a validation option, as
+// a die tag option's gate has it, and the marker it gates.
+type gated struct {
+	gate  string
+	lines []string
+}
+
+// gatedMarkers returns the markers gated by declarative validation's
+// stability levels, +k8s:alpha(since: "1.37")=…  and +k8s:beta(…)=…, and
+// its validation options, +k8s:ifEnabled(Feature)=… and
+// +k8s:ifDisabled(Feature)=…, nested as they may be.
+func gatedMarkers(lines []string) []gated {
+	var out []gated
+	for _, l := range lines {
+		gate := ""
+		for {
+			rest, ok := strings.CutPrefix(l, "+k8s:")
+			if !ok {
+				break
+			}
+			name, args, inner, ok := cutGate(rest)
+			if !ok {
+				break
+			}
+			switch name {
+			case "alpha", "beta":
+				gate += name + "."
+			case "ifEnabled", "ifDisabled":
+				gate += name + "(" + strings.Trim(args, `"`) + ")."
+			}
+			l = inner
+		}
+		if gate != "" && strings.HasPrefix(l, "+") {
+			out = append(out, gated{gate: gate, lines: []string{l}})
+		}
+	}
+	return out
+}
+
+// cutGate cuts a gate off a marker, without its +k8s: prefix: its name, its
+// arguments in parentheses, if any, and the marker it gates.
+func cutGate(m string) (name, args, inner string, ok bool) {
+	for _, g := range []string{"alpha", "beta", "ifEnabled", "ifDisabled"} {
+		rest, found := strings.CutPrefix(m, g)
+		if !found {
+			continue
+		}
+		if strings.HasPrefix(rest, "(") {
+			i := strings.Index(rest, ")")
+			if i < 0 {
+				return "", "", "", false
+			}
+			args, rest = rest[1:i], rest[i+1:]
+		}
+		if inner, found = strings.CutPrefix(rest, "="); found {
+			return g, strings.TrimSpace(args), inner, true
+		}
+	}
+	return "", "", "", false
 }
 
 // addChecks adds the checks of markers, for a value of type n if it's
@@ -140,6 +271,9 @@ func (g *generator) addChecks(checks []string, m map[string][]string, n *types.N
 	// the markers of an update
 	if _, ok := m["immutable"]; ok {
 		flag("immutable", "")
+	}
+	if _, ok := m["forbidden"]; ok {
+		flag("forbidden", "")
 	}
 	if v, ok := m["update"]; ok {
 		var known []string
@@ -223,11 +357,20 @@ func enumValues(n *types.Named) []string {
 	return vs
 }
 
-// defaultOf returns a field's default as JSON: +default's, which is JSON,
-// or kubebuilder's, which may be a string without quotes.
-func defaultOf(m map[string][]string, t types.Type) string {
-	if d := first(m["default"]); json.Valid([]byte(d)) {
+// defaultOf returns a field's default as JSON: +default's, which is JSON
+// or ref(Name), a constant of the field's package, or kubebuilder's, which
+// may be a string without quotes.
+func defaultOf(m map[string][]string, t types.Type, pkg *types.Package) string {
+	d := first(m["default"])
+	if json.Valid([]byte(d)) {
 		return d
+	}
+	if name, ok := strings.CutPrefix(d, "ref("); ok && strings.HasSuffix(name, ")") && pkg != nil {
+		if c, ok := pkg.Scope().Lookup(strings.TrimSuffix(name, ")")).(*types.Const); ok {
+			if v := constJSON(c.Val()); v != "" {
+				return v
+			}
+		}
 	}
 	for _, k := range []string{"kubebuilder:default", "kubebuilder:default:"} {
 		v, ok := m[k]
@@ -279,8 +422,8 @@ func (g *generator) required(owner *types.Named, wf wfield, m map[string][]strin
 
 // unionOf returns the union a field is a member of, from declarative
 // validation's markers, and whether exactly one of its members must be set.
-// The unions of +union and +unionDiscriminator, whose discriminator's values
-// don't name their members, are not read.
+// The unions of +union and +unionDiscriminator, a struct's, are read by
+// upstreamUnion.
 func unionOf(m map[string][]string) (string, bool) {
 	if v, ok := m["oneOf"]; ok {
 		return first(v), true
@@ -383,4 +526,104 @@ func jsonOf(v any) string {
 	e.SetEscapeHTML(false)
 	_ = e.Encode(v)
 	return strings.TrimSuffix(b.String(), "\n")
+}
+
+// constJSON returns a constant's value as JSON, or "" if it has none.
+func constJSON(v constant.Value) string {
+	switch v.Kind() {
+	case constant.String:
+		return jsonOf(constant.StringVal(v))
+	case constant.Bool:
+		return strconv.FormatBool(constant.BoolVal(v))
+	case constant.Int, constant.Float:
+		return v.ExactString()
+	}
+	return ""
+}
+
+// rule is a CEL rule, of kubebuilder's +kubebuilder:validation:XValidation,
+// as a CRD's x-kubernetes-validations has it.
+type rule struct {
+	Rule              string `json:"rule"`
+	Message           string `json:"message,omitempty"`
+	MessageExpression string `json:"messageExpression,omitempty"`
+	Reason            string `json:"reason,omitempty"`
+	FieldPath         string `json:"fieldPath,omitempty"`
+	OptionalOldSelf   bool   `json:"optionalOldSelf,omitempty"`
+}
+
+// rulesOf returns the CEL rules of the markers with a prefix, such as
+// +kubebuilder:validation:XValidation:rule="self > 0",message="…", as a
+// JSON array, or "" if there are none.
+func rulesOf(lines []string, prefix string) string {
+	var rules []rule
+	for _, l := range lines {
+		args, ok := strings.CutPrefix(l, prefix)
+		if !ok {
+			continue
+		}
+		var r rule
+		for _, kv := range splitQuoted(args) {
+			k, v, _ := strings.Cut(kv, "=")
+			v = unquoteGo(strings.TrimSpace(v))
+			switch strings.TrimSpace(k) {
+			case "rule":
+				r.Rule = v
+			case "message":
+				r.Message = v
+			case "messageExpression":
+				r.MessageExpression = v
+			case "reason":
+				r.Reason = v
+			case "fieldPath":
+				r.FieldPath = v
+			case "optionalOldSelf":
+				r.OptionalOldSelf = v == "true"
+			}
+		}
+		if r.Rule != "" {
+			rules = append(rules, r)
+		}
+	}
+	if len(rules) == 0 {
+		return ""
+	}
+	// rules are written as they are: <, > and & aren't escaped
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(rules)
+	return strings.TrimSuffix(b.String(), "\n")
+}
+
+// splitQuoted splits marker arguments on the commas outside Go strings,
+// interpreted or raw.
+func splitQuoted(s string) []string {
+	var out []string
+	var quote byte
+	start := 0
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; {
+		case quote == '"' && c == '\\':
+			i++
+		case quote != 0 && c == quote:
+			quote = 0
+		case quote != 0:
+		case c == '"' || c == '`':
+			quote = c
+		case c == ',':
+			out = append(out, s[start:i])
+			start = i + 1
+		}
+	}
+	return append(out, s[start:])
+}
+
+// unquoteGo returns a Go string literal's value, or v as it is if it isn't
+// one.
+func unquoteGo(v string) string {
+	if u, err := strconv.Unquote(v); err == nil {
+		return u
+	}
+	return v
 }

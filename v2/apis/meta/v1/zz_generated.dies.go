@@ -21,6 +21,7 @@ limitations under the License.
 package v1
 
 import (
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
@@ -3478,7 +3479,7 @@ func (d *OwnerReferenceDieMut) BlockOwnerDeletion() diefields.OptionalMut[bool] 
 // PartialObjectMetadataDie is immutable: it reads.
 // [PartialObjectMetadataDieMut], its mutable die, also writes, as DieStamp passes it.
 type PartialObjectMetadataDie struct {
-	diebase.DieBase[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]
+	diebase.DieObjectBase[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3486,18 +3487,18 @@ type PartialObjectMetadataDie struct {
 
 // PartialObjectMetadataDieMut is the mutable die of [PartialObjectMetadata]: see [PartialObjectMetadataDie].
 type PartialObjectMetadataDieMut struct {
-	diebase.DieMutBase[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]
+	diebase.DieObjectMutBase[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]
 }
 
 func (*PartialObjectMetadataDie) DieFrom(b diebase.DieBase[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]) *PartialObjectMetadataDie {
-	return &PartialObjectMetadataDie{b}
+	return &PartialObjectMetadataDie{diebase.AsObject(b)}
 }
 
 func (*PartialObjectMetadataDieMut) DieFrom(b diebase.DieMutBase[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]) *PartialObjectMetadataDieMut {
-	return &PartialObjectMetadataDieMut{b}
+	return &PartialObjectMetadataDieMut{diebase.AsObjectMut(b)}
 }
 
-var PartialObjectMetadataBlank = diebase.Blank[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut]()
+var PartialObjectMetadataBlank = diebase.BlankOf[PartialObjectMetadata, *PartialObjectMetadataDie, *PartialObjectMetadataDieMut](PartialObjectMetadata{TypeMeta: metav1.TypeMeta{APIVersion: "", Kind: ""}})
 
 // +kubebuilder:object:generate=false
 // +k8s:deepcopy-gen=false
@@ -5474,11 +5475,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"DryRun": "atomic",
 		})
 		diecodegen.Annotate[Condition](map[string]string{
-			"Type":               "required;pattern=\"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$\";maxLength=316",
-			"Status":             "required;enum=[\"True\",\"False\",\"Unknown\"]",
-			"ObservedGeneration": "minimum=0",
+			"Type":               "required;pattern=\"^([a-z0-9]([-a-z0-9]*[a-z0-9])?(\\\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*/)?(([A-Za-z0-9][-A-Za-z0-9_.]*)?[A-Za-z0-9])$\";maxLength=316;alpha.required",
+			"Status":             "required;enum=[\"True\",\"False\",\"Unknown\"];alpha.enum=[\"False\",\"True\",\"Unknown\"];alpha.required",
+			"ObservedGeneration": "minimum=0;alpha.minimum=0",
 			"LastTransitionTime": "required;format=date-time",
-			"Reason":             "required;pattern=\"^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$\";minLength=1;maxLength=1024",
+			"Reason":             "required;pattern=\"^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$\";minLength=1;maxLength=1024;alpha.maxBytes=1024;alpha.required",
 			"Message":            "required;maxLength=32768",
 		})
 		diecodegen.Annotate[CreateOptions](map[string]string{
@@ -5496,10 +5497,24 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[LabelSelectorRequirement](map[string]string{
 			"Values": "atomic",
 		})
+		diecodegen.Annotate[ManagedFieldsEntry](map[string]string{
+			"Operation": "alpha.enum=[\"Apply\",\"Update\"];alpha.required",
+		})
 		diecodegen.Annotate[ObjectMeta](map[string]string{
-			"OwnerReferences": "listMap=uid",
-			"Finalizers":      "atomic;unique",
-			"ManagedFields":   "atomic",
+			"UID":                        "alpha.immutable",
+			"Generation":                 "alpha.minimum=0",
+			"CreationTimestamp":          "alpha.immutable",
+			"DeletionTimestamp":          "alpha.immutable",
+			"DeletionGracePeriodSeconds": "alpha.immutable",
+			"OwnerReferences":            "listMap=uid",
+			"Finalizers":                 "atomic;unique",
+			"ManagedFields":              "atomic",
+		})
+		diecodegen.Annotate[OwnerReference](map[string]string{
+			"APIVersion": "alpha.required",
+			"Kind":       "alpha.required",
+			"Name":       "alpha.required",
+			"UID":        "alpha.required",
 		})
 		diecodegen.Annotate[PatchOptions](map[string]string{
 			"DryRun": "atomic",
@@ -5520,6 +5535,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[TableRow](map[string]string{
 			"Cells":      "atomic",
 			"Conditions": "atomic",
+		})
+		diecodegen.Annotate[TableRowCondition](map[string]string{
+			"Status": "alpha.enum=[\"False\",\"True\",\"Unknown\"]",
 		})
 		diecodegen.Annotate[UpdateOptions](map[string]string{
 			"DryRun": "atomic",

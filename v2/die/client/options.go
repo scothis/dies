@@ -326,7 +326,8 @@ func (forceOwnership) ApplyToPatch(opts *PatchOptions) {
 // MetadataOnly reads objects' metadata only: each is an unstructured
 // object of its kind's apiVersion and kind, with only its metadata, as a
 // metadata informer holds them. A typed client of
-// *metav1.PartialObjectMetadata reads them so, without it.
+// *metav1.PartialObjectMetadata, or of its die, reads them so, without it,
+// its lists a generic list of them: lists.List[*PartialObjectMetadataDie].
 var MetadataOnly = metadataOnly{}
 
 type metadataOnly struct{}

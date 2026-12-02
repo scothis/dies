@@ -104,6 +104,7 @@ func Kind(kind string) schema.GroupKind {
 }
 
 // +die
+// +die:union:name=union,members={queuing},discriminator=type
 type LimitResponse = flowcontrolv1beta3.LimitResponse
 
 type LimitResponseType = flowcontrolv1beta3.LimitResponseType
@@ -156,6 +157,7 @@ const PriorityLevelConfigurationNameExempt = flowcontrolv1beta3.PriorityLevelCon
 type PriorityLevelConfigurationReference = flowcontrolv1beta3.PriorityLevelConfigurationReference
 
 // +die
+// +die:union:name=union,members={limited,exempt},discriminator=type
 type PriorityLevelConfigurationSpec = flowcontrolv1beta3.PriorityLevelConfigurationSpec
 
 // +die
@@ -196,6 +198,7 @@ const ResponseHeaderMatchedPriorityLevelConfigurationUID = flowcontrolv1beta3.Re
 type ServiceAccountSubject = flowcontrolv1beta3.ServiceAccountSubject
 
 // +die
+// +die:union:name=union,members={user,group,serviceAccount},discriminator=kind
 type Subject = flowcontrolv1beta3.Subject
 
 type SubjectKind = flowcontrolv1beta3.SubjectKind

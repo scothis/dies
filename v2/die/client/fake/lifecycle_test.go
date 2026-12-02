@@ -288,16 +288,24 @@ func widgets(t *testing.T, opts ...fake.Option) client.TypedClient[*examplewidge
 	return client.For[*examplewidgetv1.WidgetDie](fake.New(cs, opts...))
 }
 
-// A kind with dies is defaulted and validated by them, by their markers and
-// their own methods, unless told not to.
+// A kind with dies is validated by them, by their markers and their own
+// methods, unless told not to, and defaulted by them only when told to.
 func TestAdmission(t *testing.T) {
 	ctx := context.Background()
-	ws := widgets(t)
+	http := func(m *examplewidgetv1.WidgetDieMut) {
+		dietesting.NoError(t, m.Spec().Ports().At("http").Name().Set("http"))
+	}
+
+	// not defaulted by default
+	plain, err := widgets(t).Create(ctx, widget(t, http))
+	dietesting.NoError(t, err)
+	if got := plain.Spec().Ports().At("http").Port().Get(); got != 0 {
+		t.Errorf("port %d, defaulted without defaulting", got)
+	}
 
 	// a port's number defaults to 80, by its die
-	created, err := ws.Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
-		dietesting.NoError(t, m.Spec().Ports().At("http").Name().Set("http"))
-	}))
+	ws := widgets(t, fake.WithDefaulting())
+	created, err := ws.Create(ctx, widget(t, http))
 	dietesting.NoError(t, err)
 	if got := created.Spec().Ports().At("http").Port().Get(); got != 80 {
 		t.Errorf("port %d, want the default", got)
@@ -330,7 +338,7 @@ func TestAdmission(t *testing.T) {
 	}
 
 	// without validation, nor defaulting, anything goes
-	lax := widgets(t, fake.WithoutValidation(), fake.WithoutDefaulting())
+	lax := widgets(t, fake.WithoutValidation())
 	got, err := lax.Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
 		dietesting.NoError(t, m.Spec().Ports().At("ssh").Port().Set(22))
 		dietesting.NoError(t, m.Spec().Ports().At("http").Name().Set("http"))
@@ -338,6 +346,29 @@ func TestAdmission(t *testing.T) {
 	dietesting.NoError(t, err)
 	if got.Spec().Ports().At("http").Port().Get() != 0 {
 		t.Error("defaulted without defaulting")
+	}
+}
+
+// Defaulting and validation are switched for each kind: here on for every
+// kind but widgets, and off for every kind but widgets.
+func TestAdmissionByKind(t *testing.T) {
+	ctx := context.Background()
+	gvk := examplewidgetv1.SchemeGroupVersion.WithKind("Widget")
+	ssh := widget(t, func(m *examplewidgetv1.WidgetDieMut) {
+		dietesting.NoError(t, m.Spec().Ports().At("ssh").Port().Set(22))
+	})
+	if _, err := widgets(t, fake.WithoutValidation(gvk)).Create(ctx, ssh); err != nil {
+		t.Errorf("widgets aren't validated: %v", err)
+	}
+	if _, err := widgets(t, fake.WithoutValidation(), fake.WithValidation(gvk)).Create(ctx, ssh); !apierrors.IsInvalid(err) {
+		t.Errorf("only widgets are validated: %v", err)
+	}
+	created, err := widgets(t, fake.WithDefaulting(), fake.WithoutDefaulting(gvk)).Create(ctx, widget(t, func(m *examplewidgetv1.WidgetDieMut) {
+		dietesting.NoError(t, m.Spec().Ports().At("http").Name().Set("http"))
+	}))
+	dietesting.NoError(t, err)
+	if got := created.Spec().Ports().At("http").Port().Get(); got != 0 {
+		t.Errorf("port %d, widgets defaulted", got)
 	}
 }
 

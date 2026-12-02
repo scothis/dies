@@ -28,7 +28,10 @@ import (
 	"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
 	structuralschema "k8s.io/apiextensions-apiserver/pkg/apiserver/schema"
+	apiextensionscel "k8s.io/apiextensions-apiserver/pkg/apiserver/schema/cel"
 	structuralpruning "k8s.io/apiextensions-apiserver/pkg/apiserver/schema/pruning"
+	apiextensionsvalidation "k8s.io/apiextensions-apiserver/pkg/apiserver/validation"
+	generatedopenapi "k8s.io/apiextensions-apiserver/pkg/generated/openapi"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -39,14 +42,12 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/managedfields"
 	"k8s.io/apimachinery/pkg/util/validation/field"
+	celconfig "k8s.io/apiserver/pkg/apis/cel"
 	k8sdynamic "k8s.io/client-go/dynamic"
 	dynamicfake "k8s.io/client-go/dynamic/fake"
 	clienttesting "k8s.io/client-go/testing"
 
-	openapierrors "k8s.io/kube-openapi/pkg/validation/errors"
 	"k8s.io/kube-openapi/pkg/validation/spec"
-	"k8s.io/kube-openapi/pkg/validation/strfmt"
-	"k8s.io/kube-openapi/pkg/validation/validate"
 	"sigs.k8s.io/structured-merge-diff/v6/typed"
 
 	"reconciler.io/dies/v2/die/schemes"
@@ -436,11 +437,17 @@ func (l lister) list(gvr schema.GroupVersionResource, namespace string, opts met
 type customKind struct {
 	gvk     schema.GroupVersionKind
 	storage string
+	// webhook is set for a definition whose conversion is a webhook's,
+	// which the fake calls only if given one, WithConversion
+	webhook bool
 	// structural is the version's schema, or nil if it has none
 	structural      *structuralschema.Structural
 	preserveUnknown bool
-	validator       *validate.SchemaValidator
-	types           managedfields.TypeConverter
+	// validator validates by the schema, as the API server does: ratcheting
+	// an update, of the formats the server supports; rules by its CEL rules
+	validator apiextensionsvalidation.SchemaValidator
+	rules     *apiextensionscel.Validator
+	types     managedfields.TypeConverter
 	// selectable are the fields, other than metadata.name and
 	// metadata.namespace, its objects are selected by
 	selectable []string
@@ -448,6 +455,7 @@ type customKind struct {
 
 func newCustomKind(crd *apiextensionsv1.CustomResourceDefinition, v apiextensionsv1.CustomResourceDefinitionVersion, gvk schema.GroupVersionKind, storage string) (*customKind, error) {
 	ck := &customKind{gvk: gvk, storage: storage, preserveUnknown: crd.Spec.PreserveUnknownFields}
+	ck.webhook = crd.Spec.Conversion != nil && crd.Spec.Conversion.Strategy == apiextensionsv1.WebhookConverter
 	for _, f := range v.SelectableFields {
 		ck.selectable = append(ck.selectable, strings.TrimPrefix(f.JSONPath, "."))
 	}
@@ -466,7 +474,10 @@ func newCustomKind(crd *apiextensionsv1.CustomResourceDefinition, v apiextension
 		return nil, err
 	}
 	ck.structural = s
-	ck.validator = validate.NewSchemaValidator(s.ToKubeOpenAPI(), nil, "", strfmt.Default)
+	if ck.validator, _, err = apiextensionsvalidation.NewSchemaValidator(internal.OpenAPIV3Schema); err != nil {
+		return nil, err
+	}
+	ck.rules = apiextensionscel.NewValidator(s, true, celconfig.PerCallLimit)
 	if ck.types, err = customTypeConverter(gvk, s, ck.preserveUnknown); err != nil {
 		return nil, err
 	}
@@ -475,8 +486,8 @@ func newCustomKind(crd *apiextensionsv1.CustomResourceDefinition, v apiextension
 
 // customTypeConverter returns the type converter of a kind's schema, of
 // which the field manager merges its objects' fields: its list maps by
-// their keys, and so on. Its metadata is merged as deduced from it, as the
-// fake has no schema of it, which the API server has.
+// their keys, its metadata by ObjectMeta's, and so on, as the API server's
+// is built, of the version's schema, as its OpenAPI has it, and meta/v1's.
 func customTypeConverter(gvk schema.GroupVersionKind, s *structuralschema.Structural, preserveUnknown bool) (managedfields.TypeConverter, error) {
 	root := s.ToKubeOpenAPI()
 	if root.Properties == nil {
@@ -485,13 +496,26 @@ func customTypeConverter(gvk schema.GroupVersionKind, s *structuralschema.Struct
 	str := spec.Schema{SchemaProps: spec.SchemaProps{Type: []string{"string"}}}
 	root.Properties["apiVersion"] = str
 	root.Properties["kind"] = str
-	md := spec.Schema{SchemaProps: spec.SchemaProps{Type: []string{"object"}}}
-	md.AddExtension("x-kubernetes-preserve-unknown-fields", true)
-	root.Properties["metadata"] = md
+	root.Properties["metadata"] = spec.Schema{SchemaProps: spec.SchemaProps{Ref: spec.MustCreateRef("#/components/schemas/" + metav1.ObjectMeta{}.OpenAPIModelName())}}
 	root.AddExtension("x-kubernetes-group-version-kind", []any{map[string]any{"group": gvk.Group, "version": gvk.Version, "kind": gvk.Kind}})
-	name := strings.Join([]string{gvk.Group, gvk.Version, gvk.Kind}, ".")
-	return managedfields.NewTypeConverter(map[string]*spec.Schema{name: root}, preserveUnknown)
+	models := maps.Clone(metaModels())
+	models[strings.Join([]string{gvk.Group, gvk.Version, gvk.Kind}, ".")] = root
+	return managedfields.NewTypeConverter(models, preserveUnknown)
 }
+
+// metaModels are the OpenAPI models of meta/v1's types, which a custom
+// resource's refer to, of its metadata, as the API server has them.
+var metaModels = sync.OnceValue(func() map[string]*spec.Schema {
+	ref := func(name string) spec.Ref { return spec.MustCreateRef("#/components/schemas/" + name) }
+	out := map[string]*spec.Schema{}
+	for name, def := range generatedopenapi.GetOpenAPIDefinitions(ref) {
+		if strings.HasPrefix(name, "io.k8s.apimachinery.pkg.apis.meta.v1.") {
+			s := def.Schema
+			out[name] = &s
+		}
+	}
+	return out
+})
 
 // prune drops the fields of an object its schema doesn't have, and returns
 // their paths.
@@ -548,23 +572,28 @@ func (t *managedTracker) custom(gvk schema.GroupVersionKind) *customKind {
 // isCustom reports whether a kind is of a custom resource definition.
 func (t *managedTracker) isCustom(gvk schema.GroupVersionKind) bool { return t.custom(gvk) != nil }
 
-// validateSchema validates a custom resource by its schema.
-func (t *managedTracker) validateSchema(gvk schema.GroupVersionKind, u *unstructured.Unstructured) error {
+// validateSchema validates a custom resource by its schema, and its CEL
+// rules, as the API server does: an update of old, ratcheting, with
+// transition rules of oldSelf.
+func (t *managedTracker) validateSchema(gvk schema.GroupVersionKind, u, old *unstructured.Unstructured) error {
 	ck := t.custom(gvk)
 	if ck == nil || ck.validator == nil {
 		return nil
 	}
-	result := ck.validator.Validate(u.UnstructuredContent())
-	if len(result.Errors) == 0 {
-		return nil
-	}
 	var errs field.ErrorList
-	for _, err := range result.Errors {
-		if v, ok := err.(*openapierrors.Validation); ok {
-			errs = append(errs, field.Invalid(field.NewPath(strings.TrimPrefix(v.Name, ".")), v.Value, v.Error()))
-			continue
-		}
-		errs = append(errs, field.Invalid(field.NewPath(""), nil, err.Error()))
+	var oldObj any
+	if old == nil {
+		errs = apiextensionsvalidation.ValidateCustomResource(nil, u.UnstructuredContent(), ck.validator)
+	} else {
+		oldObj = old.UnstructuredContent()
+		errs = apiextensionsvalidation.ValidateCustomResourceUpdate(nil, u.UnstructuredContent(), oldObj, ck.validator)
+	}
+	if ck.rules != nil {
+		rerrs, _ := ck.rules.Validate(context.Background(), nil, ck.structural, u.UnstructuredContent(), oldObj, celconfig.RuntimeCELCostBudget)
+		errs = append(errs, rerrs...)
+	}
+	if len(errs) == 0 {
+		return nil
 	}
 	return apierrors.NewInvalid(gvk.GroupKind(), u.GetName(), errs)
 }

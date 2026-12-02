@@ -21,6 +21,7 @@ package v1_test
 import (
 	diemetav1 "reconciler.io/dies/v2/apis/meta/v1"
 	diecodegen "reconciler.io/dies/v2/die/codegen"
+	diefields "reconciler.io/dies/v2/die/fields"
 	testing "testing"
 )
 
@@ -77,3 +78,9 @@ func TestDiesMatchTypes(t *testing.T) {
 		}
 	}
 }
+
+// typed, object and list dies have the methods of their interfaces
+var (
+	_ diefields.DieObjectOf[diemetav1.PartialObjectMetadata, *diemetav1.PartialObjectMetadataDie, *diemetav1.PartialObjectMetadataDieMut]    = (*diemetav1.PartialObjectMetadataDie)(nil)
+	_ diefields.DieObjectMutOf[diemetav1.PartialObjectMetadata, *diemetav1.PartialObjectMetadataDie, *diemetav1.PartialObjectMetadataDieMut] = (*diemetav1.PartialObjectMetadataDieMut)(nil)
+)

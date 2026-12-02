@@ -294,9 +294,16 @@ func (s *suite) widgets() *apiextensionsv1.CustomResourceDefinition {
 				Schema: &apiextensionsv1.CustomResourceValidation{OpenAPIV3Schema: &apiextensionsv1.JSONSchemaProps{
 					Type: "object",
 					Properties: map[string]apiextensionsv1.JSONSchemaProps{
-						"spec": {Type: "object", Properties: map[string]apiextensionsv1.JSONSchemaProps{
-							"size":  {Type: "integer", Default: &apiextensionsv1.JSON{Raw: []byte("3")}, Minimum: ptr.To(1.0)},
-							"color": {Type: "string"},
+						"spec": {Type: "object", XValidations: apiextensionsv1.ValidationRules{
+							{Rule: "!has(self.minSize) || self.minSize <= self.size", Message: "minSize may not exceed size"},
+						}, Properties: map[string]apiextensionsv1.JSONSchemaProps{
+							"size":    {Type: "integer", Default: &apiextensionsv1.JSON{Raw: []byte("3")}, Minimum: ptr.To(1.0)},
+							"minSize": {Type: "integer"},
+							"color":   {Type: "string"},
+							"host":    {Type: "string", Format: "k8s-short-name"},
+							"mode": {Type: "string", XValidations: apiextensionsv1.ValidationRules{
+								{Rule: "self == oldSelf", Message: "mode is immutable"},
+							}},
 							"ports": {
 								Type:         "array",
 								XListType:    ptr.To("map"),
@@ -359,6 +366,78 @@ var _ = register("CustomResourceSchemas", func(t *testing.T, s *suite) {
 	s.noError(err)
 	if ports, _, _ := unstructured.NestedSlice(got.Object, "spec", "ports"); len(ports) != 2 {
 		t.Errorf("ports %v", ports)
+	}
+})
+
+// A custom resource is validated by its schema as the API server validates
+// it: by its CEL rules, transition rules of oldSelf on an update, and the
+// formats the server supports, Kubernetes' own among them.
+var _ = register("CustomResourceRules", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	s.installCRD(s.widgets())
+	gvk := schema.GroupVersionKind{Group: s.group(), Version: "v1", Kind: "Widget"}
+	widgets := client.ForKind[*unstructured.Unstructured](s.Client, gvk)
+	widget := func(name string, spec map[string]any) *unstructured.Unstructured {
+		u := &unstructured.Unstructured{Object: map[string]any{"spec": spec}}
+		u.SetGroupVersionKind(gvk)
+		u.SetNamespace(s.namespace())
+		u.SetName(name)
+		return u
+	}
+	invalid := func(what string, err error, msg string) {
+		t.Helper()
+		if !apierrors.IsInvalid(err) || !strings.Contains(err.Error(), msg) {
+			t.Errorf("%s: %v, want invalid: %s", what, err, msg)
+		}
+	}
+	_, err := widgets.Create(ctx, widget("over", map[string]any{"size": int64(2), "minSize": int64(5)}))
+	invalid("a rule", err, "minSize may not exceed size")
+	_, err = widgets.Create(ctx, widget("host", map[string]any{"host": "Not_A_Name"}))
+	invalid("a Kubernetes format", err, "spec.host")
+
+	created, err := widgets.Create(ctx, widget("web", map[string]any{"mode": "fast"}))
+	s.noError(err)
+	changed := created.DeepCopy()
+	s.noError(unstructured.SetNestedField(changed.Object, "slow", "spec", "mode"))
+	_, err = widgets.Update(ctx, changed)
+	invalid("a transition rule", err, "mode is immutable")
+	same := created.DeepCopy()
+	s.noError(unstructured.SetNestedField(same.Object, "blue", "spec", "color"))
+	if _, err := widgets.Update(ctx, same); err != nil {
+		t.Errorf("an update keeping the mode: %v", err)
+	}
+})
+
+// A custom resource's metadata merges by ObjectMeta's schema, as the API
+// server merges it: two managers' finalizers, a set, are both kept.
+var _ = register("CustomResourceMetadataMerges", func(t *testing.T, s *suite) {
+	ctx := s.ctx()
+	s.installCRD(s.gadgets())
+	gvk := schema.GroupVersionKind{Group: s.group(), Version: "v1", Kind: "Gadget"}
+	gadgets := client.ForKind[*unstructured.Unstructured](s.Client, gvk)
+	apply := func(owner, finalizer, label string) {
+		t.Helper()
+		g := s.gadget("v1", "web", 1)
+		g.SetFinalizers([]string{finalizer})
+		g.SetLabels(map[string]string{label: owner})
+		_, err := gadgets.Apply(ctx, applyConfiguration{g}, client.FieldOwner(owner))
+		s.noError(err)
+	}
+	apply("a", "suite.dies.dev/a", "a")
+	apply("b", "suite.dies.dev/b", "b")
+	got, err := gadgets.Get(ctx, s.key("web"))
+	s.noError(err)
+	if f := got.GetFinalizers(); len(f) != 2 {
+		t.Errorf("finalizers %v", f)
+	}
+	if l := got.GetLabels(); len(l) != 2 {
+		t.Errorf("labels %v", l)
+	}
+	// let it go
+	for _, owner := range []string{"a", "b"} {
+		g := s.gadget("v1", "web", 1)
+		_, err := gadgets.Apply(ctx, applyConfiguration{g}, client.FieldOwner(owner))
+		s.noError(err)
 	}
 })
 

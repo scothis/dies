@@ -28,6 +28,7 @@ import (
 
 // +die:object:apiVersion=example.dev/v1,kind=Widget
 // +kubebuilder:subresource:status
+// +kubebuilder:validation:XValidation:rule="self.metadata.name.size() <= 20",message="the name is at most 20 characters"
 
 // Widget runs a pod template with named ports.
 type Widget struct {
@@ -58,10 +59,12 @@ type TemplatedSpec struct {
 
 // +die
 type WidgetSpec struct {
-	// Ports exposed by the widget, which may be added but not removed.
+	// Ports exposed by the widget, which may be added but not removed, and
+	// not telnet's.
 	// +listType=map
 	// +listMapKey=name
 	// +k8s:update=NoRemoveItem
+	// +kubebuilder:validation:XValidation:rule="self.all(p, p.port != 23)",message="telnet is not exposed"
 	Ports []WidgetPort `json:"ports,omitempty"`
 	// Template for the widget's pods.
 	Template corev1.PodTemplateSpec `json:"template"`
@@ -80,8 +83,10 @@ type WidgetMatch struct {
 	// +k8s:immutable
 	Equal bool `json:"equal,omitempty"`
 	// Note accepts null, so an apply clears it with null, as a custom
-	// resource's validation rejects null for fields that don't.
+	// resource's validation rejects null for fields that don't. Once set, it
+	// may not change, as a transition rule says.
 	// +nullable
+	// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="the note may not change"
 	Note *string `json:"note,omitempty"`
 }
 
@@ -92,6 +97,7 @@ type WidgetGadget struct {
 }
 
 // +die
+// +kubebuilder:validation:XValidation:rule="self.name != 'admin' || self.port < 1024",message="the admin port is privileged"
 type WidgetPort struct {
 	// +k8s:format=k8s-short-name
 	Name string `json:"name"`

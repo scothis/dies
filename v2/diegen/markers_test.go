@@ -18,8 +18,10 @@ package main
 
 import (
 	"go/ast"
+	"go/constant"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"reflect"
 	"testing"
 
@@ -76,7 +78,10 @@ func TestSpecRoundTrip(t *testing.T) {
 	s.subresource("scale")
 	s.scale = &scaleSpec{specReplicasPath: ".spec.replicas", statusReplicasPath: ".status.replicas", labelSelectorPath: ".status.selector"}
 
-	lines := s.render([]string{"ports", "protocol", "secret", "emptyDir"})
+	*s.field("type") = fieldSpec{discriminator: "limit"}
+	*s.field("queuing") = fieldSpec{union: "limit", discriminated: "Queue"}
+
+	lines := s.render([]string{"ports", "protocol", "secret", "emptyDir", "type", "queuing"})
 	if got := dieSpec(nil, lines); !reflect.DeepEqual(got, s) {
 		t.Errorf("round trip through\n%v\n got %+v\nwant %+v", lines, got, s)
 	}
@@ -160,10 +165,29 @@ func TestValueChecks(t *testing.T) {
 		{"items", []string{"+k8s:eachVal=+k8s:format=k8s-label-key", "+kubebuilder:validation:items:MaxLength=63", "+k8s:maxItems=4"}, []string{"maxItems=4", "each.format=k8s-label-key", "each.maxLength=63"}},
 		{"sets", []string{"+k8s:unique=set"}, []string{"unique"}},
 		{"not a number", []string{"+k8s:minimum=ref(Min)"}, nil},
+		{"forbidden", []string{"+k8s:forbidden"}, []string{"forbidden"}},
+		{"gated", []string{
+			`+k8s:beta(since: "1.36")=+k8s:maxItems=16`,
+			`+k8s:alpha(since:"1.37")=+k8s:immutable`,
+			`+k8s:beta(since: "1.37")=+k8s:required`,
+			`+k8s:ifDisabled("CompositePodGroup")=+k8s:forbidden`,
+			`+k8s:ifEnabled(Gate)=+k8s:format=k8s-short-name`,
+			`+k8s:beta(since: "1.37")=+k8s:ifEnabled(Gate)=+k8s:maxLength=8`,
+			`+k8s:beta(since: "1.36")=+k8s:eachVal=+k8s:maxLength=63`,
+			`+k8s:alpha(since: "1.37")=+k8s:listType=map`,
+			"+k8s:maxItems=32",
+		}, []string{
+			"maxItems=32",
+			"alpha.immutable",
+			"beta.maxItems=16", "beta.required", "beta.each.maxLength=63",
+			"beta.ifEnabled(Gate).maxLength=8",
+			"ifDisabled(CompositePodGroup).forbidden",
+			"ifEnabled(Gate).format=k8s-short-name",
+		}},
 	}
 	g := newGenerator()
 	for _, tt := range tests {
-		got := g.valueChecks(markers(tt.lines), nil)
+		got := g.valueChecks(tt.lines, nil)
 		if !reflect.DeepEqual(got, tt.want) {
 			t.Errorf("%s: got %q, want %q", tt.name, got, tt.want)
 		}
@@ -230,5 +254,45 @@ func TestScale(t *testing.T) {
 	}
 	if sc := upstreamScale([]string{"+kubebuilder:subresource:status"}); sc != nil {
 		t.Errorf("scale of a status marker %+v", sc)
+	}
+}
+
+func TestDefaults(t *testing.T) {
+	pkg := types.NewPackage("example.com/p", "p")
+	str := types.Typ[types.String]
+	pkg.Scope().Insert(types.NewConst(token.NoPos, pkg, "ReadWrite", str, constant.MakeString("ReadWrite")))
+	pkg.Scope().Insert(types.NewConst(token.NoPos, pkg, "Three", types.Typ[types.Int32], constant.MakeInt64(3)))
+	for _, c := range []struct {
+		markers []string
+		t       types.Type
+		want    string
+	}{
+		{[]string{"+default=\"a\""}, str, `"a"`},
+		{[]string{"+default=ref(ReadWrite)"}, str, `"ReadWrite"`},
+		{[]string{"+k8s:default=ref(Three)"}, types.Typ[types.Int32], `3`},
+		{[]string{"+default=ref(Missing)"}, str, ``},
+		{[]string{"+kubebuilder:default=ext4"}, str, `"ext4"`},
+	} {
+		if got := defaultOf(markers(c.markers), c.t, pkg); got != c.want {
+			t.Errorf("%v: got %q, want %q", c.markers, got, c.want)
+		}
+	}
+}
+
+func TestRules(t *testing.T) {
+	lines := []string{
+		`+kubebuilder:validation:XValidation:rule="self.min <= self.max",message="min, at most max"`,
+		"+kubebuilder:validation:XValidation:rule=`self.name.startsWith(\"a\")`,reason=FieldValueForbidden,fieldPath=\".name\"",
+		`+kubebuilder:validation:XValidation:rule="self == oldSelf",messageExpression="'is ' + self",optionalOldSelf=true`,
+		`+kubebuilder:validation:items:XValidation:rule="size(self) > 0"`,
+	}
+	want := `[{"rule":"self.min <= self.max","message":"min, at most max"},` +
+		`{"rule":"self.name.startsWith(\"a\")","reason":"FieldValueForbidden","fieldPath":".name"},` +
+		`{"rule":"self == oldSelf","messageExpression":"'is ' + self","optionalOldSelf":true}]`
+	if got := rulesOf(lines, "+kubebuilder:validation:XValidation:"); got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+	if got := rulesOf(lines, "+kubebuilder:validation:items:XValidation:"); got != `[{"rule":"size(self) > 0"}]` {
+		t.Errorf("items: got %s", got)
 	}
 }

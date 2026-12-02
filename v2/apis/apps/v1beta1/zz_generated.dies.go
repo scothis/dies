@@ -2432,7 +2432,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[Scale]("apps/v1beta1", "Scale")
 		diecodegen.Annotate[ScaleSpec](map[string]string{
-			"Replicas": "default=0",
+			"Replicas": "default=0;beta.minimum=0",
 		})
 		diecodegen.Object[StatefulSet]("apps/v1beta1", "StatefulSet")
 		diecodegen.Annotate[StatefulSet](map[string]string{
@@ -2441,9 +2441,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[StatefulSetList]("apps/v1beta1", "StatefulSetList")
 		diecodegen.Annotate[StatefulSetSpec](map[string]string{
-			"Selector":             "atomic;required",
+			"Selector":             "atomic;required;alpha.immutable;alpha.required",
 			"Template":             "required",
-			"VolumeClaimTemplates": "atomic",
+			"VolumeClaimTemplates": "atomic;alpha.immutable",
+			"ServiceName":          "alpha.immutable",
+			"PodManagementPolicy":  "alpha.immutable",
 		})
 		diecodegen.Annotate[StatefulSetStatus](map[string]string{
 			"Conditions": "listMap=type",

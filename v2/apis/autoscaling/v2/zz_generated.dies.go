@@ -2220,6 +2220,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/autoscaling/v2",
 	},
 	Annotate: func() {
+		diecodegen.Annotate[CrossVersionObjectReference](map[string]string{
+			"Kind": "alpha.required",
+			"Name": "alpha.required",
+		})
 		diecodegen.Annotate[HPAScalingRules](map[string]string{
 			"Policies": "atomic",
 		})
@@ -2230,7 +2234,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[HorizontalPodAutoscalerList]("autoscaling/v2", "HorizontalPodAutoscalerList")
 		diecodegen.Annotate[HorizontalPodAutoscalerSpec](map[string]string{
-			"MaxReplicas": "required",
+			"MinReplicas": "beta.ifDisabled(HPAScaleToZero).minimum=1;beta.ifEnabled(HPAScaleToZero).minimum=0",
+			"MaxReplicas": "required;beta.minimum=1;beta.required",
 			"Metrics":     "atomic",
 		})
 		diecodegen.Annotate[HorizontalPodAutoscalerStatus](map[string]string{

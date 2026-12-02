@@ -547,7 +547,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[CronJobList]("batch/v1beta1", "CronJobList")
 		diecodegen.Annotate[CronJobSpec](map[string]string{
-			"Schedule": "required",
+			"Schedule": "required;beta.required",
 		})
 		diecodegen.Annotate[CronJobStatus](map[string]string{
 			"Active": "atomic",

@@ -33,8 +33,9 @@ import (
 // an unstructured object's kind by its Go type, which every kind shares.
 // These do it for unstructured objects, whose kind is their own.
 
-// unstructuredConverter converts unstructured objects, keeping their kind.
-type unstructuredConverter struct{}
+// unstructuredConverter converts unstructured objects, keeping their kind,
+// to another version by the conversion of their kind, if it has one.
+type unstructuredConverter struct{ t *managedTracker }
 
 var _ runtime.ObjectConvertor = unstructuredConverter{}
 
@@ -48,13 +49,22 @@ func (unstructuredConverter) Convert(in, out, _ any) error {
 	return nil
 }
 
-func (unstructuredConverter) ConvertToVersion(in runtime.Object, gv runtime.GroupVersioner) (runtime.Object, error) {
+func (c unstructuredConverter) ConvertToVersion(in runtime.Object, gv runtime.GroupVersioner) (runtime.Object, error) {
 	u, ok := in.(runtime.Unstructured)
 	if !ok {
 		return nil, fmt.Errorf("fake: converting %T: only unstructured objects are held", in)
 	}
 	gvk := in.GetObjectKind().GroupVersionKind()
 	target, ok := gv.KindForGroupVersionKinds([]schema.GroupVersionKind{gvk})
+	if ok && target != gvk && target.GroupKind() == gvk.GroupKind() && c.t != nil {
+		if conv, _, ok := c.t.converterOf(gvk); ok {
+			uu, isU := in.(*unstructured.Unstructured)
+			if !isU {
+				uu = &unstructured.Unstructured{Object: u.UnstructuredContent()}
+			}
+			return conv(uu, target.GroupVersion())
+		}
+	}
 	if !ok || target != gvk {
 		return nil, fmt.Errorf("fake: converting %s to %v: objects are held only as their own version", gvk, gv)
 	}

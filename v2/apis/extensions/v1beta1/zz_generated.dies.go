@@ -4375,7 +4375,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Paths": "atomic",
 		})
 		diecodegen.Annotate[IPBlock](map[string]string{
-			"CIDR":   "required",
+			"CIDR":   "required;beta.required",
 			"Except": "atomic",
 		})
 		diecodegen.Object[Ingress]("extensions/v1beta1", "Ingress")
@@ -4439,7 +4439,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[Scale]("extensions/v1beta1", "Scale")
 		diecodegen.Annotate[ScaleSpec](map[string]string{
-			"Replicas": "default=0",
+			"Replicas": "default=0;beta.minimum=0",
 		})
 		diecodegen.Annotate[ScaleStatus](map[string]string{
 			"Selector": "atomic",

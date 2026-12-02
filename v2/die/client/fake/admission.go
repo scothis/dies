@@ -29,8 +29,9 @@ import (
 	"reconciler.io/dies/v2/die/schemes"
 )
 
-// Admission: a kind with dies is defaulted and validated by them, as the
-// API server and its admission webhooks would: die.Default sets the
+// Admission: a kind with dies is validated by them, and defaulted if asked
+// (see WithDefaulting), as the API server and its admission webhooks would,
+// in part: die.Default sets the
 // defaults of its markers and calls its dies' DieDefault, and
 // die.ValidateCreate or die.ValidateUpdate check its markers, ratcheting on
 // an update, and call its dies' DieValidate. A kind without dies, such as
@@ -62,7 +63,8 @@ func (t *managedTracker) dieOf(gvk schema.GroupVersionKind, u *unstructured.Unst
 // admit returns an object to be held, written over old, or nil for a new
 // object, defaulted and validated by its kind's dies.
 func (t *managedTracker) admit(gvk schema.GroupVersionKind, out, old *unstructured.Unstructured) (*unstructured.Unstructured, error) {
-	if !t.defaulting && !t.validation {
+	defaulting, validation := t.defaulting.on(gvk), t.validation.on(gvk)
+	if !defaulting && !validation {
 		return out, nil
 	}
 	m, ok, err := t.dieOf(gvk, out)
@@ -70,12 +72,12 @@ func (t *managedTracker) admit(gvk schema.GroupVersionKind, out, old *unstructur
 		return out, err
 	}
 	ctx := context.Background()
-	if t.defaulting {
+	if defaulting {
 		if err := die.Default(ctx, m); err != nil {
 			return nil, apierrors.NewInternalError(err)
 		}
 	}
-	if t.validation {
+	if validation {
 		d := base.ImmutableOf(m)
 		var errs field.ErrorList
 		if old == nil {
@@ -94,7 +96,7 @@ func (t *managedTracker) admit(gvk schema.GroupVersionKind, out, old *unstructur
 			return nil, apierrors.NewInvalid(gvk.GroupKind(), out.GetName(), errs)
 		}
 	}
-	if !t.defaulting {
+	if !defaulting {
 		return out, nil
 	}
 	return die.ReleaseUnstructured(m)
@@ -103,10 +105,10 @@ func (t *managedTracker) admit(gvk schema.GroupVersionKind, out, old *unstructur
 // admitDelete validates an object to be deleted by its kind's dies, as an
 // admission webhook of the delete would.
 func (t *managedTracker) admitDelete(live *unstructured.Unstructured) error {
-	if !t.validation {
+	gvk := live.GroupVersionKind()
+	if !t.validation.on(gvk) {
 		return nil
 	}
-	gvk := live.GroupVersionKind()
 	m, ok, err := t.dieOf(gvk, live)
 	if err != nil || !ok {
 		return err

@@ -458,7 +458,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[RuntimeClassList]("node.k8s.io/v1alpha1", "RuntimeClassList")
 		diecodegen.Annotate[RuntimeClassSpec](map[string]string{
-			"RuntimeHandler": "required",
+			"RuntimeHandler": "required;beta.format=\"k8s-short-name\";beta.immutable;beta.required",
 		})
 		diecodegen.Annotate[Scheduling](map[string]string{
 			"NodeSelector": "atomic",

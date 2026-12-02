@@ -75,11 +75,25 @@ func (t *typed[O]) Get(ctx context.Context, key ObjectKey, opts ...GetOption) (O
 }
 
 // metadataOnly reports whether the client's type is of objects' metadata
-// only, which it reads only of.
-func (t *typed[O]) metadataOnly() bool {
-	_, ok := any(t.like).(*metav1.PartialObjectMetadata)
-	return ok
+// only, which it reads only of: *metav1.PartialObjectMetadata, or its die.
+func (t *typed[O]) metadataOnly() bool { return IsMetadataOnly(t.like) }
+
+// IsMetadataOnly reports whether an object is of another's metadata only:
+// a *metav1.PartialObjectMetadata, or its die, which typed clients and
+// informers of read only objects' metadata.
+func IsMetadataOnly(obj any) bool {
+	if _, ok := obj.(*metav1.PartialObjectMetadata); ok {
+		return true
+	}
+	// a nil die is asked as a blank one
+	if v := reflect.ValueOf(obj); v.Kind() == reflect.Pointer && v.IsNil() {
+		obj = reflect.New(v.Type().Elem()).Interface()
+	}
+	d, ok := obj.(interface{ DieRootType() reflect.Type })
+	return ok && d.DieRootType() == partialObjectMetadata
 }
+
+var partialObjectMetadata = reflect.TypeFor[metav1.PartialObjectMetadata]()
 
 // readOptions returns the options of a read, after [MetadataOnly] for a
 // client of objects' metadata.

@@ -316,6 +316,22 @@ func (n node) has(wire string) bool {
 	return core.Must(n.h.Has(core.ChildPath(n.at, core.FieldStep(wire))))
 }
 
+// discriminator returns the value of a union's discriminator, a string or a
+// pointer to one, or "".
+func (n node) discriminator(wire string) string {
+	v := core.Must(n.h.ValueAt(core.ChildPath(n.at, core.FieldStep(wire))))
+	for v.Kind() == reflect.Pointer {
+		if v.IsNil() {
+			return ""
+		}
+		v = v.Elem()
+	}
+	if v.Kind() != reflect.String {
+		return ""
+	}
+	return v.String()
+}
+
 // schemaErrors are the errors of a die's schema: see [ValidateCreate] and
 // [ValidateUpdate].
 func schemaErrors(ctx context.Context, n node, op OperationType) field.ErrorList {
@@ -332,8 +348,9 @@ func schemaErrors(ctx context.Context, n node, op OperationType) field.ErrorList
 	}
 	var errs field.ErrorList
 	var unions []string
-	members := map[string][]string{}
+	members := map[string][]*core.FieldDesc{}
 	oneOf := map[string]bool{}
+	discriminators := map[string]string{}
 	for _, fd := range core.Describe(n.t).Fields {
 		fp := n.fp.Child(fd.Wire)
 		present, value := n.has(fd.Wire), fd.ValueIn(v)
@@ -342,7 +359,7 @@ func schemaErrors(ctx context.Context, n node, op OperationType) field.ErrorList
 			oldPresent, oldValue := n.old.has(fd.Wire), fd.ValueIn(old)
 			changed := present != oldPresent || !reflect.DeepEqual(value.Interface(), oldValue.Interface())
 			if fd.Checks != nil && changed {
-				errs = append(errs, checkUpdate(fd, fp, present, value, oldPresent, oldValue)...)
+				errs = append(errs, checkUpdate(ctx, fd, fd.Checks, fp, present, value, oldPresent, oldValue)...)
 			}
 			// ratcheting: a field unchanged from the old value isn't checked
 			checked = changed
@@ -351,22 +368,31 @@ func schemaErrors(ctx context.Context, n node, op OperationType) field.ErrorList
 			// a list-map key without a default identifies its element, so it
 			// is required not to be empty
 			nonZero := fd.RequiredNonZero || slices.Contains(n.keys, fd.Wire) && !fd.HasDefault()
+			start := len(errs)
 			switch {
 			case (fd.Required || nonZero) && !present, nonZero && empty(value):
 				errs = append(errs, field.Required(fp, ""))
 			case present && fd.Checks != nil:
 				errs = append(errs, checkValue(ctx, fp, value, fd.Checks)...)
 			}
+			errs = append(errs, presence(ctx, fp, fd.Checks, present, value, slices.Clone(errs[start:]))...)
 		}
 		if fd.Union != "" {
 			if _, ok := members[fd.Union]; !ok {
 				unions = append(unions, fd.Union)
 			}
-			members[fd.Union] = append(members[fd.Union], fd.Wire)
+			members[fd.Union] = append(members[fd.Union], fd)
 			oneOf[fd.Union] = oneOf[fd.Union] || fd.OneOf
+		}
+		if fd.Discriminator != "" {
+			discriminators[fd.Discriminator] = fd.Wire
 		}
 	}
 	for _, u := range unions {
+		if d, ok := discriminators[u]; ok {
+			errs = append(errs, checkDiscriminatedUnion(ctx, n.fp, d, members[u], n, n.old)...)
+			continue
+		}
 		errs = append(errs, checkUnion(ctx, n.fp, members[u], oneOf[u], n.has, n.old)...)
 	}
 	return errs

@@ -108,6 +108,9 @@ func checkValue(ctx context.Context, fp *field.Path, v reflect.Value, c *core.Ch
 			}
 		}
 	}
+	errs = append(errs, gated(ctx, c, func(gc *core.Checks) field.ErrorList {
+		return distinct(checkValue(ctx, fp, v, gc), errs)
+	})...)
 	return errs
 }
 
@@ -212,11 +215,12 @@ func checkNumber(fp *field.Path, f float64, c *core.Checks) field.ErrorList {
 // checkUnion returns the errors of a union: exactly one member set, or at
 // most one. For an update, a union whose members are set as they were isn't
 // checked, as declarative validation ratchets it.
-func checkUnion(ctx context.Context, fp *field.Path, members []string, oneOf bool, isSet func(string) bool, old *node) field.ErrorList {
+func checkUnion(ctx context.Context, fp *field.Path, members []*core.FieldDesc, oneOf bool, isSet func(string) bool, old *node) field.ErrorList {
 	// the extractors' value says whether to read the old die, or this one
 	var um []validate.UnionMember
 	var fns []validate.ExtractorFn[bool, bool]
-	for _, m := range members {
+	for _, fd := range members {
+		m := fd.Wire
 		um = append(um, validate.NewUnionMember(m))
 		fns = append(fns, func(inOld bool) bool {
 			if inOld {
@@ -236,11 +240,51 @@ func checkUnion(ctx context.Context, fp *field.Path, members []string, oneOf boo
 	return validate.ZeroOrOneOfUnion(ctx, op, fp, false, old != nil, u, fns...)
 }
 
+// checkDiscriminatedUnion returns the errors of a discriminated union: the
+// member the discriminator names must be set, and no other, as declarative
+// validation has it. A discriminator value without a member allows none.
+// For an update, a union whose discriminator and members are as they were
+// isn't checked.
+func checkDiscriminatedUnion(ctx context.Context, fp *field.Path, discriminator string, members []*core.FieldDesc, n node, old *node) field.ErrorList {
+	var um []validate.UnionMember
+	var fns []validate.ExtractorFn[bool, bool]
+	for _, fd := range members {
+		m := fd.Wire
+		um = append(um, validate.NewDiscriminatedUnionMember(m, fd.Discriminated))
+		fns = append(fns, func(inOld bool) bool {
+			if inOld {
+				return old.has(m)
+			}
+			return n.has(m)
+		})
+	}
+	u := validate.NewDiscriminatedUnionMembership(discriminator, um...)
+	op := create
+	if old != nil {
+		op = operation.Operation{Type: operation.Update}
+	}
+	disc := func(inOld bool) string {
+		if inOld {
+			return old.discriminator(discriminator)
+		}
+		return n.discriminator(discriminator)
+	}
+	return validate.DiscriminatedUnion(ctx, op, fp, false, old != nil, u, disc, fns...)
+}
+
 // checkUpdate returns the errors of an update of a field that changed:
 // +k8s:immutable, and +k8s:update's constraints, with declarative
 // validation's errors.
-func checkUpdate(fd *core.FieldDesc, fp *field.Path, present bool, value reflect.Value, oldPresent bool, oldValue reflect.Value) field.ErrorList {
-	c := fd.Checks
+func checkUpdate(ctx context.Context, fd *core.FieldDesc, c *core.Checks, fp *field.Path, present bool, value reflect.Value, oldPresent bool, oldValue reflect.Value) field.ErrorList {
+	errs := updateErrors(fd, c, fp, present, value, oldPresent, oldValue)
+	return append(errs, gated(ctx, c, func(gc *core.Checks) field.ErrorList {
+		return distinct(checkUpdate(ctx, fd, gc, fp, present, value, oldPresent, oldValue), errs)
+	})...)
+}
+
+// updateErrors returns the errors of an update's checks, without their
+// gates'.
+func updateErrors(fd *core.FieldDesc, c *core.Checks, fp *field.Path, present bool, value reflect.Value, oldPresent bool, oldValue reflect.Value) field.ErrorList {
 	var errs field.ErrorList
 	if c.Immutable {
 		errs = append(errs, field.Invalid(fp, nil, "field is immutable").WithOrigin("immutable"))

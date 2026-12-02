@@ -990,12 +990,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object[ClusterRoleBinding]("rbac.authorization.k8s.io/v1", "ClusterRoleBinding")
 		diecodegen.Annotate[ClusterRoleBinding](map[string]string{
 			"Subjects": "atomic",
-			"RoleRef":  "atomic;required",
+			"RoleRef":  "atomic;required;alpha.immutable",
 		})
 		diecodegen.Object[ClusterRoleBindingList]("rbac.authorization.k8s.io/v1", "ClusterRoleBindingList")
 		diecodegen.Object[ClusterRoleList]("rbac.authorization.k8s.io/v1", "ClusterRoleList")
 		diecodegen.Annotate[PolicyRule](map[string]string{
-			"Verbs":           "atomic;required",
+			"Verbs":           "atomic;required;beta.required",
 			"APIGroups":       "atomic",
 			"Resources":       "atomic",
 			"ResourceNames":   "atomic",
@@ -1008,17 +1008,17 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object[RoleBinding]("rbac.authorization.k8s.io/v1", "RoleBinding")
 		diecodegen.Annotate[RoleBinding](map[string]string{
 			"Subjects": "atomic",
-			"RoleRef":  "atomic;required",
+			"RoleRef":  "atomic;required;alpha.immutable",
 		})
 		diecodegen.Object[RoleBindingList]("rbac.authorization.k8s.io/v1", "RoleBindingList")
 		diecodegen.Object[RoleList]("rbac.authorization.k8s.io/v1", "RoleList")
 		diecodegen.Annotate[RoleRef](map[string]string{
 			"Kind": "required",
-			"Name": "required",
+			"Name": "required;beta.required",
 		})
 		diecodegen.Annotate[Subject](map[string]string{
 			"Kind": "required",
-			"Name": "required",
+			"Name": "required;beta.required",
 		})
 	},
 })

@@ -267,8 +267,17 @@ type fieldSpec struct {
 	required string
 	// oneOf is set for a member of a union of which exactly one must be set
 	oneOf bool
+	// discriminator is set for the field that says which member of a union
+	// is set: the union's name
+	discriminator string
+	// discriminated is a discriminated union member's discriminator value,
+	// by default its Go field name, as for upstream's +union
+	discriminated string
 	// checks are the die tag options of the checks of the field's value
 	checks []string
+	// rules and itemRules are the CEL rules of the field's value, and of its
+	// items, as JSON
+	rules, itemRules string
 }
 
 func (f *fieldSpec) atomic() bool {
@@ -291,6 +300,8 @@ type typeSpec struct {
 	// scale is where the values of a scale subresource are, if its markers
 	// say
 	scale *scaleSpec
+	// rules are the CEL rules of the type's values, as JSON
+	rules string
 }
 
 // scaleSpec is where the values of a scale subresource are in an object, as
@@ -339,13 +350,15 @@ func (g *generator) upstreamSpec(n *types.Named, st *types.Struct) *typeSpec {
 				fs.structType = first(tm["structType"])
 			}
 		}
-		fs.def = defaultOf(m, wf.v.Type())
+		fs.def = defaultOf(m, wf.v.Type(), wf.v.Pkg())
 		if _, ok := m["nullable"]; ok {
 			fs.nullable = true
 		}
 		fs.required = g.required(n, wf, m)
 		fs.union, fs.oneOf = unionOf(m)
-		fs.checks = g.valueChecks(m, wf.v.Type())
+		fs.checks = g.valueChecks(g.fieldDocs[wf.v], wf.v.Type())
+		fs.rules = rulesOf(g.fieldDocs[wf.v], "+kubebuilder:validation:XValidation:")
+		fs.itemRules = rulesOf(g.fieldDocs[wf.v], "+kubebuilder:validation:items:XValidation:")
 		if fs.listType == "set" {
 			fs.checks = setCheck(fs.checks, "unique", "unique")
 		}
@@ -353,7 +366,11 @@ func (g *generator) upstreamSpec(n *types.Named, st *types.Struct) *typeSpec {
 			*s.field(wf.wire) = fs
 		}
 	}
+	s.rules = rulesOf(g.typeDocs[n.Obj()], "+kubebuilder:validation:XValidation:")
 	tm := markers(g.typeDocs[n.Obj()])
+	if _, ok := tm["union"]; ok {
+		g.upstreamUnion(st, s)
+	}
 	for _, v := range tm["supportsSubresource"] {
 		s.subresource(strings.Trim(v, `"/`))
 	}
@@ -366,6 +383,32 @@ func (g *generator) upstreamSpec(n *types.Named, st *types.Struct) *typeSpec {
 		s.scale = sc
 	}
 	return s
+}
+
+// upstreamUnion reads upstream's +union, of a struct whose fields are a
+// union, and +unionDiscriminator, of the field that says which member is
+// set: every other field is a member, whose discriminator value is its Go
+// field name (see checkDiscriminators). A union without a discriminator is
+// one of at most one member.
+func (g *generator) upstreamUnion(st *types.Struct, s *typeSpec) {
+	disc := ""
+	fields := g.directFields(st)
+	for _, wf := range fields {
+		if _, ok := markers(g.fieldDocs[wf.v])["unionDiscriminator"]; ok {
+			disc = wf.wire
+		}
+	}
+	for _, wf := range fields {
+		if wf.wire == disc || wf.wire == "" || wf.wire == "-" {
+			continue
+		}
+		// a discriminated member's value is its Go field name, given once
+		// any metadata that declares otherwise is applied
+		s.field(wf.wire).union = "union"
+	}
+	if disc != "" {
+		s.field(disc).discriminator = "union"
+	}
 }
 
 // upstreamScale returns where the values of a kind's scale subresource are,
@@ -454,6 +497,7 @@ func dieSpec(base *typeSpec, doc []string) *typeSpec {
 		}
 		s.subresources = slices.Clone(base.subresources)
 		s.scope, s.plural, s.singular = base.scope, base.plural, base.singular
+		s.rules = base.rules
 		if base.scale != nil {
 			sc := *base.scale
 			s.scale = &sc
@@ -501,9 +545,17 @@ func dieSpec(base *typeSpec, doc []string) *typeSpec {
 				}
 			}
 		case "die:union":
-			for _, member := range m.args["members"] {
-				s.field(member).union = m.arg("name")
-				s.field(member).oneOf = m.arg("oneOf") == "true"
+			values := m.args["values"]
+			for i, member := range m.args["members"] {
+				fs := s.field(member)
+				fs.union = m.arg("name")
+				fs.oneOf = m.arg("oneOf") == "true"
+				if i < len(values) {
+					fs.discriminated = values[i]
+				}
+			}
+			if d := m.arg("discriminator"); d != "" {
+				s.field(d).discriminator = m.arg("name")
 			}
 		case "die:subresource":
 			s.subresource(m.arg("name"))
@@ -570,10 +622,28 @@ func (s *typeSpec) render(order []string) []string {
 			unions[fs.union] = append(unions[fs.union], wire)
 		}
 	}
+	discriminators := map[string]string{}
+	for _, wire := range order {
+		if fs := s.fields[wire]; fs != nil && fs.discriminator != "" {
+			discriminators[fs.discriminator] = wire
+		}
+	}
 	for _, u := range unionNames {
 		l := "+die:union:name=" + u + ",members={" + strings.Join(unions[u], ",") + "}"
 		if s.fields[unions[u][0]].oneOf {
 			l += ",oneOf=true"
+		}
+		if d, ok := discriminators[u]; ok {
+			l += ",discriminator=" + d
+			// values are rendered when declared: otherwise, they are the
+			// members' Go field names
+			values := make([]string, len(unions[u]))
+			for i, m := range unions[u] {
+				values[i] = s.fields[m].discriminated
+			}
+			if !slices.Contains(values, "") {
+				l += ",values={" + strings.Join(values, ",") + "}"
+			}
 		}
 		lines = append(lines, l)
 	}

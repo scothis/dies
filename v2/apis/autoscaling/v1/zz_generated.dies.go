@@ -2105,6 +2105,14 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/autoscaling/v1",
 	},
 	Annotate: func() {
+		diecodegen.Annotate[ContainerResourceMetricSource](map[string]string{
+			"TargetAverageUtilization": "union=target",
+			"TargetAverageValue":       "union=target",
+		})
+		diecodegen.Annotate[CrossVersionObjectReference](map[string]string{
+			"Kind": "alpha.required",
+			"Name": "alpha.required",
+		})
 		diecodegen.Annotate[ExternalMetricSource](map[string]string{
 			"MetricSelector": "atomic",
 		})
@@ -2119,7 +2127,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object[HorizontalPodAutoscalerList]("autoscaling/v1", "HorizontalPodAutoscalerList")
 		diecodegen.Annotate[HorizontalPodAutoscalerSpec](map[string]string{
 			"ScaleTargetRef": "atomic",
-			"MaxReplicas":    "required",
+			"MinReplicas":    "beta.ifDisabled(HPAScaleToZero).minimum=1;beta.ifEnabled(HPAScaleToZero).minimum=0",
+			"MaxReplicas":    "required;beta.minimum=1;beta.required",
 		})
 		diecodegen.Annotate[MetricSpec](map[string]string{
 			"Type": "enum=[\"ContainerResource\",\"External\",\"Object\",\"Pods\",\"Resource\"]",
@@ -2141,9 +2150,13 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[PodsMetricStatus](map[string]string{
 			"Selector": "atomic",
 		})
+		diecodegen.Annotate[ResourceMetricSource](map[string]string{
+			"TargetAverageUtilization": "union=target",
+			"TargetAverageValue":       "union=target",
+		})
 		diecodegen.Object[Scale]("autoscaling/v1", "Scale")
 		diecodegen.Annotate[ScaleSpec](map[string]string{
-			"Replicas": "default=0",
+			"Replicas": "default=0;beta.minimum=0",
 		})
 	},
 })

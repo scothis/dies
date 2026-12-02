@@ -154,3 +154,52 @@ func established(crd *apiextensionsv1.CustomResourceDefinition) bool {
 	}
 	return false
 }
+
+// A definition whose conversion is a webhook's is converted by the
+// converter given the fake for its kind, as a webhook would: here v1's size
+// is v2's teeth.
+func TestWebhookConversion(t *testing.T) {
+	ctx := context.Background()
+	crd := gadgetCRD()
+	crd.Spec.Versions[0].Storage = false
+	v2 := crd.Spec.Versions[0]
+	v2.Name, v2.Storage = "v2", true
+	v2.Subresources = nil
+	crd.Spec.Versions = append(crd.Spec.Versions, v2)
+	crd.Spec.Conversion = &apiextensionsv1.CustomResourceConversion{Strategy: apiextensionsv1.WebhookConverter}
+	rename := func(spec map[string]any, from, to string) {
+		if v, ok := spec[from]; ok {
+			spec[to] = v
+			delete(spec, from)
+		}
+	}
+	convert := fake.ConvertFunc(func(obj []byte, to schema.GroupVersion) ([]byte, error) {
+		u := &unstructured.Unstructured{}
+		if err := u.UnmarshalJSON(obj); err != nil {
+			return nil, err
+		}
+		spec, _, _ := unstructured.NestedMap(u.Object, "spec")
+		if to.Version == "v2" {
+			rename(spec, "size", "teeth")
+		} else {
+			rename(spec, "teeth", "size")
+		}
+		_ = unstructured.SetNestedMap(u.Object, spec, "spec")
+		u.SetAPIVersion(to.String())
+		return u.MarshalJSON()
+	})
+	c := fake.New(scheme(t), fake.WithObjects(crd), fake.WithConversion(gadgetGVK.GroupVersion().WithKind("Gadget"), convert))
+	v1s := client.ForKind[*unstructured.Unstructured](c, gadgetGVK)
+	v2s := client.ForKind[*unstructured.Unstructured](c, schema.GroupVersionKind{Group: "acme.dev", Version: "v2", Kind: "Gadget"})
+
+	_, err := v1s.Create(ctx, gadget("web"))
+	dietesting.NoError(t, err)
+	got, err := v2s.Get(ctx, client.ObjectKey{Namespace: "default", Name: "web"})
+	dietesting.NoError(t, err)
+	if teeth, _, _ := unstructured.NestedInt64(got.Object, "spec", "teeth"); teeth != 2 {
+		t.Errorf("as v2 %v", got.Object)
+	}
+	if _, ok, _ := unstructured.NestedFieldNoCopy(got.Object, "spec", "size"); ok {
+		t.Errorf("v1's size in v2: %v", got.Object)
+	}
+}

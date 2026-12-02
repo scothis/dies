@@ -6068,6 +6068,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Driver":     "required",
 			"Pool":       "required",
 			"Device":     "required",
+			"ShareID":    "beta.format=k8s-uuid",
 			"Conditions": "listMap=type",
 		})
 		diecodegen.Annotate[AllocationResult](map[string]string{
@@ -6087,61 +6088,62 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Value": "required",
 		})
 		diecodegen.Annotate[CounterSet](map[string]string{
-			"Name":     "required",
-			"Counters": "required",
+			"Name":     "required;beta.format=k8s-short-name;beta.required",
+			"Counters": "required;beta.required",
 		})
 		diecodegen.Annotate[Device](map[string]string{
 			"Name":                     "required",
-			"ConsumesCounters":         "atomic",
+			"ConsumesCounters":         "atomic;beta.maxItems=2",
 			"NodeName":                 "oneOf=DeviceNodeSelection",
 			"NodeSelector":             "atomic;oneOf=DeviceNodeSelection",
 			"AllNodes":                 "oneOf=DeviceNodeSelection",
 			"Taints":                   "atomic",
-			"BindingConditions":        "atomic",
-			"BindingFailureConditions": "atomic",
+			"BindingConditions":        "atomic;beta.maxItems=4",
+			"BindingFailureConditions": "atomic;beta.maxItems=4",
 		})
 		diecodegen.Annotate[DeviceAllocationConfiguration](map[string]string{
-			"Source":   "required;enum=[\"FromClaim\",\"FromClass\"]",
-			"Requests": "atomic",
+			"Source":   "required;enum=[\"FromClaim\",\"FromClass\"];beta.enum=[\"FromClaim\",\"FromClass\"];beta.required",
+			"Requests": "atomic;beta.maxItems=32;beta.unique",
 		})
 		diecodegen.Annotate[DeviceAllocationResult](map[string]string{
-			"Results": "atomic",
-			"Config":  "atomic",
+			"Results": "atomic;beta.maxItems=32",
+			"Config":  "atomic;beta.maxItems=64",
 		})
 		diecodegen.Annotate[DeviceAttribute](map[string]string{
 			"IntValues":     "atomic",
 			"BoolValues":    "atomic",
-			"StringValues":  "atomic",
+			"StringValues":  "atomic;alpha.each.maxBytes=64",
 			"VersionValues": "atomic",
 		})
 		diecodegen.Annotate[DeviceCapacity](map[string]string{
 			"Value": "required",
 		})
 		diecodegen.Annotate[DeviceClaim](map[string]string{
-			"Requests":    "atomic",
-			"Constraints": "atomic",
-			"Config":      "atomic",
+			"Requests":    "atomic;beta.maxItems=32",
+			"Constraints": "atomic;beta.maxItems=32",
+			"Config":      "atomic;beta.maxItems=32",
 		})
 		diecodegen.Annotate[DeviceClaimConfiguration](map[string]string{
-			"Requests": "atomic",
+			"Requests": "atomic;beta.maxItems=32;beta.unique",
 		})
 		diecodegen.Object[DeviceClass]("resource.k8s.io/v1", "DeviceClass")
 		diecodegen.Object[DeviceClassList]("resource.k8s.io/v1", "DeviceClassList")
 		diecodegen.Annotate[DeviceClassSpec](map[string]string{
-			"Selectors": "atomic",
-			"Config":    "atomic",
+			"Selectors":            "atomic;beta.maxItems=32",
+			"Config":               "atomic;beta.maxItems=32",
+			"ExtendedResourceName": "beta.format=k8s-extended-resource-name",
 		})
 		diecodegen.Annotate[DeviceConfiguration](map[string]string{
 			"Opaque": "oneOf=ConfigurationType",
 		})
 		diecodegen.Annotate[DeviceConstraint](map[string]string{
-			"Requests":          "atomic",
-			"MatchAttribute":    "oneOf=ConstraintType",
-			"DistinctAttribute": "oneOf=ConstraintType",
+			"Requests":          "atomic;beta.maxItems=32;beta.unique",
+			"MatchAttribute":    "oneOf=ConstraintType;beta.format=k8s-resource-fully-qualified-name",
+			"DistinctAttribute": "oneOf=ConstraintType;beta.format=k8s-resource-fully-qualified-name",
 		})
 		diecodegen.Annotate[DeviceCounterConsumption](map[string]string{
-			"CounterSet":          "required",
-			"Counters":            "required",
+			"CounterSet":          "required;beta.format=k8s-short-name;beta.required",
+			"Counters":            "required;beta.required",
 			"CompatibilityGroups": "atomic;maxItems=2;unique;each.format=k8s-short-name",
 		})
 		diecodegen.Annotate[DeviceDerivedAttribute](map[string]string{
@@ -6151,16 +6153,17 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[DeviceRequest](map[string]string{
 			"Name":           "required",
 			"Exactly":        "oneOf=deviceRequestType",
-			"FirstAvailable": "atomic;oneOf=deviceRequestType",
+			"FirstAvailable": "atomic;oneOf=deviceRequestType;beta.maxItems=8",
 		})
 		diecodegen.Annotate[DeviceRequestAllocationResult](map[string]string{
 			"Request":                  "required",
-			"Driver":                   "required",
-			"Pool":                     "required",
+			"Driver":                   "required;beta.format=k8s-long-name-caseless;beta.maxLength=63;beta.required",
+			"Pool":                     "required;beta.format=k8s-resource-pool-name;beta.required",
 			"Device":                   "required",
 			"Tolerations":              "atomic",
-			"BindingConditions":        "atomic",
-			"BindingFailureConditions": "atomic",
+			"BindingConditions":        "atomic;beta.maxItems=4",
+			"BindingFailureConditions": "atomic;beta.maxItems=4",
+			"ShareID":                  "beta.format=k8s-uuid",
 			"SkipNodeOperations":       "atomic;unique;each.enum=[\"*\",\"NodePrepareResources\",\"NodeUnprepareResources\"]",
 		})
 		diecodegen.Annotate[DeviceSelector](map[string]string{
@@ -6168,16 +6171,16 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate[DeviceSubRequest](map[string]string{
 			"Name":              "required",
-			"DeviceClassName":   "required",
-			"Selectors":         "atomic",
-			"AllocationMode":    "enum=[\"All\",\"ExactCount\"]",
+			"DeviceClassName":   "required;beta.format=k8s-long-name;beta.required",
+			"Selectors":         "atomic;beta.maxItems=32",
+			"AllocationMode":    "enum=[\"All\",\"ExactCount\"];beta.enum=[\"All\",\"ExactCount\"]",
 			"Count":             "oneOf=AllocationMode",
 			"Tolerations":       "atomic",
 			"DerivedAttributes": "atomic;maxItems=32",
 		})
 		diecodegen.Annotate[DeviceTaint](map[string]string{
 			"Key":    "required",
-			"Effect": "required;enum=[\"NoExecute\",\"NoSchedule\",\"None\"]",
+			"Effect": "required;enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.required",
 		})
 		diecodegen.Object[DeviceTaintRule]("resource.k8s.io/v1", "DeviceTaintRule")
 		diecodegen.Annotate[DeviceTaintRule](map[string]string{
@@ -6192,30 +6195,34 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Conditions": "listMap=type",
 		})
 		diecodegen.Annotate[DeviceToleration](map[string]string{
-			"Operator": "default=\"Equal\";enum=[\"Equal\",\"Exists\"]",
-			"Effect":   "enum=[\"NoExecute\",\"NoSchedule\",\"None\"]",
+			"Key":      "beta.format=k8s-label-key",
+			"Operator": "default=\"Equal\";enum=[\"Equal\",\"Exists\"];beta.enum=[\"Equal\",\"Exists\"]",
+			"Effect":   "enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.enum=[\"NoExecute\",\"NoSchedule\",\"None\"]",
 		})
 		diecodegen.Annotate[ExactDeviceRequest](map[string]string{
 			"DeviceClassName":   "required",
-			"Selectors":         "atomic",
-			"AllocationMode":    "enum=[\"All\",\"ExactCount\"]",
+			"Selectors":         "atomic;beta.maxItems=32",
+			"AllocationMode":    "enum=[\"All\",\"ExactCount\"];beta.enum=[\"All\",\"ExactCount\"]",
 			"Count":             "oneOf=AllocationMode",
 			"Tolerations":       "atomic",
 			"DerivedAttributes": "atomic;maxItems=32",
 		})
 		diecodegen.Annotate[NetworkDeviceData](map[string]string{
-			"IPs": "atomic",
+			"InterfaceName":   "beta.maxBytes=256",
+			"IPs":             "atomic;beta.maxItems=16;beta.unique",
+			"HardwareAddress": "beta.maxBytes=128",
 		})
 		diecodegen.Annotate[NodeAllocatableMapping](map[string]string{
 			"CapacityKey":      "oneOf=union",
 			"DeviceMultiplier": "oneOf=union",
 		})
 		diecodegen.Annotate[OpaqueDeviceConfiguration](map[string]string{
-			"Driver":     "required",
+			"Driver":     "required;beta.format=k8s-long-name-caseless;beta.maxLength=63;beta.required",
 			"Parameters": "required",
 		})
 		diecodegen.Object[ResourceClaim]("resource.k8s.io/v1", "ResourceClaim")
 		diecodegen.Annotate[ResourceClaim](map[string]string{
+			"Spec":   "beta.immutable",
 			"Status": "subresource=status",
 		})
 		diecodegen.Annotate[ResourceClaimConsumerReference](map[string]string{
@@ -6225,7 +6232,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[ResourceClaimList]("resource.k8s.io/v1", "ResourceClaimList")
 		diecodegen.Annotate[ResourceClaimStatus](map[string]string{
-			"ReservedFor": "listMap=uid",
+			"Allocation":  "beta.update=NoModify",
+			"ReservedFor": "listMap=uid;beta.maxItems=256",
 			"Devices":     "listMap=driver,device,pool,shareID",
 		})
 		diecodegen.Object[ResourceClaimTemplate]("resource.k8s.io/v1", "ResourceClaimTemplate")
@@ -6248,7 +6256,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"AllNodes":               "oneOf=NodeSelection",
 			"Devices":                "atomic;union=ResourceSliceType",
 			"PerDeviceNodeSelection": "oneOf=NodeSelection",
-			"SharedCounters":         "atomic;union=ResourceSliceType",
+			"SharedCounters":         "atomic;union=ResourceSliceType;beta.maxItems=8",
+			"PartitionTypeAttribute": "ifDisabled(DRAPartitionableDevicesType).forbidden;ifEnabled(DRAPartitionableDevicesType).format=k8s-resource-fully-qualified-name",
 			"SkipNodeOperations":     "atomic;unique;each.enum=[\"*\",\"NodePrepareResources\",\"NodeUnprepareResources\"]",
 		})
 	},

@@ -216,11 +216,12 @@ func (h *Holder) Write(at, rel Path, fn func(*Onode) *Onode, union bool) (*Holde
 	written := full
 	if union {
 		var err error
-		if ov, err = h.clearUnionSiblings(ov, full); err != nil {
+		var changed Path
+		if ov, changed, err = h.clearUnionSiblings(ov, full, fn); err != nil {
 			return nil, err
 		}
-		if ov != h.Ov && len(full) > 0 {
-			written = full[:len(full)-1]
+		if changed != nil {
+			written = changed
 		}
 	}
 	if TypeAt(h.Base.Type(), full).Kind() == reflect.Interface {
@@ -468,9 +469,34 @@ func (h *Holder) replace(at, written Path, ov *Onode) (*Holder, error) {
 }
 
 // clearUnionSiblings clears the present members of every union the path
-// writes into, so setting one member removes the others.
-func (h *Holder) clearUnionSiblings(ov *Onode, p Path) (*Onode, error) {
+// writes into, so setting one member removes the others. In a discriminated
+// union, writing into a member also sets the discriminator to the member's
+// value, and setting the discriminator clears the members of other values,
+// as the server's union normalization did. It returns the shallowest struct
+// whose fields it changed, or nil.
+func (h *Holder) clearUnionSiblings(ov *Onode, p Path, fn func(*Onode) *Onode) (*Onode, Path, error) {
 	t := h.Base.Type()
+	var changed Path
+	touch := func(i int) {
+		if changed == nil || i < len(changed) {
+			changed = p[:i:i]
+		}
+	}
+	has := func(sp Path) (bool, error) {
+		return (&Holder{Base: h.Base, Ov: ov}).Has(sp)
+	}
+	clear := func(i int, sib *FieldDesc) error {
+		sp := p[:i].child(FieldStep(sib.Wire))
+		present, err := has(sp)
+		if err != nil {
+			return err
+		}
+		if present {
+			ov = with(ov, sp, SetOp(OpClear, reflect.Value{}))
+			touch(i)
+		}
+		return nil
+	}
 	for i, s := range p {
 		t = Deref(t)
 		if t.Kind() != reflect.Struct {
@@ -487,13 +513,35 @@ func (h *Holder) clearUnionSiblings(ov *Onode, p Path) (*Onode, error) {
 					if sib == fd || sib.Union != fd.Union {
 						continue
 					}
-					sp := p[:i].child(FieldStep(sib.Wire))
-					has, err := (&Holder{Base: h.Base, Ov: ov}).Has(sp)
-					if err != nil {
-						return nil, err
+					if err := clear(i, sib); err != nil {
+						return nil, nil, err
 					}
-					if has {
-						ov = with(ov, sp, SetOp(OpClear, reflect.Value{}))
+				}
+				for _, disc := range sd.Fields {
+					if disc.Discriminator != fd.Union {
+						continue
+					}
+					dp := p[:i].child(FieldStep(disc.Wire))
+					cur, err := (&Holder{Base: h.Base, Ov: ov}).ValueAt(dp)
+					if err != nil {
+						return nil, nil, err
+					}
+					if discriminatorOf(cur) != fd.Discriminated {
+						ov = with(ov, dp, SetOp(OpSet, discriminatorValue(disc.Typ, fd.Discriminated)))
+						touch(i)
+					}
+				}
+			}
+			if fd.Discriminator != "" && i == len(p)-1 {
+				if n := fn(&Onode{}); n.Op == OpSet {
+					v := discriminatorOf(n.Val)
+					for _, m := range sd.Fields {
+						if m.Union != fd.Discriminator || m.Discriminated == v {
+							continue
+						}
+						if err := clear(i, m); err != nil {
+							return nil, nil, err
+						}
 					}
 				}
 			}
@@ -502,7 +550,33 @@ func (h *Holder) clearUnionSiblings(ov *Onode, p Path) (*Onode, error) {
 			t = t.Elem()
 		}
 	}
-	return ov, nil
+	return ov, changed, nil
+}
+
+// discriminatorOf returns a discriminator's value, a string or a pointer to
+// one, or "" if it has none.
+func discriminatorOf(v reflect.Value) string {
+	for v.IsValid() && (v.Kind() == reflect.Pointer || v.Kind() == reflect.Interface) {
+		if v.IsNil() {
+			return ""
+		}
+		v = v.Elem()
+	}
+	if !v.IsValid() || v.Kind() != reflect.String {
+		return ""
+	}
+	return v.String()
+}
+
+// discriminatorValue returns a discriminator of type t, a string or a
+// pointer to one, holding s.
+func discriminatorValue(t reflect.Type, s string) reflect.Value {
+	v := reflect.New(Deref(t)).Elem()
+	v.SetString(s)
+	if t.Kind() == reflect.Pointer {
+		return v.Addr()
+	}
+	return v
 }
 
 func (h *Holder) Materialize() (reflect.Value, error) {

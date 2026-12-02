@@ -1615,6 +1615,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[ClusterTrustBundle]("certificates.k8s.io/v1beta1", "ClusterTrustBundle")
 		diecodegen.Object[ClusterTrustBundleList]("certificates.k8s.io/v1beta1", "ClusterTrustBundleList")
+		diecodegen.Annotate[ClusterTrustBundleSpec](map[string]string{
+			"SignerName": "alpha.immutable",
+		})
 		diecodegen.Object[PodCertificateRequest]("certificates.k8s.io/v1beta1", "PodCertificateRequest")
 		diecodegen.Annotate[PodCertificateRequest](map[string]string{
 			"Spec":   "required",

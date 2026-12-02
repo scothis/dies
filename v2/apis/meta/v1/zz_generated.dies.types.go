@@ -638,7 +638,7 @@ func ParseToLabelSelector(selector string) (*metav1.LabelSelector, error) {
 	return metav1.ParseToLabelSelector(selector)
 }
 
-// +die
+// +die:object
 type PartialObjectMetadata = metav1.PartialObjectMetadata
 
 // +die

@@ -673,7 +673,7 @@ The markers diegen reads are checked without any code: those of Kubernetes' decl
 - **Values:** `+k8s:format` (`k8s-short-name`, `k8s-long-name`, `k8s-label-key` and the rest), `+k8s:minimum` and `+k8s:maximum`, `+k8s:maxLength`, `+k8s:maxBytes`, `+k8s:maxItems`, and `+k8s:eachVal` for a list's items or a map's values; kubebuilder's `Minimum`, `Maximum`, `ExclusiveMinimum`, `ExclusiveMaximum`, `MultipleOf`, `MinLength`, `MaxLength`, `Pattern`, `Enum`, `Format` (OpenAPI's formats, such as `date-time`), `MinItems`, `MaxItems`, `UniqueItems`, `MinProperties`, `MaxProperties` and `items:…`.
 - **Enums:** a field whose type is marked `+enum` or `+k8s:enum` may only be one of its type's constants, such as a container port's protocol.
 - **Sets:** a `+listType=set` or `+k8s:unique=set` list may not have an item twice.
-- **Unions:** exactly one member of a `+oneOf` or `+k8s:unionMember` union must be set, and at most one of a `+zeroOrOneOf` union, or a `+die:union` unless it's `oneOf=true`.
+- **Unions:** exactly one member of a `+oneOf` or `+k8s:unionMember` union must be set, and at most one of a `+zeroOrOneOf` union, or a `+die:union` unless it's `oneOf=true`. In a discriminated union, upstream's `+union` with a `+unionDiscriminator`, the member the discriminator names must be set and no other; a discriminator value with no member, such as a `SeccompProfile`'s `RuntimeDefault`, allows none.
 
 A marker on a type holds for every field of that type, or of a list of it.
 
@@ -681,7 +681,30 @@ A marker on a type holds for every field of that type, or of a list of it.
 
 A package of custom resources has kubebuilder's convention: a field without `omitempty` or `omitzero` is required, unless it's `+optional`, or the package is `+kubebuilder:validation:Optional`. diegen recognizes such a package by the markers controller-gen generates CRDs from, such as `+kubebuilder:object:root` and `+kubebuilder:subresource`. Markers that only validate don't count, so the few in `k8s.io/api` and apimachinery's `meta/v1`, for the custom resources that use their types, don't make those packages custom resources.
 
-Not checked: CEL rules (`+kubebuilder:validation:XValidation`), feature-gated markers (`+k8s:alpha`, `+k8s:ifEnabled`), and unions with a discriminator (`+union` and `+unionDiscriminator`).
+A marker gated by a stability level, such as `+k8s:beta(since: "1.36")=+k8s:maxItems=16`, is checked and its errors marked with the level (`field.Error.IsAlpha`, `IsBeta`), as the server's generated validation marks them. The server enforces beta checks unless its `DeclarativeValidationBeta` gate is off, and alpha checks never, but an alpha check mirrors the server's hand-written validation, which is enforced, and a die has none, so every level is checked by default. A marker gated by a validation option, `+k8s:ifEnabled(Feature)=…` or `+k8s:ifDisabled(Feature)=…`, is checked only when the option is defined, as a die can't know a server's feature gates:
+
+```go
+ctx = die.WithValidationOptions(ctx, die.ValidationOptions{
+	Options:   map[string]bool{"InPlacePodVerticalScalingSchedulerPreemption": false},
+	SkipAlpha: true,
+})
+errs, err := die.ValidateCreate(ctx, d)
+```
+
+Gated markers that shape a die, such as `+k8s:alpha(…)=+k8s:listType=map`, don't change it: the server's schema, which apply merges by, doesn't have them.
+
+#### CEL rules
+
+kubebuilder's CEL rules, `+kubebuilder:validation:XValidation` on a field, its items or a type, are evaluated by [`reconciler.io/dies/v2/die/validation/cel`](v2/die/validation/cel), a package of its own, as it brings CEL and much of the API server with it. Its `ValidateCreate` and `ValidateUpdate` are `die`'s with the rules' errors, and `Rules` returns those alone. Rules are evaluated by apiextensions-apiserver's own validator, against a structural schema built from the die's type as controller-gen builds a CRD's, so a rule means what it means to the server, transition rules of `oldSelf` included:
+
+```go
+// +kubebuilder:validation:XValidation:rule="self == oldSelf",message="the note may not change"
+Note *string `json:"note,omitempty"`
+```
+
+```go
+errs, err := cel.ValidateUpdate(ctx, widget, old)
+```
 
 ### Updates
 
@@ -822,11 +845,14 @@ A field whose type is from another package uses that type's die: from the built-
 | `+die:import:package=…,as=…`                        | package | Says where the dies for another package's types are                                                                                                                                                                                                                                          |
 | `+die:field:name=…,…`                               | type    | Sets a field's `listType`, `listMapKey`, `mapType`, `structType`, `default` or `nullable`, renames its accessor with `accessor=`, or sets how it's validated: `required=true` or `nonzero`, or a check such as `minimum=0`, `format=k8s-short-name`, `immutable=true` or `each.maxLength=63` |
 | `+die:union:name=…,members={…}[,oneOf=true]`        | type    | Declares a union, whose members clear the others when set; at most one may be set, or with `oneOf=true` exactly one                                                                                                                                                                          |
+| `+die:union:…,discriminator=…[,values={…}]`         | type    | Makes a union discriminated by a field: writing into a member sets the discriminator to the member's value, and setting the discriminator clears the members of other values. A member's value is its Go field name unless `values` says otherwise, one per member; diegen stops with an error when the discriminator's enum lacks one |
 | `+die:subresource:name=…`                           | type    | Declares a subresource, for `die.Subresource` and `die.MainResource`                                                                                                                                                                                                                         |
 | `+die:listMap:keys=…`                               | type    | Names the list maps of the type, keyed by those fields, for a type listed by another package, as `metav1.Condition` is: `ConditionListMap` and `ConditionListMapMut`                                                                                                                         |
 | `+die:shared`                                       | method  | On a hand-written method of an immutable die, generates the same method on its mutable die, reading through `DieReadOnly`; on one of a mutable die that returns the die, generates the method on its immutable die, writing a copy in `DieStamp` and returning it immutable                  |
 
 A die package names the list maps of the element types its list-map fields list, such as `ContainerListMap` and `ContainerListMapMut`, which its accessors return. An accessor of another package's elements, keyed by one field, returns that package's, such as `*diemetav1.ConditionListMapMut`. An element type listed by more than one set of keys isn't named.
+
+Unions that upstream only documents, such as `ProbeHandler`'s and `PersistentVolumeSource`'s, are declared by the built-in dies with `+die:union` on `type _ = …` metadata, as is any union whose discriminator values aren't its members' names, such as `LimitResponse`'s `Queue` for its `queuing` field.
 
 Fields in `+die:field` and `+die:union` are named by their wire names. A type's `+structType=atomic` applies to every field of that type, unless the field says `+structType=granular`.
 

@@ -3310,10 +3310,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[StatefulSetList]("apps/v1", "StatefulSetList")
 		diecodegen.Annotate[StatefulSetSpec](map[string]string{
-			"Selector":             "atomic;required",
+			"Selector":             "atomic;required;alpha.immutable;alpha.required",
 			"Template":             "required",
-			"VolumeClaimTemplates": "atomic",
-			"PodManagementPolicy":  "enum=[\"OrderedReady\",\"Parallel\"]",
+			"VolumeClaimTemplates": "atomic;alpha.immutable",
+			"ServiceName":          "alpha.immutable",
+			"PodManagementPolicy":  "enum=[\"OrderedReady\",\"Parallel\"];alpha.immutable",
 		})
 		diecodegen.Annotate[StatefulSetStatus](map[string]string{
 			"Conditions": "listMap=type",

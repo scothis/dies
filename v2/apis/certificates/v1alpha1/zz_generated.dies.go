@@ -338,6 +338,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	Annotate: func() {
 		diecodegen.Object[ClusterTrustBundle]("certificates.k8s.io/v1alpha1", "ClusterTrustBundle")
 		diecodegen.Object[ClusterTrustBundleList]("certificates.k8s.io/v1alpha1", "ClusterTrustBundleList")
+		diecodegen.Annotate[ClusterTrustBundleSpec](map[string]string{
+			"SignerName": "alpha.immutable",
+		})
 	},
 })
 

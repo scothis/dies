@@ -407,7 +407,8 @@ func (d *WidgetMatchDie) Exact() diefields.Value[bool] {
 }
 
 // Note accepts null, so an apply clears it with null, as a custom
-// resource's validation rejects null for fields that don't.
+// resource's validation rejects null for fields that don't. Once set, it
+// may not change, as a transition rule says.
 func (d *WidgetMatchDie) Note() diefields.Optional[string] {
 	return diefields.OptionalOf(d, widgetMatchFields.Get().Note)
 }
@@ -417,7 +418,8 @@ func (d *WidgetMatchDieMut) Exact() diefields.ValueMut[bool] {
 }
 
 // Note accepts null, so an apply clears it with null, as a custom
-// resource's validation rejects null for fields that don't.
+// resource's validation rejects null for fields that don't. Once set, it
+// may not change, as a transition rule says.
 func (d *WidgetMatchDieMut) Note() diefields.OptionalMut[string] {
 	return diefields.OptionalMutOf(d, widgetMatchFields.Get().Note)
 }
@@ -528,7 +530,8 @@ var widgetSpecFields = &diefields.Table[widgetSpecFieldsTable]{Build: func() (f 
 	return
 }}
 
-// Ports exposed by the widget, which may be added but not removed.
+// Ports exposed by the widget, which may be added but not removed, and
+// not telnet's.
 func (d *WidgetSpecDie) Ports() *WidgetPortListMap {
 	return diefields.ListMapOf(d, widgetSpecFields.Get().Ports)
 }
@@ -548,7 +551,8 @@ func (d *WidgetSpecDie) Match() *WidgetMatchDie {
 	return diefields.Child(d, widgetSpecFields.Get().Match)
 }
 
-// Ports exposed by the widget, which may be added but not removed.
+// Ports exposed by the widget, which may be added but not removed, and
+// not telnet's.
 func (d *WidgetSpecDieMut) Ports() *WidgetPortListMapMut {
 	return diefields.ListMapMutOf(d, widgetSpecFields.Get().Ports)
 }
@@ -681,18 +685,20 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[Widget]("example.dev/v1", "Widget")
 		diecodegen.Annotate[Widget](map[string]string{
+			"":       "rules=[{\"rule\":\"self.metadata.name.size() <= 20\",\"message\":\"the name is at most 20 characters\"}]",
 			"Status": "subresource=status",
 		})
 		diecodegen.Annotate[WidgetMatch](map[string]string{
 			"Equal": "immutable",
-			"Note":  "nullable",
+			"Note":  "rules=[{\"rule\":\"self == oldSelf\",\"message\":\"the note may not change\"}];nullable",
 		})
 		diecodegen.Annotate[WidgetPort](map[string]string{
+			"":     "rules=[{\"rule\":\"self.name != 'admin' || self.port < 1024\",\"message\":\"the admin port is privileged\"}]",
 			"Name": "required;format=k8s-short-name",
 			"Port": "minimum=1;maximum=65535",
 		})
 		diecodegen.Annotate[WidgetSpec](map[string]string{
-			"Ports":    "listMap=name;update=NoRemoveItem",
+			"Ports":    "listMap=name;rules=[{\"rule\":\"self.all(p, p.port != 23)\",\"message\":\"telnet is not exposed\"}];update=NoRemoveItem",
 			"Template": "required",
 		})
 		diecodegen.Annotate[WidgetStatus](map[string]string{

@@ -23,6 +23,7 @@ import (
 	"go/token"
 	"go/types"
 	"path/filepath"
+	"reflect"
 	"strings"
 
 	"golang.org/x/tools/go/packages"
@@ -193,9 +194,15 @@ func (g *generator) emitAliases(p, up *packages.Package) error {
 				return fmt.Errorf("%s: generated names for %s collide with upstream names", p.PkgPath, name)
 			}
 			if n, st, ok := structOf(obj.Type()); ok && n.Obj() == obj {
-				if apiVersion != "" && embedsTypeMeta(st) {
+				switch {
+				case apiVersion != "" && embedsTypeMeta(st):
 					f.p("// +die:object:apiVersion=%s,kind=%s", apiVersion, name)
-				} else {
+				case apiVersion == "" && embedsTypeMeta(st) && hasObjectMeta(st):
+					// an object of no group version of its own, such as
+					// meta/v1's PartialObjectMetadata, is a view of any
+					// kind's objects
+					f.p("// +die:object")
+				default:
 					f.p("// +die")
 				}
 				// the upstream markers that shape the die, in canonical form
@@ -519,6 +526,17 @@ func (f *file) alias(name, target string, deprecated []string) {
 func embedsTypeMeta(st *types.Struct) bool {
 	for i := range st.NumFields() {
 		if f := st.Field(i); f.Embedded() && f.Name() == "TypeMeta" {
+			return true
+		}
+	}
+	return false
+}
+
+// hasObjectMeta reports whether a struct has object metadata, at metadata.
+func hasObjectMeta(st *types.Struct) bool {
+	for i := range st.NumFields() {
+		f := st.Field(i)
+		if n := namedOf(f.Type()); n != nil && n.Obj().Name() == "ObjectMeta" && strings.HasPrefix(reflect.StructTag(st.Tag(i)).Get("json"), "metadata") {
 			return true
 		}
 	}

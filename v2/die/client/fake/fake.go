@@ -35,10 +35,12 @@ limitations under the License.
 // the status keeps all but the status, and a new object has none. A
 // subresource the kind doesn't serve isn't found.
 //
-// A kind with dies is defaulted and validated by them, as die.Default and
-// die.ValidateCreate or die.ValidateUpdate do, by its markers and its dies'
-// own DieDefault and DieValidate, as the API server and its admission
-// webhooks would, unless [WithoutDefaulting] or [WithoutValidation]. A
+// A kind with dies is validated by them, as die.ValidateCreate or
+// die.ValidateUpdate do, by its markers and its dies' own DieValidate, as the
+// API server and its admission webhooks would, in part, unless
+// [WithoutValidation]; and defaulted by them, as die.Default does, only
+// [WithDefaulting], as a die's defaults are only an approximation of the
+// server's. Either may be switched for each kind. A
 // kind's fields merge by its schema: a built-in kind's by Kubernetes', and
 // any other kind with a Go type by its dies' descriptors, so its list maps
 // merge by their keys; a kind without one merges atomically.
@@ -66,9 +68,16 @@ limitations under the License.
 //     events with a bookmark, which informers' reflectors use
 //   - a custom resource definition written or seeded serves its kinds: its
 //     objects are held once, of its stored version, and served of each, by
-//     its None conversion; pruned, defaulted and validated by their schema,
-//     and merged by it; selected by its selectable fields; and once deleted,
-//     its kinds aren't served, and their objects are gone
+//     its None conversion, or a webhook's, by the converter given
+//     [WithConversion]; pruned, defaulted and validated by their schema, by
+//     the API server's own validators, CEL rules, transition rules and the
+//     formats it supports included; merged by it, their metadata by
+//     ObjectMeta's; selected by its selectable fields; and once deleted, its
+//     kinds aren't served, and their objects are gone
+//   - a kind given a conversion, [WithConversion], is held once, of its
+//     storage version, and served of each version: a write is of the version
+//     requested, and the field manager merges managers' fields of different
+//     versions, as the API server's does
 //   - discovery, client.DiscoveryOf, is of the kinds served as of each
 //     request
 //
@@ -86,10 +95,11 @@ limitations under the License.
 // such as a pod's resize: add a reactor for them. An eviction doesn't check
 // disruption budgets. Garbage collection is synchronous, as part of the
 // delete. A built-in kind's versions are held apart, as the fake has no
-// conversions of them. A custom resource's metadata merges as deduced,
-// rather than by its schema; its schema's CEL rules and Kubernetes' own
-// formats aren't checked; its conversion webhook isn't called. Admission webhooks aren't
-// called. A kind whose resource isn't registered, nor declared [WithKind],
+// conversions of them, unless given one, [WithConversion]: Kubernetes' own
+// are internal to the API server. A conversion webhook isn't called, but a
+// converter given in its place may be one's handler, [WebhookConverter].
+// Admission webhooks aren't called: a kind's dies validate its objects in
+// part, and default them if asked. A kind whose resource isn't registered, nor declared [WithKind],
 // is scoped as client-go's test REST mapper scopes it, which knows the
 // built-in cluster-scoped kinds, and its subresources are written as the
 // whole object.
@@ -149,12 +159,13 @@ func (c *Client) Warnings() []string {
 type Option func(*config)
 
 type config struct {
-	objects      []client.Object
-	declared     map[schema.GroupVersionKind]schemes.Resource
-	mapper       meta.RESTMapper
-	clock        clock.PassiveClock
-	noDefaulting bool
-	noValidation bool
+	objects     []client.Object
+	declared    map[schema.GroupVersionKind]schemes.Resource
+	mapper      meta.RESTMapper
+	clock       clock.PassiveClock
+	defaulting  kindSwitch
+	validation  kindSwitch
+	conversions map[schema.GroupKind]conversion
 }
 
 // WithObjects seeds the client with objects of any type: dies, Go types or
@@ -191,16 +202,70 @@ func WithClock(c clock.PassiveClock) Option {
 	return func(cfg *config) { cfg.clock = c }
 }
 
-// WithoutDefaulting doesn't default the objects written, as their dies would.
-func WithoutDefaulting() Option {
-	return func(c *config) { c.noDefaulting = true }
+// WithDefaulting defaults the objects written of kinds, or of every kind
+// if none are given, as their dies would: by the defaults of their markers
+// and their dies' DieDefault. They aren't by default: the API server's
+// defaults, and its admission webhooks', are its own, and a die's are an
+// approximation of them, which a test would otherwise take for the server's.
+// A custom resource is defaulted by its schema regardless, as the API server
+// does. A later option of a kind overrides an earlier one.
+func WithDefaulting(kinds ...schema.GroupVersionKind) Option {
+	return func(c *config) { c.defaulting.set(true, kinds) }
 }
 
-// WithoutValidation doesn't validate the objects written, as their dies
-// would, such as for a test of what a kind's admission webhook, absent from
-// a cluster, would otherwise refuse.
-func WithoutValidation() Option {
-	return func(c *config) { c.noValidation = true }
+// WithoutDefaulting doesn't default the objects written of kinds, or of any
+// kind if none are given, as their dies would: see [WithDefaulting].
+func WithoutDefaulting(kinds ...schema.GroupVersionKind) Option {
+	return func(c *config) { c.defaulting.set(false, kinds) }
+}
+
+// WithValidation validates the objects written of kinds, or of every kind if
+// none are given, as their dies would: by their markers, ratcheting an
+// update, and their dies' DieValidate. They are by default, knowing the
+// checks are incomplete: the API server's hand-written validation, and its
+// admission webhooks', are its own, of which a die's checks are only part.
+// A custom resource is validated by its schema regardless, as the API
+// server does. A later option of a kind overrides an earlier one.
+func WithValidation(kinds ...schema.GroupVersionKind) Option {
+	return func(c *config) { c.validation.set(true, kinds) }
+}
+
+// WithoutValidation doesn't validate the objects written of kinds, or of
+// any kind if none are given, as their dies would, such as for a test of
+// what a kind's admission webhook, absent from a cluster, would otherwise
+// refuse: see [WithValidation].
+func WithoutValidation(kinds ...schema.GroupVersionKind) Option {
+	return func(c *config) { c.validation.set(false, kinds) }
+}
+
+// kindSwitch is a switch of kinds: on or off for each kind, and for those
+// not named.
+type kindSwitch struct {
+	all   bool
+	kinds map[schema.GroupVersionKind]bool
+}
+
+// set switches kinds on or off, or every kind, if none are given, which
+// forgets the kinds switched before.
+func (s *kindSwitch) set(on bool, kinds []schema.GroupVersionKind) {
+	if len(kinds) == 0 {
+		s.all, s.kinds = on, nil
+		return
+	}
+	if s.kinds == nil {
+		s.kinds = map[schema.GroupVersionKind]bool{}
+	}
+	for _, k := range kinds {
+		s.kinds[k] = on
+	}
+}
+
+// on reports whether a kind is switched on.
+func (s kindSwitch) on(gvk schema.GroupVersionKind) bool {
+	if on, ok := s.kinds[gvk]; ok {
+		return on
+	}
+	return s.all
 }
 
 // New returns a fake client of the kinds of scheme, and any declared
@@ -216,7 +281,7 @@ func New(scheme *schemes.Composite, opts ...Option) *Client {
 
 // NewE is [New], returning an error rather than panicking.
 func NewE(scheme *schemes.Composite, opts ...Option) (*Client, error) {
-	cfg := &config{declared: map[schema.GroupVersionKind]schemes.Resource{}, clock: clock.RealClock{}}
+	cfg := &config{declared: map[schema.GroupVersionKind]schemes.Resource{}, clock: clock.RealClock{}, validation: kindSwitch{all: true}}
 	for _, opt := range opts {
 		opt(cfg)
 	}
@@ -296,13 +361,17 @@ func NewE(scheme *schemes.Composite, opts ...Option) (*Client, error) {
 		customs:       map[schema.GroupVersionKind]*customKind{},
 		scheme:        scheme,
 		clock:         cfg.clock,
-		defaulting:    !cfg.noDefaulting,
-		validation:    !cfg.noValidation,
+		defaulting:    cfg.defaulting,
+		conversions:   cfg.conversions,
+		validation:    cfg.validation,
 		held:          map[schema.GroupVersionResource]schema.GroupVersionKind{},
 		// a built-in kind's fields merge by Kubernetes' schema, another
 		// kind with a Go type's by its dies', and any other's as deduced
 	}
 	base.nextRV = tracker.nextResourceVersion
+	// objects are held of the version their kind stores, and served of the
+	// version requested
+	tracker.ObjectTracker = &versioned{ObjectTracker: base, t: tracker}
 	// a custom resource's fields merge by its schema, a built-in kind's by
 	// Kubernetes', another kind with a Go type's by its dies', and any
 	// other's as deduced
@@ -327,16 +396,16 @@ func NewE(scheme *schemes.Composite, opts ...Option) (*Client, error) {
 		}
 		// a watch of a custom resource's version watches the version it is
 		// held as, of objects as of the version requested
-		stored, retargeted := tracker.storageOf(wa.GetResource())
+		stored, conv, retargeted := tracker.storageOf(wa.GetResource())
 		if retargeted {
-			wa = retarget(wa, stored).(clienttesting.WatchActionImpl)
+			wa.Resource = stored
 		}
 		w, err := tracker.serveWatch(wa)
 		if err != nil {
 			return true, nil, err
 		}
 		if retargeted {
-			w = relabelWatch(w, action.GetResource().GroupVersion())
+			w = convertWatch(w, conv, action.GetResource().GroupVersion())
 		}
 		return true, watches.add(action.GetResource(), action.GetNamespace(), w), nil
 	})

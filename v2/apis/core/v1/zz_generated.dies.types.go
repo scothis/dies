@@ -43,6 +43,7 @@ const AnnotationPeerAdvertiseAddress = corev1.AnnotationPeerAdvertiseAddress
 const AnnotationTopologyMode = corev1.AnnotationTopologyMode
 
 // +die
+// +die:union:name=union,members={localhostProfile},discriminator=type
 type AppArmorProfile = corev1.AppArmorProfile
 
 type AppArmorProfileType = corev1.AppArmorProfileType
@@ -77,8 +78,10 @@ const (
 )
 
 // +die
+// +die:field:name=cachingMode,default="ReadWrite"
 // +die:field:name=fsType,default="ext4"
 // +die:field:name=readOnly,default=false
+// +die:field:name=kind,default="Shared"
 type AzureDiskVolumeSource = corev1.AzureDiskVolumeSource
 
 // +die
@@ -1196,7 +1199,7 @@ const (
 type PodSchedulingGate = corev1.PodSchedulingGate
 
 // +die
-// +die:union:name=GroupSelection,members={podGroupName},oneOf=true
+// +die:union:name=union,members={podGroupName},oneOf=true
 type PodSchedulingGroup = corev1.PodSchedulingGroup
 
 // +die
@@ -1526,6 +1529,7 @@ const SeccompLocalhostProfileNamePrefix = corev1.SeccompLocalhostProfileNamePref
 const SeccompPodAnnotationKey = corev1.SeccompPodAnnotationKey
 
 // +die
+// +die:union:name=union,members={localhostProfile},discriminator=type
 type SeccompProfile = corev1.SeccompProfile
 
 const SeccompProfileNameUnconfined = corev1.SeccompProfileNameUnconfined

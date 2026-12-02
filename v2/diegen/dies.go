@@ -475,6 +475,18 @@ func dieTag(owner *target, f wfield) string {
 		} else if fs.union != "" {
 			opts = append(opts, "union="+fs.union)
 		}
+		if fs.union != "" && fs.discriminated != "" {
+			opts = append(opts, "discriminated="+fs.discriminated)
+		}
+		if fs.discriminator != "" {
+			opts = append(opts, "discriminator="+fs.discriminator)
+		}
+		if fs.rules != "" {
+			opts = append(opts, "rules="+fs.rules)
+		}
+		if fs.itemRules != "" {
+			opts = append(opts, "each.rules="+fs.itemRules)
+		}
 		if fs.nullable {
 			opts = append(opts, "nullable")
 		}
@@ -954,6 +966,10 @@ func (pg *pkgGen) annotations() []string {
 	var lines []string
 	for _, tg := range pg.targets {
 		var ann []string
+		// the type's own options, under no field's name
+		if tg.spec.rules != "" {
+			ann = append(ann, fmt.Sprintf("\t\t%q: %q,", "", "rules="+tg.spec.rules))
+		}
 		for _, wf := range pg.g.directFields(tg.st) {
 			wf.spec = tg.spec.fields[wf.wire]
 			if d := dieTag(tg, wf); d != "" {

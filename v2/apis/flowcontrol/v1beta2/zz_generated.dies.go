@@ -2081,7 +2081,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Name": "required",
 		})
 		diecodegen.Annotate[LimitResponse](map[string]string{
-			"Type": "required",
+			"Type":    "discriminator=union;required;beta.required",
+			"Queuing": "union=union;discriminated=Queue",
 		})
 		diecodegen.Annotate[LimitedPriorityLevelConfiguration](map[string]string{
 			"LimitResponse": "required",
@@ -2108,7 +2109,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Name": "required",
 		})
 		diecodegen.Annotate[PriorityLevelConfigurationSpec](map[string]string{
-			"Type": "required",
+			"Type":    "discriminator=union;required;beta.required",
+			"Limited": "union=union;discriminated=Limited",
+			"Exempt":  "union=union;discriminated=Exempt",
 		})
 		diecodegen.Annotate[PriorityLevelConfigurationStatus](map[string]string{
 			"Conditions": "listMap=type",
@@ -2124,7 +2127,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Name":      "required",
 		})
 		diecodegen.Annotate[Subject](map[string]string{
-			"Kind": "required",
+			"Kind":           "discriminator=union;required",
+			"User":           "union=union;discriminated=User",
+			"Group":          "union=union;discriminated=Group",
+			"ServiceAccount": "union=union;discriminated=ServiceAccount",
 		})
 		diecodegen.Annotate[UserSubject](map[string]string{
 			"Name": "required",

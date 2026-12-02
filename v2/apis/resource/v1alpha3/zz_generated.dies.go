@@ -1729,7 +1729,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate[DeviceTaint](map[string]string{
 			"Key":    "required",
-			"Effect": "required;enum=[\"NoExecute\",\"NoSchedule\",\"None\"]",
+			"Effect": "required;enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.required",
 		})
 		diecodegen.Object[DeviceTaintRule]("resource.k8s.io/v1alpha3", "DeviceTaintRule")
 		diecodegen.Annotate[DeviceTaintRule](map[string]string{
@@ -1770,9 +1770,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[ResourcePoolStatusRequestList]("resource.k8s.io/v1alpha3", "ResourcePoolStatusRequestList")
 		diecodegen.Annotate[ResourcePoolStatusRequestSpec](map[string]string{
-			"Driver":   "required=nonzero;format=k8s-long-name-caseless",
-			"PoolName": "format=k8s-resource-pool-name",
-			"Limit":    "default=100;minimum=1;maximum=1000",
+			"Driver":                        "required=nonzero;format=k8s-long-name-caseless",
+			"PoolName":                      "format=k8s-resource-pool-name",
+			"Limit":                         "default=100;minimum=1;maximum=1000",
+			"DefaultPartitionTypeAttribute": "ifDisabled(DRAPartitionableDevicesType).forbidden;ifEnabled(DRAPartitionableDevicesType).format=k8s-resource-fully-qualified-name",
 		})
 		diecodegen.Annotate[ResourcePoolStatusRequestStatus](map[string]string{
 			"PoolCount":  "required=nonzero;minimum=0",

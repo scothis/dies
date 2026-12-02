@@ -2247,7 +2247,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[CronJobList]("batch/v1", "CronJobList")
 		diecodegen.Annotate[CronJobSpec](map[string]string{
-			"Schedule":          "required",
+			"Schedule":          "required;beta.required",
 			"ConcurrencyPolicy": "enum=[\"Allow\",\"Forbid\",\"Replace\"]",
 		})
 		diecodegen.Annotate[CronJobStatus](map[string]string{
@@ -2268,7 +2268,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Selector":             "atomic",
 			"CompletionMode":       "enum=[\"Indexed\",\"NonIndexed\"]",
 			"PodReplacementPolicy": "enum=[\"Failed\",\"TerminatingOrFailed\"]",
-			"Scheduling":           "update=NoSet,NoUnset",
+			"Scheduling":           "update=NoSet,NoUnset;ifDisabled(WorkloadWithJob).forbidden",
 		})
 		diecodegen.Annotate[JobStatus](map[string]string{
 			"Conditions": "atomic",

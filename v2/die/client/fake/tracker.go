@@ -69,13 +69,17 @@ type managedTracker struct {
 	// which records their changes for watches
 	recorder *recorder
 	// customs are the kinds of the custom resource definitions written
-	customs    map[schema.GroupVersionKind]*customKind
-	scheme     *schemes.Composite
-	types      typeConverter
-	clock      clock.PassiveClock
-	defaulting bool
-	validation bool
-	rv         atomic.Int64
+	customs map[schema.GroupVersionKind]*customKind
+	scheme  *schemes.Composite
+	types   typeConverter
+	clock   clock.PassiveClock
+	// defaulting and validation are the kinds defaulted and validated by
+	// their dies
+	defaulting kindSwitch
+	validation kindSwitch
+	// conversions are the conversions given of kinds' versions
+	conversions map[schema.GroupKind]conversion
+	rv          atomic.Int64
 	// generated counts the names generated, for the next
 	generated atomic.Int64
 	// uids counts the uids assigned, for the next
@@ -105,6 +109,11 @@ func (t *managedTracker) now() metav1.Time {
 
 // record notes a resource that has held objects.
 func (t *managedTracker) record(gvr schema.GroupVersionResource, gvk schema.GroupVersionKind) {
+	// of the version held
+	if stored, _, ok := t.storageOf(gvr); ok {
+		gvr = stored
+		gvk.Version = stored.Version
+	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	t.held[gvr] = gvk
@@ -116,16 +125,6 @@ func (t *managedTracker) record(gvr schema.GroupVersionResource, gvk schema.Grou
 // object deleted that has no finalizers left is removed, as the API server
 // removes it.
 func (t *managedTracker) react(action clienttesting.Action) (bool, runtime.Object, error) {
-	// a request of a custom resource's version is served of the version it
-	// is held as, and responds as of the version requested
-	if stored, ok := t.storageOf(action.GetResource()); ok {
-		requested := action.GetResource().GroupVersion()
-		handled, obj, err := t.react(retarget(action, stored))
-		if obj != nil {
-			obj = relabel(obj, requested)
-		}
-		return handled, obj, err
-	}
 	handled, obj, err := t.reactTo(action)
 	if handled && err == nil {
 		if err := t.defines(action); err != nil {
@@ -284,7 +283,7 @@ func (t *managedTracker) fieldManager(gvk schema.GroupVersionKind, sub string) (
 	if filter != nil {
 		reset = map[fieldpath.APIVersion]fieldpath.Filter{fieldpath.APIVersion(gvk.GroupVersion().String()): filter}
 	}
-	return managedfields.NewDefaultFieldManager(t.types, unstructuredConverter{}, defaulter{}, unstructuredCreater{}, gvk, gvk.GroupVersion(), sub, reset)
+	return managedfields.NewDefaultFieldManager(t.types, unstructuredConverter{t}, defaulter{}, unstructuredCreater{}, gvk, gvk.GroupVersion(), sub, reset)
 }
 
 func parts(p []string) []any {
@@ -396,7 +395,7 @@ func (t *managedTracker) writeObject(gvr schema.GroupVersionResource, ns, sub st
 	if out, err = t.asStored(gvk, out); err != nil {
 		return nil, false, nil, err
 	}
-	if err := t.validateSchema(gvk, out); err != nil {
+	if err := t.validateSchema(gvk, out, old); err != nil {
 		return nil, false, nil, err
 	}
 	if wo.dryRun {

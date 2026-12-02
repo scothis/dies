@@ -89,7 +89,18 @@ limitations under the License.
 // read for die.ValidateCreate, die.ValidateUpdate and die.Default: declarative validation's, such as
 // +k8s:format, +k8s:minimum and +k8s:required, kubebuilder's, such as
 // +kubebuilder:validation:Pattern and +kubebuilder:default, +required,
-// +default, +enum on a type, and the unions of +oneOf and +zeroOrOneOf. A
+// +default (JSON, or ref(Name), a constant), +enum on a type, the unions of
+// +oneOf and +zeroOrOneOf, and the discriminated unions of +union and
+// +unionDiscriminator, whose discriminator says which member is set: a
+// member's discriminator value is its Go field name, unless declared with
+// +die:union's values, as when the discriminator's enum doesn't have it.
+// Markers gated by a stability level, such as +k8s:beta(since: "1.36")=…, or
+// a validation option, +k8s:ifEnabled(Feature)=… and +k8s:ifDisabled(…)=…,
+// are checks of their gates; gated markers that shape a die, such as
+// +k8s:alpha(…)=+k8s:listType=map, are not read, as the server's schema
+// doesn't have them. kubebuilder's CEL rules, of
+// +kubebuilder:validation:XValidation on a field, a list's items or a type,
+// are recorded for package reconciler.io/dies/v2/die/validation/cel. A
 // marker on a field's type, or on a list's item type, holds for the field. A
 // package with kubebuilder's markers of custom resources, such as
 // +kubebuilder:object:root or +kubebuilder:subresource, has kubebuilder's

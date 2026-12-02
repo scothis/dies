@@ -337,5 +337,40 @@ func (g *generator) checkFields(p *packages.Package, obj *types.TypeName, st *ty
 		slices.Sort(unknown)
 		return fmt.Errorf("%s.%s: markers name fields the type does not have: %v", p.PkgPath, obj.Name(), unknown)
 	}
+	return g.checkDiscriminators(p, obj, st, spec)
+}
+
+// checkDiscriminators gives each member of a discriminated union that
+// declares no discriminator value its Go field name, and checks every value
+// is one of the discriminator's, when its type is an enum: a union whose
+// values don't name their members, as LimitResponse's "Queue" names its
+// queuing field, needs them declared, by +die:union's values.
+func (g *generator) checkDiscriminators(p *packages.Package, obj *types.TypeName, st *types.Struct, spec *typeSpec) error {
+	enums := map[string][]string{}
+	for _, wf := range g.directFields(st) {
+		if fs := spec.fields[wf.wire]; fs != nil && fs.discriminator != "" {
+			enums[fs.discriminator] = nil
+			if n := namedOf(wf.v.Type()); n != nil {
+				enums[fs.discriminator] = enumValues(n)
+			}
+		}
+	}
+	for _, wf := range g.directFields(st) {
+		fs := spec.fields[wf.wire]
+		if fs == nil || fs.union == "" {
+			continue
+		}
+		values, ok := enums[fs.union]
+		if !ok {
+			continue
+		}
+		if fs.discriminated == "" {
+			fs.discriminated = wf.v.Name()
+		}
+		if len(values) > 0 && !slices.Contains(values, fs.discriminated) {
+			return fmt.Errorf("%s.%s: the discriminator of union %q has no value %q for member %s, only %v: declare the value that names it, +die:union:name=%s,members={%s},values={…}",
+				p.PkgPath, obj.Name(), fs.union, fs.discriminated, wf.wire, values, fs.union, wf.wire)
+		}
+	}
 	return nil
 }

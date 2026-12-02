@@ -3806,7 +3806,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"DisruptionMode":              "default={\"single\": {}};immutable",
 			"PriorityClassName":           "format=k8s-long-name;immutable",
 			"Priority":                    "maximum=1e+09;immutable",
-			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
+			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
 		})
 		diecodegen.Annotate[CompositePodGroupStatus](map[string]string{
 			"Conditions": "listMap=type",
@@ -3818,7 +3818,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"DisruptionMode":             "immutable",
 			"PriorityClassName":          "format=k8s-long-name;immutable",
 			"Priority":                   "maximum=1e+09;immutable",
-			"PreemptionPolicy":           "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
+			"PreemptionPolicy":           "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
 			"PodGroupTemplates":          "listMap=name;maxItems=8;update=NoAddItem,NoRemoveItem",
 			"CompositePodGroupTemplates": "listMap=name;maxItems=8;update=NoAddItem,NoRemoveItem",
 		})
@@ -3852,14 +3852,15 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Gang":  "oneOf=union;update=NoSet,NoUnset",
 		})
 		diecodegen.Annotate[PodGroupSpec](map[string]string{
-			"ParentCompositePodGroupName": "format=k8s-long-name;immutable",
+			"ParentCompositePodGroupName": "format=k8s-long-name;immutable;ifDisabled(CompositePodGroup).forbidden",
 			"WorkloadRef":                 "immutable",
 			"SchedulingPolicy":            "required",
+			"SchedulingConstraints":       "ifDisabled(TopologyAwareWorkloadScheduling).forbidden;ifEnabled(TopologyAwareWorkloadScheduling).immutable",
 			"ResourceClaims":              "listMap=name;maxItems=4;immutable",
 			"DisruptionMode":              "default={\"single\": {}};immutable",
 			"PriorityClassName":           "format=k8s-long-name;immutable",
 			"Priority":                    "maximum=1e+09;immutable",
-			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
+			"PreemptionPolicy":            "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
 		})
 		diecodegen.Annotate[PodGroupStatus](map[string]string{
 			"Conditions":            "listMap=type",
@@ -3868,12 +3869,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[PodGroupTemplate](map[string]string{
 			"Name":                  "required=nonzero;format=k8s-short-name",
 			"SchedulingPolicy":      "required",
-			"SchedulingConstraints": "immutable",
+			"SchedulingConstraints": "immutable;ifDisabled(TopologyAwareWorkloadScheduling).forbidden",
 			"ResourceClaims":        "listMap=name;maxItems=4;immutable",
 			"DisruptionMode":        "immutable",
 			"PriorityClassName":     "format=k8s-long-name;immutable",
 			"Priority":              "maximum=1e+09;immutable",
-			"PreemptionPolicy":      "enum=[\"Never\",\"PreemptLowerPriority\"];immutable",
+			"PreemptionPolicy":      "enum=[\"Never\",\"PreemptLowerPriority\"];immutable;ifDisabled(PodGroupPreemptionPolicy).forbidden",
 		})
 		diecodegen.Annotate[TopologyConstraint](map[string]string{
 			"Key": "required=nonzero;format=k8s-label-key",
@@ -3928,7 +3929,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[WorkloadSpec](map[string]string{
 			"ControllerRef":              "immutable",
 			"PodGroupTemplates":          "listMap=name;oneOf=union;maxItems=8;update=NoAddItem,NoRemoveItem",
-			"CompositePodGroupTemplates": "listMap=name;oneOf=union;maxItems=8;update=NoAddItem,NoRemoveItem",
+			"CompositePodGroupTemplates": "listMap=name;oneOf=union;maxItems=8;update=NoAddItem,NoRemoveItem;ifDisabled(CompositePodGroup).forbidden",
 		})
 	},
 })

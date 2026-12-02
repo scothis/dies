@@ -65,6 +65,12 @@ type FieldDesc struct {
 	// OneOf is set for a member of a union of which exactly one member must
 	// be set, rather than at most one.
 	OneOf bool
+	// Discriminator is set for the field that says which member of a union
+	// is set: the union's name.
+	Discriminator string
+	// Discriminated is the value of its union's discriminator for which a
+	// member is set, for a member of a discriminated union.
+	Discriminated string
 	// Checks are the checks of the field's value, from its validation
 	// markers, if it has any.
 	Checks *Checks
@@ -75,12 +81,29 @@ type FieldDesc struct {
 	omit bool
 	// def is the +default value, used to normalize list-map keys.
 	def reflect.Value
+	// Rules and ItemRules are the CEL rules of the field's value, and of
+	// each of its items.
+	Rules, ItemRules []Rule
 }
 
 type structDesc struct {
 	typ    reflect.Type
 	Fields []*FieldDesc
 	byWire map[string]*FieldDesc
+	// Rules are the CEL rules of the type's values, from its annotation
+	// under no field's name.
+	Rules []Rule
+}
+
+// Rule is a CEL rule of a value, as a CRD's x-kubernetes-validations has it,
+// from kubebuilder's +kubebuilder:validation:XValidation.
+type Rule struct {
+	Rule              string `json:"rule"`
+	Message           string `json:"message,omitempty"`
+	MessageExpression string `json:"messageExpression,omitempty"`
+	Reason            string `json:"reason,omitempty"`
+	FieldPath         string `json:"fieldPath,omitempty"`
+	OptionalOldSelf   bool   `json:"optionalOldSelf,omitempty"`
 }
 
 // FieldOf returns the field of a struct type of a wire name, through
@@ -140,6 +163,19 @@ func (sd *structDesc) collect(t reflect.Type, prefix []int) {
 	var annotated map[string]string
 	if a, ok := annotations.Load(t); ok {
 		annotated = a.(map[string]string)
+	}
+	// the type's own options are under no field's name: only its rules,
+	// those of a struct it embeds aren't its own
+	if own, ok := annotated[""]; ok && t == sd.typ {
+		for _, o := range splitTag(own) {
+			k, v, _ := strings.Cut(o, "=")
+			if k != "rules" {
+				panic(Errorf("die: invalid option %q of %s", k, t))
+			}
+			if err := json.Unmarshal([]byte(v), &sd.Rules); err != nil {
+				panic(Errorf("die: invalid rules of %s: %w", t, err))
+			}
+		}
 	}
 	for i := range t.NumField() {
 		sf := t.Field(i)
@@ -203,6 +239,18 @@ func (fd *FieldDesc) parseTag(tag string) (atomic bool) {
 			fd.Union = v
 		case "oneOf":
 			fd.Union, fd.OneOf = v, true
+		case "rules":
+			if err := json.Unmarshal([]byte(v), &fd.Rules); err != nil {
+				panic(Errorf("die: invalid rules of %q: %w", fd.Wire, err))
+			}
+		case "each.rules":
+			if err := json.Unmarshal([]byte(v), &fd.ItemRules); err != nil {
+				panic(Errorf("die: invalid rules of the items of %q: %w", fd.Wire, err))
+			}
+		case "discriminator":
+			fd.Discriminator = v
+		case "discriminated":
+			fd.Discriminated = v
 		case "subresource":
 			fd.Subresource = v
 		case "default":
@@ -243,6 +291,9 @@ func splitTag(tag string) []string {
 }
 
 var marshalerType = reflect.TypeFor[json.Marshaler]()
+
+// CustomJSON reports whether a type encodes itself, as metav1.Time does.
+func CustomJSON(t reflect.Type) bool { return customJSON(t) }
 
 func customJSON(t reflect.Type) bool {
 	return t.Implements(marshalerType) || reflect.PointerTo(t).Implements(marshalerType)

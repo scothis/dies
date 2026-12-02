@@ -2565,7 +2565,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object[CSIDriver]("storage.k8s.io/v1beta1", "CSIDriver")
 		diecodegen.Object[CSIDriverList]("storage.k8s.io/v1beta1", "CSIDriverList")
 		diecodegen.Annotate[CSIDriverSpec](map[string]string{
-			"VolumeLifecycleModes": "atomic",
+			"VolumeLifecycleModes": "atomic;alpha.immutable",
 			"TokenRequests":        "atomic",
 		})
 		diecodegen.Object[CSINode]("storage.k8s.io/v1beta1", "CSINode")
@@ -2589,9 +2589,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object[CSIStorageCapacityList]("storage.k8s.io/v1beta1", "CSIStorageCapacityList")
 		diecodegen.Object[StorageClass]("storage.k8s.io/v1beta1", "StorageClass")
 		diecodegen.Annotate[StorageClass](map[string]string{
-			"Provisioner":       "required",
-			"ReclaimPolicy":     "enum=[\"Delete\",\"Recycle\",\"Retain\"]",
+			"Provisioner":       "required;beta.immutable;beta.required",
+			"Parameters":        "beta.immutable",
+			"ReclaimPolicy":     "enum=[\"Delete\",\"Recycle\",\"Retain\"];beta.immutable",
 			"MountOptions":      "atomic",
+			"VolumeBindingMode": "beta.immutable",
 			"AllowedTopologies": "atomic",
 		})
 		diecodegen.Object[StorageClassList]("storage.k8s.io/v1beta1", "StorageClassList")
@@ -2607,12 +2609,16 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[VolumeAttachment]("storage.k8s.io/v1beta1", "VolumeAttachment")
 		diecodegen.Annotate[VolumeAttachment](map[string]string{
-			"Spec":   "required",
+			"Spec":   "required;beta.immutable",
 			"Status": "subresource=status",
 		})
 		diecodegen.Object[VolumeAttachmentList]("storage.k8s.io/v1beta1", "VolumeAttachmentList")
+		diecodegen.Annotate[VolumeAttachmentSource](map[string]string{
+			"PersistentVolumeName": "oneOf=source",
+			"InlineVolumeSpec":     "oneOf=source",
+		})
 		diecodegen.Annotate[VolumeAttachmentSpec](map[string]string{
-			"Attacher": "required",
+			"Attacher": "required;beta.format=\"k8s-long-name-caseless\";beta.maxLength=63;beta.required",
 		})
 		diecodegen.Object[VolumeAttributesClass]("storage.k8s.io/v1beta1", "VolumeAttributesClass")
 		diecodegen.Object[VolumeAttributesClassList]("storage.k8s.io/v1beta1", "VolumeAttributesClassList")

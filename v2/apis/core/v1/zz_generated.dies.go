@@ -29353,16 +29353,17 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	},
 	Annotate: func() {
 		diecodegen.Annotate[AppArmorProfile](map[string]string{
-			"Type": "enum=[\"Localhost\",\"RuntimeDefault\",\"Unconfined\"]",
+			"Type":             "discriminator=union;enum=[\"Localhost\",\"RuntimeDefault\",\"Unconfined\"]",
+			"LocalhostProfile": "union=union;discriminated=Localhost",
 		})
 		diecodegen.Annotate[AvoidPods](map[string]string{
 			"PreferAvoidPods": "atomic",
 		})
 		diecodegen.Annotate[AzureDiskVolumeSource](map[string]string{
-			"CachingMode": "enum=[\"None\",\"ReadOnly\",\"ReadWrite\"]",
+			"CachingMode": "default=\"ReadWrite\";enum=[\"None\",\"ReadOnly\",\"ReadWrite\"]",
 			"FSType":      "default=\"ext4\"",
 			"ReadOnly":    "default=false",
-			"Kind":        "enum=[\"Dedicated\",\"Managed\",\"Shared\"]",
+			"Kind":        "default=\"Shared\";enum=[\"Dedicated\",\"Managed\",\"Shared\"]",
 		})
 		diecodegen.Object[Binding]("v1", "Binding")
 		diecodegen.Annotate[Binding](map[string]string{
@@ -29447,6 +29448,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Operator": "required",
 			"Values":   "atomic;unique",
 		})
+		diecodegen.Annotate[ContainerState](map[string]string{
+			"Waiting":    "union=state",
+			"Running":    "union=state",
+			"Terminated": "union=state",
+		})
 		diecodegen.Annotate[ContainerStatus](map[string]string{
 			"VolumeMounts":             "listMap=mountPath",
 			"AllocatedResourcesStatus": "listMap=name",
@@ -29527,6 +29533,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[FlexVolumeSource](map[string]string{
 			"SecretRef": "atomic",
 		})
+		diecodegen.Annotate[FlockerVolumeSource](map[string]string{
+			"DatasetName": "oneOf=dataset",
+			"DatasetUUID": "oneOf=dataset",
+		})
 		diecodegen.Annotate[GRPCAction](map[string]string{
 			"Service": "default=\"\"",
 			"Mode":    "enum=[\"Plaintext\",\"TLS\"]",
@@ -29564,6 +29574,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate[Lifecycle](map[string]string{
 			"StopSignal": "enum=[\"SIGABRT\",\"SIGALRM\",\"SIGBUS\",\"SIGCHLD\",\"SIGCLD\",\"SIGCONT\",\"SIGFPE\",\"SIGHUP\",\"SIGILL\",\"SIGINT\",\"SIGIO\",\"SIGIOT\",\"SIGKILL\",\"SIGPIPE\",\"SIGPOLL\",\"SIGPROF\",\"SIGPWR\",\"SIGQUIT\",\"SIGRTMAX\",\"SIGRTMAX-1\",\"SIGRTMAX-10\",\"SIGRTMAX-11\",\"SIGRTMAX-12\",\"SIGRTMAX-13\",\"SIGRTMAX-14\",\"SIGRTMAX-2\",\"SIGRTMAX-3\",\"SIGRTMAX-4\",\"SIGRTMAX-5\",\"SIGRTMAX-6\",\"SIGRTMAX-7\",\"SIGRTMAX-8\",\"SIGRTMAX-9\",\"SIGRTMIN\",\"SIGRTMIN+1\",\"SIGRTMIN+10\",\"SIGRTMIN+11\",\"SIGRTMIN+12\",\"SIGRTMIN+13\",\"SIGRTMIN+14\",\"SIGRTMIN+15\",\"SIGRTMIN+2\",\"SIGRTMIN+3\",\"SIGRTMIN+4\",\"SIGRTMIN+5\",\"SIGRTMIN+6\",\"SIGRTMIN+7\",\"SIGRTMIN+8\",\"SIGRTMIN+9\",\"SIGSEGV\",\"SIGSTKFLT\",\"SIGSTOP\",\"SIGSYS\",\"SIGTERM\",\"SIGTRAP\",\"SIGTSTP\",\"SIGTTIN\",\"SIGTTOU\",\"SIGURG\",\"SIGUSR1\",\"SIGUSR2\",\"SIGVTALRM\",\"SIGWINCH\",\"SIGXCPU\",\"SIGXFSZ\"]",
+		})
+		diecodegen.Annotate[LifecycleHandler](map[string]string{
+			"Exec":      "oneOf=handler",
+			"HTTPGet":   "oneOf=handler",
+			"TCPSocket": "oneOf=handler",
+			"Sleep":     "oneOf=handler",
 		})
 		diecodegen.Object[LimitRange]("v1", "LimitRange")
 		diecodegen.Object[LimitRangeList]("v1", "LimitRangeList")
@@ -29636,8 +29652,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"MatchFields":      "atomic",
 		})
 		diecodegen.Annotate[NodeSpec](map[string]string{
-			"PodCIDRs": "atomic;unique",
-			"Taints":   "atomic",
+			"PodCIDRs":            "atomic;unique",
+			"ProviderID":          "alpha.update=NoUnset",
+			"Taints":              "atomic",
+			"PodPreemptionPolicy": "ifDisabled(InPlacePodVerticalScalingSchedulerPreemption).forbidden",
 		})
 		diecodegen.Annotate[NodeStatus](map[string]string{
 			"Phase":            "enum=[\"Pending\",\"Running\",\"Terminated\"]",
@@ -29671,6 +29689,30 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"AllocatedResourceStatuses": "each.enum=[\"ControllerResizeInProgress\",\"ControllerResizeInfeasible\",\"NodeResizeInProgress\",\"NodeResizeInfeasible\",\"NodeResizePending\"]",
 		})
 		diecodegen.Object[PersistentVolumeList]("v1", "PersistentVolumeList")
+		diecodegen.Annotate[PersistentVolumeSource](map[string]string{
+			"GCEPersistentDisk":    "oneOf=source",
+			"AWSElasticBlockStore": "oneOf=source",
+			"HostPath":             "oneOf=source",
+			"Glusterfs":            "oneOf=source",
+			"NFS":                  "oneOf=source",
+			"RBD":                  "oneOf=source",
+			"ISCSI":                "oneOf=source",
+			"Cinder":               "oneOf=source",
+			"CephFS":               "oneOf=source",
+			"FC":                   "oneOf=source",
+			"Flocker":              "oneOf=source",
+			"FlexVolume":           "oneOf=source",
+			"AzureFile":            "oneOf=source",
+			"VsphereVolume":        "oneOf=source",
+			"Quobyte":              "oneOf=source",
+			"AzureDisk":            "oneOf=source",
+			"PhotonPersistentDisk": "oneOf=source",
+			"PortworxVolume":       "oneOf=source",
+			"ScaleIO":              "oneOf=source",
+			"Local":                "oneOf=source",
+			"StorageOS":            "oneOf=source",
+			"CSI":                  "oneOf=source",
+		})
 		diecodegen.Annotate[PersistentVolumeSpec](map[string]string{
 			"AccessModes":                   "atomic;each.enum=[\"ReadOnlyMany\",\"ReadWriteMany\",\"ReadWriteOnce\",\"ReadWriteOncePod\"]",
 			"PersistentVolumeReclaimPolicy": "enum=[\"Delete\",\"Recycle\",\"Retain\"]",
@@ -29726,8 +29768,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Ports": "atomic",
 		})
 		diecodegen.Object[PodProxyOptions]("v1", "PodProxyOptions")
+		diecodegen.Annotate[PodResourceClaim](map[string]string{
+			"ResourceClaimName":         "oneOf=claim",
+			"ResourceClaimTemplateName": "oneOf=claim",
+		})
 		diecodegen.Annotate[PodSchedulingGroup](map[string]string{
-			"PodGroupName": "oneOf=GroupSelection",
+			"PodGroupName": "oneOf=union",
 		})
 		diecodegen.Annotate[PodSecurityContext](map[string]string{
 			"SupplementalGroups":       "atomic",
@@ -29782,6 +29828,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Annotate[PreferredSchedulingTerm](map[string]string{
 			"Preference": "atomic",
 		})
+		diecodegen.Annotate[ProbeHandler](map[string]string{
+			"Exec":      "oneOf=handler",
+			"HTTPGet":   "oneOf=handler",
+			"TCPSocket": "oneOf=handler",
+			"GRPC":      "oneOf=handler",
+		})
 		diecodegen.Annotate[ProjectedVolumeSource](map[string]string{
 			"Sources": "atomic",
 		})
@@ -29806,8 +29858,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[ReplicationControllerList]("v1", "ReplicationControllerList")
 		diecodegen.Annotate[ReplicationControllerSpec](map[string]string{
-			"Replicas":        "default=1",
-			"MinReadySeconds": "default=0",
+			"Replicas":        "default=1;beta.minimum=0",
+			"MinReadySeconds": "default=0;beta.minimum=0",
 			"Selector":        "atomic",
 		})
 		diecodegen.Annotate[ReplicationControllerStatus](map[string]string{
@@ -29848,9 +29900,13 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Values":    "atomic",
 		})
 		diecodegen.Annotate[SeccompProfile](map[string]string{
-			"Type": "enum=[\"Localhost\",\"RuntimeDefault\",\"Unconfined\"]",
+			"Type":             "discriminator=union;enum=[\"Localhost\",\"RuntimeDefault\",\"Unconfined\"]",
+			"LocalhostProfile": "union=union;discriminated=Localhost",
 		})
 		diecodegen.Object[Secret]("v1", "Secret")
+		diecodegen.Annotate[Secret](map[string]string{
+			"Type": "alpha.immutable",
+		})
 		diecodegen.Annotate[SecretEnvSource](map[string]string{
 			"LocalObjectReference": "atomic",
 		})
@@ -29913,6 +29969,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Effect": "enum=[\"NoExecute\",\"NoSchedule\",\"PreferNoSchedule\"]",
 		})
 		diecodegen.Annotate[Toleration](map[string]string{
+			"Key":      "alpha.format=k8s-label-key",
 			"Operator": "enum=[\"Equal\",\"Exists\",\"Gt\",\"Lt\"]",
 			"Effect":   "enum=[\"NoExecute\",\"NoSchedule\",\"PreferNoSchedule\"]",
 		})
@@ -29943,6 +30000,14 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Annotate[VolumeNodeAffinity](map[string]string{
 			"Required": "atomic",
+		})
+		diecodegen.Annotate[VolumeProjection](map[string]string{
+			"Secret":              "oneOf=projection",
+			"DownwardAPI":         "oneOf=projection",
+			"ConfigMap":           "oneOf=projection",
+			"ServiceAccountToken": "oneOf=projection",
+			"ClusterTrustBundle":  "oneOf=projection",
+			"PodCertificate":      "oneOf=projection",
 		})
 		diecodegen.Annotate[VolumeSource](map[string]string{
 			"HostPath":              "union=source",

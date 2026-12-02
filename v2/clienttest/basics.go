@@ -31,6 +31,7 @@ import (
 	"k8s.io/utils/ptr"
 
 	diecorev1 "reconciler.io/dies/v2/apis/core/v1"
+	diemetav1 "reconciler.io/dies/v2/apis/meta/v1"
 	"reconciler.io/dies/v2/die/client"
 )
 
@@ -266,6 +267,18 @@ var _ = register("MetadataOnly", func(t *testing.T, s *suite) {
 	s.noError(err)
 	if len(l.Items) != 1 {
 		t.Errorf("listed %d", len(l.Items))
+	}
+	// or of its die, listed in a generic list
+	dies := client.ForKind[*diemetav1.PartialObjectMetadataDie](s.Client, cmGVK)
+	dl, err := dies.List(ctx, client.InNamespace(s.namespace()))
+	s.noError(err)
+	if len(dl.Items) != 1 || dl.Items[0].Metadata().Name().Get() != "web" || dl.Items[0].Metadata().Labels().At("app") != "web" {
+		t.Errorf("listed dies %v", dl.Items)
+	}
+	md, err := dies.Get(ctx, s.key("web"))
+	s.noError(err)
+	if md.Kind().Get() != "ConfigMap" {
+		t.Errorf("metadata die %v", md)
 	}
 	u, err := s.Client.Get(ctx, s.key("web"), client.OfKind(cmGVK), client.MetadataOnly)
 	s.noError(err)

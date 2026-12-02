@@ -3171,10 +3171,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[ValidatingAdmissionPolicyBindingList]("admissionregistration.k8s.io/v1alpha1", "ValidatingAdmissionPolicyBindingList")
 		diecodegen.Annotate[ValidatingAdmissionPolicyBindingSpec](map[string]string{
-			"PolicyName":        "required",
+			"PolicyName":        "required;beta.required",
 			"ParamRef":          "atomic",
 			"MatchResources":    "atomic",
-			"ValidationActions": "atomic;required;unique;each.enum=[\"Audit\",\"Deny\",\"Warn\"]",
+			"ValidationActions": "atomic;required;unique;each.enum=[\"Audit\",\"Deny\",\"Warn\"];beta.required",
 		})
 		diecodegen.Object[ValidatingAdmissionPolicyList]("admissionregistration.k8s.io/v1alpha1", "ValidatingAdmissionPolicyList")
 		diecodegen.Annotate[ValidatingAdmissionPolicySpec](map[string]string{

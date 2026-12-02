@@ -2017,7 +2017,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[IPAddressList]("networking.k8s.io/v1beta1", "IPAddressList")
 		diecodegen.Annotate[IPAddressSpec](map[string]string{
-			"ParentRef": "required",
+			"ParentRef": "required;beta.immutable;beta.required",
 		})
 		diecodegen.Object[Ingress]("networking.k8s.io/v1beta1", "Ingress")
 		diecodegen.Annotate[Ingress](map[string]string{
@@ -2029,8 +2029,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		diecodegen.Object[IngressClass]("networking.k8s.io/v1beta1", "IngressClass")
 		diecodegen.Object[IngressClassList]("networking.k8s.io/v1beta1", "IngressClassList")
 		diecodegen.Annotate[IngressClassParametersReference](map[string]string{
-			"Kind": "required",
-			"Name": "required",
+			"Kind": "required;beta.required",
+			"Name": "required;beta.required",
 		})
 		diecodegen.Object[IngressList]("networking.k8s.io/v1beta1", "IngressList")
 		diecodegen.Annotate[IngressLoadBalancerIngress](map[string]string{
@@ -2051,8 +2051,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Hosts": "atomic",
 		})
 		diecodegen.Annotate[ParentReference](map[string]string{
-			"Resource": "required",
-			"Name":     "required",
+			"Resource": "required;beta.required",
+			"Name":     "required;beta.required",
 		})
 		diecodegen.Object[ServiceCIDR]("networking.k8s.io/v1beta1", "ServiceCIDR")
 		diecodegen.Annotate[ServiceCIDR](map[string]string{

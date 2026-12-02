@@ -812,7 +812,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 	},
 	Annotate: func() {
 		diecodegen.Annotate[Endpoint](map[string]string{
-			"Addresses": "atomic;required;unique",
+			"Addresses": "atomic;required;unique;beta.maxItems=100;beta.required",
 			"TargetRef": "atomic",
 		})
 		diecodegen.Annotate[EndpointHints](map[string]string{
@@ -824,7 +824,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		})
 		diecodegen.Object[EndpointSlice]("discovery.k8s.io/v1beta1", "EndpointSlice")
 		diecodegen.Annotate[EndpointSlice](map[string]string{
-			"AddressType": "required;enum=[\"FQDN\",\"IPv4\",\"IPv6\"]",
+			"AddressType": "required;enum=[\"FQDN\",\"IPv4\",\"IPv6\"];beta.enum=[\"FQDN\",\"IPv4\",\"IPv6\"];beta.immutable;beta.required",
 			"Endpoints":   "atomic",
 			"Ports":       "atomic",
 		})

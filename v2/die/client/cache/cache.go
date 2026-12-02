@@ -62,7 +62,6 @@ import (
 
 	"github.com/go-logr/logr"
 	"k8s.io/apimachinery/pkg/api/meta"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
@@ -238,7 +237,7 @@ func (c *Client) Inform(ctx context.Context, gvk schema.GroupVersionKind, opts .
 }
 
 // Inform starts an informer of a typed client's kind, of objects' metadata
-// for a client of *metav1.PartialObjectMetadata, of the cache the client
+// for a client of *metav1.PartialObjectMetadata or its die, of the cache the client
 // is of.
 func Inform[O client.Object](ctx context.Context, tc client.TypedClient[O], opts ...InformOption) (*Informer, error) {
 	c, ok := tc.Untyped().(*Client)
@@ -246,7 +245,7 @@ func Inform[O client.Object](ctx context.Context, tc client.TypedClient[O], opts
 		return nil, fmt.Errorf("cache: a %T isn't of a cache, so it can't inform: make it of cache.New", tc.Untyped())
 	}
 	var zero O
-	if _, ok := any(zero).(*metav1.PartialObjectMetadata); ok {
+	if client.IsMetadataOnly(any(zero)) {
 		opts = append([]InformOption{MetadataOnly}, opts...)
 	}
 	return c.Inform(ctx, tc.Kind(), opts...)

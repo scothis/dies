@@ -18,8 +18,11 @@ package die_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 
 	dieappsv1 "reconciler.io/dies/v2/apis/apps/v1"
@@ -240,7 +243,51 @@ func TestValidateKubebuilderMarkers(t *testing.T) {
 		`status: Unsupported value: "Maybe": supported values: "False", "True", "Unknown"`,
 		"observedGeneration: Invalid value: -1: must be greater than or equal to 0",
 		"reason: Too short: must be at least 1 character",
+		// +k8s:alpha(since: "1.37")=+k8s:required: empty
+		"reason: Required value",
 	)
+}
+
+// Checks gated by a stability level are made, their errors marked with it,
+// unless skipped; those gated by a validation option are made only when it's
+// defined.
+func TestValidateGatedMarkers(t *testing.T) {
+	c := diemetav1.ConditionBlank.DieStamp(func(d *diemetav1.ConditionDieMut) {
+		dietesting.NoError(t, d.Type().Set("Ready"))
+		dietesting.NoError(t, d.Status().Set("True"))
+		dietesting.NoError(t, d.Reason().Set("Done"))
+		dietesting.NoError(t, d.Message().Set("done"))
+		dietesting.NoError(t, d.LastTransitionTime().Set(metav1.Now()))
+	}).DieStamp(func(d *diemetav1.ConditionDieMut) {
+		// +k8s:alpha(since: "1.37")=+k8s:maxBytes=1024, beside kubebuilder's
+		// MaxLength=1024: a multibyte character counts once for one
+		dietesting.NoError(t, d.Reason().Set("R"+strings.Repeat("é", 1000)))
+	})
+	pattern := `reason: Invalid value: "R` + strings.Repeat("é", 1000) + `": must match the regular expression "^[A-Za-z]([A-Za-z0-9_,:]*[A-Za-z0-9_])?$"`
+	errs := validated(t)(die.ValidateCreate(context.Background(), c))
+	assertErrors(t, errs, pattern, "reason: Too long: may not be more than 1024 bytes")
+	if len(errs) == 2 && (errs[0].IsAlpha() || !errs[1].IsAlpha()) {
+		t.Errorf("only the byte length is alpha: %v", errs)
+	}
+	ctx := die.WithValidationOptions(context.Background(), die.ValidationOptions{SkipAlpha: true})
+	assertErrors(t, validated(t)(die.ValidateCreate(ctx, c)), pattern)
+
+	// +k8s:ifDisabled(InPlacePodVerticalScalingSchedulerPreemption)=+k8s:forbidden
+	n := diecorev1.NodeSpecBlank.DieStamp(func(d *diecorev1.NodeSpecDieMut) {
+		dietesting.NoError(t, d.DieFeed(&diecorev1.NodeSpec{PodPreemptionPolicy: &diecorev1.NodePodPreemptionPolicy{}}))
+	})
+	gate := "InPlacePodVerticalScalingSchedulerPreemption"
+	for _, c := range []struct {
+		options map[string]bool
+		want    []string
+	}{
+		{nil, nil},
+		{map[string]bool{gate: true}, nil},
+		{map[string]bool{gate: false}, []string{"podPreemptionPolicy: Forbidden"}},
+	} {
+		ctx := die.WithValidationOptions(context.Background(), die.ValidationOptions{Options: c.options})
+		assertErrors(t, validated(t)(die.ValidateCreate(ctx, n)), c.want...)
+	}
 }
 
 func TestDefaultMarkers(t *testing.T) {
@@ -322,4 +369,22 @@ func validated(t *testing.T) func(field.ErrorList, error) field.ErrorList {
 		}
 		return errs
 	}
+}
+
+// An update's checks may be gated too: a Secret's type is alpha immutable.
+func TestValidateGatedUpdate(t *testing.T) {
+	old := diecorev1.SecretBlank.DieStamp(func(d *diecorev1.SecretDieMut) {
+		dietesting.NoError(t, d.Metadata().Name().Set("creds"))
+		dietesting.NoError(t, d.Type().Set(corev1.SecretTypeOpaque))
+	})
+	changed := old.DieStamp(func(d *diecorev1.SecretDieMut) {
+		dietesting.NoError(t, d.Type().Set(corev1.SecretTypeBasicAuth))
+	})
+	errs := validated(t)(die.ValidateUpdate(context.Background(), changed, old))
+	assertErrors(t, errs, `type: Invalid value: null: field is immutable`)
+	if len(errs) == 1 && !errs[0].IsAlpha() {
+		t.Errorf("not marked alpha: %v", errs[0])
+	}
+	ctx := die.WithValidationOptions(context.Background(), die.ValidationOptions{SkipAlpha: true})
+	assertErrors(t, validated(t)(die.ValidateUpdate(ctx, changed, old)))
 }
