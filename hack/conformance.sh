@@ -16,4 +16,4 @@ source hack/lib.sh
 
 cd conformance
 # shellcheck disable=SC2046
-go test $(cover_flags) ./... "$@"
+go test "${TEST_FLAGS[@]}" $(cover_flags) ./... "$@"

@@ -1,14 +1,11 @@
 #!/usr/bin/env bash
 
-# Runs the local test suites: every module of the workspace but conformance,
-# the client's with the race detector. Every module, conformance's included,
-# is checked to be tidy, and each released module to build on its own,
-# without the workspace, as its published go.mod says, which consumers build
-# by. An unreleased module is only ever built in the workspace, and built on
-# its own it would compile its dependencies again, of other versions than
-# the workspace's, for nothing. With COVERAGE=1, each module's tests
+# Runs the local test suites: of every module of the workspace but
+# conformance, or of those of MODULES (see selected_modules of hack/lib.sh),
+# the client's with the race detector. With COVERAGE=1, each module's tests
 # write cover.out, of every package of the dies they cover, wherever it is.
-# hack/conformance.sh runs the conformance suites.
+# hack/conformance.sh runs the conformance suites, and hack/check.sh checks
+# the modules are tidy and build on their own.
 
 set -o errexit
 set -o nounset
@@ -17,19 +14,14 @@ set -o pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 source hack/lib.sh
 
-for dir in $(modules); do
+for dir in $(selected_modules); do
+    if [ "$dir" = "./conformance" ]; then
+        continue
+    fi
     echo "== $dir"
     (
         cd "$dir"
-        GOWORK=off go mod tidy -diff
-        if released "$dir"; then
-            GOWORK=off go build ./...
-        fi
-        go vet ./...
-        if [ "$dir" = "./conformance" ]; then
-            exit 0
-        fi
-        flags=()
+        flags=("${TEST_FLAGS[@]}")
         if [ "$dir" = "./client" ]; then
             flags+=(-race)
         fi

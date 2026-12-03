@@ -1,7 +1,9 @@
 # Common build and maintenance tasks, for every module of the workspace:
 # the released modules (the core, apis and client) and the unreleased ones
 # beside them (examples, tests and conformance). Each target runs a script
-# of hack/, which CI runs through these targets too.
+# of hack/, which CI runs through these targets too. test and coverage run
+# every module's suites, or only those of MODULES, by their directories as
+# go.work uses them: make coverage MODULES="./apis ./client".
 
 .DEFAULT_GOAL := help
 
@@ -13,8 +15,12 @@ help: ## Lists the targets
 	@awk 'BEGIN { FS = ":.*## " } /^[a-z-]+:.*## / { printf "  %-20s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 .PHONY: test
-test: ## Runs the local test suites of every module, and checks each builds and is tidy on its own
+test: check ## Runs the local test suites of every module, after checking each is tidy and builds on its own
 	./hack/test.sh
+
+.PHONY: check
+check: ## Checks every module is tidy, and each released module builds, on its own, without the workspace
+	./hack/check.sh
 
 .PHONY: conformance
 conformance: ## Runs the conformance suites against a control plane in Docker (and a cluster, with DIES_CLUSTER_CONTEXT)
@@ -37,10 +43,11 @@ lint: ## Lints every module with golangci-lint
 	./hack/lint.sh
 
 .PHONY: verify
-verify: ## Verifies generated code and tidy modules are committed, and the released modules' versions are in sync
+verify: ## Verifies generated code and tidy modules are committed, the released modules' versions are in sync, and each builds on its own
 	./hack/update-codegen.sh
 	git diff --exit-code
 	./hack/verify-versions.sh
+	./hack/check.sh
 
 .PHONY: release
 release: ## Releases the modules at VERSION, v2.<Kubernetes minor>.<patch>: one commit, three tags (DRY_RUN=1 to print)

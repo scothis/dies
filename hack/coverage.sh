@@ -4,7 +4,10 @@
 # coverage of every package of the dies, in any module, and merges their
 # profiles into coverage.out, adding each block's counts, and reports the
 # total. A suite's profile counts what it covers of every module's packages,
-# not only its own module's.
+# not only its own module's. With MODULES (see selected_modules of
+# hack/lib.sh), only the suites of those modules run, the conformance suites
+# when it names ./conformance: CI runs its groups of modules in parallel, each
+# uploading its own coverage.out, which Codecov merges.
 
 set -o errexit
 set -o nounset
@@ -15,7 +18,9 @@ source hack/lib.sh
 
 find . -name 'cover*.out' -delete
 COVERAGE=1 ./hack/test.sh
-COVERAGE=1 ./hack/conformance.sh
+if selected ./conformance; then
+    COVERAGE=1 ./hack/conformance.sh
+fi
 
 # merge: the mode line once, then each block, of its file, range and
 # statements, with the counts of every profile added

@@ -10,7 +10,7 @@ on:
   pull_request: {}
 
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,17 +20,58 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache-dependency-path: "**/go.sum"
-      - name: Verify generated code and tidy modules are committed, and versions in sync
+          # setup-go saves its cache only once per go.sum, so its build cache
+          # is of the first run, and the build cache of a run is more than a
+          # repository's caches can hold: only the modules are cached
+          cache: false
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            go-mod-${{ runner.os }}-
+      - name: Verify generated code and tidy modules are committed, versions in sync, and each released module builds on its own
         run: make verify
-      - name: Test, and run conformance against a real API server, with coverage
-        # the control plane runs in Docker, which the runner has
-        run: make coverage
+
+  test:
+    # groups of modules, tested in parallel: each compiles what it tests,
+    # with coverage, and the apis and the client are the most to compile
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: apis
+            modules: ./apis
+          - name: client
+            modules: ./client
+          - name: core
+            # and conformance against a real API server, whose control plane
+            # runs in Docker, which the runner has
+            modules: . ./tests ./examples ./examples/clients ./examples/kapp/sources ./examples/knative/sources ./conformance
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            go-mod-${{ runner.os }}-
+      - name: Test, with coverage
+        run: make coverage MODULES="${{ matrix.modules }}"
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage.out
+          name: ${{ matrix.name }}
 
   lint:
     runs-on: ubuntu-latest
@@ -39,7 +80,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache-dependency-path: "**/go.sum"
+          cache: false
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            go-mod-${{ runner.os }}-
       - name: Read the version of golangci-lint
         id: golangci-lint
         run: echo "version=$(sed -n 's/^GOLANGCI_LINT_VERSION=//p' hack/lint.sh)" >> "$GITHUB_OUTPUT"
@@ -74,7 +122,14 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache-dependency-path: "**/go.sum"
+          cache: false
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          restore-keys: |
+            go-mod-${{ runner.os }}-
       - name: Conformance against a kind cluster
         run: make conformance-cluster
       - name: Upload coverage to Codecov
@@ -87,6 +142,7 @@ jobs:
   ci:
     if: always()
     needs:
+      - verify
       - test
       - lint
       - conformance-cluster
