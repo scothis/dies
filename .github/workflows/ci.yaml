@@ -10,7 +10,6 @@ on:
   pull_request: {}
 
 jobs:
-  
   verify:
     runs-on: ubuntu-latest
     steps:
@@ -123,13 +122,8 @@ jobs:
       - name: Check jobs succeeded
         env:
           RESULTS: ${{ toJSON(needs.*.result) }}
-          CLI: ${{ needs.settings.outputs.cli }}
-          CLI_RESULT: ${{ needs.cli.result }}
         run: |
           echo "results: ${RESULTS}"
-          if [ -z "${CLI}" ] && [ "${CLI_RESULT}" = "skipped" ] ; then
-            RESULTS=$( jq -c 'map(select(. != "skipped"))' <<< "${RESULTS}" )
-          fi
           if jq -e 'any(. != "success")' <<< "${RESULTS}" > /dev/null ; then
             echo "::error::a required job did not succeed"
             exit 1
