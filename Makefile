@@ -3,7 +3,8 @@
 # beside them (examples, tests and conformance). Each target runs a script
 # of hack/, which CI runs through these targets too. test and coverage run
 # every module's suites, or only those of MODULES, by their directories as
-# go.work uses them: make coverage MODULES="./apis ./client".
+# go.work uses them: make coverage MODULES="./apis ./client". lint lints the
+# released modules, or those of MODULES.
 
 .DEFAULT_GOAL := help
 
@@ -43,7 +44,7 @@ coverage: ## Runs every test suite, with coverage of every reconciler.io/dies pa
 	./hack/coverage.sh
 
 .PHONY: lint
-lint: ## Lints every module with golangci-lint
+lint: ## Lints the released modules with golangci-lint, or those of MODULES
 	./hack/lint.sh
 
 .PHONY: verify

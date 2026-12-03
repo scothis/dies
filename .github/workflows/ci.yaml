@@ -86,9 +86,11 @@ jobs:
           - name: client
             modules: ./client
           - name: core
-            # and conformance against a real API server, whose control plane
-            # runs in Docker, which the runner has
-            modules: . ./tests ./examples ./examples/clients ./examples/kapp/sources ./examples/knative/sources ./conformance
+            modules: . ./tests
+          - name: conformance
+            modules: ./conformance
+          - name: examples
+            modules: ./examples ./examples/clients ./examples/kapp/sources ./examples/knative/sources
     name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
     steps:
@@ -113,6 +115,7 @@ jobs:
           name: ${{ matrix.name }}
 
   lint:
+    # the released modules: the core, apis and client
     needs: preflight
     runs-on: ubuntu-latest
     steps:

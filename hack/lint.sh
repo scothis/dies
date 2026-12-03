@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 
-# Lints every module of the workspace with golangci-lint, with the linters it
-# enables by default, as users' codebases run it: .golangci.yaml lints
-# generated code too. It uses the golangci-lint on PATH if it's the version
-# below, as CI installs it, or else installs that version once into bin/.
+# Lints the released modules with golangci-lint, with the linters it enables
+# by default, as users' codebases run it: .golangci.yaml lints generated code
+# too, so diegen's output is linted in the apis. The unreleased modules, the
+# examples, tests and conformance, aren't linted, as no one depends on them;
+# MODULES, by their directories as go.work uses them, lints those instead:
+# make lint MODULES=./examples. It uses the golangci-lint on PATH if it's the
+# version below, as CI installs it, or else installs that version once into
+# bin/.
 
 set -o errexit
 set -o nounset
@@ -25,7 +29,13 @@ if ! command -v "$lint" > /dev/null || [ "v$("$lint" version --short 2> /dev/nul
     fi
 fi
 
-for dir in $(modules); do
+if [ -n "${MODULES:-}" ]; then
+    dirs=$(selected_modules)
+else
+    dirs="${RELEASED_DIRS[*]}"
+fi
+
+for dir in $dirs; do
     echo "== $dir"
     (cd "$dir" && "$lint" run ./...)
 done
