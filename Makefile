@@ -40,7 +40,7 @@ generate: ## Regenerates the dies, and tidies every module
 	./hack/update-codegen.sh
 
 .PHONY: coverage
-coverage: ## Runs every test suite, with coverage of every reconciler.io/dies package, merged into coverage.out
+coverage: ## Runs every test suite, with coverage of every reconciler.io/dies package
 	./hack/coverage.sh
 
 .PHONY: lint
@@ -70,5 +70,5 @@ dist: ## Builds diegen's release binaries into dist/
 
 .PHONY: clean
 clean: ## Removes the coverage profiles and dist/
-	find . -name 'cover*.out' -delete
+	find . -name 'cover.out' -delete
 	rm -rf -- dist
