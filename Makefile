@@ -22,6 +22,10 @@ test: check ## Runs the local test suites of every module, after checking each i
 check: ## Checks every module is tidy, and each released module builds, on its own, without the workspace
 	./hack/check.sh
 
+.PHONY: download
+download: ## Downloads every module the workspace, and each of its modules on its own, needs
+	./hack/download.sh
+
 .PHONY: conformance
 conformance: ## Runs the conformance suites against a control plane in Docker (and a cluster, with DIES_CLUSTER_CONTEXT)
 	./hack/conformance.sh

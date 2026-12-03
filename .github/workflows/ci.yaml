@@ -10,7 +10,51 @@ on:
   pull_request: {}
 
 jobs:
+  preflight:
+    # seeds the module cache, with every module any job needs, before the
+    # jobs that restore it start: only this job saves it, as a cache key, once
+    # saved, isn't saved again, so a job that saved what it alone needed would
+    # leave the others downloading theirs on every run
+    runs-on: ubuntu-latest
+    outputs:
+      go-mod-key: ${{ steps.lookup.outputs.cache-primary-key }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          # setup-go saves its cache only once per go.sum, so its build cache
+          # is of the first run, and the build cache of a run is more than a
+          # repository's caches can hold: only the modules are cached
+          cache: false
+      - name: Look up the Go modules cache
+        # without downloading it, so that when it's there this job is done
+        id: lookup
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/go/pkg/mod
+          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
+          lookup-only: true
+      - name: Restore the closest Go modules cache
+        if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/go/pkg/mod
+          key: ${{ steps.lookup.outputs.cache-primary-key }}
+          restore-keys: |
+            go-mod-${{ runner.os }}-
+      - name: Download Go modules
+        if: steps.lookup.outputs.cache-hit != 'true'
+        run: make download
+      - name: Save Go modules
+        if: steps.lookup.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/go/pkg/mod
+          key: ${{ steps.lookup.outputs.cache-primary-key }}
+
   verify:
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,21 +64,17 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          # setup-go saves its cache only once per go.sum, so its build cache
-          # is of the first run, and the build cache of a run is more than a
-          # repository's caches can hold: only the modules are cached
           cache: false
-      - name: Cache Go modules
-        uses: actions/cache@v4
+      - name: Restore Go modules
+        uses: actions/cache/restore@v4
         with:
           path: ~/go/pkg/mod
-          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            go-mod-${{ runner.os }}-
+          key: ${{ needs.preflight.outputs.go-mod-key }}
       - name: Verify generated code and tidy modules are committed, versions in sync, and each released module builds on its own
         run: make verify
 
   test:
+    needs: preflight
     # groups of modules, tested in parallel: each compiles what it tests,
     # with coverage, and the apis and the client are the most to compile
     strategy:
@@ -57,13 +97,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Cache Go modules
-        uses: actions/cache@v4
+      - name: Restore Go modules
+        # seeded by the preflight job, with every module any job needs
+        uses: actions/cache/restore@v4
         with:
           path: ~/go/pkg/mod
-          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            go-mod-${{ runner.os }}-
+          key: ${{ needs.preflight.outputs.go-mod-key }}
       - name: Test, with coverage
         run: make coverage MODULES="${{ matrix.modules }}"
       - name: Upload coverage to Codecov
@@ -74,6 +113,7 @@ jobs:
           name: ${{ matrix.name }}
 
   lint:
+    needs: preflight
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,13 +121,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Cache Go modules
-        uses: actions/cache@v4
+      - name: Restore Go modules
+        # seeded by the preflight job, with every module any job needs
+        uses: actions/cache/restore@v4
         with:
           path: ~/go/pkg/mod
-          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            go-mod-${{ runner.os }}-
+          key: ${{ needs.preflight.outputs.go-mod-key }}
       - name: Read the version of golangci-lint
         id: golangci-lint
         run: echo "version=$(sed -n 's/^GOLANGCI_LINT_VERSION=//p' hack/lint.sh)" >> "$GITHUB_OUTPUT"
@@ -114,6 +153,7 @@ jobs:
         run: make lint
 
   conformance-cluster:
+    needs: preflight
     # dies with a real cluster: kind, with an aggregated API behind an
     # APIService
     runs-on: ubuntu-latest
@@ -123,13 +163,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Cache Go modules
-        uses: actions/cache@v4
+      - name: Restore Go modules
+        # seeded by the preflight job, with every module any job needs
+        uses: actions/cache/restore@v4
         with:
           path: ~/go/pkg/mod
-          key: go-mod-${{ runner.os }}-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            go-mod-${{ runner.os }}-
+          key: ${{ needs.preflight.outputs.go-mod-key }}
       - name: Conformance against a kind cluster
         run: make conformance-cluster
       - name: Upload coverage to Codecov
@@ -142,6 +181,7 @@ jobs:
   ci:
     if: always()
     needs:
+      - preflight
       - verify
       - test
       - lint
