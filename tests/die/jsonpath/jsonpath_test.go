@@ -56,14 +56,15 @@ func TestFilterComparisons(t *testing.T) {
 }
 
 func web(t testing.TB) *dieappsv1.DeploymentDie {
-	return dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	return die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, d.Metadata().Labels().Set("app", "web"))
 		spec := d.Spec().Template().Spec()
 		dietesting.NoError(t, spec.Containers().At("app").Image().Set("app:1"))
 		dietesting.NoError(t, spec.Containers().At("proxy").Image().Set("proxy:1"))
 		dietesting.NoError(t, spec.Tolerations().SetValue([]upstreamcorev1.Toleration{{Key: "a"}, {Key: "b"}}...))
-	}).DieTare()
+	}))
+
 }
 
 func paths(t *testing.T, d die.Die, expr string) []string {
@@ -183,12 +184,12 @@ func TestWritesThroughMatches(t *testing.T) {
 
 // Unstructured dies find nodes.
 func TestUnstructuredFind(t *testing.T) {
-	d := unstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *unstructured.ObjectMut) {
+	d := die.Tare(unstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *unstructured.ObjectMut) {
 		dietesting.NoError(t, d.Node().Field("spec").Field("containers").Set([]any{
 			map[string]any{"name": "app", "image": "app:1"},
 			map[string]any{"name": "proxy", "image": "proxy:1"},
 		}))
-	}).DieTare()
+	}))
 
 	find := func(d *unstructured.Object, expr string) []*unstructured.Node {
 		t.Helper()

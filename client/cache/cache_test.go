@@ -36,6 +36,7 @@ import (
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/cache"
 	"reconciler.io/dies/client/v2/fake"
+	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
@@ -131,7 +132,7 @@ func TestServedFromCache(t *testing.T) {
 	got, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "web"})
 	dietesting.NoError(t, err)
 	if got.Spec().NodeName().Get() != "node-1" {
-		t.Errorf("got %s", got.DieIntent())
+		t.Errorf("got %s", die.Intent(got))
 	}
 	if _, err := pods.Get(ctx, client.ObjectKey{Namespace: "a", Name: "missing"}); !apierrors.IsNotFound(err) {
 		t.Errorf("a missing pod: %v", err)

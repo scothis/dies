@@ -89,8 +89,8 @@ func TestGetChainCreatesOnWrite(t *testing.T) {
 		if c.Name().Get() != "app" || c.Image().Get() != "" {
 			t.Errorf("unexpected read: name=%q image=%q", c.Name().Get(), c.Image().Get())
 		}
-		if d.DieIntent() != "" {
-			t.Errorf("reads recorded intent: %s", d.DieIntent())
+		if die.Intent(d) != "" {
+			t.Errorf("reads recorded intent: %s", die.Intent(d))
 		}
 		dietesting.NoError(t, c.Image().Set("busybox"))
 	})
@@ -99,7 +99,7 @@ func TestGetChainCreatesOnWrite(t *testing.T) {
 	if got := d.DieRelease().Spec.Template.Spec.Containers; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
-	assertIntent(t, d.DieIntent(), `set .spec.template.spec.containers[name=app].image = "busybox"`)
+	assertIntent(t, die.Intent(d), `set .spec.template.spec.containers[name=app].image = "busybox"`)
 	if got := *d.Spec().Template().Spec().DieRelease(); !reflect.DeepEqual(got.Containers, want) {
 		t.Errorf("child release got %+v", got)
 	}
@@ -201,17 +201,17 @@ func TestPatchesFromServerState(t *testing.T) {
 func TestUnionOverInlinedStruct(t *testing.T) {
 	d := DeploymentBlank.DieStamp(func(d *DeploymentDieMut) { dietesting.NoError(t, d.DieFeed(new(serverDeployment()))) }).DieStamp(func(d *DeploymentDieMut) {
 		v := d.Spec().Template().Spec().Volumes().At("creds")
-		if !v.Secret().DieHas() {
+		if !die.Has(v.Secret()) {
 			t.Errorf("expected secret volume")
 		}
 		dietesting.NoError(t, v.EmptyDir().Medium().Set("Memory"))
-		if v.Secret().DieHas() || !v.EmptyDir().DieHas() {
+		if die.Has(v.Secret()) || !die.Has(v.EmptyDir()) {
 			t.Errorf("setting emptyDir did not clear secret")
 		}
 	})
 
 	// inlined fields are addressed by their wire path, without .volumeSource
-	assertIntent(t, d.DieIntent(),
+	assertIntent(t, die.Intent(d),
 		`clear .spec.template.spec.volumes[name=creds].secret`,
 		`set .spec.template.spec.volumes[name=creds].emptyDir.medium = "Memory"`,
 	)
@@ -238,7 +238,7 @@ func TestMultiKeyListMap(t *testing.T) {
 	if got := c.DieRelease().Ports; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
-	assertIntent(t, c.DieIntent(), `set .ports[containerPort=80,protocol=TCP].name = "http"`)
+	assertIntent(t, die.Intent(c), `set .ports[containerPort=80,protocol=TCP].name = "http"`)
 	if keys := c.Ports().Keys(); !reflect.DeepEqual(keys, []corev1.ContainerPortKey{{ContainerPort: 80, Protocol: "TCP"}}) {
 		t.Errorf("keys %+v", keys)
 	}
@@ -279,7 +279,7 @@ func TestDefaultedListMapKey(t *testing.T) {
 	if got := c.DieRelease().Ports; !reflect.DeepEqual(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
 	}
-	assertIntent(t, c.DieIntent(),
+	assertIntent(t, die.Intent(c),
 		`set .ports[containerPort=80,protocol=TCP].name = "http"`,
 		`set .ports[containerPort=8080,protocol=TCP].name = "alt"`,
 	)
@@ -293,12 +293,12 @@ func TestDefaultedListMapKey(t *testing.T) {
 	]}`)
 
 	// diffing a stamp matches elements by their defaulted keys
-	s := c.DieTare().DieMutable()
+	s := die.Tare(c).DieMutable()
 	dietesting.NoError(t, die.StampValue(s, func(r *corev1.Container) {
 		r.Ports[0].Protocol = "TCP"
 		r.Ports[1].Protocol = ""
 	}))
-	assertIntent(t, s.DieIntent(),
+	assertIntent(t, die.Intent(s),
 		`set .ports[containerPort=80,protocol=TCP].protocol = "TCP"`,
 		`set .ports[containerPort=8080,protocol=TCP].protocol = ""`,
 	)
@@ -316,7 +316,7 @@ func TestStampRecordsIntent(t *testing.T) {
 		r.Image = "busybox:2"
 		r.Env = r.Env[:1]
 	}))
-	assertIntent(t, c.DieIntent(),
+	assertIntent(t, die.Intent(c),
 		`set .image = "busybox:2"`,
 		`clear .env[name=B]`,
 	)
@@ -331,7 +331,7 @@ func TestRebaseKeepsIntent(t *testing.T) {
 	latest := serverDeployment()
 	latest.Spec.Replicas = ptr.To[int32](5)
 	b, _ := json.Marshal(latest)
-	if err := d.DieRebase(&latest); err != nil {
+	if err := die.Rebase(d, &latest); err != nil {
 		t.Fatal(err)
 	}
 	if got := d.Spec().Replicas().Get(); got != 5 {
@@ -340,11 +340,11 @@ func TestRebaseKeepsIntent(t *testing.T) {
 	if got := d.Spec().Template().Spec().Containers().At("app").Image().Get(); got != "busybox:2" {
 		t.Errorf("image %q, want busybox:2", got)
 	}
-	assertIntent(t, d.DieIntent(), `set .spec.template.spec.containers[name=app].image = "busybox:2"`)
+	assertIntent(t, die.Intent(d), `set .spec.template.spec.containers[name=app].image = "busybox:2"`)
 
 	// after a successful write the intent is tared
-	d.DieTare()
-	assertIntent(t, d.DieIntent())
+	die.Tare(d)
+	assertIntent(t, die.Intent(d))
 	if got := d.Spec().Template().Spec().Containers().At("app").Image().Get(); got != "busybox:2" {
 		t.Errorf("image %q, want busybox:2", got)
 	}
@@ -354,7 +354,7 @@ func TestRebaseKeepsIntent(t *testing.T) {
 	if err := json.Unmarshal(b, d); err != nil {
 		t.Fatal(err)
 	}
-	assertIntent(t, d.DieIntent())
+	assertIntent(t, die.Intent(d))
 	if got := d.Spec().Template().Spec().Containers().At("app").Image().Get(); got == "busybox:3" {
 		t.Errorf("image %q after decoding", got)
 	}
@@ -455,7 +455,7 @@ func TestEqualComparesIntent(t *testing.T) {
 	if !reflect.DeepEqual(*fed.DieRelease(), *stamped.DieRelease()) {
 		t.Errorf("expected equal values")
 	}
-	if fed.DieIntent() == stamped.DieIntent() {
+	if die.Intent(fed) == die.Intent(stamped) {
 		t.Errorf("expected different intent")
 	}
 }

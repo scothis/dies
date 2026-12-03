@@ -214,11 +214,12 @@ func TestClientListsIntoRegisteredListDies(t *testing.T) {
 	dietesting.NoError(t, die.FeedUnstructured(web, stored(t)))
 	api := web.DeepCopy()
 	api.SetName("api")
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	}).DieTare().DieMutable()
+	})).
+		DieMutable()
 	c := fake.NewClientBuilder().WithScheme(scheme).WithRESTMapper(mapper).WithObjects(web, api, deploy).Build()
 	ctx := context.Background()
 

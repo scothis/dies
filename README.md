@@ -205,7 +205,7 @@ Feeds take a mutable die and return only an error, as writes do. Releases take a
 
 When a die decodes JSON or YAML, it records which fields were present and keeps any fields its Go type doesn't have, such as fields added in a newer version of the API. Encoding it again gives back what it read: an update from a die doesn't drop fields it doesn't know about.
 
-Dies are `json.Marshaler`s. Mutable dies are also `json.Unmarshaler`s, and decoding replaces a die's value and discards its intent, so a die decoded from a server's response is exactly what the server has; `DieRebase` replaces a root's value keeping its intent on top, as after a conflict, to write again. An immutable die's `UnmarshalJSON` fails with `die.ErrImmutable`. Dies for objects also implement `runtime.Object` and `metav1.Object`, so Kubernetes libraries and clients take them directly.
+Dies are `json.Marshaler`s. Mutable dies are also `json.Unmarshaler`s, and decoding replaces a die's value and discards its intent, so a die decoded from a server's response is exactly what the server has; `die.Rebase` replaces a root's value keeping its intent on top, as after a conflict, to write again. An immutable die's `UnmarshalJSON` fails with `die.ErrImmutable`. Dies for objects also implement `runtime.Object` and `metav1.Object`, so Kubernetes libraries and clients take them directly.
 
 For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml")` returns an immutable die of a file, and `die.MustFeedYAMLFile` panics rather than returning an error, for fixtures in package variables.
 
@@ -213,7 +213,7 @@ For test fixtures, `die.FeedYAMLFile(DeploymentBlank, "testdata/deployment.yaml"
 
 A die's reads can't fail. Content is checked where it enters a die: a feed, decode or write that would give a list map two elements with the same key is refused, as is a jig of a source it can't hold. So `Get`, `Has`, `DieRelease` and the other reads always have an answer, and return no error.
 
-Writes return only an error: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `DieFeed`, `DieReplace` and the `die.Feed…` functions, `die.StampValue` and `DieClear`. A write fails for content the die can't hold: JSON or YAML that doesn't decode as the die's type, a duplicate list-map key, a value an unstructured die can't convert, or a change a jig's transform can't represent in its source. Check the error, as linters such as errcheck require. `DieStampE` takes functions that return errors, such as a client operation or a block of writes, and returns the first one, along with the die as the functions left it. `errors.Join` checks a block of writes at once:
+Writes return only an error: `Set`, `Clear`, `Empty`, `Remove` and `Replace`, `DieFeed`, the `die.Feed…` functions, `die.StampValue`, and `die.Clear`, `die.Replace` and `die.Rebase`. A write fails for content the die can't hold: JSON or YAML that doesn't decode as the die's type, a duplicate list-map key, a value an unstructured die can't convert, or a change a jig's transform can't represent in its source. Check the error, as linters such as errcheck require. `DieStampE` takes functions that return errors, such as a client operation or a block of writes, and returns the first one, along with the die as the functions left it. `errors.Join` checks a block of writes at once:
 
 ```go
 updated, err := current.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
@@ -224,12 +224,12 @@ updated, err := current.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 })
 ```
 
-To copy a value from one location to another of the same type, such as from a desired object to the current one, a mutable handle's `Replace` and a mutable die's `DieReplace` take the source location: a die or handle, immutable or mutable, of any root, the same one included. The destination gets a copy of the source's value, recorded as intent, on a root die as on a child: what differs is written as writes of each change would be, so the intent is the diff, as if you'd applied it by hand. A map's keys and a list map's elements are diffed one by one, fields and keys the source doesn't have are cleared, and nothing is written where the two are the same. If the source is absent, the destination is cleared. The copy shares nothing with the source, so later writes to either aren't seen by the other:
+To copy a value from one location to another of the same type, such as from a desired object to the current one, a mutable handle's `Replace` and `die.Replace`, for a mutable die, take the source location: a die or handle, immutable or mutable, of any root, the same one included. The destination gets a copy of the source's value, recorded as intent, on a root die as on a child: what differs is written as writes of each change would be, so the intent is the diff, as if you'd applied it by hand. A map's keys and a list map's elements are diffed one by one, fields and keys the source doesn't have are cleared, and nothing is written where the two are the same. If the source is absent, the destination is cleared. The copy shares nothing with the source, so later writes to either aren't seen by the other:
 
 ```go
 err := errors.Join(
 	current.Metadata().Labels().Replace(desired.Metadata().Labels()),
-	current.AggregationRule().DieReplace(desired.AggregationRule()),
+	die.Replace(current.AggregationRule(), desired.AggregationRule()),
 )
 ```
 
@@ -257,7 +257,7 @@ A die is a value plus a record of what you changed: its intent. Patches are enco
 - a zero value you set, such as `replicas: 0` or `paused: false`, is sent
 - a field you cleared is sent as removed
 
-Reads see the value with the intent applied. Feeding a root die replaces its value and discards its intent. `DieIntent()` describes the intent, one change per line, which helps when debugging.
+Reads see the value with the intent applied. Feeding a root die replaces its value and discards its intent. `die.Intent(d)` describes the intent, one change per line, which helps when debugging.
 
 Patches can be fed too. `die.FeedApplyPatch` and `die.FeedMergePatch` take a patch as the die's intent, over the value it already has, so releasing the same kind of patch sends it back. Use them to inspect a patch from elsewhere through a die's accessors, or to replay one against another value. A merge patch fed to the value it was made against reproduces the change, lists included, which a merge patch sends whole. Fields the die's type doesn't have aren't fed. An unstructured die follows its mold where it has one; without one, its lists are set whole.
 
@@ -288,14 +288,14 @@ body, err := die.ReleaseApplyPatch(status, die.Subresource("status"))
 // the object as the server has it after the apply, such as its new resource
 // version: tared first, so the server's response isn't overlaid with the
 // apply's intent
-applied, err := status.DieTare().DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+applied, err := die.Tare(status).DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Status().Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner("my-controller"))
 })
 ```
 
 A client decodes the server's response into the object you pass it, so that object has to be mutable, and you need a reference to it to see the result. `DieStampE` runs a client operation on a mutable copy of an immutable die, and returns the result as a new immutable die, with the operation's error. Passing an immutable die to a client directly fails: it isn't the type the scheme registers, and it can't be decoded into.
 
-Decoding replaces the die's value but keeps its intent, applied on top. To see exactly what the server returned, pass a die without intent: one read from the server, or one tared with `DieTare`. This matters after an apply, because the server doesn't always do what the apply asked. A field the apply left out, for example, stays as another manager set it.
+Decoding replaces the die's value but keeps its intent, applied on top. To see exactly what the server returned, pass a die without intent: one read from the server, or one tared with `die.Tare`. This matters after an apply, because the server doesn't always do what the apply asked. A field the apply left out, for example, stays as another manager set it.
 
 An apply is all of a manager's intent. If a manager applies from server state with one change, it gives up every other field it owned, and the server removes them. Build applies from a blank, as a reconciler does above, or make the change as a different manager.
 
@@ -351,10 +351,10 @@ ac, err := die.ReleaseApplyConfiguration(d, status)
 
 `die.ReleaseApplyPatch`, `die.ReleaseMergePatch` and `die.ReleaseApplyConfiguration` take scopes, and a scope can be kept in a variable for each of them. Scopes passed together each narrow what the one before kept. Intent a scope leaves out is folded into the value the patch is made against, identity included, so only the kept intent is sent.
 
-Two methods of the die help too:
+Two functions help too:
 
-- `DieTare()` folds the intent into the value, so the current value is what later writes are measured from, as taring a scale makes what's on it the new zero. Tare after a successful write, or before changes that should be intent of their own.
-- `DieFields()` lists the fields a die manages. Each entry is a location too, for a scope.
+- `die.Tare(d)` folds the intent into the value, so the current value is what later writes are measured from, as taring a scale makes what's on it the new zero. Tare after a successful write, or before changes that should be intent of their own.
+- `die.Fields(d)` lists the fields a die manages. Each entry is a location too, for a scope.
 
 ## Dies with Kubernetes clients
 
@@ -584,7 +584,7 @@ err := die.ObserveAt(deployment, func(m *dieappsv1.DeploymentDieMut) die.ValueMu
 })
 ```
 
-A mutable list map's `DieObserveEach` observes each of its elements. The observer is called once for each element a change added, removed or changed, with the element's die and its own change, so elements come matched by key, and elements that didn't change aren't called. Its change holds immutable dies of the element: for an added element, `Before.DieHas()` is false, and for a removed one, `After.DieHas()` is false and the die it's called with reads as absent. Register it on a mutable die, or for an immutable die, within a stamp of its root.
+A mutable list map's `DieObserveEach` observes each of its elements. The observer is called once for each element a change added, removed or changed, with the element's die and its own change, so elements come matched by key, and elements that didn't change aren't called. Its change holds immutable dies of the element: for an added element, `die.Has(c.Before)` is false, and for a removed one, `die.Has(c.After)` is false and the die it's called with reads as absent. Register it on a mutable die, or for an immutable die, within a stamp of its root.
 
 The condition sets in [`examples/conditions`](examples/conditions) keep a happy condition, such as Ready, the aggregate of the conditions it depends on, observing the whole list. `conditions.LastTransitionTime` observes each condition, and updates its `lastTransitionTime` when it changes:
 
@@ -752,16 +752,22 @@ Every die has these methods, but those that write, which only mutable dies have.
 | `DieStampE(fn)`                                                 | Passes a mutable die to a function that can fail, such as a client operation, and returns the result with its error                  |
 | `DieMutable()`, immutable only / `DieImmutable()`, mutable only | Return a mutable copy of an immutable die, or an immutable copy of a mutable one                                                     |
 | `DieFeed(*T)`, mutable only / `DieRelease()`                    | Convert to and from Go values; the `die.Feed…` and `die.Release…` functions convert to and from JSON, YAML, patches and the rest     |
-| `DieHas()` / `DieClear()`, mutable only                         | Report and change whether the die's value is present                                                                                 |
-| `DieReplace(src)`, mutable only                                | Replace the value with a copy of another die's or handle's of the same type, of any root, recording the diff as intent, or clear it if that is absent |
-| `DieTare()`                                                     | Fold the intent into the value                                                                                                       |
-| `DieIntent()`                                                   | Describe the intent                                                                                                                  |
-| `DieFields()`                                                   | List the fields the die manages                                                                                                      |
 | `DiePath()` / `DieRootType()`                                   | The die's location within its root, and the type of the root's value                                                                 |
 | `DieRoot()`                                                     | The root die the die is within, as a `die.Die`, sharing its state, such as `d.DieRoot().(metav1.Object)` for an object's identity    |
 | `DeepCopy()` / `Equal(d)`                                       | Copy a die, or compare current values                                                                                                |
 
-On an immutable die, the methods that return a die, such as `DieTare`, return a new one. On a mutable die, they change it in place.
+On an immutable die, the methods that return a die, such as `DieStamp`, return a new one. On a mutable die, they change it in place.
+
+What dies do less often is functions of the `die` package rather than methods, as Go compiles every method of a die for each die type, used or not:
+
+| Function                                    | Does                                                                                                                                                 |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `die.Has(d)` / `die.Clear(m)`               | Report and change whether the die's value is present                                                                                                 |
+| `die.Replace(m, src)`                       | Replace the value with a copy of another die's or handle's of the same type, of any root, recording the diff as intent, or clear it if that is absent |
+| `die.Rebase(m, *T)`                         | Replace a root's value, keeping its intent on top                                                                                                    |
+| `die.Tare(d)`                               | Fold the intent into the value: a new die of an immutable die, or a mutable die in place                                                            |
+| `die.Intent(d)`                             | Describe the intent                                                                                                                                  |
+| `die.Fields(d)`                             | List the fields the die manages                                                                                                                      |
 
 Object dies implement `runtime.Object` and `metav1.Object`, and have `APIVersion()`, `Kind()` and `Metadata()` accessors.
 

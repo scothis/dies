@@ -37,7 +37,7 @@ type Content struct {
 	// otherwise. Fields the die's type doesn't have are included.
 	Value any
 	// Intent is the recorded intent, one operation per line, at paths
-	// within the die, as [DieBase.DieIntent] describes it: for a jig, its
+	// within the die, as [Intent] describes it: for a jig, its
 	// sources' intent through its bindings, so that jigs backed by different
 	// types compare by what they bind.
 	Intent []string

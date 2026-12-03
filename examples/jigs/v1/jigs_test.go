@@ -56,16 +56,19 @@ func injectSidecar(ps *jigsv1.PodSpecableDieMut) error {
 }
 
 func TestJigWritesThroughToEachSource(t *testing.T) {
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	}).DieTare().DieMutable()
-	cron := diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
+	})).
+		DieMutable()
+	cron := die.Tare(diebatchv1.CronJobBlank.DieStamp(func(d *diebatchv1.CronJobDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set("nightly"))
-	}).DieTare().DieMutable()
-	pod := diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
+	})).
+		DieMutable()
+	pod := die.Tare(diecorev1.PodBlank.DieStamp(func(d *diecorev1.PodDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set("debug"))
-	}).DieTare().DieMutable()
+	})).
+		DieMutable()
 
 	for _, source := range []die.MutableDie{deploy, cron, pod} {
 		ps, ok := jigsv1.PodSpecableJig.MustHoldMut(source)
@@ -192,9 +195,10 @@ func TestOverlappingBindingsShareTheSource(t *testing.T) {
 // A copy of a jig is unlinked from its source: it reads what the jig did,
 // and writes to it stay in the copy.
 func TestJigCopyIsUnlinked(t *testing.T) {
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	}).DieTare().DieMutable()
+	})).
+		DieMutable()
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)
 
 	copied := ps.DeepCopy()

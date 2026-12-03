@@ -129,7 +129,7 @@ func TestApply(t *testing.T) {
 	})), client.FieldOwner("b"))
 	dietesting.NoError(t, err)
 	if b.Metadata().Labels().At("app") != "web" || b.Metadata().Labels().At("tier") != "frontend" {
-		t.Errorf("labels %s", b.Metadata().DieIntent())
+		t.Errorf("labels %s", die.Intent(b.Metadata()))
 	}
 	if got := managers(b); !slices.Equal(got, []string{"a", "b"}) {
 		t.Errorf("managers %v", got)
@@ -444,7 +444,7 @@ func TestStatusSubresource(t *testing.T) {
 	created, err := pods.Create(ctx, pod(t, "web", running, onNode("node-1")))
 	dietesting.NoError(t, err)
 	if created.Status().Phase().Has() || created.Spec().NodeName().Get() != "node-1" {
-		t.Errorf("created %s", created.DieIntent())
+		t.Errorf("created %s", die.Intent(created))
 	}
 
 	// the status subresource writes only the status

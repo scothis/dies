@@ -138,13 +138,13 @@ func LastTransitionTime(now func() metav1.Time) ConditionObserver {
 		before, after := c.Before, c.After
 		was, is := before.LastTransitionTime().Get(), after.LastTransitionTime().Get()
 		switch {
-		case !after.DieHas():
+		case !die.Has(after):
 			// removed
 			return nil
-		case before.DieHas() && !was.Equal(&is):
+		case die.Has(before) && !was.Equal(&is):
 			// the change set it
 			return nil
-		case before.DieHas() && before.Status().Get() == after.Status().Get() &&
+		case die.Has(before) && before.Status().Get() == after.Status().Get() &&
 			before.Reason().Get() == after.Reason().Get() && before.Message().Get() == after.Message().Get():
 			return nil
 		}

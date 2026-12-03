@@ -60,7 +60,7 @@ func TestDiffIsEmptyExactlyWhenEqual(t *testing.T) {
 		{"blanks", dieappsv1.DeploymentBlank, dieappsv1.DeploymentBlank, true},
 		{"same writes", named(t, "web"), named(t, "web"), true},
 		{"different values", named(t, "web"), named(t, "api"), false},
-		{"fed and tared", named(t, "web").DieTare(), fedJSON(t, `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "web"}}`), true},
+		{"fed and tared", die.Tare(named(t, "web")), fedJSON(t, `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "web"}}`), true},
 		{"same value, different intent", named(t, "web"), fedJSON(t, `{"apiVersion": "apps/v1", "kind": "Deployment", "metadata": {"name": "web"}}`), false},
 		{"intent of the same value, written again", named(t, "web"), named(t, "web").DieStamp(func(d *deploy) { dietesting.NoError(t, d.Metadata().Name().Set("web")) }), true},
 		{"a field the type doesn't have", fedJSON(t, `{"spec": {"futureField": 1}}`), fedJSON(t, `{"spec": {"futureField": 2}}`), false},

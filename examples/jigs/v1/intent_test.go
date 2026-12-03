@@ -45,12 +45,12 @@ func TestJigIntentIsTheSources(t *testing.T) {
 	// not bound by the jig, so not its intent
 	dietesting.NoError(t, deploy.Spec().Replicas().Set(3))
 
-	assertIntent(t, "jig", ps.DieIntent(), `set .template.spec.containers[name=app].image = "app:1"`)
-	assertIntent(t, "jig's template", ps.Template().DieIntent(), `set .template.spec.containers[name=app].image = "app:1"`)
+	assertIntent(t, "jig", die.Intent(ps), `set .template.spec.containers[name=app].image = "app:1"`)
+	assertIntent(t, "jig's template", die.Intent(ps.Template()), `set .template.spec.containers[name=app].image = "app:1"`)
 
 	// as for a jig of an immutable die, whose intent was written to it
 	ro, _ := jigsv1.PodSpecableJig.MustHold(deploy.DieImmutable())
-	assertIntent(t, "immutable jig", ro.DieIntent(), `set .template.spec.containers[name=app].image = "app:1"`)
+	assertIntent(t, "immutable jig", die.Intent(ro), `set .template.spec.containers[name=app].image = "app:1"`)
 }
 
 // Two jig locations bound to the same source location both have its intent.
@@ -59,7 +59,7 @@ func TestOverlappingBindingsShareIntent(t *testing.T) {
 		dietesting.NoError(t, d.Metadata().Labels().Set("app", "web"))
 	})
 	ps, _ := jigsv1.PodSpecableJig.MustHold(pod)
-	assertIntent(t, "jig", ps.DieIntent(), "set .metadata.labels[\"app\"] = \"web\"\nset .template.metadata.labels[\"app\"] = \"web\"")
+	assertIntent(t, "jig", die.Intent(ps), "set .metadata.labels[\"app\"] = \"web\"\nset .template.metadata.labels[\"app\"] = \"web\"")
 }
 
 // Where a transform presents the source, its operations can't be mapped:
@@ -70,11 +70,11 @@ func TestTransformedIntentSetsTheBinding(t *testing.T) {
 		dietesting.NoError(t, d.Image().Set("registry.example/app:1"))
 	})
 	ci, _ := jigsv1.ContainerImageJig.MustHold(container)
-	assertIntent(t, "jig", ci.DieIntent(), "set .name = \"app\"\nset .image = {\"repository\":\"registry.example/app\",\"tag\":\"1\"}")
+	assertIntent(t, "jig", die.Intent(ci), "set .name = \"app\"\nset .image = {\"repository\":\"registry.example/app\",\"tag\":\"1\"}")
 
 	// the binding's value, not the source's: none of it was written
 	unwritten, _ := jigsv1.ContainerImageJig.MustHold(diecorev1.ContainerBlank)
-	assertIntent(t, "unwritten jig", unwritten.DieIntent(), "")
+	assertIntent(t, "unwritten jig", die.Intent(unwritten), "")
 }
 
 // As for an aggregate of several source locations.
@@ -83,7 +83,7 @@ func TestAggregatedIntentSetsTheBinding(t *testing.T) {
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
 	})
 	w, _ := jigsv1.WorkloadJig.MustHold(deploy)
-	assertIntent(t, "jig", w.DieIntent(), "set .containers = [{\"name\":\"app\",\"image\":\"app:1\",\"resources\":{}}]")
+	assertIntent(t, "jig", die.Intent(w), "set .containers = [{\"name\":\"app\",\"image\":\"app:1\",\"resources\":{}}]")
 }
 
 // Jigs of different types compare by what the jig binds, value and intent.

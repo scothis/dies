@@ -32,6 +32,7 @@ import (
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/cache"
 	"reconciler.io/dies/client/v2/fake"
+	"reconciler.io/dies/v2/die"
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
@@ -105,7 +106,7 @@ func TestReact(t *testing.T) {
 	got, err := pods.Get(ctx, client.KeyOf(pod(t, "web")))
 	dietesting.NoError(t, err)
 	if got.Spec().NodeName().Get() != "reacted" {
-		t.Errorf("got %s", got.DieIntent())
+		t.Errorf("got %s", die.Intent(got))
 	}
 	// and a not found
 	fake.React(c, "delete", func(clienttesting.Action, *corev1.Pod) (bool, *corev1.Pod, error) {

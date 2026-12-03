@@ -75,7 +75,7 @@ func apply[T any, D die.DieOf[T, D, M], M interface {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := d.DieTare().DieStampE(func(d M) error {
+	got, err := die.Tare(d).DieStampE(func(d M) error {
 		patch := client.RawPatch(types.ApplyPatchType, body)
 		if status {
 			return dies.Status().Patch(context.Background(), d, patch, client.FieldOwner(manager), client.ForceOwnership)

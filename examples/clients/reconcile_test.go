@@ -111,12 +111,13 @@ func TestReconcileAppliesOnlyWhatItOwns(t *testing.T) {
 }
 
 func testReconcileAppliesOnlyWhatItOwns(t *testing.T, newClient func(t *testing.T, seed client.Object) client.Client) {
-	seed := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	seed := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Namespace().Set("default"))
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, d.Spec().Replicas().Set(2))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	}).DieTare().DieMutable()
+	})).
+		DieMutable()
 	c := newClient(t, seed)
 	ctx := context.Background()
 
@@ -304,8 +305,8 @@ func TestApplyingAnyDie(t *testing.T) {
 	// though the fake zeroes the apply configuration before decoding into it
 	applied := ac.MustApplied()
 	_ = (*dieappsv1.DeploymentDie)(applied) // of the type it is
-	if applied.GetResourceVersion() == "" || applied.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" || applied.DieIntent() != "" {
-		t.Errorf("result %s, intent %s", ac.Result(), applied.DieIntent())
+	if applied.GetResourceVersion() == "" || applied.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" || die.Intent(applied) != "" {
+		t.Errorf("result %s, intent %s", ac.Result(), die.Intent(applied))
 	}
 	// and of a mutable die, a mutable die
 	mac := deploy.DieMutable().DieMustReleaseApplyConfiguration()

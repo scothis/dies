@@ -95,7 +95,7 @@ func TestDieFeedApplyPatchOverAValue(t *testing.T) {
 	if fed.Spec().Replicas().Get() != 5 || fed.Spec().Template().Spec().Containers().At("app").Image().Get() != "app:1" {
 		t.Errorf("fed %+v", fed.DieRelease().Spec)
 	}
-	intent := fed.DieIntent()
+	intent := die.Intent(fed)
 	if strings.Contains(intent, "paused") || !strings.Contains(intent, "set .spec.replicas = 5") || !strings.Contains(intent, "clear .spec.minReadySeconds") {
 		t.Errorf("intent:\n%s", intent)
 	}
@@ -108,12 +108,13 @@ func TestDieFeedApplyPatchOverAValue(t *testing.T) {
 // A merge patch fed to the state it was made against makes the same change,
 // and releases as the same patch.
 func TestDieFeedMergePatchRoundTrips(t *testing.T) {
-	current := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	current := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, die.FeedUnstructured(d, unstructuredDeployment()))
 	}).DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Labels().Set("canary", "true"))
 		dietesting.NoError(t, d.Spec().MinReadySeconds().Set(5))
-	}).DieTare()
+	}))
+
 	update := current.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Spec().Replicas().Set(0))
 		dietesting.NoError(t, d.Spec().MinReadySeconds().Clear())

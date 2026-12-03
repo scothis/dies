@@ -62,11 +62,11 @@ func applyWeb(t *testing.T, fns ...func(*dieappsv1.DeploymentDieMut)) *dieappsv1
 // A die's intent is an apply configuration of its own type, or of another,
 // such as client-go's; and an apply configuration of any type feeds it.
 func TestApplyConfigurations(t *testing.T) {
-	live := applyWeb(t, func(d *dieappsv1.DeploymentDieMut) {
+	live := die.Tare(applyWeb(t, func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Spec().Replicas().Set(3))
 		dietesting.NoError(t, d.Spec().Template().Spec().ServiceAccountName().Set("sa"))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("app:1"))
-	}).DieTare()
+	}))
 
 	// fed over a value, an apply configuration is the intent, exactly, and
 	// the value is the base with it applied
@@ -141,8 +141,8 @@ func TestApplied(t *testing.T) {
 	dietesting.NoError(t, json.Unmarshal([]byte(server), ac))
 	applied := ac.MustApplied()
 	_ = (*dieappsv1.DeploymentDie)(applied) // of the type it is
-	if applied.GetResourceVersion() != "7" || applied.Spec().Replicas().Get() != 3 || applied.DieIntent() != "" {
-		t.Errorf("applied %s, intent %s", die.MustReleaseJSON(applied), applied.DieIntent())
+	if applied.GetResourceVersion() != "7" || applied.Spec().Replicas().Get() != 3 || die.Intent(applied) != "" {
+		t.Errorf("applied %s, intent %s", die.MustReleaseJSON(applied), die.Intent(applied))
 	}
 	// the source isn't changed
 	if d.GetResourceVersion() != "" {
@@ -154,8 +154,8 @@ func TestApplied(t *testing.T) {
 	dietesting.NoError(t, json.Unmarshal([]byte(server), mac))
 	m := mac.MustApplied()
 	_ = (*dieappsv1.DeploymentDieMut)(m) // of the type it is
-	if m.GetResourceVersion() != "7" || m.DieIntent() != "" {
-		t.Errorf("applied %s, intent %s", die.MustReleaseJSON(m), m.DieIntent())
+	if m.GetResourceVersion() != "7" || die.Intent(m) != "" {
+		t.Errorf("applied %s, intent %s", die.MustReleaseJSON(m), die.Intent(m))
 	}
 
 	// a client that zeroes the apply configuration before decoding into it,

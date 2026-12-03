@@ -99,7 +99,7 @@ func verbsOf(rules []rbacv1.PolicyRule) []string {
 func TestListAt(t *testing.T) {
 	role := dierbacv1.ClusterRoleBlank.DieMutable()
 	dietesting.NoError(t, role.Rules().Set(rule(t, "get"), rule(t, "list")))
-	role.DieTare()
+	die.Tare(role)
 
 	dietesting.NoError(t, role.Rules().At(1).Verbs().AppendValue("watch"))
 	dietesting.NoError(t, role.Rules().At(0).Verbs().At(0).Set("create"))

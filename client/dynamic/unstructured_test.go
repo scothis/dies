@@ -132,7 +132,7 @@ func TestUnstructuredDies(t *testing.T) {
 	if got := thing.Node().Field("spec").Field("minReady").Get(); got != int64(5) {
 		t.Errorf("minReady %v", got)
 	}
-	if intent := thing.DieIntent(); intent != "" {
+	if intent := die.Intent(thing); intent != "" {
 		t.Errorf("intent of a returned die: %s", intent)
 	}
 	clearsAsNull(t, thing)

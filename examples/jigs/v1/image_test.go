@@ -67,11 +67,12 @@ func TestLossyTransformIsRejected(t *testing.T) {
 // Jigs compose: the workload jig finds the containers, and the container
 // jig presents each image in parts. Setting a tag rewrites only the image.
 func TestRetagThroughJigs(t *testing.T) {
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("registry.example:5000/team/app:v1@sha256:abc"))
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("proxy").Image().Set("proxy:1"))
-	}).DieTare().DieMutable()
+	})).
+		DieMutable()
 
 	ps, _ := jigsv1.PodSpecableJig.MustHoldMut(deploy)
 	c, ok := jigsv1.ContainerImageJig.MustHoldMut(ps.Template().Spec().Containers().At("app"))

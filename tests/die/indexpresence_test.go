@@ -64,7 +64,7 @@ func TestIndexWritesKeepPresence(t *testing.T) {
 		t.Errorf("cleared:\n got %s\nwant %s", got, want)
 	}
 	// and taring keeps it in the base
-	m.DieTare()
+	die.Tare(m)
 	dietesting.NoError(t, m.Spec().Tolerations().At(0).Key().Set("y"))
 	if got, want := tolerations(m), `[{"effect":"","key":"y","operator":"Exists"},{"effect":"","key":"b"},{"key":"c"}]`; got != want {
 		t.Errorf("tared:\n got %s\nwant %s", got, want)

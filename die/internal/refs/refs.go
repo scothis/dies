@@ -227,7 +227,7 @@ func (r Ref) ReleaseStrategicMergePatch() ([]byte, error) {
 
 // Tare returns a new holder of the die's value with its intent folded in.
 func (r Ref) Tare() (*core.Holder, error) {
-	h := r.Root("DieTare")
+	h := r.Root("Tare")
 	v, err := h.Materialize()
 	if err != nil {
 		return nil, err

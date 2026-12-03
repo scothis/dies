@@ -50,10 +50,11 @@ func TestDeploymentConditionsAreLossless(t *testing.T) {
 }
 
 func TestHarmonizedConditionsKeepWhatTheJigDoesNotShow(t *testing.T) {
-	deploy := dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	deploy := die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		dietesting.NoError(t, die.StampValue(d.Status(), func(r *appsv1.DeploymentStatus) { r.Conditions = legacyConditions() }))
-	}).DieTare().DieMutable()
+	})).
+		DieMutable()
 
 	c, _ := jigsv1.ConditionedJig.MustHoldMut(deploy.Status())
 	dietesting.NoError(t, c.Conditions().At("Available").Status().Set(metav1.ConditionTrue))

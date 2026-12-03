@@ -20,6 +20,7 @@ import (
 	"testing"
 
 	corev1 "reconciler.io/dies/apis/v2/core/v1"
+	"reconciler.io/dies/v2/die"
 	dietesting "reconciler.io/dies/v2/die/testing"
 )
 
@@ -42,7 +43,7 @@ func TestVolumeSourceUnionOverride(t *testing.T) {
 	if got.EmptyDir == nil || got.EmptyDir.Medium != corev1.StorageMediumMemory {
 		t.Errorf("emptyDir %+v", got.EmptyDir)
 	}
-	if want := "clear .secret\nset .emptyDir.medium = \"Memory\""; v.DieIntent() != want {
-		t.Errorf("intent\n%s\nwant\n%s", v.DieIntent(), want)
+	if want := "clear .secret\nset .emptyDir.medium = \"Memory\""; die.Intent(v) != want {
+		t.Errorf("intent\n%s\nwant\n%s", die.Intent(v), want)
 	}
 }

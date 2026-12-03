@@ -147,8 +147,8 @@ func TestMergePatchSteps(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if patched.DieIntent() != "" {
-		t.Errorf("patched has intent %q", patched.DieIntent())
+	if die.Intent(patched) != "" {
+		t.Errorf("patched has intent %q", die.Intent(patched))
 	}
 	if patched.Spec().Replicas().Get() != 0 || patched.Metadata().Labels().Has("canary") {
 		t.Errorf("patched replicas %d, labels %v", patched.Spec().Replicas().Get(), patched.GetLabels())

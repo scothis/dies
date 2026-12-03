@@ -62,7 +62,7 @@ import (
 // die or a handle, as the observer last saw it, and now, each within its
 // root as it was then, so what it is within reads as it was too. Neither is
 // copied, as a die's state is never changed in place. Presence is theirs: a
-// die's DieHas, or a handle's Has, says whether it was, and is, present; a
+// die's [Has], or a handle's Has, says whether it was, and is, present; a
 // root always is.
 type Change[D any] struct {
 	Before, After D

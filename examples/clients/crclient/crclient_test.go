@@ -88,8 +88,8 @@ func TestObjects(t *testing.T) {
 	dietesting.NoError(t, mut.Spec().Replicas().Set(3))
 	dietesting.NoError(t, c.Update(ctx, mut))
 	// the die written to has the server's state, without the intent sent
-	if mut.Spec().Replicas().Get() != 3 || mut.DieIntent() != "" || mut.GetResourceVersion() == typed.ResourceVersion {
-		t.Errorf("updated %s, intent %s", die.MustReleaseJSON(mut), mut.DieIntent())
+	if mut.Spec().Replicas().Get() != 3 || die.Intent(mut) != "" || mut.GetResourceVersion() == typed.ResourceVersion {
+		t.Errorf("updated %s, intent %s", die.MustReleaseJSON(mut), die.Intent(mut))
 	}
 
 	u := &unstructured.Unstructured{}

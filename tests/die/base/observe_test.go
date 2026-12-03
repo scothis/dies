@@ -160,7 +160,7 @@ func TestObserversOfAnImmutableDie(t *testing.T) {
 	// and the dies derived from those
 	for name, m := range map[string]*dieappsv1.DeploymentDieMut{
 		"stamp": stamped.DieMutable(),
-		"tare":  stamped.DieTare().DieMutable(),
+		"tare":  die.Tare(stamped).DieMutable(),
 		"copy":  stamped.DeepCopy().DieMutable(),
 	} {
 		dietesting.NoError(t, m.Spec().MinReadySeconds().Set(5))
@@ -276,14 +276,14 @@ func TestObserversThatFail(t *testing.T) {
 		return nil
 	}))
 	dietesting.NoError(t, d.Spec().MinReadySeconds().Set(2))
-	before, intent := d.DieImmutable(), d.DieIntent()
+	before, intent := d.DieImmutable(), die.Intent(d)
 
 	_, err := d.DieStampAtomic(func(m *dieappsv1.DeploymentDieMut) error { return m.Spec().MinReadySeconds().Set(13) })
 	if err == nil || !strings.Contains(err.Error(), "13 is refused") {
 		t.Errorf("error %v", err)
 	}
-	if !d.DieImmutable().Equal(before) || d.DieIntent() != intent {
-		t.Errorf("the atomic stamp isn't rolled back:\n%s", d.DieIntent())
+	if !d.DieImmutable().Equal(before) || die.Intent(d) != intent {
+		t.Errorf("the atomic stamp isn't rolled back:\n%s", die.Intent(d))
 	}
 
 	if err := d.Spec().MinReadySeconds().Set(13); err == nil || !strings.Contains(err.Error(), "13 is refused") {
@@ -299,7 +299,7 @@ func TestDieStampAtomicRollsBack(t *testing.T) {
 	d := dieappsv1.DeploymentBlank.DieMutable()
 	changes := changesOf(t, d, 13)
 	dietesting.NoError(t, d.Spec().MinReadySeconds().Set(2))
-	before, intent := d.DieImmutable(), d.DieIntent()
+	before, intent := d.DieImmutable(), die.Intent(d)
 
 	for name, fn := range map[string]func(m *dieappsv1.DeploymentDieMut) error{
 		"a fn fails": func(m *dieappsv1.DeploymentDieMut) error {
@@ -326,8 +326,8 @@ func TestDieStampAtomicRollsBack(t *testing.T) {
 		if _, err := d.DieStampAtomic(fn); err == nil {
 			t.Errorf("%s: no error", name)
 		}
-		if !d.DieImmutable().Equal(before) || d.DieIntent() != intent {
-			t.Errorf("%s: not rolled back:\n%s", name, d.DieIntent())
+		if !d.DieImmutable().Equal(before) || die.Intent(d) != intent {
+			t.Errorf("%s: not rolled back:\n%s", name, die.Intent(d))
 		}
 	}
 
@@ -476,7 +476,7 @@ func TestDieObserveEach(t *testing.T) {
 	var calls []string
 	dietesting.NoError(t, containers.DieObserveEach(func(c *diecorev1.ContainerDieMut, ch die.Change[*diecorev1.ContainerDie]) error {
 		// a removed element's die reads as absent; its change has its key
-		had, has := ch.Before.DieHas(), ch.After.DieHas()
+		had, has := die.Has(ch.Before), die.Has(ch.After)
 		name := ch.After.Name().Get()
 		if !has {
 			name = ch.Before.Name().Get()
@@ -527,7 +527,7 @@ func TestDieObserveEach(t *testing.T) {
 func TestDieObserveEachOfAnImmutableDie(t *testing.T) {
 	observed := dieappsv1.DeploymentBlank.DieStamp(func(m *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, m.Spec().Template().Spec().Containers().DieObserveEach(func(c *diecorev1.ContainerDieMut, ch die.Change[*diecorev1.ContainerDie]) error {
-			if !ch.After.DieHas() {
+			if !die.Has(ch.After) {
 				return nil
 			}
 			return c.ImagePullPolicy().Set(corev1.PullAlways)

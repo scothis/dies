@@ -99,7 +99,7 @@ func TestCodecPresenceThroughWrites(t *testing.T) {
 	got, err := die.ReleaseMergePatch(d)
 	assertJSON(t, got, err, `{"spec": {"paused": null, "revisionHistoryLimit": 0}}`)
 
-	d.DieTare()
+	die.Tare(d)
 	if d.Spec().Paused().Has() || !d.Spec().MinReadySeconds().Has() || !d.Spec().RevisionHistoryLimit().Has() {
 		t.Errorf("after tare: paused %v, minReadySeconds %v, revisionHistoryLimit %v", d.Spec().Paused().Has(), d.Spec().MinReadySeconds().Has(), d.Spec().RevisionHistoryLimit().Has())
 	}

@@ -259,13 +259,13 @@ func TestUnstructuredDieLists(t *testing.T) {
 }
 
 func TestUnstructuredDieIndex(t *testing.T) {
-	d := dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
+	d := die.Tare(dieunstructured.BlankFor("acme.dev/v1", "Workload").DieStamp(func(d *dieunstructured.ObjectMut) {
 		dietesting.NoError(t, d.Node().Field("spec").Field("args").Set([]any{"serve", "--port", "8080"}))
 		dietesting.NoError(t, d.Node().Field("spec").Field("rules").Set([]any{
 			map[string]any{"hosts": []any{"a.dev"}},
 			map[string]any{"hosts": []any{"b.dev"}},
 		}))
-	}).DieTare()
+	}))
 
 	args := d.Node().Field("spec").Field("args")
 	if got := args.Index(1).Get(); got != "--port" {

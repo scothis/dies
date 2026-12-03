@@ -21,6 +21,7 @@ import (
 	"testing"
 
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	"reconciler.io/dies/v2/die"
 	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
@@ -65,11 +66,11 @@ func TestDecodingResetsIntent(t *testing.T) {
 	m := diecorev1.PodBlank.DieMutable().DieStamp(func(m *diecorev1.PodDieMut) {
 		dietesting.NoError(t, m.Metadata().Labels().Set("stamped", "yes"))
 	})
-	if m.DieIntent() == "" {
+	if die.Intent(m) == "" {
 		t.Fatal("no intent")
 	}
 	dietesting.NoError(t, json.Unmarshal([]byte(`{"apiVersion":"v1","kind":"Pod","metadata":{"name":"web"}}`), m))
-	if intent := m.DieIntent(); intent != "" {
+	if intent := die.Intent(m); intent != "" {
 		t.Errorf("intent after decoding: %s", intent)
 	}
 	if m.Metadata().Labels().Has("stamped") || m.Metadata().Name().Get() != "web" {
@@ -80,7 +81,7 @@ func TestDecodingResetsIntent(t *testing.T) {
 		dietesting.NoError(t, m.Node().Field("metadata").Field("name").Set("stamped"))
 	})
 	u.SetUnstructuredContent(map[string]any{"apiVersion": "v1", "kind": "Pod", "metadata": map[string]any{"name": "web"}})
-	if intent := u.DieIntent(); intent != "" || u.GetName() != "web" {
+	if intent := die.Intent(u); intent != "" || u.GetName() != "web" {
 		t.Errorf("unstructured: intent %q, name %q", intent, u.GetName())
 	}
 }

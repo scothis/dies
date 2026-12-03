@@ -40,8 +40,8 @@ func TestDiscriminatedUnionWrites(t *testing.T) {
 	if got := s.DieRelease(); got.Kind != flowcontrolv1.SubjectKindGroup || got.User != nil || got.Group == nil {
 		t.Errorf("setting group: %+v", got)
 	}
-	if want := "set .kind = \"Group\"\nclear .user\nset .group.name = \"admins\""; s.DieIntent() != want {
-		t.Errorf("intent\n%s\nwant\n%s", s.DieIntent(), want)
+	if want := "set .kind = \"Group\"\nclear .user\nset .group.name = \"admins\""; die.Intent(s) != want {
+		t.Errorf("intent\n%s\nwant\n%s", die.Intent(s), want)
 	}
 
 	// the discriminator's value for a member needn't be its name

@@ -118,7 +118,7 @@ func TestTypedDies(t *testing.T) {
 		t.Errorf("nodeName %q", got)
 	}
 	// the returned die is fed, so it has no intent
-	if intent := pod.DieIntent(); intent != "" {
+	if intent := die.Intent(pod); intent != "" {
 		t.Errorf("intent of a returned die: %s", intent)
 	}
 

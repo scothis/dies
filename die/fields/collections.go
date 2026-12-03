@@ -178,7 +178,7 @@ func (l *ListMap[C, CD, K]) All() iter.Seq2[K, CD] {
 // immutable dies of the element as the observer last saw it and now, so the
 // elements come matched by key. Changed and added elements are called in
 // list order, then removed ones, in the order they were. The die of an
-// element that was absent, or is, reads as absent, so DieHas tells an added
+// element that was absent, or is, reads as absent, so base.Has tells an added
 // or removed element; writing through a removed element's die adds it
 // again.
 //

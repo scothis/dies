@@ -73,10 +73,10 @@ func TestJigAs(t *testing.T) {
 
 // The whole of an unstructured die can be read and held as a typed die.
 func TestJigAsOfAnUnstructuredObject(t *testing.T) {
-	d := unstructured.BlankFor("apps/v1", "Deployment").DieStamp(func(d *unstructured.ObjectMut) {
+	d := die.Tare(unstructured.BlankFor("apps/v1", "Deployment").DieStamp(func(d *unstructured.ObjectMut) {
 		dietesting.NoError(t, d.Node().Field("metadata").Field("name").Set("web"))
 		dietesting.NoError(t, d.Node().Field("spec").Field("futureField").Set(true))
-	}).DieTare()
+	}))
 
 	if got := unstructured.MustGetAs[appsv1.Deployment](d).Name; got != "web" {
 		t.Errorf("name %q", got)

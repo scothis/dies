@@ -53,12 +53,13 @@ func assertErrorsWith(t *testing.T, want string, fn func() error) {
 }
 
 func deployment(t testing.TB) *dieappsv1.DeploymentDieMut {
-	return dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
+	return die.Tare(dieappsv1.DeploymentBlank.DieStamp(func(d *dieappsv1.DeploymentDieMut) {
 		dietesting.NoError(t, d.Metadata().Name().Set("web"))
 		ps := d.Spec().Template().Spec()
 		dietesting.NoError(t, ps.Containers().At("app").Image().Set("app:1"))
 		dietesting.NoError(t, ps.InitContainers().At("migrate").Image().Set("migrate:1"))
-	}).DieTare().DieMutable()
+	})).
+		DieMutable()
 }
 
 func TestAggregateOfContainersAndInitContainers(t *testing.T) {
@@ -145,7 +146,7 @@ func TestAggregateOfAListASingleValueAndAJig(t *testing.T) {
 
 	// removing a single value clears it
 	dietesting.NoError(t, w.Containers().Remove("proxy"))
-	if pipeline.Sidecar().DieHas() {
+	if die.Has(pipeline.Sidecar()) {
 		t.Errorf("sidecar not cleared")
 	}
 

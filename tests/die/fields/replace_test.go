@@ -96,7 +96,7 @@ func TestDieReplace(t *testing.T) {
 		dietesting.NoError(t, d.AggregationRule().ClusterRoleSelectors().SetValue([]diemetav1.LabelSelector{selector}...))
 	})
 	c := dierbacv1.ClusterRoleBlank.DieMutable()
-	dietesting.NoError(t, c.AggregationRule().DieReplace(desired.AggregationRule()))
+	dietesting.NoError(t, die.Replace(c.AggregationRule(), desired.AggregationRule()))
 	if got := c.DieRelease().AggregationRule; !reflect.DeepEqual(got, &rbacv1.AggregationRule{ClusterRoleSelectors: []diemetav1.LabelSelector{selector}}) {
 		t.Errorf("aggregation rule %v", got)
 	}
@@ -106,7 +106,7 @@ func TestDieReplace(t *testing.T) {
 		t.Error("the replaced die shares its source's value")
 	}
 
-	dietesting.NoError(t, c.AggregationRule().DieReplace(dierbacv1.ClusterRoleBlank.AggregationRule()))
+	dietesting.NoError(t, die.Replace(c.AggregationRule(), dierbacv1.ClusterRoleBlank.AggregationRule()))
 	if got := c.DieRelease().AggregationRule; got != nil {
 		t.Errorf("aggregation rule %v, want none", got)
 	}
@@ -162,7 +162,7 @@ func TestRootDieReplaceRecordsTheDiff(t *testing.T) {
 		dietesting.NoError(t, d.Metadata().Labels().Set("tier", "frontend"))
 		dietesting.NoError(t, d.Spec().Replicas().Set(3))
 	})
-	dietesting.NoError(t, c.DieReplace(desired))
+	dietesting.NoError(t, die.Replace(c, desired))
 	// what is the same, the name, the app label and the replicas, isn't
 	// written; the containers desired doesn't have are cleared
 	want := strings.Join([]string{
@@ -172,7 +172,7 @@ func TestRootDieReplaceRecordsTheDiff(t *testing.T) {
 		`clear .metadata.labels["stale"]`,
 		`clear .spec.template.spec.containers`,
 	}, "\n")
-	if got := c.DieIntent(); got != want {
+	if got := die.Intent(c); got != want {
 		t.Errorf("intent:\n%s\nwant:\n%s", got, want)
 	}
 	patch, err := die.ReleaseMergePatch(c)
@@ -209,14 +209,14 @@ func TestReplaceRecordsTheDiff(t *testing.T) {
 		// the current port has no protocol; desired's key defaults it
 		`set .spec.template.spec.containers[name=app].ports[containerPort=80,protocol=TCP].protocol = "TCP"`,
 	}, "\n")
-	if got := c.DieIntent(); got != want {
+	if got := die.Intent(c); got != want {
 		t.Errorf("intent:\n%s\nwant:\n%s", got, want)
 	}
 
 	// replacing with the same value writes nothing
 	again := current(t)
-	dietesting.NoError(t, again.Metadata().DieReplace(current(t).Metadata()))
-	if got := again.DieIntent(); got != "" {
+	dietesting.NoError(t, die.Replace(again.Metadata(), current(t).Metadata()))
+	if got := die.Intent(again); got != "" {
 		t.Errorf("intent of replacing with the same value:\n%s", got)
 	}
 }
@@ -232,7 +232,7 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 	dst := dierbacv1.ClusterRoleBlank.DieMutable()
 	dietesting.NoError(t, errors.Join(
 		dst.Metadata().Labels().Replace(src.Metadata().Labels()),
-		dst.AggregationRule().DieReplace(src.AggregationRule()),
+		die.Replace(dst.AggregationRule(), src.AggregationRule()),
 	))
 	want := dst.DieRelease()
 
@@ -264,7 +264,7 @@ func TestReplaceIsDecoupledFromItsSource(t *testing.T) {
 	// an immutable source's value is no more shared than a mutable one's
 	frozen := src.DieImmutable()
 	dst2 := dierbacv1.ClusterRoleBlank.DieMutable()
-	dietesting.NoError(t, dst2.AggregationRule().DieReplace(frozen.AggregationRule()))
+	dietesting.NoError(t, die.Replace(dst2.AggregationRule(), frozen.AggregationRule()))
 	dietesting.NoError(t, die.StampValue(dst2.AggregationRule(), func(r *rbacv1.AggregationRule) {
 		r.ClusterRoleSelectors[0].MatchLabels["aggregate"] = "dst2"
 	}))
@@ -296,7 +296,7 @@ func TestMapEntry(t *testing.T) {
 		`clear .metadata.labels["stale"]`,
 		`set .metadata.labels["app"] = "api"`,
 	}, "\n")
-	if got := c.DieIntent(); got != want {
+	if got := die.Intent(c); got != want {
 		t.Errorf("intent:\n%s\nwant:\n%s", got, want)
 	}
 }
@@ -319,7 +319,7 @@ func TestListMapSet(t *testing.T) {
 		`set .spec.template.spec.containers[name=app].image = "app:2"`,
 		`set .spec.template.spec.containers[name=sidecar] = {"name":"sidecar","image":"proxy:1","resources":{}}`,
 	}, "\n")
-	if got := c.DieIntent(); got != want {
+	if got := die.Intent(c); got != want {
 		t.Errorf("intent:\n%s\nwant:\n%s", got, want)
 	}
 
@@ -329,9 +329,9 @@ func TestListMapSet(t *testing.T) {
 	if containers.At("app").Ports().DieReadOnly().Len() != 0 {
 		t.Errorf("ports %v, want none", containers.At("app").Ports().DieReadOnly().Keys())
 	}
-	before := c.DieIntent()
+	before := die.Intent(c)
 	dietesting.NoError(t, containers.Set(corev1.Container{Name: "app", Image: "app:2"}))
-	if got := c.DieIntent(); got != before {
+	if got := die.Intent(c); got != before {
 		t.Errorf("setting the same element wrote:\n%s\nwas:\n%s", got, before)
 	}
 

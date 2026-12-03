@@ -255,7 +255,7 @@ func TestDieEnumeratesItsFields(t *testing.T) {
 
 	fields := map[string]base.FieldInfo{}
 	var wires []string
-	for _, f := range d.Spec().DieFields() {
+	for _, f := range die.Fields(d.Spec()) {
 		fields[f.Wire] = f
 		wires = append(wires, f.Wire)
 	}
@@ -270,7 +270,7 @@ func TestDieEnumeratesItsFields(t *testing.T) {
 	}
 
 	c := d.Spec().Template().Spec().Containers().At("app")
-	for _, f := range c.DieFields() {
+	for _, f := range die.Fields(c) {
 		if f.Wire == "ports" && (f.Kind != base.FieldListMap || !reflect.DeepEqual(f.Keys, []string{"containerPort", "protocol"})) {
 			t.Errorf("ports %+v", f)
 		}
@@ -288,7 +288,7 @@ func TestDieEnumeratesItsFields(t *testing.T) {
 		dietesting.NoError(t, d.Spec().Template().Spec().Containers().At("app").Image().Set("busybox:2"))
 	})
 	var values []die.Located
-	for _, f := range d.Spec().DieFields() {
+	for _, f := range die.Fields(d.Spec()) {
 		if f.Kind == base.FieldValue {
 			values = append(values, f)
 		}
@@ -394,7 +394,7 @@ func TestObjectInterfaces(t *testing.T) {
 	if got := frozen.Items[0].Spec().Replicas().Get(); got != list.Items[0].Spec().Replicas().Get() {
 		t.Errorf("replicas %v", got)
 	}
-	if intent := frozen.Items[0].DieIntent(); intent != "" {
+	if intent := die.Intent(frozen.Items[0]); intent != "" {
 		t.Errorf("intent of a decoded item: %s", intent)
 	}
 }

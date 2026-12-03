@@ -36,7 +36,7 @@ func TestInlinedStruct(t *testing.T) {
 		dietesting.NoError(t, m.Secret().SecretName().Set("creds"))
 	})
 	src := vol.VolumeSource()
-	if !src.DieHas() || src.Secret().SecretName().Get() != "creds" {
+	if !die.Has(src) || src.Secret().SecretName().Get() != "creds" {
 		t.Errorf("source %v", src.DieRelease())
 	}
 	if got := src.DieRelease(); got.Secret == nil || got.Secret.SecretName != "creds" || got.EmptyDir != nil {
@@ -50,7 +50,7 @@ func TestInlinedStruct(t *testing.T) {
 	if string(b) != `{"secret":{"secretName":"creds"}}` {
 		t.Errorf("JSON %s", b)
 	}
-	if diecorev1.VolumeBlank.VolumeSource().DieHas() {
+	if die.Has(diecorev1.VolumeBlank.VolumeSource()) {
 		t.Error("a blank volume has a source")
 	}
 
@@ -58,8 +58,8 @@ func TestInlinedStruct(t *testing.T) {
 	changed := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
 		dietesting.NoError(t, m.VolumeSource().Secret().Optional().Set(true))
 	})
-	if !changed.Secret().Optional().Get() || !strings.Contains(changed.DieIntent(), ".secret.optional") {
-		t.Errorf("intent %s", changed.DieIntent())
+	if !changed.Secret().Optional().Get() || !strings.Contains(die.Intent(changed), ".secret.optional") {
+		t.Errorf("intent %s", die.Intent(changed))
 	}
 
 	// a feed of it whole replaces its fields, not the volume's own
@@ -71,7 +71,7 @@ func TestInlinedStruct(t *testing.T) {
 	}
 	// a clear clears them
 	cleared := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, m.VolumeSource().DieClear())
+		dietesting.NoError(t, die.Clear(m.VolumeSource()))
 	})
 	if r := cleared.DieRelease(); r.Name != "data" || r.Secret != nil {
 		t.Errorf("cleared %+v", r)
@@ -82,7 +82,7 @@ func TestInlinedStruct(t *testing.T) {
 		dietesting.NoError(t, m.ConfigMap().Name().Set("settings"))
 	})
 	replaced := vol.DieStamp(func(m *diecorev1.VolumeDieMut) {
-		dietesting.NoError(t, m.VolumeSource().DieReplace(other.VolumeSource()))
+		dietesting.NoError(t, die.Replace(m.VolumeSource(), other.VolumeSource()))
 	})
 	if r := replaced.DieRelease(); r.Name != "data" || r.Secret != nil || r.ConfigMap == nil || r.ConfigMap.Name != "settings" {
 		t.Errorf("replaced %+v", r)
