@@ -99,7 +99,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache-dependency-path: ./conformance/go.sum
+          cache-dependency-path: |
+            ./conformance/go.sum
+            ./conformance/cluster/*.go
       - name: Conformance against a kind cluster
         run: make conformance-cluster
       - name: Upload coverage to Codecov
