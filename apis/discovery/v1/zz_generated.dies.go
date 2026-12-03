@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -41,7 +42,7 @@ import (
 // EndpointDie is immutable: it reads.
 // [EndpointDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointDie struct {
-	diebase.DieBase[Endpoint, *EndpointDie, *EndpointDieMut]
+	diebase.DieBase[*Endpoint, *EndpointDie, *EndpointDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,14 +50,14 @@ type EndpointDie struct {
 
 // EndpointDieMut is the mutable die of [Endpoint]: see [EndpointDie].
 type EndpointDieMut struct {
-	diebase.DieMutBase[Endpoint, *EndpointDie, *EndpointDieMut]
+	diebase.DieMutBase[*Endpoint, *EndpointDie, *EndpointDieMut]
 }
 
-func (*EndpointDie) DieFrom(b diebase.DieBase[Endpoint, *EndpointDie, *EndpointDieMut]) *EndpointDie {
+func (*EndpointDie) DieFrom(b diebase.DieBase[*Endpoint, *EndpointDie, *EndpointDieMut]) *EndpointDie {
 	return &EndpointDie{b}
 }
 
-func (*EndpointDieMut) DieFrom(b diebase.DieMutBase[Endpoint, *EndpointDie, *EndpointDieMut]) *EndpointDieMut {
+func (*EndpointDieMut) DieFrom(b diebase.DieMutBase[*Endpoint, *EndpointDie, *EndpointDieMut]) *EndpointDieMut {
 	return &EndpointDieMut{b}
 }
 
@@ -66,26 +67,27 @@ var EndpointBlank = diebase.Blank[Endpoint, *EndpointDie, *EndpointDieMut]()
 // +k8s:deepcopy-gen=false
 
 type endpointFieldsTable struct {
-	Addresses          diefields.ListField[Endpoint, string, diefields.Value[string], diefields.ValueMut[string]]
-	Conditions         diefields.Struct[Endpoint, EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]
-	Hostname           diefields.Field[Endpoint, *string]
-	TargetRef          diefields.Struct[Endpoint, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	DeprecatedTopology diefields.MapField[Endpoint, string, string]
-	NodeName           diefields.Field[Endpoint, *string]
-	Zone               diefields.Field[Endpoint, *string]
-	Hints              diefields.Struct[Endpoint, EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]
+	Addresses          diefields.ListField[*Endpoint, string, diefields.Value[string], diefields.ValueMut[string]]
+	Conditions         diefields.Struct[*Endpoint, *EndpointConditionsDie, *EndpointConditionsDieMut]
+	Hostname           diefields.Field[*Endpoint, *string]
+	TargetRef          diefields.Struct[*Endpoint, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
+	DeprecatedTopology diefields.MapField[*Endpoint, string, string]
+	NodeName           diefields.Field[*Endpoint, *string]
+	Zone               diefields.Field[*Endpoint, *string]
+	Hints              diefields.Struct[*Endpoint, *EndpointHintsDie, *EndpointHintsDieMut]
 }
 
-var endpointFields = &diefields.Table[endpointFieldsTable]{Build: func() (f endpointFieldsTable) {
+var endpointFields = &diefields.Table[*endpointFieldsTable]{Build: func() (f *endpointFieldsTable) {
+	f = new(endpointFieldsTable)
 	_ = annotated
-	f.Addresses = diefields.NewValueList[Endpoint, string]("addresses")
-	f.Conditions = diefields.NewStruct[Endpoint, EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]("conditions")
-	f.Hostname = diefields.NewField[Endpoint, *string]("hostname")
-	f.TargetRef = diefields.NewStruct[Endpoint, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("targetRef")
-	f.DeprecatedTopology = diefields.NewMap[Endpoint, string, string]("deprecatedTopology")
-	f.NodeName = diefields.NewField[Endpoint, *string]("nodeName")
-	f.Zone = diefields.NewField[Endpoint, *string]("zone")
-	f.Hints = diefields.NewStruct[Endpoint, EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]("hints")
+	f.Addresses = diefields.NewValueList[*Endpoint, string]("addresses")
+	f.Conditions = diefields.NewStruct[*Endpoint, *EndpointConditionsDie, *EndpointConditionsDieMut]("conditions")
+	f.Hostname = diefields.NewField[*Endpoint, *string]("hostname")
+	f.TargetRef = diefields.NewStruct[*Endpoint, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("targetRef")
+	f.DeprecatedTopology = diefields.NewMap[*Endpoint, string, string]("deprecatedTopology")
+	f.NodeName = diefields.NewField[*Endpoint, *string]("nodeName")
+	f.Zone = diefields.NewField[*Endpoint, *string]("zone")
+	f.Hints = diefields.NewStruct[*Endpoint, *EndpointHintsDie, *EndpointHintsDieMut]("hints")
 	return
 }}
 
@@ -211,7 +213,7 @@ func (d *EndpointDieMut) Hints() *EndpointHintsDieMut {
 // EndpointConditionsDie is immutable: it reads.
 // [EndpointConditionsDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointConditionsDie struct {
-	diebase.DieBase[EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]
+	diebase.DieBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -219,14 +221,14 @@ type EndpointConditionsDie struct {
 
 // EndpointConditionsDieMut is the mutable die of [EndpointConditions]: see [EndpointConditionsDie].
 type EndpointConditionsDieMut struct {
-	diebase.DieMutBase[EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]
+	diebase.DieMutBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]
 }
 
-func (*EndpointConditionsDie) DieFrom(b diebase.DieBase[EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]) *EndpointConditionsDie {
+func (*EndpointConditionsDie) DieFrom(b diebase.DieBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]) *EndpointConditionsDie {
 	return &EndpointConditionsDie{b}
 }
 
-func (*EndpointConditionsDieMut) DieFrom(b diebase.DieMutBase[EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]) *EndpointConditionsDieMut {
+func (*EndpointConditionsDieMut) DieFrom(b diebase.DieMutBase[*EndpointConditions, *EndpointConditionsDie, *EndpointConditionsDieMut]) *EndpointConditionsDieMut {
 	return &EndpointConditionsDieMut{b}
 }
 
@@ -236,16 +238,17 @@ var EndpointConditionsBlank = diebase.Blank[EndpointConditions, *EndpointConditi
 // +k8s:deepcopy-gen=false
 
 type endpointConditionsFieldsTable struct {
-	Ready       diefields.Field[EndpointConditions, *bool]
-	Serving     diefields.Field[EndpointConditions, *bool]
-	Terminating diefields.Field[EndpointConditions, *bool]
+	Ready       diefields.Field[*EndpointConditions, *bool]
+	Serving     diefields.Field[*EndpointConditions, *bool]
+	Terminating diefields.Field[*EndpointConditions, *bool]
 }
 
-var endpointConditionsFields = &diefields.Table[endpointConditionsFieldsTable]{Build: func() (f endpointConditionsFieldsTable) {
+var endpointConditionsFields = &diefields.Table[*endpointConditionsFieldsTable]{Build: func() (f *endpointConditionsFieldsTable) {
+	f = new(endpointConditionsFieldsTable)
 	_ = annotated
-	f.Ready = diefields.NewField[EndpointConditions, *bool]("ready")
-	f.Serving = diefields.NewField[EndpointConditions, *bool]("serving")
-	f.Terminating = diefields.NewField[EndpointConditions, *bool]("terminating")
+	f.Ready = diefields.NewField[*EndpointConditions, *bool]("ready")
+	f.Serving = diefields.NewField[*EndpointConditions, *bool]("serving")
+	f.Terminating = diefields.NewField[*EndpointConditions, *bool]("terminating")
 	return
 }}
 
@@ -307,7 +310,7 @@ func (d *EndpointConditionsDieMut) Terminating() diefields.OptionalMut[bool] {
 // EndpointHintsDie is immutable: it reads.
 // [EndpointHintsDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointHintsDie struct {
-	diebase.DieBase[EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]
+	diebase.DieBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -315,14 +318,14 @@ type EndpointHintsDie struct {
 
 // EndpointHintsDieMut is the mutable die of [EndpointHints]: see [EndpointHintsDie].
 type EndpointHintsDieMut struct {
-	diebase.DieMutBase[EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]
+	diebase.DieMutBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]
 }
 
-func (*EndpointHintsDie) DieFrom(b diebase.DieBase[EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]) *EndpointHintsDie {
+func (*EndpointHintsDie) DieFrom(b diebase.DieBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]) *EndpointHintsDie {
 	return &EndpointHintsDie{b}
 }
 
-func (*EndpointHintsDieMut) DieFrom(b diebase.DieMutBase[EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]) *EndpointHintsDieMut {
+func (*EndpointHintsDieMut) DieFrom(b diebase.DieMutBase[*EndpointHints, *EndpointHintsDie, *EndpointHintsDieMut]) *EndpointHintsDieMut {
 	return &EndpointHintsDieMut{b}
 }
 
@@ -332,14 +335,15 @@ var EndpointHintsBlank = diebase.Blank[EndpointHints, *EndpointHintsDie, *Endpoi
 // +k8s:deepcopy-gen=false
 
 type endpointHintsFieldsTable struct {
-	ForZones diefields.ListField[EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]
-	ForNodes diefields.ListField[EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]
+	ForZones diefields.ListField[*EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]
+	ForNodes diefields.ListField[*EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]
 }
 
-var endpointHintsFields = &diefields.Table[endpointHintsFieldsTable]{Build: func() (f endpointHintsFieldsTable) {
+var endpointHintsFields = &diefields.Table[*endpointHintsFieldsTable]{Build: func() (f *endpointHintsFieldsTable) {
+	f = new(endpointHintsFieldsTable)
 	_ = annotated
-	f.ForZones = diefields.NewList[EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]("forZones")
-	f.ForNodes = diefields.NewList[EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]("forNodes")
+	f.ForZones = diefields.NewList[*EndpointHints, ForZone, *ForZoneDie, *ForZoneDieMut]("forZones")
+	f.ForNodes = diefields.NewList[*EndpointHints, ForNode, *ForNodeDie, *ForNodeDieMut]("forNodes")
 	return
 }}
 
@@ -375,7 +379,7 @@ func (d *EndpointHintsDieMut) ForNodes() *diefields.ListMut[ForNode, *ForNodeDie
 // EndpointPortDie is immutable: it reads.
 // [EndpointPortDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointPortDie struct {
-	diebase.DieBase[EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
+	diebase.DieBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -383,14 +387,14 @@ type EndpointPortDie struct {
 
 // EndpointPortDieMut is the mutable die of [EndpointPort]: see [EndpointPortDie].
 type EndpointPortDieMut struct {
-	diebase.DieMutBase[EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
+	diebase.DieMutBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
 }
 
-func (*EndpointPortDie) DieFrom(b diebase.DieBase[EndpointPort, *EndpointPortDie, *EndpointPortDieMut]) *EndpointPortDie {
+func (*EndpointPortDie) DieFrom(b diebase.DieBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]) *EndpointPortDie {
 	return &EndpointPortDie{b}
 }
 
-func (*EndpointPortDieMut) DieFrom(b diebase.DieMutBase[EndpointPort, *EndpointPortDie, *EndpointPortDieMut]) *EndpointPortDieMut {
+func (*EndpointPortDieMut) DieFrom(b diebase.DieMutBase[*EndpointPort, *EndpointPortDie, *EndpointPortDieMut]) *EndpointPortDieMut {
 	return &EndpointPortDieMut{b}
 }
 
@@ -400,18 +404,19 @@ var EndpointPortBlank = diebase.Blank[EndpointPort, *EndpointPortDie, *EndpointP
 // +k8s:deepcopy-gen=false
 
 type endpointPortFieldsTable struct {
-	Name        diefields.Field[EndpointPort, *string]
-	Protocol    diefields.Field[EndpointPort, *diecorev1.Protocol]
-	Port        diefields.Field[EndpointPort, *int32]
-	AppProtocol diefields.Field[EndpointPort, *string]
+	Name        diefields.Field[*EndpointPort, *string]
+	Protocol    diefields.Field[*EndpointPort, *diecorev1.Protocol]
+	Port        diefields.Field[*EndpointPort, *int32]
+	AppProtocol diefields.Field[*EndpointPort, *string]
 }
 
-var endpointPortFields = &diefields.Table[endpointPortFieldsTable]{Build: func() (f endpointPortFieldsTable) {
+var endpointPortFields = &diefields.Table[*endpointPortFieldsTable]{Build: func() (f *endpointPortFieldsTable) {
+	f = new(endpointPortFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[EndpointPort, *string]("name")
-	f.Protocol = diefields.NewField[EndpointPort, *diecorev1.Protocol]("protocol")
-	f.Port = diefields.NewField[EndpointPort, *int32]("port")
-	f.AppProtocol = diefields.NewField[EndpointPort, *string]("appProtocol")
+	f.Name = diefields.NewField[*EndpointPort, *string]("name")
+	f.Protocol = diefields.NewField[*EndpointPort, *diecorev1.Protocol]("protocol")
+	f.Port = diefields.NewField[*EndpointPort, *int32]("port")
+	f.AppProtocol = diefields.NewField[*EndpointPort, *string]("appProtocol")
 	return
 }}
 
@@ -518,7 +523,7 @@ func (d *EndpointPortDieMut) AppProtocol() diefields.OptionalMut[string] {
 // EndpointSliceDie is immutable: it reads.
 // [EndpointSliceDieMut], its mutable die, also writes, as DieStamp passes it.
 type EndpointSliceDie struct {
-	diebase.DieObjectBase[EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]
+	diebase.DieObjectBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -526,14 +531,14 @@ type EndpointSliceDie struct {
 
 // EndpointSliceDieMut is the mutable die of [EndpointSlice]: see [EndpointSliceDie].
 type EndpointSliceDieMut struct {
-	diebase.DieObjectMutBase[EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]
+	diebase.DieObjectMutBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]
 }
 
-func (*EndpointSliceDie) DieFrom(b diebase.DieBase[EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]) *EndpointSliceDie {
+func (*EndpointSliceDie) DieFrom(b diebase.DieBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]) *EndpointSliceDie {
 	return &EndpointSliceDie{diebase.AsObject(b)}
 }
 
-func (*EndpointSliceDieMut) DieFrom(b diebase.DieMutBase[EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]) *EndpointSliceDieMut {
+func (*EndpointSliceDieMut) DieFrom(b diebase.DieMutBase[*EndpointSlice, *EndpointSliceDie, *EndpointSliceDieMut]) *EndpointSliceDieMut {
 	return &EndpointSliceDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -543,22 +548,23 @@ var EndpointSliceBlank = diebase.BlankOf[EndpointSlice, *EndpointSliceDie, *Endp
 // +k8s:deepcopy-gen=false
 
 type endpointSliceFieldsTable struct {
-	Kind        diefields.Field[EndpointSlice, string]
-	APIVersion  diefields.Field[EndpointSlice, string]
-	Metadata    diefields.Struct[EndpointSlice, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	AddressType diefields.Field[EndpointSlice, AddressType]
-	Endpoints   diefields.ListField[EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]
-	Ports       diefields.ListField[EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
+	Kind        diefields.Field[*EndpointSlice, string]
+	APIVersion  diefields.Field[*EndpointSlice, string]
+	Metadata    diefields.Struct[*EndpointSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	AddressType diefields.Field[*EndpointSlice, AddressType]
+	Endpoints   diefields.ListField[*EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]
+	Ports       diefields.ListField[*EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]
 }
 
-var endpointSliceFields = &diefields.Table[endpointSliceFieldsTable]{Build: func() (f endpointSliceFieldsTable) {
+var endpointSliceFields = &diefields.Table[*endpointSliceFieldsTable]{Build: func() (f *endpointSliceFieldsTable) {
+	f = new(endpointSliceFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[EndpointSlice, string]("kind")
-	f.APIVersion = diefields.NewField[EndpointSlice, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[EndpointSlice, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.AddressType = diefields.NewField[EndpointSlice, AddressType]("addressType")
-	f.Endpoints = diefields.NewList[EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]("endpoints")
-	f.Ports = diefields.NewList[EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]("ports")
+	f.Kind = diefields.NewField[*EndpointSlice, string]("kind")
+	f.APIVersion = diefields.NewField[*EndpointSlice, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*EndpointSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.AddressType = diefields.NewField[*EndpointSlice, AddressType]("addressType")
+	f.Endpoints = diefields.NewList[*EndpointSlice, Endpoint, *EndpointDie, *EndpointDieMut]("endpoints")
+	f.Ports = diefields.NewList[*EndpointSlice, EndpointPort, *EndpointPortDie, *EndpointPortDieMut]("ports")
 	return
 }}
 
@@ -696,7 +702,7 @@ func NewEndpointSliceListMut(items ...*EndpointSliceDieMut) *EndpointSliceListDi
 // ForNodeDie is immutable: it reads.
 // [ForNodeDieMut], its mutable die, also writes, as DieStamp passes it.
 type ForNodeDie struct {
-	diebase.DieBase[ForNode, *ForNodeDie, *ForNodeDieMut]
+	diebase.DieBase[*ForNode, *ForNodeDie, *ForNodeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -704,14 +710,14 @@ type ForNodeDie struct {
 
 // ForNodeDieMut is the mutable die of [ForNode]: see [ForNodeDie].
 type ForNodeDieMut struct {
-	diebase.DieMutBase[ForNode, *ForNodeDie, *ForNodeDieMut]
+	diebase.DieMutBase[*ForNode, *ForNodeDie, *ForNodeDieMut]
 }
 
-func (*ForNodeDie) DieFrom(b diebase.DieBase[ForNode, *ForNodeDie, *ForNodeDieMut]) *ForNodeDie {
+func (*ForNodeDie) DieFrom(b diebase.DieBase[*ForNode, *ForNodeDie, *ForNodeDieMut]) *ForNodeDie {
 	return &ForNodeDie{b}
 }
 
-func (*ForNodeDieMut) DieFrom(b diebase.DieMutBase[ForNode, *ForNodeDie, *ForNodeDieMut]) *ForNodeDieMut {
+func (*ForNodeDieMut) DieFrom(b diebase.DieMutBase[*ForNode, *ForNodeDie, *ForNodeDieMut]) *ForNodeDieMut {
 	return &ForNodeDieMut{b}
 }
 
@@ -721,12 +727,13 @@ var ForNodeBlank = diebase.Blank[ForNode, *ForNodeDie, *ForNodeDieMut]()
 // +k8s:deepcopy-gen=false
 
 type forNodeFieldsTable struct {
-	Name diefields.Field[ForNode, string]
+	Name diefields.Field[*ForNode, string]
 }
 
-var forNodeFields = &diefields.Table[forNodeFieldsTable]{Build: func() (f forNodeFieldsTable) {
+var forNodeFields = &diefields.Table[*forNodeFieldsTable]{Build: func() (f *forNodeFieldsTable) {
+	f = new(forNodeFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ForNode, string]("name")
+	f.Name = diefields.NewField[*ForNode, string]("name")
 	return
 }}
 
@@ -748,7 +755,7 @@ func (d *ForNodeDieMut) Name() diefields.ValueMut[string] {
 // ForZoneDie is immutable: it reads.
 // [ForZoneDieMut], its mutable die, also writes, as DieStamp passes it.
 type ForZoneDie struct {
-	diebase.DieBase[ForZone, *ForZoneDie, *ForZoneDieMut]
+	diebase.DieBase[*ForZone, *ForZoneDie, *ForZoneDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -756,14 +763,14 @@ type ForZoneDie struct {
 
 // ForZoneDieMut is the mutable die of [ForZone]: see [ForZoneDie].
 type ForZoneDieMut struct {
-	diebase.DieMutBase[ForZone, *ForZoneDie, *ForZoneDieMut]
+	diebase.DieMutBase[*ForZone, *ForZoneDie, *ForZoneDieMut]
 }
 
-func (*ForZoneDie) DieFrom(b diebase.DieBase[ForZone, *ForZoneDie, *ForZoneDieMut]) *ForZoneDie {
+func (*ForZoneDie) DieFrom(b diebase.DieBase[*ForZone, *ForZoneDie, *ForZoneDieMut]) *ForZoneDie {
 	return &ForZoneDie{b}
 }
 
-func (*ForZoneDieMut) DieFrom(b diebase.DieMutBase[ForZone, *ForZoneDie, *ForZoneDieMut]) *ForZoneDieMut {
+func (*ForZoneDieMut) DieFrom(b diebase.DieMutBase[*ForZone, *ForZoneDie, *ForZoneDieMut]) *ForZoneDieMut {
 	return &ForZoneDieMut{b}
 }
 
@@ -773,12 +780,13 @@ var ForZoneBlank = diebase.Blank[ForZone, *ForZoneDie, *ForZoneDieMut]()
 // +k8s:deepcopy-gen=false
 
 type forZoneFieldsTable struct {
-	Name diefields.Field[ForZone, string]
+	Name diefields.Field[*ForZone, string]
 }
 
-var forZoneFields = &diefields.Table[forZoneFieldsTable]{Build: func() (f forZoneFieldsTable) {
+var forZoneFields = &diefields.Table[*forZoneFieldsTable]{Build: func() (f *forZoneFieldsTable) {
+	f = new(forZoneFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ForZone, string]("name")
+	f.Name = diefields.NewField[*ForZone, string]("name")
 	return
 }}
 
@@ -840,24 +848,24 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/discovery/v1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[Endpoint](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Endpoint](), map[string]string{
 			"Addresses": "atomic;required;unique;beta.maxItems=100;beta.required",
 			"TargetRef": "atomic",
 		})
-		diecodegen.Annotate[EndpointHints](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EndpointHints](), map[string]string{
 			"ForZones": "atomic",
 			"ForNodes": "atomic",
 		})
-		diecodegen.Annotate[EndpointPort](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EndpointPort](), map[string]string{
 			"Protocol": "enum=[\"SCTP\",\"TCP\",\"UDP\"]",
 		})
-		diecodegen.Object[EndpointSlice]("discovery.k8s.io/v1", "EndpointSlice")
-		diecodegen.Annotate[EndpointSlice](map[string]string{
+		diecodegen.Object(reflect.TypeFor[EndpointSlice](), "discovery.k8s.io/v1", "EndpointSlice")
+		diecodegen.Annotate(reflect.TypeFor[EndpointSlice](), map[string]string{
 			"AddressType": "required;enum=[\"FQDN\",\"IPv4\",\"IPv6\"];beta.enum=[\"FQDN\",\"IPv4\",\"IPv6\"];beta.immutable;beta.required",
 			"Endpoints":   "atomic",
 			"Ports":       "atomic",
 		})
-		diecodegen.Object[EndpointSliceList]("discovery.k8s.io/v1", "EndpointSliceList")
+		diecodegen.Object(reflect.TypeFor[EndpointSliceList](), "discovery.k8s.io/v1", "EndpointSliceList")
 	},
 })
 

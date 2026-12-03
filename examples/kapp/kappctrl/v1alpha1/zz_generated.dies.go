@@ -32,6 +32,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -46,7 +47,7 @@ import (
 // AppDie is immutable: it reads.
 // [AppDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppDie struct {
-	diebase.DieObjectBase[App, *AppDie, *AppDieMut]
+	diebase.DieObjectBase[*App, *AppDie, *AppDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -54,14 +55,14 @@ type AppDie struct {
 
 // AppDieMut is the mutable die of [App]: see [AppDie].
 type AppDieMut struct {
-	diebase.DieObjectMutBase[App, *AppDie, *AppDieMut]
+	diebase.DieObjectMutBase[*App, *AppDie, *AppDieMut]
 }
 
-func (*AppDie) DieFrom(b diebase.DieBase[App, *AppDie, *AppDieMut]) *AppDie {
+func (*AppDie) DieFrom(b diebase.DieBase[*App, *AppDie, *AppDieMut]) *AppDie {
 	return &AppDie{diebase.AsObject(b)}
 }
 
-func (*AppDieMut) DieFrom(b diebase.DieMutBase[App, *AppDie, *AppDieMut]) *AppDieMut {
+func (*AppDieMut) DieFrom(b diebase.DieMutBase[*App, *AppDie, *AppDieMut]) *AppDieMut {
 	return &AppDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -71,20 +72,21 @@ var AppBlank = diebase.BlankOf[App, *AppDie, *AppDieMut](App{TypeMeta: metav1.Ty
 // +k8s:deepcopy-gen=false
 
 type appFieldsTable struct {
-	Kind       diefields.Field[App, string]
-	APIVersion diefields.Field[App, string]
-	Metadata   diefields.Struct[App, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[App, AppSpec, *AppSpecDie, *AppSpecDieMut]
-	Status     diefields.Struct[App, AppStatus, *AppStatusDie, *AppStatusDieMut]
+	Kind       diefields.Field[*App, string]
+	APIVersion diefields.Field[*App, string]
+	Metadata   diefields.Struct[*App, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*App, *AppSpecDie, *AppSpecDieMut]
+	Status     diefields.Struct[*App, *AppStatusDie, *AppStatusDieMut]
 }
 
-var appFields = &diefields.Table[appFieldsTable]{Build: func() (f appFieldsTable) {
+var appFields = &diefields.Table[*appFieldsTable]{Build: func() (f *appFieldsTable) {
+	f = new(appFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[App, string]("kind")
-	f.APIVersion = diefields.NewField[App, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[App, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[App, AppSpec, *AppSpecDie, *AppSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[App, AppStatus, *AppStatusDie, *AppStatusDieMut]("status")
+	f.Kind = diefields.NewField[*App, string]("kind")
+	f.APIVersion = diefields.NewField[*App, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*App, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*App, *AppSpecDie, *AppSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*App, *AppStatusDie, *AppStatusDieMut]("status")
 	return
 }}
 
@@ -144,7 +146,7 @@ func (d *AppDieMut) Status() *AppStatusDieMut { return diefields.ChildMut(d, app
 // AppClusterDie is immutable: it reads.
 // [AppClusterDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppClusterDie struct {
-	diebase.DieBase[AppCluster, *AppClusterDie, *AppClusterDieMut]
+	diebase.DieBase[*AppCluster, *AppClusterDie, *AppClusterDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -152,14 +154,14 @@ type AppClusterDie struct {
 
 // AppClusterDieMut is the mutable die of [AppCluster]: see [AppClusterDie].
 type AppClusterDieMut struct {
-	diebase.DieMutBase[AppCluster, *AppClusterDie, *AppClusterDieMut]
+	diebase.DieMutBase[*AppCluster, *AppClusterDie, *AppClusterDieMut]
 }
 
-func (*AppClusterDie) DieFrom(b diebase.DieBase[AppCluster, *AppClusterDie, *AppClusterDieMut]) *AppClusterDie {
+func (*AppClusterDie) DieFrom(b diebase.DieBase[*AppCluster, *AppClusterDie, *AppClusterDieMut]) *AppClusterDie {
 	return &AppClusterDie{b}
 }
 
-func (*AppClusterDieMut) DieFrom(b diebase.DieMutBase[AppCluster, *AppClusterDie, *AppClusterDieMut]) *AppClusterDieMut {
+func (*AppClusterDieMut) DieFrom(b diebase.DieMutBase[*AppCluster, *AppClusterDie, *AppClusterDieMut]) *AppClusterDieMut {
 	return &AppClusterDieMut{b}
 }
 
@@ -169,14 +171,15 @@ var AppClusterBlank = diebase.Blank[AppCluster, *AppClusterDie, *AppClusterDieMu
 // +k8s:deepcopy-gen=false
 
 type appClusterFieldsTable struct {
-	Namespace           diefields.Field[AppCluster, string]
-	KubeconfigSecretRef diefields.Struct[AppCluster, AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]
+	Namespace           diefields.Field[*AppCluster, string]
+	KubeconfigSecretRef diefields.Struct[*AppCluster, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]
 }
 
-var appClusterFields = &diefields.Table[appClusterFieldsTable]{Build: func() (f appClusterFieldsTable) {
+var appClusterFields = &diefields.Table[*appClusterFieldsTable]{Build: func() (f *appClusterFieldsTable) {
+	f = new(appClusterFieldsTable)
 	_ = annotated
-	f.Namespace = diefields.NewField[AppCluster, string]("namespace")
-	f.KubeconfigSecretRef = diefields.NewStruct[AppCluster, AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]("kubeconfigSecretRef")
+	f.Namespace = diefields.NewField[*AppCluster, string]("namespace")
+	f.KubeconfigSecretRef = diefields.NewStruct[*AppCluster, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]("kubeconfigSecretRef")
 	return
 }}
 
@@ -206,7 +209,7 @@ func (d *AppClusterDieMut) KubeconfigSecretRef() *AppClusterKubeconfigSecretRefD
 // AppClusterKubeconfigSecretRefDie is immutable: it reads.
 // [AppClusterKubeconfigSecretRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppClusterKubeconfigSecretRefDie struct {
-	diebase.DieBase[AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]
+	diebase.DieBase[*AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -214,14 +217,14 @@ type AppClusterKubeconfigSecretRefDie struct {
 
 // AppClusterKubeconfigSecretRefDieMut is the mutable die of [AppClusterKubeconfigSecretRef]: see [AppClusterKubeconfigSecretRefDie].
 type AppClusterKubeconfigSecretRefDieMut struct {
-	diebase.DieMutBase[AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]
+	diebase.DieMutBase[*AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]
 }
 
-func (*AppClusterKubeconfigSecretRefDie) DieFrom(b diebase.DieBase[AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]) *AppClusterKubeconfigSecretRefDie {
+func (*AppClusterKubeconfigSecretRefDie) DieFrom(b diebase.DieBase[*AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]) *AppClusterKubeconfigSecretRefDie {
 	return &AppClusterKubeconfigSecretRefDie{b}
 }
 
-func (*AppClusterKubeconfigSecretRefDieMut) DieFrom(b diebase.DieMutBase[AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]) *AppClusterKubeconfigSecretRefDieMut {
+func (*AppClusterKubeconfigSecretRefDieMut) DieFrom(b diebase.DieMutBase[*AppClusterKubeconfigSecretRef, *AppClusterKubeconfigSecretRefDie, *AppClusterKubeconfigSecretRefDieMut]) *AppClusterKubeconfigSecretRefDieMut {
 	return &AppClusterKubeconfigSecretRefDieMut{b}
 }
 
@@ -231,14 +234,15 @@ var AppClusterKubeconfigSecretRefBlank = diebase.Blank[AppClusterKubeconfigSecre
 // +k8s:deepcopy-gen=false
 
 type appClusterKubeconfigSecretRefFieldsTable struct {
-	Name diefields.Field[AppClusterKubeconfigSecretRef, string]
-	Key  diefields.Field[AppClusterKubeconfigSecretRef, string]
+	Name diefields.Field[*AppClusterKubeconfigSecretRef, string]
+	Key  diefields.Field[*AppClusterKubeconfigSecretRef, string]
 }
 
-var appClusterKubeconfigSecretRefFields = &diefields.Table[appClusterKubeconfigSecretRefFieldsTable]{Build: func() (f appClusterKubeconfigSecretRefFieldsTable) {
+var appClusterKubeconfigSecretRefFields = &diefields.Table[*appClusterKubeconfigSecretRefFieldsTable]{Build: func() (f *appClusterKubeconfigSecretRefFieldsTable) {
+	f = new(appClusterKubeconfigSecretRefFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[AppClusterKubeconfigSecretRef, string]("name")
-	f.Key = diefields.NewField[AppClusterKubeconfigSecretRef, string]("key")
+	f.Name = diefields.NewField[*AppClusterKubeconfigSecretRef, string]("name")
+	f.Key = diefields.NewField[*AppClusterKubeconfigSecretRef, string]("key")
 	return
 }}
 
@@ -268,7 +272,7 @@ func (d *AppClusterKubeconfigSecretRefDieMut) Key() diefields.ValueMut[string] {
 // AppDeployDie is immutable: it reads.
 // [AppDeployDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppDeployDie struct {
-	diebase.DieBase[AppDeploy, *AppDeployDie, *AppDeployDieMut]
+	diebase.DieBase[*AppDeploy, *AppDeployDie, *AppDeployDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -276,14 +280,14 @@ type AppDeployDie struct {
 
 // AppDeployDieMut is the mutable die of [AppDeploy]: see [AppDeployDie].
 type AppDeployDieMut struct {
-	diebase.DieMutBase[AppDeploy, *AppDeployDie, *AppDeployDieMut]
+	diebase.DieMutBase[*AppDeploy, *AppDeployDie, *AppDeployDieMut]
 }
 
-func (*AppDeployDie) DieFrom(b diebase.DieBase[AppDeploy, *AppDeployDie, *AppDeployDieMut]) *AppDeployDie {
+func (*AppDeployDie) DieFrom(b diebase.DieBase[*AppDeploy, *AppDeployDie, *AppDeployDieMut]) *AppDeployDie {
 	return &AppDeployDie{b}
 }
 
-func (*AppDeployDieMut) DieFrom(b diebase.DieMutBase[AppDeploy, *AppDeployDie, *AppDeployDieMut]) *AppDeployDieMut {
+func (*AppDeployDieMut) DieFrom(b diebase.DieMutBase[*AppDeploy, *AppDeployDie, *AppDeployDieMut]) *AppDeployDieMut {
 	return &AppDeployDieMut{b}
 }
 
@@ -293,12 +297,13 @@ var AppDeployBlank = diebase.Blank[AppDeploy, *AppDeployDie, *AppDeployDieMut]()
 // +k8s:deepcopy-gen=false
 
 type appDeployFieldsTable struct {
-	Kapp diefields.Struct[AppDeploy, AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]
+	Kapp diefields.Struct[*AppDeploy, *AppDeployKappDie, *AppDeployKappDieMut]
 }
 
-var appDeployFields = &diefields.Table[appDeployFieldsTable]{Build: func() (f appDeployFieldsTable) {
+var appDeployFields = &diefields.Table[*appDeployFieldsTable]{Build: func() (f *appDeployFieldsTable) {
+	f = new(appDeployFieldsTable)
 	_ = annotated
-	f.Kapp = diefields.NewStruct[AppDeploy, AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]("kapp")
+	f.Kapp = diefields.NewStruct[*AppDeploy, *AppDeployKappDie, *AppDeployKappDieMut]("kapp")
 	return
 }}
 
@@ -318,7 +323,7 @@ func (d *AppDeployDieMut) Kapp() *AppDeployKappDieMut {
 // AppDeployKappDie is immutable: it reads.
 // [AppDeployKappDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppDeployKappDie struct {
-	diebase.DieBase[AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]
+	diebase.DieBase[*AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -326,14 +331,14 @@ type AppDeployKappDie struct {
 
 // AppDeployKappDieMut is the mutable die of [AppDeployKapp]: see [AppDeployKappDie].
 type AppDeployKappDieMut struct {
-	diebase.DieMutBase[AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]
+	diebase.DieMutBase[*AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]
 }
 
-func (*AppDeployKappDie) DieFrom(b diebase.DieBase[AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]) *AppDeployKappDie {
+func (*AppDeployKappDie) DieFrom(b diebase.DieBase[*AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]) *AppDeployKappDie {
 	return &AppDeployKappDie{b}
 }
 
-func (*AppDeployKappDieMut) DieFrom(b diebase.DieMutBase[AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]) *AppDeployKappDieMut {
+func (*AppDeployKappDieMut) DieFrom(b diebase.DieMutBase[*AppDeployKapp, *AppDeployKappDie, *AppDeployKappDieMut]) *AppDeployKappDieMut {
 	return &AppDeployKappDieMut{b}
 }
 
@@ -343,20 +348,21 @@ var AppDeployKappBlank = diebase.Blank[AppDeployKapp, *AppDeployKappDie, *AppDep
 // +k8s:deepcopy-gen=false
 
 type appDeployKappFieldsTable struct {
-	IntoNs     diefields.Field[AppDeployKapp, string]
-	MapNs      diefields.ListField[AppDeployKapp, string, diefields.Value[string], diefields.ValueMut[string]]
-	RawOptions diefields.ListField[AppDeployKapp, string, diefields.Value[string], diefields.ValueMut[string]]
-	Inspect    diefields.Struct[AppDeployKapp, AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]
-	Delete     diefields.Struct[AppDeployKapp, AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]
+	IntoNs     diefields.Field[*AppDeployKapp, string]
+	MapNs      diefields.ListField[*AppDeployKapp, string, diefields.Value[string], diefields.ValueMut[string]]
+	RawOptions diefields.ListField[*AppDeployKapp, string, diefields.Value[string], diefields.ValueMut[string]]
+	Inspect    diefields.Struct[*AppDeployKapp, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]
+	Delete     diefields.Struct[*AppDeployKapp, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]
 }
 
-var appDeployKappFields = &diefields.Table[appDeployKappFieldsTable]{Build: func() (f appDeployKappFieldsTable) {
+var appDeployKappFields = &diefields.Table[*appDeployKappFieldsTable]{Build: func() (f *appDeployKappFieldsTable) {
+	f = new(appDeployKappFieldsTable)
 	_ = annotated
-	f.IntoNs = diefields.NewField[AppDeployKapp, string]("intoNs")
-	f.MapNs = diefields.NewValueList[AppDeployKapp, string]("mapNs")
-	f.RawOptions = diefields.NewValueList[AppDeployKapp, string]("rawOptions")
-	f.Inspect = diefields.NewStruct[AppDeployKapp, AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]("inspect")
-	f.Delete = diefields.NewStruct[AppDeployKapp, AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]("delete")
+	f.IntoNs = diefields.NewField[*AppDeployKapp, string]("intoNs")
+	f.MapNs = diefields.NewValueList[*AppDeployKapp, string]("mapNs")
+	f.RawOptions = diefields.NewValueList[*AppDeployKapp, string]("rawOptions")
+	f.Inspect = diefields.NewStruct[*AppDeployKapp, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]("inspect")
+	f.Delete = diefields.NewStruct[*AppDeployKapp, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]("delete")
 	return
 }}
 
@@ -420,7 +426,7 @@ func (d *AppDeployKappDieMut) Delete() *AppDeployKappDeleteDieMut {
 // AppDeployKappDeleteDie is immutable: it reads.
 // [AppDeployKappDeleteDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppDeployKappDeleteDie struct {
-	diebase.DieBase[AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]
+	diebase.DieBase[*AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -428,14 +434,14 @@ type AppDeployKappDeleteDie struct {
 
 // AppDeployKappDeleteDieMut is the mutable die of [AppDeployKappDelete]: see [AppDeployKappDeleteDie].
 type AppDeployKappDeleteDieMut struct {
-	diebase.DieMutBase[AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]
+	diebase.DieMutBase[*AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]
 }
 
-func (*AppDeployKappDeleteDie) DieFrom(b diebase.DieBase[AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]) *AppDeployKappDeleteDie {
+func (*AppDeployKappDeleteDie) DieFrom(b diebase.DieBase[*AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]) *AppDeployKappDeleteDie {
 	return &AppDeployKappDeleteDie{b}
 }
 
-func (*AppDeployKappDeleteDieMut) DieFrom(b diebase.DieMutBase[AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]) *AppDeployKappDeleteDieMut {
+func (*AppDeployKappDeleteDieMut) DieFrom(b diebase.DieMutBase[*AppDeployKappDelete, *AppDeployKappDeleteDie, *AppDeployKappDeleteDieMut]) *AppDeployKappDeleteDieMut {
 	return &AppDeployKappDeleteDieMut{b}
 }
 
@@ -445,12 +451,13 @@ var AppDeployKappDeleteBlank = diebase.Blank[AppDeployKappDelete, *AppDeployKapp
 // +k8s:deepcopy-gen=false
 
 type appDeployKappDeleteFieldsTable struct {
-	RawOptions diefields.ListField[AppDeployKappDelete, string, diefields.Value[string], diefields.ValueMut[string]]
+	RawOptions diefields.ListField[*AppDeployKappDelete, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var appDeployKappDeleteFields = &diefields.Table[appDeployKappDeleteFieldsTable]{Build: func() (f appDeployKappDeleteFieldsTable) {
+var appDeployKappDeleteFields = &diefields.Table[*appDeployKappDeleteFieldsTable]{Build: func() (f *appDeployKappDeleteFieldsTable) {
+	f = new(appDeployKappDeleteFieldsTable)
 	_ = annotated
-	f.RawOptions = diefields.NewValueList[AppDeployKappDelete, string]("rawOptions")
+	f.RawOptions = diefields.NewValueList[*AppDeployKappDelete, string]("rawOptions")
 	return
 }}
 
@@ -470,7 +477,7 @@ func (d *AppDeployKappDeleteDieMut) RawOptions() *diefields.ListMut[string, dief
 // AppDeployKappInspectDie is immutable: it reads.
 // [AppDeployKappInspectDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppDeployKappInspectDie struct {
-	diebase.DieBase[AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]
+	diebase.DieBase[*AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -478,14 +485,14 @@ type AppDeployKappInspectDie struct {
 
 // AppDeployKappInspectDieMut is the mutable die of [AppDeployKappInspect]: see [AppDeployKappInspectDie].
 type AppDeployKappInspectDieMut struct {
-	diebase.DieMutBase[AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]
+	diebase.DieMutBase[*AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]
 }
 
-func (*AppDeployKappInspectDie) DieFrom(b diebase.DieBase[AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]) *AppDeployKappInspectDie {
+func (*AppDeployKappInspectDie) DieFrom(b diebase.DieBase[*AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]) *AppDeployKappInspectDie {
 	return &AppDeployKappInspectDie{b}
 }
 
-func (*AppDeployKappInspectDieMut) DieFrom(b diebase.DieMutBase[AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]) *AppDeployKappInspectDieMut {
+func (*AppDeployKappInspectDieMut) DieFrom(b diebase.DieMutBase[*AppDeployKappInspect, *AppDeployKappInspectDie, *AppDeployKappInspectDieMut]) *AppDeployKappInspectDieMut {
 	return &AppDeployKappInspectDieMut{b}
 }
 
@@ -495,12 +502,13 @@ var AppDeployKappInspectBlank = diebase.Blank[AppDeployKappInspect, *AppDeployKa
 // +k8s:deepcopy-gen=false
 
 type appDeployKappInspectFieldsTable struct {
-	RawOptions diefields.ListField[AppDeployKappInspect, string, diefields.Value[string], diefields.ValueMut[string]]
+	RawOptions diefields.ListField[*AppDeployKappInspect, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var appDeployKappInspectFields = &diefields.Table[appDeployKappInspectFieldsTable]{Build: func() (f appDeployKappInspectFieldsTable) {
+var appDeployKappInspectFields = &diefields.Table[*appDeployKappInspectFieldsTable]{Build: func() (f *appDeployKappInspectFieldsTable) {
+	f = new(appDeployKappInspectFieldsTable)
 	_ = annotated
-	f.RawOptions = diefields.NewValueList[AppDeployKappInspect, string]("rawOptions")
+	f.RawOptions = diefields.NewValueList[*AppDeployKappInspect, string]("rawOptions")
 	return
 }}
 
@@ -520,7 +528,7 @@ func (d *AppDeployKappInspectDieMut) RawOptions() *diefields.ListMut[string, die
 // AppFetchDie is immutable: it reads.
 // [AppFetchDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchDie struct {
-	diebase.DieBase[AppFetch, *AppFetchDie, *AppFetchDieMut]
+	diebase.DieBase[*AppFetch, *AppFetchDie, *AppFetchDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -528,14 +536,14 @@ type AppFetchDie struct {
 
 // AppFetchDieMut is the mutable die of [AppFetch]: see [AppFetchDie].
 type AppFetchDieMut struct {
-	diebase.DieMutBase[AppFetch, *AppFetchDie, *AppFetchDieMut]
+	diebase.DieMutBase[*AppFetch, *AppFetchDie, *AppFetchDieMut]
 }
 
-func (*AppFetchDie) DieFrom(b diebase.DieBase[AppFetch, *AppFetchDie, *AppFetchDieMut]) *AppFetchDie {
+func (*AppFetchDie) DieFrom(b diebase.DieBase[*AppFetch, *AppFetchDie, *AppFetchDieMut]) *AppFetchDie {
 	return &AppFetchDie{b}
 }
 
-func (*AppFetchDieMut) DieFrom(b diebase.DieMutBase[AppFetch, *AppFetchDie, *AppFetchDieMut]) *AppFetchDieMut {
+func (*AppFetchDieMut) DieFrom(b diebase.DieMutBase[*AppFetch, *AppFetchDie, *AppFetchDieMut]) *AppFetchDieMut {
 	return &AppFetchDieMut{b}
 }
 
@@ -545,24 +553,25 @@ var AppFetchBlank = diebase.Blank[AppFetch, *AppFetchDie, *AppFetchDieMut]()
 // +k8s:deepcopy-gen=false
 
 type appFetchFieldsTable struct {
-	Inline       diefields.Struct[AppFetch, AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]
-	Image        diefields.Struct[AppFetch, AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]
-	HTTP         diefields.Struct[AppFetch, AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]
-	Git          diefields.Struct[AppFetch, AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]
-	HelmChart    diefields.Struct[AppFetch, AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]
-	ImgpkgBundle diefields.Struct[AppFetch, AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]
-	Path         diefields.Field[AppFetch, string]
+	Inline       diefields.Struct[*AppFetch, *AppFetchInlineDie, *AppFetchInlineDieMut]
+	Image        diefields.Struct[*AppFetch, *AppFetchImageDie, *AppFetchImageDieMut]
+	HTTP         diefields.Struct[*AppFetch, *AppFetchHTTPDie, *AppFetchHTTPDieMut]
+	Git          diefields.Struct[*AppFetch, *AppFetchGitDie, *AppFetchGitDieMut]
+	HelmChart    diefields.Struct[*AppFetch, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]
+	ImgpkgBundle diefields.Struct[*AppFetch, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]
+	Path         diefields.Field[*AppFetch, string]
 }
 
-var appFetchFields = &diefields.Table[appFetchFieldsTable]{Build: func() (f appFetchFieldsTable) {
+var appFetchFields = &diefields.Table[*appFetchFieldsTable]{Build: func() (f *appFetchFieldsTable) {
+	f = new(appFetchFieldsTable)
 	_ = annotated
-	f.Inline = diefields.NewStruct[AppFetch, AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]("inline")
-	f.Image = diefields.NewStruct[AppFetch, AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]("image")
-	f.HTTP = diefields.NewStruct[AppFetch, AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]("http")
-	f.Git = diefields.NewStruct[AppFetch, AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]("git")
-	f.HelmChart = diefields.NewStruct[AppFetch, AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]("helmChart")
-	f.ImgpkgBundle = diefields.NewStruct[AppFetch, AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]("imgpkgBundle")
-	f.Path = diefields.NewField[AppFetch, string]("path")
+	f.Inline = diefields.NewStruct[*AppFetch, *AppFetchInlineDie, *AppFetchInlineDieMut]("inline")
+	f.Image = diefields.NewStruct[*AppFetch, *AppFetchImageDie, *AppFetchImageDieMut]("image")
+	f.HTTP = diefields.NewStruct[*AppFetch, *AppFetchHTTPDie, *AppFetchHTTPDieMut]("http")
+	f.Git = diefields.NewStruct[*AppFetch, *AppFetchGitDie, *AppFetchGitDieMut]("git")
+	f.HelmChart = diefields.NewStruct[*AppFetch, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]("helmChart")
+	f.ImgpkgBundle = diefields.NewStruct[*AppFetch, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]("imgpkgBundle")
+	f.Path = diefields.NewField[*AppFetch, string]("path")
 	return
 }}
 
@@ -638,7 +647,7 @@ func (d *AppFetchDieMut) Path() diefields.ValueMut[string] {
 // AppFetchGitDie is immutable: it reads.
 // [AppFetchGitDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchGitDie struct {
-	diebase.DieBase[AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]
+	diebase.DieBase[*AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -646,14 +655,14 @@ type AppFetchGitDie struct {
 
 // AppFetchGitDieMut is the mutable die of [AppFetchGit]: see [AppFetchGitDie].
 type AppFetchGitDieMut struct {
-	diebase.DieMutBase[AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]
+	diebase.DieMutBase[*AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]
 }
 
-func (*AppFetchGitDie) DieFrom(b diebase.DieBase[AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]) *AppFetchGitDie {
+func (*AppFetchGitDie) DieFrom(b diebase.DieBase[*AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]) *AppFetchGitDie {
 	return &AppFetchGitDie{b}
 }
 
-func (*AppFetchGitDieMut) DieFrom(b diebase.DieMutBase[AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]) *AppFetchGitDieMut {
+func (*AppFetchGitDieMut) DieFrom(b diebase.DieMutBase[*AppFetchGit, *AppFetchGitDie, *AppFetchGitDieMut]) *AppFetchGitDieMut {
 	return &AppFetchGitDieMut{b}
 }
 
@@ -663,26 +672,27 @@ var AppFetchGitBlank = diebase.Blank[AppFetchGit, *AppFetchGitDie, *AppFetchGitD
 // +k8s:deepcopy-gen=false
 
 type appFetchGitFieldsTable struct {
-	URL                diefields.Field[AppFetchGit, string]
-	Ref                diefields.Field[AppFetchGit, string]
-	RefSelection       diefields.Struct[AppFetchGit, vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
-	SecretRef          diefields.Struct[AppFetchGit, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-	SubPath            diefields.Field[AppFetchGit, string]
-	LFSSkipSmudge      diefields.Field[AppFetchGit, bool]
-	ForceHTTPBasicAuth diefields.Field[AppFetchGit, bool]
-	Depth              diefields.Field[AppFetchGit, *int64]
+	URL                diefields.Field[*AppFetchGit, string]
+	Ref                diefields.Field[*AppFetchGit, string]
+	RefSelection       diefields.Struct[*AppFetchGit, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
+	SecretRef          diefields.Struct[*AppFetchGit, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
+	SubPath            diefields.Field[*AppFetchGit, string]
+	LFSSkipSmudge      diefields.Field[*AppFetchGit, bool]
+	ForceHTTPBasicAuth diefields.Field[*AppFetchGit, bool]
+	Depth              diefields.Field[*AppFetchGit, *int64]
 }
 
-var appFetchGitFields = &diefields.Table[appFetchGitFieldsTable]{Build: func() (f appFetchGitFieldsTable) {
+var appFetchGitFields = &diefields.Table[*appFetchGitFieldsTable]{Build: func() (f *appFetchGitFieldsTable) {
+	f = new(appFetchGitFieldsTable)
 	_ = annotated
-	f.URL = diefields.NewField[AppFetchGit, string]("url")
-	f.Ref = diefields.NewField[AppFetchGit, string]("ref")
-	f.RefSelection = diefields.NewStruct[AppFetchGit, vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("refSelection")
-	f.SecretRef = diefields.NewStruct[AppFetchGit, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	f.SubPath = diefields.NewField[AppFetchGit, string]("subPath")
-	f.LFSSkipSmudge = diefields.NewField[AppFetchGit, bool]("lfsSkipSmudge")
-	f.ForceHTTPBasicAuth = diefields.NewField[AppFetchGit, bool]("forceHTTPBasicAuth")
-	f.Depth = diefields.NewField[AppFetchGit, *int64]("depth")
+	f.URL = diefields.NewField[*AppFetchGit, string]("url")
+	f.Ref = diefields.NewField[*AppFetchGit, string]("ref")
+	f.RefSelection = diefields.NewStruct[*AppFetchGit, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("refSelection")
+	f.SecretRef = diefields.NewStruct[*AppFetchGit, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
+	f.SubPath = diefields.NewField[*AppFetchGit, string]("subPath")
+	f.LFSSkipSmudge = diefields.NewField[*AppFetchGit, bool]("lfsSkipSmudge")
+	f.ForceHTTPBasicAuth = diefields.NewField[*AppFetchGit, bool]("forceHTTPBasicAuth")
+	f.Depth = diefields.NewField[*AppFetchGit, *int64]("depth")
 	return
 }}
 
@@ -774,7 +784,7 @@ func (d *AppFetchGitDieMut) Depth() diefields.OptionalMut[int64] {
 // AppFetchHTTPDie is immutable: it reads.
 // [AppFetchHTTPDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchHTTPDie struct {
-	diebase.DieBase[AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]
+	diebase.DieBase[*AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -782,14 +792,14 @@ type AppFetchHTTPDie struct {
 
 // AppFetchHTTPDieMut is the mutable die of [AppFetchHTTP]: see [AppFetchHTTPDie].
 type AppFetchHTTPDieMut struct {
-	diebase.DieMutBase[AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]
+	diebase.DieMutBase[*AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]
 }
 
-func (*AppFetchHTTPDie) DieFrom(b diebase.DieBase[AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]) *AppFetchHTTPDie {
+func (*AppFetchHTTPDie) DieFrom(b diebase.DieBase[*AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]) *AppFetchHTTPDie {
 	return &AppFetchHTTPDie{b}
 }
 
-func (*AppFetchHTTPDieMut) DieFrom(b diebase.DieMutBase[AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]) *AppFetchHTTPDieMut {
+func (*AppFetchHTTPDieMut) DieFrom(b diebase.DieMutBase[*AppFetchHTTP, *AppFetchHTTPDie, *AppFetchHTTPDieMut]) *AppFetchHTTPDieMut {
 	return &AppFetchHTTPDieMut{b}
 }
 
@@ -799,18 +809,19 @@ var AppFetchHTTPBlank = diebase.Blank[AppFetchHTTP, *AppFetchHTTPDie, *AppFetchH
 // +k8s:deepcopy-gen=false
 
 type appFetchHTTPFieldsTable struct {
-	URL       diefields.Field[AppFetchHTTP, string]
-	SHA256    diefields.Field[AppFetchHTTP, string]
-	SecretRef diefields.Struct[AppFetchHTTP, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-	SubPath   diefields.Field[AppFetchHTTP, string]
+	URL       diefields.Field[*AppFetchHTTP, string]
+	SHA256    diefields.Field[*AppFetchHTTP, string]
+	SecretRef diefields.Struct[*AppFetchHTTP, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
+	SubPath   diefields.Field[*AppFetchHTTP, string]
 }
 
-var appFetchHTTPFields = &diefields.Table[appFetchHTTPFieldsTable]{Build: func() (f appFetchHTTPFieldsTable) {
+var appFetchHTTPFields = &diefields.Table[*appFetchHTTPFieldsTable]{Build: func() (f *appFetchHTTPFieldsTable) {
+	f = new(appFetchHTTPFieldsTable)
 	_ = annotated
-	f.URL = diefields.NewField[AppFetchHTTP, string]("url")
-	f.SHA256 = diefields.NewField[AppFetchHTTP, string]("sha256")
-	f.SecretRef = diefields.NewStruct[AppFetchHTTP, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	f.SubPath = diefields.NewField[AppFetchHTTP, string]("subPath")
+	f.URL = diefields.NewField[*AppFetchHTTP, string]("url")
+	f.SHA256 = diefields.NewField[*AppFetchHTTP, string]("sha256")
+	f.SecretRef = diefields.NewStruct[*AppFetchHTTP, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
+	f.SubPath = diefields.NewField[*AppFetchHTTP, string]("subPath")
 	return
 }}
 
@@ -866,7 +877,7 @@ func (d *AppFetchHTTPDieMut) SubPath() diefields.ValueMut[string] {
 // AppFetchHelmChartDie is immutable: it reads.
 // [AppFetchHelmChartDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchHelmChartDie struct {
-	diebase.DieBase[AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]
+	diebase.DieBase[*AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -874,14 +885,14 @@ type AppFetchHelmChartDie struct {
 
 // AppFetchHelmChartDieMut is the mutable die of [AppFetchHelmChart]: see [AppFetchHelmChartDie].
 type AppFetchHelmChartDieMut struct {
-	diebase.DieMutBase[AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]
+	diebase.DieMutBase[*AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]
 }
 
-func (*AppFetchHelmChartDie) DieFrom(b diebase.DieBase[AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]) *AppFetchHelmChartDie {
+func (*AppFetchHelmChartDie) DieFrom(b diebase.DieBase[*AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]) *AppFetchHelmChartDie {
 	return &AppFetchHelmChartDie{b}
 }
 
-func (*AppFetchHelmChartDieMut) DieFrom(b diebase.DieMutBase[AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]) *AppFetchHelmChartDieMut {
+func (*AppFetchHelmChartDieMut) DieFrom(b diebase.DieMutBase[*AppFetchHelmChart, *AppFetchHelmChartDie, *AppFetchHelmChartDieMut]) *AppFetchHelmChartDieMut {
 	return &AppFetchHelmChartDieMut{b}
 }
 
@@ -891,16 +902,17 @@ var AppFetchHelmChartBlank = diebase.Blank[AppFetchHelmChart, *AppFetchHelmChart
 // +k8s:deepcopy-gen=false
 
 type appFetchHelmChartFieldsTable struct {
-	Name       diefields.Field[AppFetchHelmChart, string]
-	Version    diefields.Field[AppFetchHelmChart, string]
-	Repository diefields.Struct[AppFetchHelmChart, AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]
+	Name       diefields.Field[*AppFetchHelmChart, string]
+	Version    diefields.Field[*AppFetchHelmChart, string]
+	Repository diefields.Struct[*AppFetchHelmChart, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]
 }
 
-var appFetchHelmChartFields = &diefields.Table[appFetchHelmChartFieldsTable]{Build: func() (f appFetchHelmChartFieldsTable) {
+var appFetchHelmChartFields = &diefields.Table[*appFetchHelmChartFieldsTable]{Build: func() (f *appFetchHelmChartFieldsTable) {
+	f = new(appFetchHelmChartFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[AppFetchHelmChart, string]("name")
-	f.Version = diefields.NewField[AppFetchHelmChart, string]("version")
-	f.Repository = diefields.NewStruct[AppFetchHelmChart, AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]("repository")
+	f.Name = diefields.NewField[*AppFetchHelmChart, string]("name")
+	f.Version = diefields.NewField[*AppFetchHelmChart, string]("version")
+	f.Repository = diefields.NewStruct[*AppFetchHelmChart, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]("repository")
 	return
 }}
 
@@ -936,7 +948,7 @@ func (d *AppFetchHelmChartDieMut) Repository() *AppFetchHelmChartRepoDieMut {
 // AppFetchHelmChartRepoDie is immutable: it reads.
 // [AppFetchHelmChartRepoDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchHelmChartRepoDie struct {
-	diebase.DieBase[AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]
+	diebase.DieBase[*AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -944,14 +956,14 @@ type AppFetchHelmChartRepoDie struct {
 
 // AppFetchHelmChartRepoDieMut is the mutable die of [AppFetchHelmChartRepo]: see [AppFetchHelmChartRepoDie].
 type AppFetchHelmChartRepoDieMut struct {
-	diebase.DieMutBase[AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]
+	diebase.DieMutBase[*AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]
 }
 
-func (*AppFetchHelmChartRepoDie) DieFrom(b diebase.DieBase[AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]) *AppFetchHelmChartRepoDie {
+func (*AppFetchHelmChartRepoDie) DieFrom(b diebase.DieBase[*AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]) *AppFetchHelmChartRepoDie {
 	return &AppFetchHelmChartRepoDie{b}
 }
 
-func (*AppFetchHelmChartRepoDieMut) DieFrom(b diebase.DieMutBase[AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]) *AppFetchHelmChartRepoDieMut {
+func (*AppFetchHelmChartRepoDieMut) DieFrom(b diebase.DieMutBase[*AppFetchHelmChartRepo, *AppFetchHelmChartRepoDie, *AppFetchHelmChartRepoDieMut]) *AppFetchHelmChartRepoDieMut {
 	return &AppFetchHelmChartRepoDieMut{b}
 }
 
@@ -961,14 +973,15 @@ var AppFetchHelmChartRepoBlank = diebase.Blank[AppFetchHelmChartRepo, *AppFetchH
 // +k8s:deepcopy-gen=false
 
 type appFetchHelmChartRepoFieldsTable struct {
-	URL       diefields.Field[AppFetchHelmChartRepo, string]
-	SecretRef diefields.Struct[AppFetchHelmChartRepo, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
+	URL       diefields.Field[*AppFetchHelmChartRepo, string]
+	SecretRef diefields.Struct[*AppFetchHelmChartRepo, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
 }
 
-var appFetchHelmChartRepoFields = &diefields.Table[appFetchHelmChartRepoFieldsTable]{Build: func() (f appFetchHelmChartRepoFieldsTable) {
+var appFetchHelmChartRepoFields = &diefields.Table[*appFetchHelmChartRepoFieldsTable]{Build: func() (f *appFetchHelmChartRepoFieldsTable) {
+	f = new(appFetchHelmChartRepoFieldsTable)
 	_ = annotated
-	f.URL = diefields.NewField[AppFetchHelmChartRepo, string]("url")
-	f.SecretRef = diefields.NewStruct[AppFetchHelmChartRepo, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
+	f.URL = diefields.NewField[*AppFetchHelmChartRepo, string]("url")
+	f.SecretRef = diefields.NewStruct[*AppFetchHelmChartRepo, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
 	return
 }}
 
@@ -1000,7 +1013,7 @@ func (d *AppFetchHelmChartRepoDieMut) SecretRef() *AppFetchLocalRefDieMut {
 // AppFetchImageDie is immutable: it reads.
 // [AppFetchImageDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchImageDie struct {
-	diebase.DieBase[AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]
+	diebase.DieBase[*AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1008,14 +1021,14 @@ type AppFetchImageDie struct {
 
 // AppFetchImageDieMut is the mutable die of [AppFetchImage]: see [AppFetchImageDie].
 type AppFetchImageDieMut struct {
-	diebase.DieMutBase[AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]
+	diebase.DieMutBase[*AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]
 }
 
-func (*AppFetchImageDie) DieFrom(b diebase.DieBase[AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]) *AppFetchImageDie {
+func (*AppFetchImageDie) DieFrom(b diebase.DieBase[*AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]) *AppFetchImageDie {
 	return &AppFetchImageDie{b}
 }
 
-func (*AppFetchImageDieMut) DieFrom(b diebase.DieMutBase[AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]) *AppFetchImageDieMut {
+func (*AppFetchImageDieMut) DieFrom(b diebase.DieMutBase[*AppFetchImage, *AppFetchImageDie, *AppFetchImageDieMut]) *AppFetchImageDieMut {
 	return &AppFetchImageDieMut{b}
 }
 
@@ -1025,18 +1038,19 @@ var AppFetchImageBlank = diebase.Blank[AppFetchImage, *AppFetchImageDie, *AppFet
 // +k8s:deepcopy-gen=false
 
 type appFetchImageFieldsTable struct {
-	URL          diefields.Field[AppFetchImage, string]
-	TagSelection diefields.Struct[AppFetchImage, vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
-	SecretRef    diefields.Struct[AppFetchImage, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
-	SubPath      diefields.Field[AppFetchImage, string]
+	URL          diefields.Field[*AppFetchImage, string]
+	TagSelection diefields.Struct[*AppFetchImage, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
+	SecretRef    diefields.Struct[*AppFetchImage, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
+	SubPath      diefields.Field[*AppFetchImage, string]
 }
 
-var appFetchImageFields = &diefields.Table[appFetchImageFieldsTable]{Build: func() (f appFetchImageFieldsTable) {
+var appFetchImageFields = &diefields.Table[*appFetchImageFieldsTable]{Build: func() (f *appFetchImageFieldsTable) {
+	f = new(appFetchImageFieldsTable)
 	_ = annotated
-	f.URL = diefields.NewField[AppFetchImage, string]("url")
-	f.TagSelection = diefields.NewStruct[AppFetchImage, vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("tagSelection")
-	f.SecretRef = diefields.NewStruct[AppFetchImage, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
-	f.SubPath = diefields.NewField[AppFetchImage, string]("subPath")
+	f.URL = diefields.NewField[*AppFetchImage, string]("url")
+	f.TagSelection = diefields.NewStruct[*AppFetchImage, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("tagSelection")
+	f.SecretRef = diefields.NewStruct[*AppFetchImage, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
+	f.SubPath = diefields.NewField[*AppFetchImage, string]("subPath")
 	return
 }}
 
@@ -1094,7 +1108,7 @@ func (d *AppFetchImageDieMut) SubPath() diefields.ValueMut[string] {
 // AppFetchImgpkgBundleDie is immutable: it reads.
 // [AppFetchImgpkgBundleDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchImgpkgBundleDie struct {
-	diebase.DieBase[AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]
+	diebase.DieBase[*AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1102,14 +1116,14 @@ type AppFetchImgpkgBundleDie struct {
 
 // AppFetchImgpkgBundleDieMut is the mutable die of [AppFetchImgpkgBundle]: see [AppFetchImgpkgBundleDie].
 type AppFetchImgpkgBundleDieMut struct {
-	diebase.DieMutBase[AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]
+	diebase.DieMutBase[*AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]
 }
 
-func (*AppFetchImgpkgBundleDie) DieFrom(b diebase.DieBase[AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]) *AppFetchImgpkgBundleDie {
+func (*AppFetchImgpkgBundleDie) DieFrom(b diebase.DieBase[*AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]) *AppFetchImgpkgBundleDie {
 	return &AppFetchImgpkgBundleDie{b}
 }
 
-func (*AppFetchImgpkgBundleDieMut) DieFrom(b diebase.DieMutBase[AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]) *AppFetchImgpkgBundleDieMut {
+func (*AppFetchImgpkgBundleDieMut) DieFrom(b diebase.DieMutBase[*AppFetchImgpkgBundle, *AppFetchImgpkgBundleDie, *AppFetchImgpkgBundleDieMut]) *AppFetchImgpkgBundleDieMut {
 	return &AppFetchImgpkgBundleDieMut{b}
 }
 
@@ -1119,16 +1133,17 @@ var AppFetchImgpkgBundleBlank = diebase.Blank[AppFetchImgpkgBundle, *AppFetchImg
 // +k8s:deepcopy-gen=false
 
 type appFetchImgpkgBundleFieldsTable struct {
-	Image        diefields.Field[AppFetchImgpkgBundle, string]
-	TagSelection diefields.Struct[AppFetchImgpkgBundle, vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
-	SecretRef    diefields.Struct[AppFetchImgpkgBundle, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
+	Image        diefields.Field[*AppFetchImgpkgBundle, string]
+	TagSelection diefields.Struct[*AppFetchImgpkgBundle, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]
+	SecretRef    diefields.Struct[*AppFetchImgpkgBundle, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
 }
 
-var appFetchImgpkgBundleFields = &diefields.Table[appFetchImgpkgBundleFieldsTable]{Build: func() (f appFetchImgpkgBundleFieldsTable) {
+var appFetchImgpkgBundleFields = &diefields.Table[*appFetchImgpkgBundleFieldsTable]{Build: func() (f *appFetchImgpkgBundleFieldsTable) {
+	f = new(appFetchImgpkgBundleFieldsTable)
 	_ = annotated
-	f.Image = diefields.NewField[AppFetchImgpkgBundle, string]("image")
-	f.TagSelection = diefields.NewStruct[AppFetchImgpkgBundle, vendirv1alpha1.VersionSelection, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("tagSelection")
-	f.SecretRef = diefields.NewStruct[AppFetchImgpkgBundle, AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
+	f.Image = diefields.NewField[*AppFetchImgpkgBundle, string]("image")
+	f.TagSelection = diefields.NewStruct[*AppFetchImgpkgBundle, *vendirv1alpha1.VersionSelectionDie, *vendirv1alpha1.VersionSelectionDieMut]("tagSelection")
+	f.SecretRef = diefields.NewStruct[*AppFetchImgpkgBundle, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]("secretRef")
 	return
 }}
 
@@ -1174,7 +1189,7 @@ func (d *AppFetchImgpkgBundleDieMut) SecretRef() *AppFetchLocalRefDieMut {
 // AppFetchInlineDie is immutable: it reads.
 // [AppFetchInlineDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchInlineDie struct {
-	diebase.DieBase[AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]
+	diebase.DieBase[*AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1182,14 +1197,14 @@ type AppFetchInlineDie struct {
 
 // AppFetchInlineDieMut is the mutable die of [AppFetchInline]: see [AppFetchInlineDie].
 type AppFetchInlineDieMut struct {
-	diebase.DieMutBase[AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]
+	diebase.DieMutBase[*AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]
 }
 
-func (*AppFetchInlineDie) DieFrom(b diebase.DieBase[AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]) *AppFetchInlineDie {
+func (*AppFetchInlineDie) DieFrom(b diebase.DieBase[*AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]) *AppFetchInlineDie {
 	return &AppFetchInlineDie{b}
 }
 
-func (*AppFetchInlineDieMut) DieFrom(b diebase.DieMutBase[AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]) *AppFetchInlineDieMut {
+func (*AppFetchInlineDieMut) DieFrom(b diebase.DieMutBase[*AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]) *AppFetchInlineDieMut {
 	return &AppFetchInlineDieMut{b}
 }
 
@@ -1199,14 +1214,15 @@ var AppFetchInlineBlank = diebase.Blank[AppFetchInline, *AppFetchInlineDie, *App
 // +k8s:deepcopy-gen=false
 
 type appFetchInlineFieldsTable struct {
-	Paths     diefields.MapField[AppFetchInline, string, string]
-	PathsFrom diefields.ListField[AppFetchInline, AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]
+	Paths     diefields.MapField[*AppFetchInline, string, string]
+	PathsFrom diefields.ListField[*AppFetchInline, AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]
 }
 
-var appFetchInlineFields = &diefields.Table[appFetchInlineFieldsTable]{Build: func() (f appFetchInlineFieldsTable) {
+var appFetchInlineFields = &diefields.Table[*appFetchInlineFieldsTable]{Build: func() (f *appFetchInlineFieldsTable) {
+	f = new(appFetchInlineFieldsTable)
 	_ = annotated
-	f.Paths = diefields.NewMap[AppFetchInline, string, string]("paths")
-	f.PathsFrom = diefields.NewList[AppFetchInline, AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]("pathsFrom")
+	f.Paths = diefields.NewMap[*AppFetchInline, string, string]("paths")
+	f.PathsFrom = diefields.NewList[*AppFetchInline, AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]("pathsFrom")
 	return
 }}
 
@@ -1240,7 +1256,7 @@ func (d *AppFetchInlineDieMut) PathsFrom() *diefields.ListMut[AppFetchInlineSour
 // AppFetchInlineSourceDie is immutable: it reads.
 // [AppFetchInlineSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchInlineSourceDie struct {
-	diebase.DieBase[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]
+	diebase.DieBase[*AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1248,14 +1264,14 @@ type AppFetchInlineSourceDie struct {
 
 // AppFetchInlineSourceDieMut is the mutable die of [AppFetchInlineSource]: see [AppFetchInlineSourceDie].
 type AppFetchInlineSourceDieMut struct {
-	diebase.DieMutBase[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]
+	diebase.DieMutBase[*AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]
 }
 
-func (*AppFetchInlineSourceDie) DieFrom(b diebase.DieBase[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]) *AppFetchInlineSourceDie {
+func (*AppFetchInlineSourceDie) DieFrom(b diebase.DieBase[*AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]) *AppFetchInlineSourceDie {
 	return &AppFetchInlineSourceDie{b}
 }
 
-func (*AppFetchInlineSourceDieMut) DieFrom(b diebase.DieMutBase[AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]) *AppFetchInlineSourceDieMut {
+func (*AppFetchInlineSourceDieMut) DieFrom(b diebase.DieMutBase[*AppFetchInlineSource, *AppFetchInlineSourceDie, *AppFetchInlineSourceDieMut]) *AppFetchInlineSourceDieMut {
 	return &AppFetchInlineSourceDieMut{b}
 }
 
@@ -1265,14 +1281,15 @@ var AppFetchInlineSourceBlank = diebase.Blank[AppFetchInlineSource, *AppFetchInl
 // +k8s:deepcopy-gen=false
 
 type appFetchInlineSourceFieldsTable struct {
-	SecretRef    diefields.Struct[AppFetchInlineSource, AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
-	ConfigMapRef diefields.Struct[AppFetchInlineSource, AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
+	SecretRef    diefields.Struct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
+	ConfigMapRef diefields.Struct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
 }
 
-var appFetchInlineSourceFields = &diefields.Table[appFetchInlineSourceFieldsTable]{Build: func() (f appFetchInlineSourceFieldsTable) {
+var appFetchInlineSourceFields = &diefields.Table[*appFetchInlineSourceFieldsTable]{Build: func() (f *appFetchInlineSourceFieldsTable) {
+	f = new(appFetchInlineSourceFieldsTable)
 	_ = annotated
-	f.SecretRef = diefields.NewStruct[AppFetchInlineSource, AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]("secretRef")
-	f.ConfigMapRef = diefields.NewStruct[AppFetchInlineSource, AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]("configMapRef")
+	f.SecretRef = diefields.NewStruct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]("secretRef")
+	f.ConfigMapRef = diefields.NewStruct[*AppFetchInlineSource, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]("configMapRef")
 	return
 }}
 
@@ -1298,7 +1315,7 @@ func (d *AppFetchInlineSourceDieMut) ConfigMapRef() *AppFetchInlineSourceRefDieM
 // AppFetchInlineSourceRefDie is immutable: it reads.
 // [AppFetchInlineSourceRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchInlineSourceRefDie struct {
-	diebase.DieBase[AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
+	diebase.DieBase[*AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1306,14 +1323,14 @@ type AppFetchInlineSourceRefDie struct {
 
 // AppFetchInlineSourceRefDieMut is the mutable die of [AppFetchInlineSourceRef]: see [AppFetchInlineSourceRefDie].
 type AppFetchInlineSourceRefDieMut struct {
-	diebase.DieMutBase[AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
+	diebase.DieMutBase[*AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]
 }
 
-func (*AppFetchInlineSourceRefDie) DieFrom(b diebase.DieBase[AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]) *AppFetchInlineSourceRefDie {
+func (*AppFetchInlineSourceRefDie) DieFrom(b diebase.DieBase[*AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]) *AppFetchInlineSourceRefDie {
 	return &AppFetchInlineSourceRefDie{b}
 }
 
-func (*AppFetchInlineSourceRefDieMut) DieFrom(b diebase.DieMutBase[AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]) *AppFetchInlineSourceRefDieMut {
+func (*AppFetchInlineSourceRefDieMut) DieFrom(b diebase.DieMutBase[*AppFetchInlineSourceRef, *AppFetchInlineSourceRefDie, *AppFetchInlineSourceRefDieMut]) *AppFetchInlineSourceRefDieMut {
 	return &AppFetchInlineSourceRefDieMut{b}
 }
 
@@ -1323,14 +1340,15 @@ var AppFetchInlineSourceRefBlank = diebase.Blank[AppFetchInlineSourceRef, *AppFe
 // +k8s:deepcopy-gen=false
 
 type appFetchInlineSourceRefFieldsTable struct {
-	DirectoryPath diefields.Field[AppFetchInlineSourceRef, string]
-	Name          diefields.Field[AppFetchInlineSourceRef, string]
+	DirectoryPath diefields.Field[*AppFetchInlineSourceRef, string]
+	Name          diefields.Field[*AppFetchInlineSourceRef, string]
 }
 
-var appFetchInlineSourceRefFields = &diefields.Table[appFetchInlineSourceRefFieldsTable]{Build: func() (f appFetchInlineSourceRefFieldsTable) {
+var appFetchInlineSourceRefFields = &diefields.Table[*appFetchInlineSourceRefFieldsTable]{Build: func() (f *appFetchInlineSourceRefFieldsTable) {
+	f = new(appFetchInlineSourceRefFieldsTable)
 	_ = annotated
-	f.DirectoryPath = diefields.NewField[AppFetchInlineSourceRef, string]("directoryPath")
-	f.Name = diefields.NewField[AppFetchInlineSourceRef, string]("name")
+	f.DirectoryPath = diefields.NewField[*AppFetchInlineSourceRef, string]("directoryPath")
+	f.Name = diefields.NewField[*AppFetchInlineSourceRef, string]("name")
 	return
 }}
 
@@ -1358,7 +1376,7 @@ func (d *AppFetchInlineSourceRefDieMut) Name() diefields.ValueMut[string] {
 // AppFetchLocalRefDie is immutable: it reads.
 // [AppFetchLocalRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppFetchLocalRefDie struct {
-	diebase.DieBase[AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
+	diebase.DieBase[*AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1366,14 +1384,14 @@ type AppFetchLocalRefDie struct {
 
 // AppFetchLocalRefDieMut is the mutable die of [AppFetchLocalRef]: see [AppFetchLocalRefDie].
 type AppFetchLocalRefDieMut struct {
-	diebase.DieMutBase[AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
+	diebase.DieMutBase[*AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]
 }
 
-func (*AppFetchLocalRefDie) DieFrom(b diebase.DieBase[AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]) *AppFetchLocalRefDie {
+func (*AppFetchLocalRefDie) DieFrom(b diebase.DieBase[*AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]) *AppFetchLocalRefDie {
 	return &AppFetchLocalRefDie{b}
 }
 
-func (*AppFetchLocalRefDieMut) DieFrom(b diebase.DieMutBase[AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]) *AppFetchLocalRefDieMut {
+func (*AppFetchLocalRefDieMut) DieFrom(b diebase.DieMutBase[*AppFetchLocalRef, *AppFetchLocalRefDie, *AppFetchLocalRefDieMut]) *AppFetchLocalRefDieMut {
 	return &AppFetchLocalRefDieMut{b}
 }
 
@@ -1383,12 +1401,13 @@ var AppFetchLocalRefBlank = diebase.Blank[AppFetchLocalRef, *AppFetchLocalRefDie
 // +k8s:deepcopy-gen=false
 
 type appFetchLocalRefFieldsTable struct {
-	Name diefields.Field[AppFetchLocalRef, string]
+	Name diefields.Field[*AppFetchLocalRef, string]
 }
 
-var appFetchLocalRefFields = &diefields.Table[appFetchLocalRefFieldsTable]{Build: func() (f appFetchLocalRefFieldsTable) {
+var appFetchLocalRefFields = &diefields.Table[*appFetchLocalRefFieldsTable]{Build: func() (f *appFetchLocalRefFieldsTable) {
+	f = new(appFetchLocalRefFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[AppFetchLocalRef, string]("name")
+	f.Name = diefields.NewField[*AppFetchLocalRef, string]("name")
 	return
 }}
 
@@ -1426,7 +1445,7 @@ func NewAppListMut(items ...*AppDieMut) *AppListDieMut {
 // AppSpecDie is immutable: it reads.
 // [AppSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppSpecDie struct {
-	diebase.DieBase[AppSpec, *AppSpecDie, *AppSpecDieMut]
+	diebase.DieBase[*AppSpec, *AppSpecDie, *AppSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1434,14 +1453,14 @@ type AppSpecDie struct {
 
 // AppSpecDieMut is the mutable die of [AppSpec]: see [AppSpecDie].
 type AppSpecDieMut struct {
-	diebase.DieMutBase[AppSpec, *AppSpecDie, *AppSpecDieMut]
+	diebase.DieMutBase[*AppSpec, *AppSpecDie, *AppSpecDieMut]
 }
 
-func (*AppSpecDie) DieFrom(b diebase.DieBase[AppSpec, *AppSpecDie, *AppSpecDieMut]) *AppSpecDie {
+func (*AppSpecDie) DieFrom(b diebase.DieBase[*AppSpec, *AppSpecDie, *AppSpecDieMut]) *AppSpecDie {
 	return &AppSpecDie{b}
 }
 
-func (*AppSpecDieMut) DieFrom(b diebase.DieMutBase[AppSpec, *AppSpecDie, *AppSpecDieMut]) *AppSpecDieMut {
+func (*AppSpecDieMut) DieFrom(b diebase.DieMutBase[*AppSpec, *AppSpecDie, *AppSpecDieMut]) *AppSpecDieMut {
 	return &AppSpecDieMut{b}
 }
 
@@ -1451,30 +1470,31 @@ var AppSpecBlank = diebase.Blank[AppSpec, *AppSpecDie, *AppSpecDieMut]()
 // +k8s:deepcopy-gen=false
 
 type appSpecFieldsTable struct {
-	ServiceAccountName diefields.Field[AppSpec, string]
-	Cluster            diefields.Struct[AppSpec, AppCluster, *AppClusterDie, *AppClusterDieMut]
-	Fetch              diefields.ListField[AppSpec, AppFetch, *AppFetchDie, *AppFetchDieMut]
-	Template           diefields.ListField[AppSpec, AppTemplate, *AppTemplateDie, *AppTemplateDieMut]
-	Deploy             diefields.ListField[AppSpec, AppDeploy, *AppDeployDie, *AppDeployDieMut]
-	Paused             diefields.Field[AppSpec, bool]
-	Canceled           diefields.Field[AppSpec, bool]
-	SyncPeriod         diefields.Field[AppSpec, *diemetav1.Duration]
-	NoopDelete         diefields.Field[AppSpec, bool]
-	DefaultNamespace   diefields.Field[AppSpec, string]
+	ServiceAccountName diefields.Field[*AppSpec, string]
+	Cluster            diefields.Struct[*AppSpec, *AppClusterDie, *AppClusterDieMut]
+	Fetch              diefields.ListField[*AppSpec, AppFetch, *AppFetchDie, *AppFetchDieMut]
+	Template           diefields.ListField[*AppSpec, AppTemplate, *AppTemplateDie, *AppTemplateDieMut]
+	Deploy             diefields.ListField[*AppSpec, AppDeploy, *AppDeployDie, *AppDeployDieMut]
+	Paused             diefields.Field[*AppSpec, bool]
+	Canceled           diefields.Field[*AppSpec, bool]
+	SyncPeriod         diefields.Field[*AppSpec, *diemetav1.Duration]
+	NoopDelete         diefields.Field[*AppSpec, bool]
+	DefaultNamespace   diefields.Field[*AppSpec, string]
 }
 
-var appSpecFields = &diefields.Table[appSpecFieldsTable]{Build: func() (f appSpecFieldsTable) {
+var appSpecFields = &diefields.Table[*appSpecFieldsTable]{Build: func() (f *appSpecFieldsTable) {
+	f = new(appSpecFieldsTable)
 	_ = annotated
-	f.ServiceAccountName = diefields.NewField[AppSpec, string]("serviceAccountName")
-	f.Cluster = diefields.NewStruct[AppSpec, AppCluster, *AppClusterDie, *AppClusterDieMut]("cluster")
-	f.Fetch = diefields.NewList[AppSpec, AppFetch, *AppFetchDie, *AppFetchDieMut]("fetch")
-	f.Template = diefields.NewList[AppSpec, AppTemplate, *AppTemplateDie, *AppTemplateDieMut]("template")
-	f.Deploy = diefields.NewList[AppSpec, AppDeploy, *AppDeployDie, *AppDeployDieMut]("deploy")
-	f.Paused = diefields.NewField[AppSpec, bool]("paused")
-	f.Canceled = diefields.NewField[AppSpec, bool]("canceled")
-	f.SyncPeriod = diefields.NewField[AppSpec, *diemetav1.Duration]("syncPeriod")
-	f.NoopDelete = diefields.NewField[AppSpec, bool]("noopDelete")
-	f.DefaultNamespace = diefields.NewField[AppSpec, string]("defaultNamespace")
+	f.ServiceAccountName = diefields.NewField[*AppSpec, string]("serviceAccountName")
+	f.Cluster = diefields.NewStruct[*AppSpec, *AppClusterDie, *AppClusterDieMut]("cluster")
+	f.Fetch = diefields.NewList[*AppSpec, AppFetch, *AppFetchDie, *AppFetchDieMut]("fetch")
+	f.Template = diefields.NewList[*AppSpec, AppTemplate, *AppTemplateDie, *AppTemplateDieMut]("template")
+	f.Deploy = diefields.NewList[*AppSpec, AppDeploy, *AppDeployDie, *AppDeployDieMut]("deploy")
+	f.Paused = diefields.NewField[*AppSpec, bool]("paused")
+	f.Canceled = diefields.NewField[*AppSpec, bool]("canceled")
+	f.SyncPeriod = diefields.NewField[*AppSpec, *diemetav1.Duration]("syncPeriod")
+	f.NoopDelete = diefields.NewField[*AppSpec, bool]("noopDelete")
+	f.DefaultNamespace = diefields.NewField[*AppSpec, string]("defaultNamespace")
 	return
 }}
 
@@ -1592,7 +1612,7 @@ func (d *AppSpecDieMut) DefaultNamespace() diefields.ValueMut[string] {
 // AppStatusDie is immutable: it reads.
 // [AppStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppStatusDie struct {
-	diebase.DieBase[AppStatus, *AppStatusDie, *AppStatusDieMut]
+	diebase.DieBase[*AppStatus, *AppStatusDie, *AppStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1600,14 +1620,14 @@ type AppStatusDie struct {
 
 // AppStatusDieMut is the mutable die of [AppStatus]: see [AppStatusDie].
 type AppStatusDieMut struct {
-	diebase.DieMutBase[AppStatus, *AppStatusDie, *AppStatusDieMut]
+	diebase.DieMutBase[*AppStatus, *AppStatusDie, *AppStatusDieMut]
 }
 
-func (*AppStatusDie) DieFrom(b diebase.DieBase[AppStatus, *AppStatusDie, *AppStatusDieMut]) *AppStatusDie {
+func (*AppStatusDie) DieFrom(b diebase.DieBase[*AppStatus, *AppStatusDie, *AppStatusDieMut]) *AppStatusDie {
 	return &AppStatusDie{b}
 }
 
-func (*AppStatusDieMut) DieFrom(b diebase.DieMutBase[AppStatus, *AppStatusDie, *AppStatusDieMut]) *AppStatusDieMut {
+func (*AppStatusDieMut) DieFrom(b diebase.DieMutBase[*AppStatus, *AppStatusDie, *AppStatusDieMut]) *AppStatusDieMut {
 	return &AppStatusDieMut{b}
 }
 
@@ -1617,34 +1637,35 @@ var AppStatusBlank = diebase.Blank[AppStatus, *AppStatusDie, *AppStatusDieMut]()
 // +k8s:deepcopy-gen=false
 
 type appStatusFieldsTable struct {
-	ManagedAppName                diefields.Field[AppStatus, string]
-	Fetch                         diefields.Struct[AppStatus, AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]
-	Template                      diefields.Struct[AppStatus, AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]
-	Deploy                        diefields.Struct[AppStatus, AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]
-	Inspect                       diefields.Struct[AppStatus, AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]
-	ConsecutiveReconcileSuccesses diefields.Field[AppStatus, int]
-	ConsecutiveReconcileFailures  diefields.Field[AppStatus, int]
-	ObservedGeneration            diefields.Field[AppStatus, int64]
-	Conditions                    diefields.ListField[AppStatus, Condition, *ConditionDie, *ConditionDieMut]
-	FriendlyDescription           diefields.Field[AppStatus, string]
-	UsefulErrorMessage            diefields.Field[AppStatus, string]
-	GenericStatus                 diefields.Struct[AppStatus, GenericStatus, *GenericStatusDie, *GenericStatusDieMut]
+	ManagedAppName                diefields.Field[*AppStatus, string]
+	Fetch                         diefields.Struct[*AppStatus, *AppStatusFetchDie, *AppStatusFetchDieMut]
+	Template                      diefields.Struct[*AppStatus, *AppStatusTemplateDie, *AppStatusTemplateDieMut]
+	Deploy                        diefields.Struct[*AppStatus, *AppStatusDeployDie, *AppStatusDeployDieMut]
+	Inspect                       diefields.Struct[*AppStatus, *AppStatusInspectDie, *AppStatusInspectDieMut]
+	ConsecutiveReconcileSuccesses diefields.Field[*AppStatus, int]
+	ConsecutiveReconcileFailures  diefields.Field[*AppStatus, int]
+	ObservedGeneration            diefields.Field[*AppStatus, int64]
+	Conditions                    diefields.ListField[*AppStatus, Condition, *ConditionDie, *ConditionDieMut]
+	FriendlyDescription           diefields.Field[*AppStatus, string]
+	UsefulErrorMessage            diefields.Field[*AppStatus, string]
+	GenericStatus                 diefields.Struct[*AppStatus, *GenericStatusDie, *GenericStatusDieMut]
 }
 
-var appStatusFields = &diefields.Table[appStatusFieldsTable]{Build: func() (f appStatusFieldsTable) {
+var appStatusFields = &diefields.Table[*appStatusFieldsTable]{Build: func() (f *appStatusFieldsTable) {
+	f = new(appStatusFieldsTable)
 	_ = annotated
-	f.ManagedAppName = diefields.NewField[AppStatus, string]("managedAppName")
-	f.Fetch = diefields.NewStruct[AppStatus, AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]("fetch")
-	f.Template = diefields.NewStruct[AppStatus, AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]("template")
-	f.Deploy = diefields.NewStruct[AppStatus, AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]("deploy")
-	f.Inspect = diefields.NewStruct[AppStatus, AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]("inspect")
-	f.ConsecutiveReconcileSuccesses = diefields.NewField[AppStatus, int]("consecutiveReconcileSuccesses")
-	f.ConsecutiveReconcileFailures = diefields.NewField[AppStatus, int]("consecutiveReconcileFailures")
-	f.ObservedGeneration = diefields.NewField[AppStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[AppStatus, Condition, *ConditionDie, *ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[AppStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[AppStatus, string]("usefulErrorMessage")
-	f.GenericStatus = diefields.NewInlineStruct[AppStatus, GenericStatus, *GenericStatusDie, *GenericStatusDieMut]()
+	f.ManagedAppName = diefields.NewField[*AppStatus, string]("managedAppName")
+	f.Fetch = diefields.NewStruct[*AppStatus, *AppStatusFetchDie, *AppStatusFetchDieMut]("fetch")
+	f.Template = diefields.NewStruct[*AppStatus, *AppStatusTemplateDie, *AppStatusTemplateDieMut]("template")
+	f.Deploy = diefields.NewStruct[*AppStatus, *AppStatusDeployDie, *AppStatusDeployDieMut]("deploy")
+	f.Inspect = diefields.NewStruct[*AppStatus, *AppStatusInspectDie, *AppStatusInspectDieMut]("inspect")
+	f.ConsecutiveReconcileSuccesses = diefields.NewField[*AppStatus, int]("consecutiveReconcileSuccesses")
+	f.ConsecutiveReconcileFailures = diefields.NewField[*AppStatus, int]("consecutiveReconcileFailures")
+	f.ObservedGeneration = diefields.NewField[*AppStatus, int64]("observedGeneration")
+	f.Conditions = diefields.NewList[*AppStatus, Condition, *ConditionDie, *ConditionDieMut]("conditions")
+	f.FriendlyDescription = diefields.NewField[*AppStatus, string]("friendlyDescription")
+	f.UsefulErrorMessage = diefields.NewField[*AppStatus, string]("usefulErrorMessage")
+	f.GenericStatus = diefields.NewInlineStruct[*AppStatus, *GenericStatusDie, *GenericStatusDieMut]()
 	return
 }}
 
@@ -1758,7 +1779,7 @@ func (d *AppStatusDieMut) GenericStatus() *GenericStatusDieMut {
 // AppStatusDeployDie is immutable: it reads.
 // [AppStatusDeployDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppStatusDeployDie struct {
-	diebase.DieBase[AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]
+	diebase.DieBase[*AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1766,14 +1787,14 @@ type AppStatusDeployDie struct {
 
 // AppStatusDeployDieMut is the mutable die of [AppStatusDeploy]: see [AppStatusDeployDie].
 type AppStatusDeployDieMut struct {
-	diebase.DieMutBase[AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]
+	diebase.DieMutBase[*AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]
 }
 
-func (*AppStatusDeployDie) DieFrom(b diebase.DieBase[AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]) *AppStatusDeployDie {
+func (*AppStatusDeployDie) DieFrom(b diebase.DieBase[*AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]) *AppStatusDeployDie {
 	return &AppStatusDeployDie{b}
 }
 
-func (*AppStatusDeployDieMut) DieFrom(b diebase.DieMutBase[AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]) *AppStatusDeployDieMut {
+func (*AppStatusDeployDieMut) DieFrom(b diebase.DieMutBase[*AppStatusDeploy, *AppStatusDeployDie, *AppStatusDeployDieMut]) *AppStatusDeployDieMut {
 	return &AppStatusDeployDieMut{b}
 }
 
@@ -1783,26 +1804,27 @@ var AppStatusDeployBlank = diebase.Blank[AppStatusDeploy, *AppStatusDeployDie, *
 // +k8s:deepcopy-gen=false
 
 type appStatusDeployFieldsTable struct {
-	Stdout           diefields.Field[AppStatusDeploy, string]
-	Stderr           diefields.Field[AppStatusDeploy, string]
-	Finished         diefields.Field[AppStatusDeploy, bool]
-	ExitCode         diefields.Field[AppStatusDeploy, int]
-	Error            diefields.Field[AppStatusDeploy, string]
-	StartedAt        diefields.Field[AppStatusDeploy, diemetav1.Time]
-	UpdatedAt        diefields.Field[AppStatusDeploy, diemetav1.Time]
-	KappDeployStatus diefields.Struct[AppStatusDeploy, KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]
+	Stdout           diefields.Field[*AppStatusDeploy, string]
+	Stderr           diefields.Field[*AppStatusDeploy, string]
+	Finished         diefields.Field[*AppStatusDeploy, bool]
+	ExitCode         diefields.Field[*AppStatusDeploy, int]
+	Error            diefields.Field[*AppStatusDeploy, string]
+	StartedAt        diefields.Field[*AppStatusDeploy, diemetav1.Time]
+	UpdatedAt        diefields.Field[*AppStatusDeploy, diemetav1.Time]
+	KappDeployStatus diefields.Struct[*AppStatusDeploy, *KappDeployStatusDie, *KappDeployStatusDieMut]
 }
 
-var appStatusDeployFields = &diefields.Table[appStatusDeployFieldsTable]{Build: func() (f appStatusDeployFieldsTable) {
+var appStatusDeployFields = &diefields.Table[*appStatusDeployFieldsTable]{Build: func() (f *appStatusDeployFieldsTable) {
+	f = new(appStatusDeployFieldsTable)
 	_ = annotated
-	f.Stdout = diefields.NewField[AppStatusDeploy, string]("stdout")
-	f.Stderr = diefields.NewField[AppStatusDeploy, string]("stderr")
-	f.Finished = diefields.NewField[AppStatusDeploy, bool]("finished")
-	f.ExitCode = diefields.NewField[AppStatusDeploy, int]("exitCode")
-	f.Error = diefields.NewField[AppStatusDeploy, string]("error")
-	f.StartedAt = diefields.NewField[AppStatusDeploy, diemetav1.Time]("startedAt")
-	f.UpdatedAt = diefields.NewField[AppStatusDeploy, diemetav1.Time]("updatedAt")
-	f.KappDeployStatus = diefields.NewStruct[AppStatusDeploy, KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]("kapp")
+	f.Stdout = diefields.NewField[*AppStatusDeploy, string]("stdout")
+	f.Stderr = diefields.NewField[*AppStatusDeploy, string]("stderr")
+	f.Finished = diefields.NewField[*AppStatusDeploy, bool]("finished")
+	f.ExitCode = diefields.NewField[*AppStatusDeploy, int]("exitCode")
+	f.Error = diefields.NewField[*AppStatusDeploy, string]("error")
+	f.StartedAt = diefields.NewField[*AppStatusDeploy, diemetav1.Time]("startedAt")
+	f.UpdatedAt = diefields.NewField[*AppStatusDeploy, diemetav1.Time]("updatedAt")
+	f.KappDeployStatus = diefields.NewStruct[*AppStatusDeploy, *KappDeployStatusDie, *KappDeployStatusDieMut]("kapp")
 	return
 }}
 
@@ -1876,7 +1898,7 @@ func (d *AppStatusDeployDieMut) KappDeployStatus() *KappDeployStatusDieMut {
 // AppStatusFetchDie is immutable: it reads.
 // [AppStatusFetchDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppStatusFetchDie struct {
-	diebase.DieBase[AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]
+	diebase.DieBase[*AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1884,14 +1906,14 @@ type AppStatusFetchDie struct {
 
 // AppStatusFetchDieMut is the mutable die of [AppStatusFetch]: see [AppStatusFetchDie].
 type AppStatusFetchDieMut struct {
-	diebase.DieMutBase[AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]
+	diebase.DieMutBase[*AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]
 }
 
-func (*AppStatusFetchDie) DieFrom(b diebase.DieBase[AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]) *AppStatusFetchDie {
+func (*AppStatusFetchDie) DieFrom(b diebase.DieBase[*AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]) *AppStatusFetchDie {
 	return &AppStatusFetchDie{b}
 }
 
-func (*AppStatusFetchDieMut) DieFrom(b diebase.DieMutBase[AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]) *AppStatusFetchDieMut {
+func (*AppStatusFetchDieMut) DieFrom(b diebase.DieMutBase[*AppStatusFetch, *AppStatusFetchDie, *AppStatusFetchDieMut]) *AppStatusFetchDieMut {
 	return &AppStatusFetchDieMut{b}
 }
 
@@ -1901,22 +1923,23 @@ var AppStatusFetchBlank = diebase.Blank[AppStatusFetch, *AppStatusFetchDie, *App
 // +k8s:deepcopy-gen=false
 
 type appStatusFetchFieldsTable struct {
-	Stderr    diefields.Field[AppStatusFetch, string]
-	Stdout    diefields.Field[AppStatusFetch, string]
-	ExitCode  diefields.Field[AppStatusFetch, int]
-	Error     diefields.Field[AppStatusFetch, string]
-	StartedAt diefields.Field[AppStatusFetch, diemetav1.Time]
-	UpdatedAt diefields.Field[AppStatusFetch, diemetav1.Time]
+	Stderr    diefields.Field[*AppStatusFetch, string]
+	Stdout    diefields.Field[*AppStatusFetch, string]
+	ExitCode  diefields.Field[*AppStatusFetch, int]
+	Error     diefields.Field[*AppStatusFetch, string]
+	StartedAt diefields.Field[*AppStatusFetch, diemetav1.Time]
+	UpdatedAt diefields.Field[*AppStatusFetch, diemetav1.Time]
 }
 
-var appStatusFetchFields = &diefields.Table[appStatusFetchFieldsTable]{Build: func() (f appStatusFetchFieldsTable) {
+var appStatusFetchFields = &diefields.Table[*appStatusFetchFieldsTable]{Build: func() (f *appStatusFetchFieldsTable) {
+	f = new(appStatusFetchFieldsTable)
 	_ = annotated
-	f.Stderr = diefields.NewField[AppStatusFetch, string]("stderr")
-	f.Stdout = diefields.NewField[AppStatusFetch, string]("stdout")
-	f.ExitCode = diefields.NewField[AppStatusFetch, int]("exitCode")
-	f.Error = diefields.NewField[AppStatusFetch, string]("error")
-	f.StartedAt = diefields.NewField[AppStatusFetch, diemetav1.Time]("startedAt")
-	f.UpdatedAt = diefields.NewField[AppStatusFetch, diemetav1.Time]("updatedAt")
+	f.Stderr = diefields.NewField[*AppStatusFetch, string]("stderr")
+	f.Stdout = diefields.NewField[*AppStatusFetch, string]("stdout")
+	f.ExitCode = diefields.NewField[*AppStatusFetch, int]("exitCode")
+	f.Error = diefields.NewField[*AppStatusFetch, string]("error")
+	f.StartedAt = diefields.NewField[*AppStatusFetch, diemetav1.Time]("startedAt")
+	f.UpdatedAt = diefields.NewField[*AppStatusFetch, diemetav1.Time]("updatedAt")
 	return
 }}
 
@@ -1974,7 +1997,7 @@ func (d *AppStatusFetchDieMut) UpdatedAt() diefields.ValueMut[diemetav1.Time] {
 // AppStatusInspectDie is immutable: it reads.
 // [AppStatusInspectDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppStatusInspectDie struct {
-	diebase.DieBase[AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]
+	diebase.DieBase[*AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1982,14 +2005,14 @@ type AppStatusInspectDie struct {
 
 // AppStatusInspectDieMut is the mutable die of [AppStatusInspect]: see [AppStatusInspectDie].
 type AppStatusInspectDieMut struct {
-	diebase.DieMutBase[AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]
+	diebase.DieMutBase[*AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]
 }
 
-func (*AppStatusInspectDie) DieFrom(b diebase.DieBase[AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]) *AppStatusInspectDie {
+func (*AppStatusInspectDie) DieFrom(b diebase.DieBase[*AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]) *AppStatusInspectDie {
 	return &AppStatusInspectDie{b}
 }
 
-func (*AppStatusInspectDieMut) DieFrom(b diebase.DieMutBase[AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]) *AppStatusInspectDieMut {
+func (*AppStatusInspectDieMut) DieFrom(b diebase.DieMutBase[*AppStatusInspect, *AppStatusInspectDie, *AppStatusInspectDieMut]) *AppStatusInspectDieMut {
 	return &AppStatusInspectDieMut{b}
 }
 
@@ -1999,20 +2022,21 @@ var AppStatusInspectBlank = diebase.Blank[AppStatusInspect, *AppStatusInspectDie
 // +k8s:deepcopy-gen=false
 
 type appStatusInspectFieldsTable struct {
-	Stdout    diefields.Field[AppStatusInspect, string]
-	Stderr    diefields.Field[AppStatusInspect, string]
-	ExitCode  diefields.Field[AppStatusInspect, int]
-	Error     diefields.Field[AppStatusInspect, string]
-	UpdatedAt diefields.Field[AppStatusInspect, diemetav1.Time]
+	Stdout    diefields.Field[*AppStatusInspect, string]
+	Stderr    diefields.Field[*AppStatusInspect, string]
+	ExitCode  diefields.Field[*AppStatusInspect, int]
+	Error     diefields.Field[*AppStatusInspect, string]
+	UpdatedAt diefields.Field[*AppStatusInspect, diemetav1.Time]
 }
 
-var appStatusInspectFields = &diefields.Table[appStatusInspectFieldsTable]{Build: func() (f appStatusInspectFieldsTable) {
+var appStatusInspectFields = &diefields.Table[*appStatusInspectFieldsTable]{Build: func() (f *appStatusInspectFieldsTable) {
+	f = new(appStatusInspectFieldsTable)
 	_ = annotated
-	f.Stdout = diefields.NewField[AppStatusInspect, string]("stdout")
-	f.Stderr = diefields.NewField[AppStatusInspect, string]("stderr")
-	f.ExitCode = diefields.NewField[AppStatusInspect, int]("exitCode")
-	f.Error = diefields.NewField[AppStatusInspect, string]("error")
-	f.UpdatedAt = diefields.NewField[AppStatusInspect, diemetav1.Time]("updatedAt")
+	f.Stdout = diefields.NewField[*AppStatusInspect, string]("stdout")
+	f.Stderr = diefields.NewField[*AppStatusInspect, string]("stderr")
+	f.ExitCode = diefields.NewField[*AppStatusInspect, int]("exitCode")
+	f.Error = diefields.NewField[*AppStatusInspect, string]("error")
+	f.UpdatedAt = diefields.NewField[*AppStatusInspect, diemetav1.Time]("updatedAt")
 	return
 }}
 
@@ -2062,7 +2086,7 @@ func (d *AppStatusInspectDieMut) UpdatedAt() diefields.ValueMut[diemetav1.Time] 
 // AppStatusTemplateDie is immutable: it reads.
 // [AppStatusTemplateDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppStatusTemplateDie struct {
-	diebase.DieBase[AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]
+	diebase.DieBase[*AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2070,14 +2094,14 @@ type AppStatusTemplateDie struct {
 
 // AppStatusTemplateDieMut is the mutable die of [AppStatusTemplate]: see [AppStatusTemplateDie].
 type AppStatusTemplateDieMut struct {
-	diebase.DieMutBase[AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]
+	diebase.DieMutBase[*AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]
 }
 
-func (*AppStatusTemplateDie) DieFrom(b diebase.DieBase[AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]) *AppStatusTemplateDie {
+func (*AppStatusTemplateDie) DieFrom(b diebase.DieBase[*AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]) *AppStatusTemplateDie {
 	return &AppStatusTemplateDie{b}
 }
 
-func (*AppStatusTemplateDieMut) DieFrom(b diebase.DieMutBase[AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]) *AppStatusTemplateDieMut {
+func (*AppStatusTemplateDieMut) DieFrom(b diebase.DieMutBase[*AppStatusTemplate, *AppStatusTemplateDie, *AppStatusTemplateDieMut]) *AppStatusTemplateDieMut {
 	return &AppStatusTemplateDieMut{b}
 }
 
@@ -2087,18 +2111,19 @@ var AppStatusTemplateBlank = diebase.Blank[AppStatusTemplate, *AppStatusTemplate
 // +k8s:deepcopy-gen=false
 
 type appStatusTemplateFieldsTable struct {
-	Stderr    diefields.Field[AppStatusTemplate, string]
-	ExitCode  diefields.Field[AppStatusTemplate, int]
-	Error     diefields.Field[AppStatusTemplate, string]
-	UpdatedAt diefields.Field[AppStatusTemplate, diemetav1.Time]
+	Stderr    diefields.Field[*AppStatusTemplate, string]
+	ExitCode  diefields.Field[*AppStatusTemplate, int]
+	Error     diefields.Field[*AppStatusTemplate, string]
+	UpdatedAt diefields.Field[*AppStatusTemplate, diemetav1.Time]
 }
 
-var appStatusTemplateFields = &diefields.Table[appStatusTemplateFieldsTable]{Build: func() (f appStatusTemplateFieldsTable) {
+var appStatusTemplateFields = &diefields.Table[*appStatusTemplateFieldsTable]{Build: func() (f *appStatusTemplateFieldsTable) {
+	f = new(appStatusTemplateFieldsTable)
 	_ = annotated
-	f.Stderr = diefields.NewField[AppStatusTemplate, string]("stderr")
-	f.ExitCode = diefields.NewField[AppStatusTemplate, int]("exitCode")
-	f.Error = diefields.NewField[AppStatusTemplate, string]("error")
-	f.UpdatedAt = diefields.NewField[AppStatusTemplate, diemetav1.Time]("updatedAt")
+	f.Stderr = diefields.NewField[*AppStatusTemplate, string]("stderr")
+	f.ExitCode = diefields.NewField[*AppStatusTemplate, int]("exitCode")
+	f.Error = diefields.NewField[*AppStatusTemplate, string]("error")
+	f.UpdatedAt = diefields.NewField[*AppStatusTemplate, diemetav1.Time]("updatedAt")
 	return
 }}
 
@@ -2140,7 +2165,7 @@ func (d *AppStatusTemplateDieMut) UpdatedAt() diefields.ValueMut[diemetav1.Time]
 // AppTemplateDie is immutable: it reads.
 // [AppTemplateDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateDie struct {
-	diebase.DieBase[AppTemplate, *AppTemplateDie, *AppTemplateDieMut]
+	diebase.DieBase[*AppTemplate, *AppTemplateDie, *AppTemplateDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2148,14 +2173,14 @@ type AppTemplateDie struct {
 
 // AppTemplateDieMut is the mutable die of [AppTemplate]: see [AppTemplateDie].
 type AppTemplateDieMut struct {
-	diebase.DieMutBase[AppTemplate, *AppTemplateDie, *AppTemplateDieMut]
+	diebase.DieMutBase[*AppTemplate, *AppTemplateDie, *AppTemplateDieMut]
 }
 
-func (*AppTemplateDie) DieFrom(b diebase.DieBase[AppTemplate, *AppTemplateDie, *AppTemplateDieMut]) *AppTemplateDie {
+func (*AppTemplateDie) DieFrom(b diebase.DieBase[*AppTemplate, *AppTemplateDie, *AppTemplateDieMut]) *AppTemplateDie {
 	return &AppTemplateDie{b}
 }
 
-func (*AppTemplateDieMut) DieFrom(b diebase.DieMutBase[AppTemplate, *AppTemplateDie, *AppTemplateDieMut]) *AppTemplateDieMut {
+func (*AppTemplateDieMut) DieFrom(b diebase.DieMutBase[*AppTemplate, *AppTemplateDie, *AppTemplateDieMut]) *AppTemplateDieMut {
 	return &AppTemplateDieMut{b}
 }
 
@@ -2165,24 +2190,25 @@ var AppTemplateBlank = diebase.Blank[AppTemplate, *AppTemplateDie, *AppTemplateD
 // +k8s:deepcopy-gen=false
 
 type appTemplateFieldsTable struct {
-	Ytt          diefields.Struct[AppTemplate, AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]
-	Kbld         diefields.Struct[AppTemplate, AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]
-	HelmTemplate diefields.Struct[AppTemplate, AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]
-	Kustomize    diefields.Struct[AppTemplate, AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]
-	Jsonnet      diefields.Struct[AppTemplate, AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]
-	Sops         diefields.Struct[AppTemplate, AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]
-	Cue          diefields.Struct[AppTemplate, AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]
+	Ytt          diefields.Struct[*AppTemplate, *AppTemplateYttDie, *AppTemplateYttDieMut]
+	Kbld         diefields.Struct[*AppTemplate, *AppTemplateKbldDie, *AppTemplateKbldDieMut]
+	HelmTemplate diefields.Struct[*AppTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]
+	Kustomize    diefields.Struct[*AppTemplate, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]
+	Jsonnet      diefields.Struct[*AppTemplate, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]
+	Sops         diefields.Struct[*AppTemplate, *AppTemplateSopsDie, *AppTemplateSopsDieMut]
+	Cue          diefields.Struct[*AppTemplate, *AppTemplateCueDie, *AppTemplateCueDieMut]
 }
 
-var appTemplateFields = &diefields.Table[appTemplateFieldsTable]{Build: func() (f appTemplateFieldsTable) {
+var appTemplateFields = &diefields.Table[*appTemplateFieldsTable]{Build: func() (f *appTemplateFieldsTable) {
+	f = new(appTemplateFieldsTable)
 	_ = annotated
-	f.Ytt = diefields.NewStruct[AppTemplate, AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]("ytt")
-	f.Kbld = diefields.NewStruct[AppTemplate, AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]("kbld")
-	f.HelmTemplate = diefields.NewStruct[AppTemplate, AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]("helmTemplate")
-	f.Kustomize = diefields.NewStruct[AppTemplate, AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]("kustomize")
-	f.Jsonnet = diefields.NewStruct[AppTemplate, AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]("jsonnet")
-	f.Sops = diefields.NewStruct[AppTemplate, AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]("sops")
-	f.Cue = diefields.NewStruct[AppTemplate, AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]("cue")
+	f.Ytt = diefields.NewStruct[*AppTemplate, *AppTemplateYttDie, *AppTemplateYttDieMut]("ytt")
+	f.Kbld = diefields.NewStruct[*AppTemplate, *AppTemplateKbldDie, *AppTemplateKbldDieMut]("kbld")
+	f.HelmTemplate = diefields.NewStruct[*AppTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]("helmTemplate")
+	f.Kustomize = diefields.NewStruct[*AppTemplate, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]("kustomize")
+	f.Jsonnet = diefields.NewStruct[*AppTemplate, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]("jsonnet")
+	f.Sops = diefields.NewStruct[*AppTemplate, *AppTemplateSopsDie, *AppTemplateSopsDieMut]("sops")
+	f.Cue = diefields.NewStruct[*AppTemplate, *AppTemplateCueDie, *AppTemplateCueDieMut]("cue")
 	return
 }}
 
@@ -2256,7 +2282,7 @@ func (d *AppTemplateDieMut) Cue() *AppTemplateCueDieMut {
 // AppTemplateCueDie is immutable: it reads.
 // [AppTemplateCueDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateCueDie struct {
-	diebase.DieBase[AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]
+	diebase.DieBase[*AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2264,14 +2290,14 @@ type AppTemplateCueDie struct {
 
 // AppTemplateCueDieMut is the mutable die of [AppTemplateCue]: see [AppTemplateCueDie].
 type AppTemplateCueDieMut struct {
-	diebase.DieMutBase[AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]
+	diebase.DieMutBase[*AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]
 }
 
-func (*AppTemplateCueDie) DieFrom(b diebase.DieBase[AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]) *AppTemplateCueDie {
+func (*AppTemplateCueDie) DieFrom(b diebase.DieBase[*AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]) *AppTemplateCueDie {
 	return &AppTemplateCueDie{b}
 }
 
-func (*AppTemplateCueDieMut) DieFrom(b diebase.DieMutBase[AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]) *AppTemplateCueDieMut {
+func (*AppTemplateCueDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateCue, *AppTemplateCueDie, *AppTemplateCueDieMut]) *AppTemplateCueDieMut {
 	return &AppTemplateCueDieMut{b}
 }
 
@@ -2281,18 +2307,19 @@ var AppTemplateCueBlank = diebase.Blank[AppTemplateCue, *AppTemplateCueDie, *App
 // +k8s:deepcopy-gen=false
 
 type appTemplateCueFieldsTable struct {
-	Paths            diefields.ListField[AppTemplateCue, string, diefields.Value[string], diefields.ValueMut[string]]
-	ValuesFrom       diefields.ListField[AppTemplateCue, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
-	InputExpression  diefields.Field[AppTemplateCue, string]
-	OutputExpression diefields.Field[AppTemplateCue, string]
+	Paths            diefields.ListField[*AppTemplateCue, string, diefields.Value[string], diefields.ValueMut[string]]
+	ValuesFrom       diefields.ListField[*AppTemplateCue, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
+	InputExpression  diefields.Field[*AppTemplateCue, string]
+	OutputExpression diefields.Field[*AppTemplateCue, string]
 }
 
-var appTemplateCueFields = &diefields.Table[appTemplateCueFieldsTable]{Build: func() (f appTemplateCueFieldsTable) {
+var appTemplateCueFields = &diefields.Table[*appTemplateCueFieldsTable]{Build: func() (f *appTemplateCueFieldsTable) {
+	f = new(appTemplateCueFieldsTable)
 	_ = annotated
-	f.Paths = diefields.NewValueList[AppTemplateCue, string]("paths")
-	f.ValuesFrom = diefields.NewList[AppTemplateCue, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
-	f.InputExpression = diefields.NewField[AppTemplateCue, string]("inputExpression")
-	f.OutputExpression = diefields.NewField[AppTemplateCue, string]("outputExpression")
+	f.Paths = diefields.NewValueList[*AppTemplateCue, string]("paths")
+	f.ValuesFrom = diefields.NewList[*AppTemplateCue, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
+	f.InputExpression = diefields.NewField[*AppTemplateCue, string]("inputExpression")
+	f.OutputExpression = diefields.NewField[*AppTemplateCue, string]("outputExpression")
 	return
 }}
 
@@ -2342,7 +2369,7 @@ func (d *AppTemplateCueDieMut) OutputExpression() diefields.ValueMut[string] {
 // AppTemplateHelmTemplateDie is immutable: it reads.
 // [AppTemplateHelmTemplateDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateHelmTemplateDie struct {
-	diebase.DieBase[AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]
+	diebase.DieBase[*AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2350,14 +2377,14 @@ type AppTemplateHelmTemplateDie struct {
 
 // AppTemplateHelmTemplateDieMut is the mutable die of [AppTemplateHelmTemplate]: see [AppTemplateHelmTemplateDie].
 type AppTemplateHelmTemplateDieMut struct {
-	diebase.DieMutBase[AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]
+	diebase.DieMutBase[*AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]
 }
 
-func (*AppTemplateHelmTemplateDie) DieFrom(b diebase.DieBase[AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]) *AppTemplateHelmTemplateDie {
+func (*AppTemplateHelmTemplateDie) DieFrom(b diebase.DieBase[*AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]) *AppTemplateHelmTemplateDie {
 	return &AppTemplateHelmTemplateDie{b}
 }
 
-func (*AppTemplateHelmTemplateDieMut) DieFrom(b diebase.DieMutBase[AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]) *AppTemplateHelmTemplateDieMut {
+func (*AppTemplateHelmTemplateDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateHelmTemplate, *AppTemplateHelmTemplateDie, *AppTemplateHelmTemplateDieMut]) *AppTemplateHelmTemplateDieMut {
 	return &AppTemplateHelmTemplateDieMut{b}
 }
 
@@ -2367,22 +2394,23 @@ var AppTemplateHelmTemplateBlank = diebase.Blank[AppTemplateHelmTemplate, *AppTe
 // +k8s:deepcopy-gen=false
 
 type appTemplateHelmTemplateFieldsTable struct {
-	Name              diefields.Field[AppTemplateHelmTemplate, string]
-	Namespace         diefields.Field[AppTemplateHelmTemplate, string]
-	Path              diefields.Field[AppTemplateHelmTemplate, string]
-	ValuesFrom        diefields.ListField[AppTemplateHelmTemplate, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
-	KubernetesVersion diefields.Struct[AppTemplateHelmTemplate, Version, *VersionDie, *VersionDieMut]
-	KubernetesAPIs    diefields.Struct[AppTemplateHelmTemplate, KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
+	Name              diefields.Field[*AppTemplateHelmTemplate, string]
+	Namespace         diefields.Field[*AppTemplateHelmTemplate, string]
+	Path              diefields.Field[*AppTemplateHelmTemplate, string]
+	ValuesFrom        diefields.ListField[*AppTemplateHelmTemplate, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
+	KubernetesVersion diefields.Struct[*AppTemplateHelmTemplate, *VersionDie, *VersionDieMut]
+	KubernetesAPIs    diefields.Struct[*AppTemplateHelmTemplate, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
 }
 
-var appTemplateHelmTemplateFields = &diefields.Table[appTemplateHelmTemplateFieldsTable]{Build: func() (f appTemplateHelmTemplateFieldsTable) {
+var appTemplateHelmTemplateFields = &diefields.Table[*appTemplateHelmTemplateFieldsTable]{Build: func() (f *appTemplateHelmTemplateFieldsTable) {
+	f = new(appTemplateHelmTemplateFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[AppTemplateHelmTemplate, string]("name")
-	f.Namespace = diefields.NewField[AppTemplateHelmTemplate, string]("namespace")
-	f.Path = diefields.NewField[AppTemplateHelmTemplate, string]("path")
-	f.ValuesFrom = diefields.NewList[AppTemplateHelmTemplate, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
-	f.KubernetesVersion = diefields.NewStruct[AppTemplateHelmTemplate, Version, *VersionDie, *VersionDieMut]("kubernetesVersion")
-	f.KubernetesAPIs = diefields.NewStruct[AppTemplateHelmTemplate, KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]("kubernetesAPIs")
+	f.Name = diefields.NewField[*AppTemplateHelmTemplate, string]("name")
+	f.Namespace = diefields.NewField[*AppTemplateHelmTemplate, string]("namespace")
+	f.Path = diefields.NewField[*AppTemplateHelmTemplate, string]("path")
+	f.ValuesFrom = diefields.NewList[*AppTemplateHelmTemplate, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
+	f.KubernetesVersion = diefields.NewStruct[*AppTemplateHelmTemplate, *VersionDie, *VersionDieMut]("kubernetesVersion")
+	f.KubernetesAPIs = diefields.NewStruct[*AppTemplateHelmTemplate, *KubernetesAPIsDie, *KubernetesAPIsDieMut]("kubernetesAPIs")
 	return
 }}
 
@@ -2456,7 +2484,7 @@ func (d *AppTemplateHelmTemplateDieMut) KubernetesAPIs() *KubernetesAPIsDieMut {
 // AppTemplateJsonnetDie is immutable: it reads.
 // [AppTemplateJsonnetDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateJsonnetDie struct {
-	diebase.DieBase[AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]
+	diebase.DieBase[*AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2464,14 +2492,14 @@ type AppTemplateJsonnetDie struct {
 
 // AppTemplateJsonnetDieMut is the mutable die of [AppTemplateJsonnet]: see [AppTemplateJsonnetDie].
 type AppTemplateJsonnetDieMut struct {
-	diebase.DieMutBase[AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]
+	diebase.DieMutBase[*AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]
 }
 
-func (*AppTemplateJsonnetDie) DieFrom(b diebase.DieBase[AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]) *AppTemplateJsonnetDie {
+func (*AppTemplateJsonnetDie) DieFrom(b diebase.DieBase[*AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]) *AppTemplateJsonnetDie {
 	return &AppTemplateJsonnetDie{b}
 }
 
-func (*AppTemplateJsonnetDieMut) DieFrom(b diebase.DieMutBase[AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]) *AppTemplateJsonnetDieMut {
+func (*AppTemplateJsonnetDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateJsonnet, *AppTemplateJsonnetDie, *AppTemplateJsonnetDieMut]) *AppTemplateJsonnetDieMut {
 	return &AppTemplateJsonnetDieMut{b}
 }
 
@@ -2483,7 +2511,8 @@ var AppTemplateJsonnetBlank = diebase.Blank[AppTemplateJsonnet, *AppTemplateJson
 type appTemplateJsonnetFieldsTable struct {
 }
 
-var appTemplateJsonnetFields = &diefields.Table[appTemplateJsonnetFieldsTable]{Build: func() (f appTemplateJsonnetFieldsTable) {
+var appTemplateJsonnetFields = &diefields.Table[*appTemplateJsonnetFieldsTable]{Build: func() (f *appTemplateJsonnetFieldsTable) {
+	f = new(appTemplateJsonnetFieldsTable)
 	_ = annotated
 	return
 }}
@@ -2494,7 +2523,7 @@ var appTemplateJsonnetFields = &diefields.Table[appTemplateJsonnetFieldsTable]{B
 // AppTemplateKbldDie is immutable: it reads.
 // [AppTemplateKbldDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateKbldDie struct {
-	diebase.DieBase[AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]
+	diebase.DieBase[*AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2502,14 +2531,14 @@ type AppTemplateKbldDie struct {
 
 // AppTemplateKbldDieMut is the mutable die of [AppTemplateKbld]: see [AppTemplateKbldDie].
 type AppTemplateKbldDieMut struct {
-	diebase.DieMutBase[AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]
+	diebase.DieMutBase[*AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]
 }
 
-func (*AppTemplateKbldDie) DieFrom(b diebase.DieBase[AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]) *AppTemplateKbldDie {
+func (*AppTemplateKbldDie) DieFrom(b diebase.DieBase[*AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]) *AppTemplateKbldDie {
 	return &AppTemplateKbldDie{b}
 }
 
-func (*AppTemplateKbldDieMut) DieFrom(b diebase.DieMutBase[AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]) *AppTemplateKbldDieMut {
+func (*AppTemplateKbldDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateKbld, *AppTemplateKbldDie, *AppTemplateKbldDieMut]) *AppTemplateKbldDieMut {
 	return &AppTemplateKbldDieMut{b}
 }
 
@@ -2519,14 +2548,15 @@ var AppTemplateKbldBlank = diebase.Blank[AppTemplateKbld, *AppTemplateKbldDie, *
 // +k8s:deepcopy-gen=false
 
 type appTemplateKbldFieldsTable struct {
-	Paths    diefields.ListField[AppTemplateKbld, string, diefields.Value[string], diefields.ValueMut[string]]
-	Platform diefields.Field[AppTemplateKbld, string]
+	Paths    diefields.ListField[*AppTemplateKbld, string, diefields.Value[string], diefields.ValueMut[string]]
+	Platform diefields.Field[*AppTemplateKbld, string]
 }
 
-var appTemplateKbldFields = &diefields.Table[appTemplateKbldFieldsTable]{Build: func() (f appTemplateKbldFieldsTable) {
+var appTemplateKbldFields = &diefields.Table[*appTemplateKbldFieldsTable]{Build: func() (f *appTemplateKbldFieldsTable) {
+	f = new(appTemplateKbldFieldsTable)
 	_ = annotated
-	f.Paths = diefields.NewValueList[AppTemplateKbld, string]("paths")
-	f.Platform = diefields.NewField[AppTemplateKbld, string]("platform")
+	f.Paths = diefields.NewValueList[*AppTemplateKbld, string]("paths")
+	f.Platform = diefields.NewField[*AppTemplateKbld, string]("platform")
 	return
 }}
 
@@ -2556,7 +2586,7 @@ func (d *AppTemplateKbldDieMut) Platform() diefields.ValueMut[string] {
 // AppTemplateKustomizeDie is immutable: it reads.
 // [AppTemplateKustomizeDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateKustomizeDie struct {
-	diebase.DieBase[AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]
+	diebase.DieBase[*AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2564,14 +2594,14 @@ type AppTemplateKustomizeDie struct {
 
 // AppTemplateKustomizeDieMut is the mutable die of [AppTemplateKustomize]: see [AppTemplateKustomizeDie].
 type AppTemplateKustomizeDieMut struct {
-	diebase.DieMutBase[AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]
+	diebase.DieMutBase[*AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]
 }
 
-func (*AppTemplateKustomizeDie) DieFrom(b diebase.DieBase[AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]) *AppTemplateKustomizeDie {
+func (*AppTemplateKustomizeDie) DieFrom(b diebase.DieBase[*AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]) *AppTemplateKustomizeDie {
 	return &AppTemplateKustomizeDie{b}
 }
 
-func (*AppTemplateKustomizeDieMut) DieFrom(b diebase.DieMutBase[AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]) *AppTemplateKustomizeDieMut {
+func (*AppTemplateKustomizeDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateKustomize, *AppTemplateKustomizeDie, *AppTemplateKustomizeDieMut]) *AppTemplateKustomizeDieMut {
 	return &AppTemplateKustomizeDieMut{b}
 }
 
@@ -2583,7 +2613,8 @@ var AppTemplateKustomizeBlank = diebase.Blank[AppTemplateKustomize, *AppTemplate
 type appTemplateKustomizeFieldsTable struct {
 }
 
-var appTemplateKustomizeFields = &diefields.Table[appTemplateKustomizeFieldsTable]{Build: func() (f appTemplateKustomizeFieldsTable) {
+var appTemplateKustomizeFields = &diefields.Table[*appTemplateKustomizeFieldsTable]{Build: func() (f *appTemplateKustomizeFieldsTable) {
+	f = new(appTemplateKustomizeFieldsTable)
 	_ = annotated
 	return
 }}
@@ -2594,7 +2625,7 @@ var appTemplateKustomizeFields = &diefields.Table[appTemplateKustomizeFieldsTabl
 // AppTemplateSopsDie is immutable: it reads.
 // [AppTemplateSopsDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateSopsDie struct {
-	diebase.DieBase[AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]
+	diebase.DieBase[*AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2602,14 +2633,14 @@ type AppTemplateSopsDie struct {
 
 // AppTemplateSopsDieMut is the mutable die of [AppTemplateSops]: see [AppTemplateSopsDie].
 type AppTemplateSopsDieMut struct {
-	diebase.DieMutBase[AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]
+	diebase.DieMutBase[*AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]
 }
 
-func (*AppTemplateSopsDie) DieFrom(b diebase.DieBase[AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]) *AppTemplateSopsDie {
+func (*AppTemplateSopsDie) DieFrom(b diebase.DieBase[*AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]) *AppTemplateSopsDie {
 	return &AppTemplateSopsDie{b}
 }
 
-func (*AppTemplateSopsDieMut) DieFrom(b diebase.DieMutBase[AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]) *AppTemplateSopsDieMut {
+func (*AppTemplateSopsDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateSops, *AppTemplateSopsDie, *AppTemplateSopsDieMut]) *AppTemplateSopsDieMut {
 	return &AppTemplateSopsDieMut{b}
 }
 
@@ -2619,16 +2650,17 @@ var AppTemplateSopsBlank = diebase.Blank[AppTemplateSops, *AppTemplateSopsDie, *
 // +k8s:deepcopy-gen=false
 
 type appTemplateSopsFieldsTable struct {
-	PGP   diefields.Struct[AppTemplateSops, AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]
-	Paths diefields.ListField[AppTemplateSops, string, diefields.Value[string], diefields.ValueMut[string]]
-	Age   diefields.Struct[AppTemplateSops, AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]
+	PGP   diefields.Struct[*AppTemplateSops, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]
+	Paths diefields.ListField[*AppTemplateSops, string, diefields.Value[string], diefields.ValueMut[string]]
+	Age   diefields.Struct[*AppTemplateSops, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]
 }
 
-var appTemplateSopsFields = &diefields.Table[appTemplateSopsFieldsTable]{Build: func() (f appTemplateSopsFieldsTable) {
+var appTemplateSopsFields = &diefields.Table[*appTemplateSopsFieldsTable]{Build: func() (f *appTemplateSopsFieldsTable) {
+	f = new(appTemplateSopsFieldsTable)
 	_ = annotated
-	f.PGP = diefields.NewStruct[AppTemplateSops, AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]("pgp")
-	f.Paths = diefields.NewValueList[AppTemplateSops, string]("paths")
-	f.Age = diefields.NewStruct[AppTemplateSops, AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]("age")
+	f.PGP = diefields.NewStruct[*AppTemplateSops, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]("pgp")
+	f.Paths = diefields.NewValueList[*AppTemplateSops, string]("paths")
+	f.Age = diefields.NewStruct[*AppTemplateSops, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]("age")
 	return
 }}
 
@@ -2666,7 +2698,7 @@ func (d *AppTemplateSopsDieMut) Age() *AppTemplateSopsAgeDieMut {
 // AppTemplateSopsAgeDie is immutable: it reads.
 // [AppTemplateSopsAgeDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateSopsAgeDie struct {
-	diebase.DieBase[AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]
+	diebase.DieBase[*AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2674,14 +2706,14 @@ type AppTemplateSopsAgeDie struct {
 
 // AppTemplateSopsAgeDieMut is the mutable die of [AppTemplateSopsAge]: see [AppTemplateSopsAgeDie].
 type AppTemplateSopsAgeDieMut struct {
-	diebase.DieMutBase[AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]
+	diebase.DieMutBase[*AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]
 }
 
-func (*AppTemplateSopsAgeDie) DieFrom(b diebase.DieBase[AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]) *AppTemplateSopsAgeDie {
+func (*AppTemplateSopsAgeDie) DieFrom(b diebase.DieBase[*AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]) *AppTemplateSopsAgeDie {
 	return &AppTemplateSopsAgeDie{b}
 }
 
-func (*AppTemplateSopsAgeDieMut) DieFrom(b diebase.DieMutBase[AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]) *AppTemplateSopsAgeDieMut {
+func (*AppTemplateSopsAgeDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateSopsAge, *AppTemplateSopsAgeDie, *AppTemplateSopsAgeDieMut]) *AppTemplateSopsAgeDieMut {
 	return &AppTemplateSopsAgeDieMut{b}
 }
 
@@ -2691,12 +2723,13 @@ var AppTemplateSopsAgeBlank = diebase.Blank[AppTemplateSopsAge, *AppTemplateSops
 // +k8s:deepcopy-gen=false
 
 type appTemplateSopsAgeFieldsTable struct {
-	PrivateKeysSecretRef diefields.Struct[AppTemplateSopsAge, AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
+	PrivateKeysSecretRef diefields.Struct[*AppTemplateSopsAge, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
 }
 
-var appTemplateSopsAgeFields = &diefields.Table[appTemplateSopsAgeFieldsTable]{Build: func() (f appTemplateSopsAgeFieldsTable) {
+var appTemplateSopsAgeFields = &diefields.Table[*appTemplateSopsAgeFieldsTable]{Build: func() (f *appTemplateSopsAgeFieldsTable) {
+	f = new(appTemplateSopsAgeFieldsTable)
 	_ = annotated
-	f.PrivateKeysSecretRef = diefields.NewStruct[AppTemplateSopsAge, AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]("privateKeysSecretRef")
+	f.PrivateKeysSecretRef = diefields.NewStruct[*AppTemplateSopsAge, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]("privateKeysSecretRef")
 	return
 }}
 
@@ -2716,7 +2749,7 @@ func (d *AppTemplateSopsAgeDieMut) PrivateKeysSecretRef() *AppTemplateSopsPrivat
 // AppTemplateSopsPGPDie is immutable: it reads.
 // [AppTemplateSopsPGPDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateSopsPGPDie struct {
-	diebase.DieBase[AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]
+	diebase.DieBase[*AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2724,14 +2757,14 @@ type AppTemplateSopsPGPDie struct {
 
 // AppTemplateSopsPGPDieMut is the mutable die of [AppTemplateSopsPGP]: see [AppTemplateSopsPGPDie].
 type AppTemplateSopsPGPDieMut struct {
-	diebase.DieMutBase[AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]
+	diebase.DieMutBase[*AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]
 }
 
-func (*AppTemplateSopsPGPDie) DieFrom(b diebase.DieBase[AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]) *AppTemplateSopsPGPDie {
+func (*AppTemplateSopsPGPDie) DieFrom(b diebase.DieBase[*AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]) *AppTemplateSopsPGPDie {
 	return &AppTemplateSopsPGPDie{b}
 }
 
-func (*AppTemplateSopsPGPDieMut) DieFrom(b diebase.DieMutBase[AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]) *AppTemplateSopsPGPDieMut {
+func (*AppTemplateSopsPGPDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateSopsPGP, *AppTemplateSopsPGPDie, *AppTemplateSopsPGPDieMut]) *AppTemplateSopsPGPDieMut {
 	return &AppTemplateSopsPGPDieMut{b}
 }
 
@@ -2741,12 +2774,13 @@ var AppTemplateSopsPGPBlank = diebase.Blank[AppTemplateSopsPGP, *AppTemplateSops
 // +k8s:deepcopy-gen=false
 
 type appTemplateSopsPGPFieldsTable struct {
-	PrivateKeysSecretRef diefields.Struct[AppTemplateSopsPGP, AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
+	PrivateKeysSecretRef diefields.Struct[*AppTemplateSopsPGP, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
 }
 
-var appTemplateSopsPGPFields = &diefields.Table[appTemplateSopsPGPFieldsTable]{Build: func() (f appTemplateSopsPGPFieldsTable) {
+var appTemplateSopsPGPFields = &diefields.Table[*appTemplateSopsPGPFieldsTable]{Build: func() (f *appTemplateSopsPGPFieldsTable) {
+	f = new(appTemplateSopsPGPFieldsTable)
 	_ = annotated
-	f.PrivateKeysSecretRef = diefields.NewStruct[AppTemplateSopsPGP, AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]("privateKeysSecretRef")
+	f.PrivateKeysSecretRef = diefields.NewStruct[*AppTemplateSopsPGP, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]("privateKeysSecretRef")
 	return
 }}
 
@@ -2766,7 +2800,7 @@ func (d *AppTemplateSopsPGPDieMut) PrivateKeysSecretRef() *AppTemplateSopsPrivat
 // AppTemplateSopsPrivateKeysSecretRefDie is immutable: it reads.
 // [AppTemplateSopsPrivateKeysSecretRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateSopsPrivateKeysSecretRefDie struct {
-	diebase.DieBase[AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
+	diebase.DieBase[*AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2774,14 +2808,14 @@ type AppTemplateSopsPrivateKeysSecretRefDie struct {
 
 // AppTemplateSopsPrivateKeysSecretRefDieMut is the mutable die of [AppTemplateSopsPrivateKeysSecretRef]: see [AppTemplateSopsPrivateKeysSecretRefDie].
 type AppTemplateSopsPrivateKeysSecretRefDieMut struct {
-	diebase.DieMutBase[AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
+	diebase.DieMutBase[*AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]
 }
 
-func (*AppTemplateSopsPrivateKeysSecretRefDie) DieFrom(b diebase.DieBase[AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]) *AppTemplateSopsPrivateKeysSecretRefDie {
+func (*AppTemplateSopsPrivateKeysSecretRefDie) DieFrom(b diebase.DieBase[*AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]) *AppTemplateSopsPrivateKeysSecretRefDie {
 	return &AppTemplateSopsPrivateKeysSecretRefDie{b}
 }
 
-func (*AppTemplateSopsPrivateKeysSecretRefDieMut) DieFrom(b diebase.DieMutBase[AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]) *AppTemplateSopsPrivateKeysSecretRefDieMut {
+func (*AppTemplateSopsPrivateKeysSecretRefDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateSopsPrivateKeysSecretRef, *AppTemplateSopsPrivateKeysSecretRefDie, *AppTemplateSopsPrivateKeysSecretRefDieMut]) *AppTemplateSopsPrivateKeysSecretRefDieMut {
 	return &AppTemplateSopsPrivateKeysSecretRefDieMut{b}
 }
 
@@ -2791,12 +2825,13 @@ var AppTemplateSopsPrivateKeysSecretRefBlank = diebase.Blank[AppTemplateSopsPriv
 // +k8s:deepcopy-gen=false
 
 type appTemplateSopsPrivateKeysSecretRefFieldsTable struct {
-	Name diefields.Field[AppTemplateSopsPrivateKeysSecretRef, string]
+	Name diefields.Field[*AppTemplateSopsPrivateKeysSecretRef, string]
 }
 
-var appTemplateSopsPrivateKeysSecretRefFields = &diefields.Table[appTemplateSopsPrivateKeysSecretRefFieldsTable]{Build: func() (f appTemplateSopsPrivateKeysSecretRefFieldsTable) {
+var appTemplateSopsPrivateKeysSecretRefFields = &diefields.Table[*appTemplateSopsPrivateKeysSecretRefFieldsTable]{Build: func() (f *appTemplateSopsPrivateKeysSecretRefFieldsTable) {
+	f = new(appTemplateSopsPrivateKeysSecretRefFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[AppTemplateSopsPrivateKeysSecretRef, string]("name")
+	f.Name = diefields.NewField[*AppTemplateSopsPrivateKeysSecretRef, string]("name")
 	return
 }}
 
@@ -2814,7 +2849,7 @@ func (d *AppTemplateSopsPrivateKeysSecretRefDieMut) Name() diefields.ValueMut[st
 // AppTemplateValuesDownwardAPIDie is immutable: it reads.
 // [AppTemplateValuesDownwardAPIDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateValuesDownwardAPIDie struct {
-	diebase.DieBase[AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]
+	diebase.DieBase[*AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2822,14 +2857,14 @@ type AppTemplateValuesDownwardAPIDie struct {
 
 // AppTemplateValuesDownwardAPIDieMut is the mutable die of [AppTemplateValuesDownwardAPI]: see [AppTemplateValuesDownwardAPIDie].
 type AppTemplateValuesDownwardAPIDieMut struct {
-	diebase.DieMutBase[AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]
+	diebase.DieMutBase[*AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]
 }
 
-func (*AppTemplateValuesDownwardAPIDie) DieFrom(b diebase.DieBase[AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]) *AppTemplateValuesDownwardAPIDie {
+func (*AppTemplateValuesDownwardAPIDie) DieFrom(b diebase.DieBase[*AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]) *AppTemplateValuesDownwardAPIDie {
 	return &AppTemplateValuesDownwardAPIDie{b}
 }
 
-func (*AppTemplateValuesDownwardAPIDieMut) DieFrom(b diebase.DieMutBase[AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]) *AppTemplateValuesDownwardAPIDieMut {
+func (*AppTemplateValuesDownwardAPIDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]) *AppTemplateValuesDownwardAPIDieMut {
 	return &AppTemplateValuesDownwardAPIDieMut{b}
 }
 
@@ -2839,12 +2874,13 @@ var AppTemplateValuesDownwardAPIBlank = diebase.Blank[AppTemplateValuesDownwardA
 // +k8s:deepcopy-gen=false
 
 type appTemplateValuesDownwardAPIFieldsTable struct {
-	Items diefields.ListField[AppTemplateValuesDownwardAPI, AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]
+	Items diefields.ListField[*AppTemplateValuesDownwardAPI, AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]
 }
 
-var appTemplateValuesDownwardAPIFields = &diefields.Table[appTemplateValuesDownwardAPIFieldsTable]{Build: func() (f appTemplateValuesDownwardAPIFieldsTable) {
+var appTemplateValuesDownwardAPIFields = &diefields.Table[*appTemplateValuesDownwardAPIFieldsTable]{Build: func() (f *appTemplateValuesDownwardAPIFieldsTable) {
+	f = new(appTemplateValuesDownwardAPIFieldsTable)
 	_ = annotated
-	f.Items = diefields.NewList[AppTemplateValuesDownwardAPI, AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]("items")
+	f.Items = diefields.NewList[*AppTemplateValuesDownwardAPI, AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]("items")
 	return
 }}
 
@@ -2862,7 +2898,7 @@ func (d *AppTemplateValuesDownwardAPIDieMut) Items() *diefields.ListMut[AppTempl
 // AppTemplateValuesDownwardAPIItemDie is immutable: it reads.
 // [AppTemplateValuesDownwardAPIItemDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateValuesDownwardAPIItemDie struct {
-	diebase.DieBase[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]
+	diebase.DieBase[*AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2870,14 +2906,14 @@ type AppTemplateValuesDownwardAPIItemDie struct {
 
 // AppTemplateValuesDownwardAPIItemDieMut is the mutable die of [AppTemplateValuesDownwardAPIItem]: see [AppTemplateValuesDownwardAPIItemDie].
 type AppTemplateValuesDownwardAPIItemDieMut struct {
-	diebase.DieMutBase[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]
+	diebase.DieMutBase[*AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]
 }
 
-func (*AppTemplateValuesDownwardAPIItemDie) DieFrom(b diebase.DieBase[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]) *AppTemplateValuesDownwardAPIItemDie {
+func (*AppTemplateValuesDownwardAPIItemDie) DieFrom(b diebase.DieBase[*AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]) *AppTemplateValuesDownwardAPIItemDie {
 	return &AppTemplateValuesDownwardAPIItemDie{b}
 }
 
-func (*AppTemplateValuesDownwardAPIItemDieMut) DieFrom(b diebase.DieMutBase[AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]) *AppTemplateValuesDownwardAPIItemDieMut {
+func (*AppTemplateValuesDownwardAPIItemDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateValuesDownwardAPIItem, *AppTemplateValuesDownwardAPIItemDie, *AppTemplateValuesDownwardAPIItemDieMut]) *AppTemplateValuesDownwardAPIItemDieMut {
 	return &AppTemplateValuesDownwardAPIItemDieMut{b}
 }
 
@@ -2887,20 +2923,21 @@ var AppTemplateValuesDownwardAPIItemBlank = diebase.Blank[AppTemplateValuesDownw
 // +k8s:deepcopy-gen=false
 
 type appTemplateValuesDownwardAPIItemFieldsTable struct {
-	Name                  diefields.Field[AppTemplateValuesDownwardAPIItem, string]
-	FieldPath             diefields.Field[AppTemplateValuesDownwardAPIItem, string]
-	KubernetesVersion     diefields.Struct[AppTemplateValuesDownwardAPIItem, Version, *VersionDie, *VersionDieMut]
-	KappControllerVersion diefields.Struct[AppTemplateValuesDownwardAPIItem, Version, *VersionDie, *VersionDieMut]
-	KubernetesAPIs        diefields.Struct[AppTemplateValuesDownwardAPIItem, KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
+	Name                  diefields.Field[*AppTemplateValuesDownwardAPIItem, string]
+	FieldPath             diefields.Field[*AppTemplateValuesDownwardAPIItem, string]
+	KubernetesVersion     diefields.Struct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]
+	KappControllerVersion diefields.Struct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]
+	KubernetesAPIs        diefields.Struct[*AppTemplateValuesDownwardAPIItem, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
 }
 
-var appTemplateValuesDownwardAPIItemFields = &diefields.Table[appTemplateValuesDownwardAPIItemFieldsTable]{Build: func() (f appTemplateValuesDownwardAPIItemFieldsTable) {
+var appTemplateValuesDownwardAPIItemFields = &diefields.Table[*appTemplateValuesDownwardAPIItemFieldsTable]{Build: func() (f *appTemplateValuesDownwardAPIItemFieldsTable) {
+	f = new(appTemplateValuesDownwardAPIItemFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[AppTemplateValuesDownwardAPIItem, string]("name")
-	f.FieldPath = diefields.NewField[AppTemplateValuesDownwardAPIItem, string]("fieldPath")
-	f.KubernetesVersion = diefields.NewStruct[AppTemplateValuesDownwardAPIItem, Version, *VersionDie, *VersionDieMut]("kubernetesVersion")
-	f.KappControllerVersion = diefields.NewStruct[AppTemplateValuesDownwardAPIItem, Version, *VersionDie, *VersionDieMut]("kappControllerVersion")
-	f.KubernetesAPIs = diefields.NewStruct[AppTemplateValuesDownwardAPIItem, KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]("kubernetesAPIs")
+	f.Name = diefields.NewField[*AppTemplateValuesDownwardAPIItem, string]("name")
+	f.FieldPath = diefields.NewField[*AppTemplateValuesDownwardAPIItem, string]("fieldPath")
+	f.KubernetesVersion = diefields.NewStruct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]("kubernetesVersion")
+	f.KappControllerVersion = diefields.NewStruct[*AppTemplateValuesDownwardAPIItem, *VersionDie, *VersionDieMut]("kappControllerVersion")
+	f.KubernetesAPIs = diefields.NewStruct[*AppTemplateValuesDownwardAPIItem, *KubernetesAPIsDie, *KubernetesAPIsDieMut]("kubernetesAPIs")
 	return
 }}
 
@@ -2964,7 +3001,7 @@ func (d *AppTemplateValuesDownwardAPIItemDieMut) KubernetesAPIs() *KubernetesAPI
 // AppTemplateValuesSourceDie is immutable: it reads.
 // [AppTemplateValuesSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateValuesSourceDie struct {
-	diebase.DieBase[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
+	diebase.DieBase[*AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2972,14 +3009,14 @@ type AppTemplateValuesSourceDie struct {
 
 // AppTemplateValuesSourceDieMut is the mutable die of [AppTemplateValuesSource]: see [AppTemplateValuesSourceDie].
 type AppTemplateValuesSourceDieMut struct {
-	diebase.DieMutBase[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
+	diebase.DieMutBase[*AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
 }
 
-func (*AppTemplateValuesSourceDie) DieFrom(b diebase.DieBase[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]) *AppTemplateValuesSourceDie {
+func (*AppTemplateValuesSourceDie) DieFrom(b diebase.DieBase[*AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]) *AppTemplateValuesSourceDie {
 	return &AppTemplateValuesSourceDie{b}
 }
 
-func (*AppTemplateValuesSourceDieMut) DieFrom(b diebase.DieMutBase[AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]) *AppTemplateValuesSourceDieMut {
+func (*AppTemplateValuesSourceDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]) *AppTemplateValuesSourceDieMut {
 	return &AppTemplateValuesSourceDieMut{b}
 }
 
@@ -2989,18 +3026,19 @@ var AppTemplateValuesSourceBlank = diebase.Blank[AppTemplateValuesSource, *AppTe
 // +k8s:deepcopy-gen=false
 
 type appTemplateValuesSourceFieldsTable struct {
-	SecretRef    diefields.Struct[AppTemplateValuesSource, AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
-	ConfigMapRef diefields.Struct[AppTemplateValuesSource, AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
-	Path         diefields.Field[AppTemplateValuesSource, string]
-	DownwardAPI  diefields.Struct[AppTemplateValuesSource, AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]
+	SecretRef    diefields.Struct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
+	ConfigMapRef diefields.Struct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
+	Path         diefields.Field[*AppTemplateValuesSource, string]
+	DownwardAPI  diefields.Struct[*AppTemplateValuesSource, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]
 }
 
-var appTemplateValuesSourceFields = &diefields.Table[appTemplateValuesSourceFieldsTable]{Build: func() (f appTemplateValuesSourceFieldsTable) {
+var appTemplateValuesSourceFields = &diefields.Table[*appTemplateValuesSourceFieldsTable]{Build: func() (f *appTemplateValuesSourceFieldsTable) {
+	f = new(appTemplateValuesSourceFieldsTable)
 	_ = annotated
-	f.SecretRef = diefields.NewStruct[AppTemplateValuesSource, AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]("secretRef")
-	f.ConfigMapRef = diefields.NewStruct[AppTemplateValuesSource, AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]("configMapRef")
-	f.Path = diefields.NewField[AppTemplateValuesSource, string]("path")
-	f.DownwardAPI = diefields.NewStruct[AppTemplateValuesSource, AppTemplateValuesDownwardAPI, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]("downwardAPI")
+	f.SecretRef = diefields.NewStruct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]("secretRef")
+	f.ConfigMapRef = diefields.NewStruct[*AppTemplateValuesSource, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]("configMapRef")
+	f.Path = diefields.NewField[*AppTemplateValuesSource, string]("path")
+	f.DownwardAPI = diefields.NewStruct[*AppTemplateValuesSource, *AppTemplateValuesDownwardAPIDie, *AppTemplateValuesDownwardAPIDieMut]("downwardAPI")
 	return
 }}
 
@@ -3042,7 +3080,7 @@ func (d *AppTemplateValuesSourceDieMut) DownwardAPI() *AppTemplateValuesDownward
 // AppTemplateValuesSourceRefDie is immutable: it reads.
 // [AppTemplateValuesSourceRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateValuesSourceRefDie struct {
-	diebase.DieBase[AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
+	diebase.DieBase[*AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3050,14 +3088,14 @@ type AppTemplateValuesSourceRefDie struct {
 
 // AppTemplateValuesSourceRefDieMut is the mutable die of [AppTemplateValuesSourceRef]: see [AppTemplateValuesSourceRefDie].
 type AppTemplateValuesSourceRefDieMut struct {
-	diebase.DieMutBase[AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
+	diebase.DieMutBase[*AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]
 }
 
-func (*AppTemplateValuesSourceRefDie) DieFrom(b diebase.DieBase[AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]) *AppTemplateValuesSourceRefDie {
+func (*AppTemplateValuesSourceRefDie) DieFrom(b diebase.DieBase[*AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]) *AppTemplateValuesSourceRefDie {
 	return &AppTemplateValuesSourceRefDie{b}
 }
 
-func (*AppTemplateValuesSourceRefDieMut) DieFrom(b diebase.DieMutBase[AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]) *AppTemplateValuesSourceRefDieMut {
+func (*AppTemplateValuesSourceRefDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateValuesSourceRef, *AppTemplateValuesSourceRefDie, *AppTemplateValuesSourceRefDieMut]) *AppTemplateValuesSourceRefDieMut {
 	return &AppTemplateValuesSourceRefDieMut{b}
 }
 
@@ -3067,12 +3105,13 @@ var AppTemplateValuesSourceRefBlank = diebase.Blank[AppTemplateValuesSourceRef, 
 // +k8s:deepcopy-gen=false
 
 type appTemplateValuesSourceRefFieldsTable struct {
-	Name diefields.Field[AppTemplateValuesSourceRef, string]
+	Name diefields.Field[*AppTemplateValuesSourceRef, string]
 }
 
-var appTemplateValuesSourceRefFields = &diefields.Table[appTemplateValuesSourceRefFieldsTable]{Build: func() (f appTemplateValuesSourceRefFieldsTable) {
+var appTemplateValuesSourceRefFields = &diefields.Table[*appTemplateValuesSourceRefFieldsTable]{Build: func() (f *appTemplateValuesSourceRefFieldsTable) {
+	f = new(appTemplateValuesSourceRefFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[AppTemplateValuesSourceRef, string]("name")
+	f.Name = diefields.NewField[*AppTemplateValuesSourceRef, string]("name")
 	return
 }}
 
@@ -3090,7 +3129,7 @@ func (d *AppTemplateValuesSourceRefDieMut) Name() diefields.ValueMut[string] {
 // AppTemplateYttDie is immutable: it reads.
 // [AppTemplateYttDieMut], its mutable die, also writes, as DieStamp passes it.
 type AppTemplateYttDie struct {
-	diebase.DieBase[AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]
+	diebase.DieBase[*AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3098,14 +3137,14 @@ type AppTemplateYttDie struct {
 
 // AppTemplateYttDieMut is the mutable die of [AppTemplateYtt]: see [AppTemplateYttDie].
 type AppTemplateYttDieMut struct {
-	diebase.DieMutBase[AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]
+	diebase.DieMutBase[*AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]
 }
 
-func (*AppTemplateYttDie) DieFrom(b diebase.DieBase[AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]) *AppTemplateYttDie {
+func (*AppTemplateYttDie) DieFrom(b diebase.DieBase[*AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]) *AppTemplateYttDie {
 	return &AppTemplateYttDie{b}
 }
 
-func (*AppTemplateYttDieMut) DieFrom(b diebase.DieMutBase[AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]) *AppTemplateYttDieMut {
+func (*AppTemplateYttDieMut) DieFrom(b diebase.DieMutBase[*AppTemplateYtt, *AppTemplateYttDie, *AppTemplateYttDieMut]) *AppTemplateYttDieMut {
 	return &AppTemplateYttDieMut{b}
 }
 
@@ -3115,22 +3154,23 @@ var AppTemplateYttBlank = diebase.Blank[AppTemplateYtt, *AppTemplateYttDie, *App
 // +k8s:deepcopy-gen=false
 
 type appTemplateYttFieldsTable struct {
-	IgnoreUnknownComments diefields.Field[AppTemplateYtt, bool]
-	Strict                diefields.Field[AppTemplateYtt, bool]
-	Inline                diefields.Struct[AppTemplateYtt, AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]
-	Paths                 diefields.ListField[AppTemplateYtt, string, diefields.Value[string], diefields.ValueMut[string]]
-	FileMarks             diefields.ListField[AppTemplateYtt, string, diefields.Value[string], diefields.ValueMut[string]]
-	ValuesFrom            diefields.ListField[AppTemplateYtt, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
+	IgnoreUnknownComments diefields.Field[*AppTemplateYtt, bool]
+	Strict                diefields.Field[*AppTemplateYtt, bool]
+	Inline                diefields.Struct[*AppTemplateYtt, *AppFetchInlineDie, *AppFetchInlineDieMut]
+	Paths                 diefields.ListField[*AppTemplateYtt, string, diefields.Value[string], diefields.ValueMut[string]]
+	FileMarks             diefields.ListField[*AppTemplateYtt, string, diefields.Value[string], diefields.ValueMut[string]]
+	ValuesFrom            diefields.ListField[*AppTemplateYtt, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]
 }
 
-var appTemplateYttFields = &diefields.Table[appTemplateYttFieldsTable]{Build: func() (f appTemplateYttFieldsTable) {
+var appTemplateYttFields = &diefields.Table[*appTemplateYttFieldsTable]{Build: func() (f *appTemplateYttFieldsTable) {
+	f = new(appTemplateYttFieldsTable)
 	_ = annotated
-	f.IgnoreUnknownComments = diefields.NewField[AppTemplateYtt, bool]("ignoreUnknownComments")
-	f.Strict = diefields.NewField[AppTemplateYtt, bool]("strict")
-	f.Inline = diefields.NewStruct[AppTemplateYtt, AppFetchInline, *AppFetchInlineDie, *AppFetchInlineDieMut]("inline")
-	f.Paths = diefields.NewValueList[AppTemplateYtt, string]("paths")
-	f.FileMarks = diefields.NewValueList[AppTemplateYtt, string]("fileMarks")
-	f.ValuesFrom = diefields.NewList[AppTemplateYtt, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
+	f.IgnoreUnknownComments = diefields.NewField[*AppTemplateYtt, bool]("ignoreUnknownComments")
+	f.Strict = diefields.NewField[*AppTemplateYtt, bool]("strict")
+	f.Inline = diefields.NewStruct[*AppTemplateYtt, *AppFetchInlineDie, *AppFetchInlineDieMut]("inline")
+	f.Paths = diefields.NewValueList[*AppTemplateYtt, string]("paths")
+	f.FileMarks = diefields.NewValueList[*AppTemplateYtt, string]("fileMarks")
+	f.ValuesFrom = diefields.NewList[*AppTemplateYtt, AppTemplateValuesSource, *AppTemplateValuesSourceDie, *AppTemplateValuesSourceDieMut]("valuesFrom")
 	return
 }}
 
@@ -3208,7 +3248,7 @@ func (d *AppTemplateYttDieMut) ValuesFrom() *diefields.ListMut[AppTemplateValues
 // AssociatedResourcesDie is immutable: it reads.
 // [AssociatedResourcesDieMut], its mutable die, also writes, as DieStamp passes it.
 type AssociatedResourcesDie struct {
-	diebase.DieBase[AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]
+	diebase.DieBase[*AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3216,14 +3256,14 @@ type AssociatedResourcesDie struct {
 
 // AssociatedResourcesDieMut is the mutable die of [AssociatedResources]: see [AssociatedResourcesDie].
 type AssociatedResourcesDieMut struct {
-	diebase.DieMutBase[AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]
+	diebase.DieMutBase[*AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]
 }
 
-func (*AssociatedResourcesDie) DieFrom(b diebase.DieBase[AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]) *AssociatedResourcesDie {
+func (*AssociatedResourcesDie) DieFrom(b diebase.DieBase[*AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]) *AssociatedResourcesDie {
 	return &AssociatedResourcesDie{b}
 }
 
-func (*AssociatedResourcesDieMut) DieFrom(b diebase.DieMutBase[AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]) *AssociatedResourcesDieMut {
+func (*AssociatedResourcesDieMut) DieFrom(b diebase.DieMutBase[*AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]) *AssociatedResourcesDieMut {
 	return &AssociatedResourcesDieMut{b}
 }
 
@@ -3233,16 +3273,17 @@ var AssociatedResourcesBlank = diebase.Blank[AssociatedResources, *AssociatedRes
 // +k8s:deepcopy-gen=false
 
 type associatedResourcesFieldsTable struct {
-	Label      diefields.Field[AssociatedResources, string]
-	Namespaces diefields.ListField[AssociatedResources, string, diefields.Value[string], diefields.ValueMut[string]]
-	GroupKinds diefields.ListField[AssociatedResources, diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut]
+	Label      diefields.Field[*AssociatedResources, string]
+	Namespaces diefields.ListField[*AssociatedResources, string, diefields.Value[string], diefields.ValueMut[string]]
+	GroupKinds diefields.ListField[*AssociatedResources, diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut]
 }
 
-var associatedResourcesFields = &diefields.Table[associatedResourcesFieldsTable]{Build: func() (f associatedResourcesFieldsTable) {
+var associatedResourcesFields = &diefields.Table[*associatedResourcesFieldsTable]{Build: func() (f *associatedResourcesFieldsTable) {
+	f = new(associatedResourcesFieldsTable)
 	_ = annotated
-	f.Label = diefields.NewField[AssociatedResources, string]("label")
-	f.Namespaces = diefields.NewValueList[AssociatedResources, string]("namespaces")
-	f.GroupKinds = diefields.NewList[AssociatedResources, diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut]("groupKinds")
+	f.Label = diefields.NewField[*AssociatedResources, string]("label")
+	f.Namespaces = diefields.NewValueList[*AssociatedResources, string]("namespaces")
+	f.GroupKinds = diefields.NewList[*AssociatedResources, diemetav1.GroupKind, *diemetav1.GroupKindDie, *diemetav1.GroupKindDieMut]("groupKinds")
 	return
 }}
 
@@ -3276,7 +3317,7 @@ func (d *AssociatedResourcesDieMut) GroupKinds() *diefields.ListMut[diemetav1.Gr
 // ConditionDie is immutable: it reads.
 // [ConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionDie struct {
-	diebase.DieBase[Condition, *ConditionDie, *ConditionDieMut]
+	diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3284,14 +3325,14 @@ type ConditionDie struct {
 
 // ConditionDieMut is the mutable die of [Condition]: see [ConditionDie].
 type ConditionDieMut struct {
-	diebase.DieMutBase[Condition, *ConditionDie, *ConditionDieMut]
+	diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]
 }
 
-func (*ConditionDie) DieFrom(b diebase.DieBase[Condition, *ConditionDie, *ConditionDieMut]) *ConditionDie {
+func (*ConditionDie) DieFrom(b diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDie {
 	return &ConditionDie{b}
 }
 
-func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[Condition, *ConditionDie, *ConditionDieMut]) *ConditionDieMut {
+func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDieMut {
 	return &ConditionDieMut{b}
 }
 
@@ -3301,18 +3342,19 @@ var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
 // +k8s:deepcopy-gen=false
 
 type conditionFieldsTable struct {
-	Type    diefields.Field[Condition, ConditionType]
-	Status  diefields.Field[Condition, diecorev1.ConditionStatus]
-	Reason  diefields.Field[Condition, string]
-	Message diefields.Field[Condition, string]
+	Type    diefields.Field[*Condition, ConditionType]
+	Status  diefields.Field[*Condition, diecorev1.ConditionStatus]
+	Reason  diefields.Field[*Condition, string]
+	Message diefields.Field[*Condition, string]
 }
 
-var conditionFields = &diefields.Table[conditionFieldsTable]{Build: func() (f conditionFieldsTable) {
+var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *conditionFieldsTable) {
+	f = new(conditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[Condition, ConditionType]("type")
-	f.Status = diefields.NewField[Condition, diecorev1.ConditionStatus]("status")
-	f.Reason = diefields.NewField[Condition, string]("reason")
-	f.Message = diefields.NewField[Condition, string]("message")
+	f.Type = diefields.NewField[*Condition, ConditionType]("type")
+	f.Status = diefields.NewField[*Condition, diecorev1.ConditionStatus]("status")
+	f.Reason = diefields.NewField[*Condition, string]("reason")
+	f.Message = diefields.NewField[*Condition, string]("message")
 	return
 }}
 
@@ -3362,7 +3404,7 @@ func (d *ConditionDieMut) Message() diefields.ValueMut[string] {
 // GenericStatusDie is immutable: it reads.
 // [GenericStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type GenericStatusDie struct {
-	diebase.DieBase[GenericStatus, *GenericStatusDie, *GenericStatusDieMut]
+	diebase.DieBase[*GenericStatus, *GenericStatusDie, *GenericStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3370,14 +3412,14 @@ type GenericStatusDie struct {
 
 // GenericStatusDieMut is the mutable die of [GenericStatus]: see [GenericStatusDie].
 type GenericStatusDieMut struct {
-	diebase.DieMutBase[GenericStatus, *GenericStatusDie, *GenericStatusDieMut]
+	diebase.DieMutBase[*GenericStatus, *GenericStatusDie, *GenericStatusDieMut]
 }
 
-func (*GenericStatusDie) DieFrom(b diebase.DieBase[GenericStatus, *GenericStatusDie, *GenericStatusDieMut]) *GenericStatusDie {
+func (*GenericStatusDie) DieFrom(b diebase.DieBase[*GenericStatus, *GenericStatusDie, *GenericStatusDieMut]) *GenericStatusDie {
 	return &GenericStatusDie{b}
 }
 
-func (*GenericStatusDieMut) DieFrom(b diebase.DieMutBase[GenericStatus, *GenericStatusDie, *GenericStatusDieMut]) *GenericStatusDieMut {
+func (*GenericStatusDieMut) DieFrom(b diebase.DieMutBase[*GenericStatus, *GenericStatusDie, *GenericStatusDieMut]) *GenericStatusDieMut {
 	return &GenericStatusDieMut{b}
 }
 
@@ -3387,18 +3429,19 @@ var GenericStatusBlank = diebase.Blank[GenericStatus, *GenericStatusDie, *Generi
 // +k8s:deepcopy-gen=false
 
 type genericStatusFieldsTable struct {
-	ObservedGeneration  diefields.Field[GenericStatus, int64]
-	Conditions          diefields.ListField[GenericStatus, Condition, *ConditionDie, *ConditionDieMut]
-	FriendlyDescription diefields.Field[GenericStatus, string]
-	UsefulErrorMessage  diefields.Field[GenericStatus, string]
+	ObservedGeneration  diefields.Field[*GenericStatus, int64]
+	Conditions          diefields.ListField[*GenericStatus, Condition, *ConditionDie, *ConditionDieMut]
+	FriendlyDescription diefields.Field[*GenericStatus, string]
+	UsefulErrorMessage  diefields.Field[*GenericStatus, string]
 }
 
-var genericStatusFields = &diefields.Table[genericStatusFieldsTable]{Build: func() (f genericStatusFieldsTable) {
+var genericStatusFields = &diefields.Table[*genericStatusFieldsTable]{Build: func() (f *genericStatusFieldsTable) {
+	f = new(genericStatusFieldsTable)
 	_ = annotated
-	f.ObservedGeneration = diefields.NewField[GenericStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[GenericStatus, Condition, *ConditionDie, *ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[GenericStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[GenericStatus, string]("usefulErrorMessage")
+	f.ObservedGeneration = diefields.NewField[*GenericStatus, int64]("observedGeneration")
+	f.Conditions = diefields.NewList[*GenericStatus, Condition, *ConditionDie, *ConditionDieMut]("conditions")
+	f.FriendlyDescription = diefields.NewField[*GenericStatus, string]("friendlyDescription")
+	f.UsefulErrorMessage = diefields.NewField[*GenericStatus, string]("usefulErrorMessage")
 	return
 }}
 
@@ -3448,7 +3491,7 @@ func (d *GenericStatusDieMut) UsefulErrorMessage() diefields.ValueMut[string] {
 // KappDeployStatusDie is immutable: it reads.
 // [KappDeployStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type KappDeployStatusDie struct {
-	diebase.DieBase[KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]
+	diebase.DieBase[*KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3456,14 +3499,14 @@ type KappDeployStatusDie struct {
 
 // KappDeployStatusDieMut is the mutable die of [KappDeployStatus]: see [KappDeployStatusDie].
 type KappDeployStatusDieMut struct {
-	diebase.DieMutBase[KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]
+	diebase.DieMutBase[*KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]
 }
 
-func (*KappDeployStatusDie) DieFrom(b diebase.DieBase[KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]) *KappDeployStatusDie {
+func (*KappDeployStatusDie) DieFrom(b diebase.DieBase[*KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]) *KappDeployStatusDie {
 	return &KappDeployStatusDie{b}
 }
 
-func (*KappDeployStatusDieMut) DieFrom(b diebase.DieMutBase[KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]) *KappDeployStatusDieMut {
+func (*KappDeployStatusDieMut) DieFrom(b diebase.DieMutBase[*KappDeployStatus, *KappDeployStatusDie, *KappDeployStatusDieMut]) *KappDeployStatusDieMut {
 	return &KappDeployStatusDieMut{b}
 }
 
@@ -3473,12 +3516,13 @@ var KappDeployStatusBlank = diebase.Blank[KappDeployStatus, *KappDeployStatusDie
 // +k8s:deepcopy-gen=false
 
 type kappDeployStatusFieldsTable struct {
-	AssociatedResources diefields.Struct[KappDeployStatus, AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]
+	AssociatedResources diefields.Struct[*KappDeployStatus, *AssociatedResourcesDie, *AssociatedResourcesDieMut]
 }
 
-var kappDeployStatusFields = &diefields.Table[kappDeployStatusFieldsTable]{Build: func() (f kappDeployStatusFieldsTable) {
+var kappDeployStatusFields = &diefields.Table[*kappDeployStatusFieldsTable]{Build: func() (f *kappDeployStatusFieldsTable) {
+	f = new(kappDeployStatusFieldsTable)
 	_ = annotated
-	f.AssociatedResources = diefields.NewStruct[KappDeployStatus, AssociatedResources, *AssociatedResourcesDie, *AssociatedResourcesDieMut]("associatedResources")
+	f.AssociatedResources = diefields.NewStruct[*KappDeployStatus, *AssociatedResourcesDie, *AssociatedResourcesDieMut]("associatedResources")
 	return
 }}
 
@@ -3496,7 +3540,7 @@ func (d *KappDeployStatusDieMut) AssociatedResources() *AssociatedResourcesDieMu
 // KubernetesAPIsDie is immutable: it reads.
 // [KubernetesAPIsDieMut], its mutable die, also writes, as DieStamp passes it.
 type KubernetesAPIsDie struct {
-	diebase.DieBase[KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
+	diebase.DieBase[*KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3504,14 +3548,14 @@ type KubernetesAPIsDie struct {
 
 // KubernetesAPIsDieMut is the mutable die of [KubernetesAPIs]: see [KubernetesAPIsDie].
 type KubernetesAPIsDieMut struct {
-	diebase.DieMutBase[KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
+	diebase.DieMutBase[*KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]
 }
 
-func (*KubernetesAPIsDie) DieFrom(b diebase.DieBase[KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]) *KubernetesAPIsDie {
+func (*KubernetesAPIsDie) DieFrom(b diebase.DieBase[*KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]) *KubernetesAPIsDie {
 	return &KubernetesAPIsDie{b}
 }
 
-func (*KubernetesAPIsDieMut) DieFrom(b diebase.DieMutBase[KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]) *KubernetesAPIsDieMut {
+func (*KubernetesAPIsDieMut) DieFrom(b diebase.DieMutBase[*KubernetesAPIs, *KubernetesAPIsDie, *KubernetesAPIsDieMut]) *KubernetesAPIsDieMut {
 	return &KubernetesAPIsDieMut{b}
 }
 
@@ -3521,12 +3565,13 @@ var KubernetesAPIsBlank = diebase.Blank[KubernetesAPIs, *KubernetesAPIsDie, *Kub
 // +k8s:deepcopy-gen=false
 
 type kubernetesAPIsFieldsTable struct {
-	GroupVersions diefields.ListField[KubernetesAPIs, string, diefields.Value[string], diefields.ValueMut[string]]
+	GroupVersions diefields.ListField[*KubernetesAPIs, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var kubernetesAPIsFields = &diefields.Table[kubernetesAPIsFieldsTable]{Build: func() (f kubernetesAPIsFieldsTable) {
+var kubernetesAPIsFields = &diefields.Table[*kubernetesAPIsFieldsTable]{Build: func() (f *kubernetesAPIsFieldsTable) {
+	f = new(kubernetesAPIsFieldsTable)
 	_ = annotated
-	f.GroupVersions = diefields.NewValueList[KubernetesAPIs, string]("groupVersions")
+	f.GroupVersions = diefields.NewValueList[*KubernetesAPIs, string]("groupVersions")
 	return
 }}
 
@@ -3544,7 +3589,7 @@ func (d *KubernetesAPIsDieMut) GroupVersions() *diefields.ListMut[string, diefie
 // VersionDie is immutable: it reads.
 // [VersionDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionDie struct {
-	diebase.DieBase[Version, *VersionDie, *VersionDieMut]
+	diebase.DieBase[*Version, *VersionDie, *VersionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3552,14 +3597,14 @@ type VersionDie struct {
 
 // VersionDieMut is the mutable die of [Version]: see [VersionDie].
 type VersionDieMut struct {
-	diebase.DieMutBase[Version, *VersionDie, *VersionDieMut]
+	diebase.DieMutBase[*Version, *VersionDie, *VersionDieMut]
 }
 
-func (*VersionDie) DieFrom(b diebase.DieBase[Version, *VersionDie, *VersionDieMut]) *VersionDie {
+func (*VersionDie) DieFrom(b diebase.DieBase[*Version, *VersionDie, *VersionDieMut]) *VersionDie {
 	return &VersionDie{b}
 }
 
-func (*VersionDieMut) DieFrom(b diebase.DieMutBase[Version, *VersionDie, *VersionDieMut]) *VersionDieMut {
+func (*VersionDieMut) DieFrom(b diebase.DieMutBase[*Version, *VersionDie, *VersionDieMut]) *VersionDieMut {
 	return &VersionDieMut{b}
 }
 
@@ -3569,12 +3614,13 @@ var VersionBlank = diebase.Blank[Version, *VersionDie, *VersionDieMut]()
 // +k8s:deepcopy-gen=false
 
 type versionFieldsTable struct {
-	Version diefields.Field[Version, string]
+	Version diefields.Field[*Version, string]
 }
 
-var versionFields = &diefields.Table[versionFieldsTable]{Build: func() (f versionFieldsTable) {
+var versionFields = &diefields.Table[*versionFieldsTable]{Build: func() (f *versionFieldsTable) {
+	f = new(versionFieldsTable)
 	_ = annotated
-	f.Version = diefields.NewField[Version, string]("version")
+	f.Version = diefields.NewField[*Version, string]("version")
 	return
 }}
 
@@ -3632,16 +3678,16 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/kappctrl/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Object[App]("kappctrl.k14s.io/v1alpha1", "App")
-		diecodegen.Annotate[App](map[string]string{
+		diecodegen.Object(reflect.TypeFor[App](), "kappctrl.k14s.io/v1alpha1", "App")
+		diecodegen.Annotate(reflect.TypeFor[App](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[AppList]("kappctrl.k14s.io/v1alpha1", "AppList")
-		diecodegen.Annotate[AppList](map[string]string{
+		diecodegen.Object(reflect.TypeFor[AppList](), "kappctrl.k14s.io/v1alpha1", "AppList")
+		diecodegen.Annotate(reflect.TypeFor[AppList](), map[string]string{
 			"Items": "required",
 		})
-		diecodegen.Annotate[Condition](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Condition](), map[string]string{
 			"Type":   "required",
 			"Status": "required",
 		})

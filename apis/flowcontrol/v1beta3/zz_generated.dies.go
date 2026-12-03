@@ -30,6 +30,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -43,7 +44,7 @@ import (
 // ExemptPriorityLevelConfigurationDie is immutable: it reads.
 // [ExemptPriorityLevelConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExemptPriorityLevelConfigurationDie struct {
-	diebase.DieBase[ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
+	diebase.DieBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,14 +52,14 @@ type ExemptPriorityLevelConfigurationDie struct {
 
 // ExemptPriorityLevelConfigurationDieMut is the mutable die of [ExemptPriorityLevelConfiguration]: see [ExemptPriorityLevelConfigurationDie].
 type ExemptPriorityLevelConfigurationDieMut struct {
-	diebase.DieMutBase[ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
+	diebase.DieMutBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
 }
 
-func (*ExemptPriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]) *ExemptPriorityLevelConfigurationDie {
+func (*ExemptPriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]) *ExemptPriorityLevelConfigurationDie {
 	return &ExemptPriorityLevelConfigurationDie{b}
 }
 
-func (*ExemptPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]) *ExemptPriorityLevelConfigurationDieMut {
+func (*ExemptPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]) *ExemptPriorityLevelConfigurationDieMut {
 	return &ExemptPriorityLevelConfigurationDieMut{b}
 }
 
@@ -68,14 +69,15 @@ var ExemptPriorityLevelConfigurationBlank = diebase.Blank[ExemptPriorityLevelCon
 // +k8s:deepcopy-gen=false
 
 type exemptPriorityLevelConfigurationFieldsTable struct {
-	NominalConcurrencyShares diefields.Field[ExemptPriorityLevelConfiguration, *int32]
-	LendablePercent          diefields.Field[ExemptPriorityLevelConfiguration, *int32]
+	NominalConcurrencyShares diefields.Field[*ExemptPriorityLevelConfiguration, *int32]
+	LendablePercent          diefields.Field[*ExemptPriorityLevelConfiguration, *int32]
 }
 
-var exemptPriorityLevelConfigurationFields = &diefields.Table[exemptPriorityLevelConfigurationFieldsTable]{Build: func() (f exemptPriorityLevelConfigurationFieldsTable) {
+var exemptPriorityLevelConfigurationFields = &diefields.Table[*exemptPriorityLevelConfigurationFieldsTable]{Build: func() (f *exemptPriorityLevelConfigurationFieldsTable) {
+	f = new(exemptPriorityLevelConfigurationFieldsTable)
 	_ = annotated
-	f.NominalConcurrencyShares = diefields.NewField[ExemptPriorityLevelConfiguration, *int32]("nominalConcurrencyShares")
-	f.LendablePercent = diefields.NewField[ExemptPriorityLevelConfiguration, *int32]("lendablePercent")
+	f.NominalConcurrencyShares = diefields.NewField[*ExemptPriorityLevelConfiguration, *int32]("nominalConcurrencyShares")
+	f.LendablePercent = diefields.NewField[*ExemptPriorityLevelConfiguration, *int32]("lendablePercent")
 	return
 }}
 
@@ -145,7 +147,7 @@ func (d *ExemptPriorityLevelConfigurationDieMut) LendablePercent() diefields.Opt
 // FlowDistinguisherMethodDie is immutable: it reads.
 // [FlowDistinguisherMethodDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowDistinguisherMethodDie struct {
-	diebase.DieBase[FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
+	diebase.DieBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -153,14 +155,14 @@ type FlowDistinguisherMethodDie struct {
 
 // FlowDistinguisherMethodDieMut is the mutable die of [FlowDistinguisherMethod]: see [FlowDistinguisherMethodDie].
 type FlowDistinguisherMethodDieMut struct {
-	diebase.DieMutBase[FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
+	diebase.DieMutBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
 }
 
-func (*FlowDistinguisherMethodDie) DieFrom(b diebase.DieBase[FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]) *FlowDistinguisherMethodDie {
+func (*FlowDistinguisherMethodDie) DieFrom(b diebase.DieBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]) *FlowDistinguisherMethodDie {
 	return &FlowDistinguisherMethodDie{b}
 }
 
-func (*FlowDistinguisherMethodDieMut) DieFrom(b diebase.DieMutBase[FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]) *FlowDistinguisherMethodDieMut {
+func (*FlowDistinguisherMethodDieMut) DieFrom(b diebase.DieMutBase[*FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]) *FlowDistinguisherMethodDieMut {
 	return &FlowDistinguisherMethodDieMut{b}
 }
 
@@ -170,12 +172,13 @@ var FlowDistinguisherMethodBlank = diebase.Blank[FlowDistinguisherMethod, *FlowD
 // +k8s:deepcopy-gen=false
 
 type flowDistinguisherMethodFieldsTable struct {
-	Type diefields.Field[FlowDistinguisherMethod, FlowDistinguisherMethodType]
+	Type diefields.Field[*FlowDistinguisherMethod, FlowDistinguisherMethodType]
 }
 
-var flowDistinguisherMethodFields = &diefields.Table[flowDistinguisherMethodFieldsTable]{Build: func() (f flowDistinguisherMethodFieldsTable) {
+var flowDistinguisherMethodFields = &diefields.Table[*flowDistinguisherMethodFieldsTable]{Build: func() (f *flowDistinguisherMethodFieldsTable) {
+	f = new(flowDistinguisherMethodFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[FlowDistinguisherMethod, FlowDistinguisherMethodType]("type")
+	f.Type = diefields.NewField[*FlowDistinguisherMethod, FlowDistinguisherMethodType]("type")
 	return
 }}
 
@@ -202,7 +205,7 @@ func (d *FlowDistinguisherMethodDieMut) Type() diefields.ValueMut[FlowDistinguis
 // FlowSchemaDie is immutable: it reads.
 // [FlowSchemaDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaDie struct {
-	diebase.DieObjectBase[FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]
+	diebase.DieObjectBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -210,14 +213,14 @@ type FlowSchemaDie struct {
 
 // FlowSchemaDieMut is the mutable die of [FlowSchema]: see [FlowSchemaDie].
 type FlowSchemaDieMut struct {
-	diebase.DieObjectMutBase[FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]
+	diebase.DieObjectMutBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]
 }
 
-func (*FlowSchemaDie) DieFrom(b diebase.DieBase[FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]) *FlowSchemaDie {
+func (*FlowSchemaDie) DieFrom(b diebase.DieBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]) *FlowSchemaDie {
 	return &FlowSchemaDie{diebase.AsObject(b)}
 }
 
-func (*FlowSchemaDieMut) DieFrom(b diebase.DieMutBase[FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]) *FlowSchemaDieMut {
+func (*FlowSchemaDieMut) DieFrom(b diebase.DieMutBase[*FlowSchema, *FlowSchemaDie, *FlowSchemaDieMut]) *FlowSchemaDieMut {
 	return &FlowSchemaDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -227,20 +230,21 @@ var FlowSchemaBlank = diebase.BlankOf[FlowSchema, *FlowSchemaDie, *FlowSchemaDie
 // +k8s:deepcopy-gen=false
 
 type flowSchemaFieldsTable struct {
-	Kind       diefields.Field[FlowSchema, string]
-	APIVersion diefields.Field[FlowSchema, string]
-	Metadata   diefields.Struct[FlowSchema, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[FlowSchema, FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
-	Status     diefields.Struct[FlowSchema, FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
+	Kind       diefields.Field[*FlowSchema, string]
+	APIVersion diefields.Field[*FlowSchema, string]
+	Metadata   diefields.Struct[*FlowSchema, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*FlowSchema, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
+	Status     diefields.Struct[*FlowSchema, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
 }
 
-var flowSchemaFields = &diefields.Table[flowSchemaFieldsTable]{Build: func() (f flowSchemaFieldsTable) {
+var flowSchemaFields = &diefields.Table[*flowSchemaFieldsTable]{Build: func() (f *flowSchemaFieldsTable) {
+	f = new(flowSchemaFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[FlowSchema, string]("kind")
-	f.APIVersion = diefields.NewField[FlowSchema, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[FlowSchema, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[FlowSchema, FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[FlowSchema, FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]("status")
+	f.Kind = diefields.NewField[*FlowSchema, string]("kind")
+	f.APIVersion = diefields.NewField[*FlowSchema, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*FlowSchema, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*FlowSchema, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*FlowSchema, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]("status")
 	return
 }}
 
@@ -322,7 +326,7 @@ func (d *FlowSchemaDieMut) Status() *FlowSchemaStatusDieMut {
 // FlowSchemaConditionDie is immutable: it reads.
 // [FlowSchemaConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaConditionDie struct {
-	diebase.DieBase[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]
+	diebase.DieBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -330,14 +334,14 @@ type FlowSchemaConditionDie struct {
 
 // FlowSchemaConditionDieMut is the mutable die of [FlowSchemaCondition]: see [FlowSchemaConditionDie].
 type FlowSchemaConditionDieMut struct {
-	diebase.DieMutBase[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]
+	diebase.DieMutBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]
 }
 
-func (*FlowSchemaConditionDie) DieFrom(b diebase.DieBase[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]) *FlowSchemaConditionDie {
+func (*FlowSchemaConditionDie) DieFrom(b diebase.DieBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]) *FlowSchemaConditionDie {
 	return &FlowSchemaConditionDie{b}
 }
 
-func (*FlowSchemaConditionDieMut) DieFrom(b diebase.DieMutBase[FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]) *FlowSchemaConditionDieMut {
+func (*FlowSchemaConditionDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]) *FlowSchemaConditionDieMut {
 	return &FlowSchemaConditionDieMut{b}
 }
 
@@ -347,20 +351,21 @@ var FlowSchemaConditionBlank = diebase.Blank[FlowSchemaCondition, *FlowSchemaCon
 // +k8s:deepcopy-gen=false
 
 type flowSchemaConditionFieldsTable struct {
-	Type               diefields.Field[FlowSchemaCondition, FlowSchemaConditionType]
-	Status             diefields.Field[FlowSchemaCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[FlowSchemaCondition, diemetav1.Time]
-	Reason             diefields.Field[FlowSchemaCondition, string]
-	Message            diefields.Field[FlowSchemaCondition, string]
+	Type               diefields.Field[*FlowSchemaCondition, FlowSchemaConditionType]
+	Status             diefields.Field[*FlowSchemaCondition, ConditionStatus]
+	LastTransitionTime diefields.Field[*FlowSchemaCondition, diemetav1.Time]
+	Reason             diefields.Field[*FlowSchemaCondition, string]
+	Message            diefields.Field[*FlowSchemaCondition, string]
 }
 
-var flowSchemaConditionFields = &diefields.Table[flowSchemaConditionFieldsTable]{Build: func() (f flowSchemaConditionFieldsTable) {
+var flowSchemaConditionFields = &diefields.Table[*flowSchemaConditionFieldsTable]{Build: func() (f *flowSchemaConditionFieldsTable) {
+	f = new(flowSchemaConditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[FlowSchemaCondition, FlowSchemaConditionType]("type")
-	f.Status = diefields.NewField[FlowSchemaCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[FlowSchemaCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[FlowSchemaCondition, string]("reason")
-	f.Message = diefields.NewField[FlowSchemaCondition, string]("message")
+	f.Type = diefields.NewField[*FlowSchemaCondition, FlowSchemaConditionType]("type")
+	f.Status = diefields.NewField[*FlowSchemaCondition, ConditionStatus]("status")
+	f.LastTransitionTime = diefields.NewField[*FlowSchemaCondition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*FlowSchemaCondition, string]("reason")
+	f.Message = diefields.NewField[*FlowSchemaCondition, string]("message")
 	return
 }}
 
@@ -448,7 +453,7 @@ func NewFlowSchemaListMut(items ...*FlowSchemaDieMut) *FlowSchemaListDieMut {
 // FlowSchemaSpecDie is immutable: it reads.
 // [FlowSchemaSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaSpecDie struct {
-	diebase.DieBase[FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
+	diebase.DieBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -456,14 +461,14 @@ type FlowSchemaSpecDie struct {
 
 // FlowSchemaSpecDieMut is the mutable die of [FlowSchemaSpec]: see [FlowSchemaSpecDie].
 type FlowSchemaSpecDieMut struct {
-	diebase.DieMutBase[FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
+	diebase.DieMutBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]
 }
 
-func (*FlowSchemaSpecDie) DieFrom(b diebase.DieBase[FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]) *FlowSchemaSpecDie {
+func (*FlowSchemaSpecDie) DieFrom(b diebase.DieBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]) *FlowSchemaSpecDie {
 	return &FlowSchemaSpecDie{b}
 }
 
-func (*FlowSchemaSpecDieMut) DieFrom(b diebase.DieMutBase[FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]) *FlowSchemaSpecDieMut {
+func (*FlowSchemaSpecDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaSpec, *FlowSchemaSpecDie, *FlowSchemaSpecDieMut]) *FlowSchemaSpecDieMut {
 	return &FlowSchemaSpecDieMut{b}
 }
 
@@ -473,18 +478,19 @@ var FlowSchemaSpecBlank = diebase.Blank[FlowSchemaSpec, *FlowSchemaSpecDie, *Flo
 // +k8s:deepcopy-gen=false
 
 type flowSchemaSpecFieldsTable struct {
-	PriorityLevelConfiguration diefields.Struct[FlowSchemaSpec, PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
-	MatchingPrecedence         diefields.Field[FlowSchemaSpec, int32]
-	DistinguisherMethod        diefields.Struct[FlowSchemaSpec, FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
-	Rules                      diefields.ListField[FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
+	PriorityLevelConfiguration diefields.Struct[*FlowSchemaSpec, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
+	MatchingPrecedence         diefields.Field[*FlowSchemaSpec, int32]
+	DistinguisherMethod        diefields.Struct[*FlowSchemaSpec, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]
+	Rules                      diefields.ListField[*FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
 }
 
-var flowSchemaSpecFields = &diefields.Table[flowSchemaSpecFieldsTable]{Build: func() (f flowSchemaSpecFieldsTable) {
+var flowSchemaSpecFields = &diefields.Table[*flowSchemaSpecFieldsTable]{Build: func() (f *flowSchemaSpecFieldsTable) {
+	f = new(flowSchemaSpecFieldsTable)
 	_ = annotated
-	f.PriorityLevelConfiguration = diefields.NewStruct[FlowSchemaSpec, PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]("priorityLevelConfiguration")
-	f.MatchingPrecedence = diefields.NewField[FlowSchemaSpec, int32]("matchingPrecedence")
-	f.DistinguisherMethod = diefields.NewStruct[FlowSchemaSpec, FlowDistinguisherMethod, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]("distinguisherMethod")
-	f.Rules = diefields.NewList[FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]("rules")
+	f.PriorityLevelConfiguration = diefields.NewStruct[*FlowSchemaSpec, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]("priorityLevelConfiguration")
+	f.MatchingPrecedence = diefields.NewField[*FlowSchemaSpec, int32]("matchingPrecedence")
+	f.DistinguisherMethod = diefields.NewStruct[*FlowSchemaSpec, *FlowDistinguisherMethodDie, *FlowDistinguisherMethodDieMut]("distinguisherMethod")
+	f.Rules = diefields.NewList[*FlowSchemaSpec, PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]("rules")
 	return
 }}
 
@@ -552,7 +558,7 @@ func (d *FlowSchemaSpecDieMut) Rules() *diefields.ListMut[PolicyRulesWithSubject
 // FlowSchemaStatusDie is immutable: it reads.
 // [FlowSchemaStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type FlowSchemaStatusDie struct {
-	diebase.DieBase[FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
+	diebase.DieBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -560,14 +566,14 @@ type FlowSchemaStatusDie struct {
 
 // FlowSchemaStatusDieMut is the mutable die of [FlowSchemaStatus]: see [FlowSchemaStatusDie].
 type FlowSchemaStatusDieMut struct {
-	diebase.DieMutBase[FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
+	diebase.DieMutBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]
 }
 
-func (*FlowSchemaStatusDie) DieFrom(b diebase.DieBase[FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]) *FlowSchemaStatusDie {
+func (*FlowSchemaStatusDie) DieFrom(b diebase.DieBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]) *FlowSchemaStatusDie {
 	return &FlowSchemaStatusDie{b}
 }
 
-func (*FlowSchemaStatusDieMut) DieFrom(b diebase.DieMutBase[FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]) *FlowSchemaStatusDieMut {
+func (*FlowSchemaStatusDieMut) DieFrom(b diebase.DieMutBase[*FlowSchemaStatus, *FlowSchemaStatusDie, *FlowSchemaStatusDieMut]) *FlowSchemaStatusDieMut {
 	return &FlowSchemaStatusDieMut{b}
 }
 
@@ -577,12 +583,13 @@ var FlowSchemaStatusBlank = diebase.Blank[FlowSchemaStatus, *FlowSchemaStatusDie
 // +k8s:deepcopy-gen=false
 
 type flowSchemaStatusFieldsTable struct {
-	Conditions diefields.ListMapField[FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType]
+	Conditions diefields.ListMapField[*FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut, FlowSchemaConditionType]
 }
 
-var flowSchemaStatusFields = &diefields.Table[flowSchemaStatusFieldsTable]{Build: func() (f flowSchemaStatusFieldsTable) {
+var flowSchemaStatusFields = &diefields.Table[*flowSchemaStatusFieldsTable]{Build: func() (f *flowSchemaStatusFieldsTable) {
+	f = new(flowSchemaStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]("conditions", func(k FlowSchemaConditionType) []any { return []any{k} }, func(e FlowSchemaCondition) FlowSchemaConditionType { return e.Type })
+	f.Conditions = diefields.NewListMap[*FlowSchemaStatus, FlowSchemaCondition, *FlowSchemaConditionDie, *FlowSchemaConditionDieMut]("conditions", func(k FlowSchemaConditionType) []any { return []any{k} }, func(e FlowSchemaCondition) FlowSchemaConditionType { return e.Type })
 	return
 }}
 
@@ -604,7 +611,7 @@ func (d *FlowSchemaStatusDieMut) Conditions() *FlowSchemaConditionListMapMut {
 // GroupSubjectDie is immutable: it reads.
 // [GroupSubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type GroupSubjectDie struct {
-	diebase.DieBase[GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]
+	diebase.DieBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -612,14 +619,14 @@ type GroupSubjectDie struct {
 
 // GroupSubjectDieMut is the mutable die of [GroupSubject]: see [GroupSubjectDie].
 type GroupSubjectDieMut struct {
-	diebase.DieMutBase[GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]
+	diebase.DieMutBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]
 }
 
-func (*GroupSubjectDie) DieFrom(b diebase.DieBase[GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]) *GroupSubjectDie {
+func (*GroupSubjectDie) DieFrom(b diebase.DieBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]) *GroupSubjectDie {
 	return &GroupSubjectDie{b}
 }
 
-func (*GroupSubjectDieMut) DieFrom(b diebase.DieMutBase[GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]) *GroupSubjectDieMut {
+func (*GroupSubjectDieMut) DieFrom(b diebase.DieMutBase[*GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]) *GroupSubjectDieMut {
 	return &GroupSubjectDieMut{b}
 }
 
@@ -629,12 +636,13 @@ var GroupSubjectBlank = diebase.Blank[GroupSubject, *GroupSubjectDie, *GroupSubj
 // +k8s:deepcopy-gen=false
 
 type groupSubjectFieldsTable struct {
-	Name diefields.Field[GroupSubject, string]
+	Name diefields.Field[*GroupSubject, string]
 }
 
-var groupSubjectFields = &diefields.Table[groupSubjectFieldsTable]{Build: func() (f groupSubjectFieldsTable) {
+var groupSubjectFields = &diefields.Table[*groupSubjectFieldsTable]{Build: func() (f *groupSubjectFieldsTable) {
+	f = new(groupSubjectFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[GroupSubject, string]("name")
+	f.Name = diefields.NewField[*GroupSubject, string]("name")
 	return
 }}
 
@@ -662,7 +670,7 @@ func (d *GroupSubjectDieMut) Name() diefields.ValueMut[string] {
 // LimitResponseDie is immutable: it reads.
 // [LimitResponseDieMut], its mutable die, also writes, as DieStamp passes it.
 type LimitResponseDie struct {
-	diebase.DieBase[LimitResponse, *LimitResponseDie, *LimitResponseDieMut]
+	diebase.DieBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -670,14 +678,14 @@ type LimitResponseDie struct {
 
 // LimitResponseDieMut is the mutable die of [LimitResponse]: see [LimitResponseDie].
 type LimitResponseDieMut struct {
-	diebase.DieMutBase[LimitResponse, *LimitResponseDie, *LimitResponseDieMut]
+	diebase.DieMutBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]
 }
 
-func (*LimitResponseDie) DieFrom(b diebase.DieBase[LimitResponse, *LimitResponseDie, *LimitResponseDieMut]) *LimitResponseDie {
+func (*LimitResponseDie) DieFrom(b diebase.DieBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]) *LimitResponseDie {
 	return &LimitResponseDie{b}
 }
 
-func (*LimitResponseDieMut) DieFrom(b diebase.DieMutBase[LimitResponse, *LimitResponseDie, *LimitResponseDieMut]) *LimitResponseDieMut {
+func (*LimitResponseDieMut) DieFrom(b diebase.DieMutBase[*LimitResponse, *LimitResponseDie, *LimitResponseDieMut]) *LimitResponseDieMut {
 	return &LimitResponseDieMut{b}
 }
 
@@ -687,14 +695,15 @@ var LimitResponseBlank = diebase.Blank[LimitResponse, *LimitResponseDie, *LimitR
 // +k8s:deepcopy-gen=false
 
 type limitResponseFieldsTable struct {
-	Type    diefields.Field[LimitResponse, LimitResponseType]
-	Queuing diefields.Struct[LimitResponse, QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
+	Type    diefields.Field[*LimitResponse, LimitResponseType]
+	Queuing diefields.Struct[*LimitResponse, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
 }
 
-var limitResponseFields = &diefields.Table[limitResponseFieldsTable]{Build: func() (f limitResponseFieldsTable) {
+var limitResponseFields = &diefields.Table[*limitResponseFieldsTable]{Build: func() (f *limitResponseFieldsTable) {
+	f = new(limitResponseFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[LimitResponse, LimitResponseType]("type")
-	f.Queuing = diefields.NewStruct[LimitResponse, QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]("queuing")
+	f.Type = diefields.NewField[*LimitResponse, LimitResponseType]("type")
+	f.Queuing = diefields.NewStruct[*LimitResponse, *QueuingConfigurationDie, *QueuingConfigurationDieMut]("queuing")
 	return
 }}
 
@@ -743,7 +752,7 @@ func (d *LimitResponseDieMut) Queuing() *QueuingConfigurationDieMut {
 // LimitedPriorityLevelConfigurationDie is immutable: it reads.
 // [LimitedPriorityLevelConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type LimitedPriorityLevelConfigurationDie struct {
-	diebase.DieBase[LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
+	diebase.DieBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -751,14 +760,14 @@ type LimitedPriorityLevelConfigurationDie struct {
 
 // LimitedPriorityLevelConfigurationDieMut is the mutable die of [LimitedPriorityLevelConfiguration]: see [LimitedPriorityLevelConfigurationDie].
 type LimitedPriorityLevelConfigurationDieMut struct {
-	diebase.DieMutBase[LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
+	diebase.DieMutBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
 }
 
-func (*LimitedPriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]) *LimitedPriorityLevelConfigurationDie {
+func (*LimitedPriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]) *LimitedPriorityLevelConfigurationDie {
 	return &LimitedPriorityLevelConfigurationDie{b}
 }
 
-func (*LimitedPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]) *LimitedPriorityLevelConfigurationDieMut {
+func (*LimitedPriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]) *LimitedPriorityLevelConfigurationDieMut {
 	return &LimitedPriorityLevelConfigurationDieMut{b}
 }
 
@@ -768,18 +777,19 @@ var LimitedPriorityLevelConfigurationBlank = diebase.Blank[LimitedPriorityLevelC
 // +k8s:deepcopy-gen=false
 
 type limitedPriorityLevelConfigurationFieldsTable struct {
-	NominalConcurrencyShares diefields.Field[LimitedPriorityLevelConfiguration, int32]
-	LimitResponse            diefields.Struct[LimitedPriorityLevelConfiguration, LimitResponse, *LimitResponseDie, *LimitResponseDieMut]
-	LendablePercent          diefields.Field[LimitedPriorityLevelConfiguration, *int32]
-	BorrowingLimitPercent    diefields.Field[LimitedPriorityLevelConfiguration, *int32]
+	NominalConcurrencyShares diefields.Field[*LimitedPriorityLevelConfiguration, int32]
+	LimitResponse            diefields.Struct[*LimitedPriorityLevelConfiguration, *LimitResponseDie, *LimitResponseDieMut]
+	LendablePercent          diefields.Field[*LimitedPriorityLevelConfiguration, *int32]
+	BorrowingLimitPercent    diefields.Field[*LimitedPriorityLevelConfiguration, *int32]
 }
 
-var limitedPriorityLevelConfigurationFields = &diefields.Table[limitedPriorityLevelConfigurationFieldsTable]{Build: func() (f limitedPriorityLevelConfigurationFieldsTable) {
+var limitedPriorityLevelConfigurationFields = &diefields.Table[*limitedPriorityLevelConfigurationFieldsTable]{Build: func() (f *limitedPriorityLevelConfigurationFieldsTable) {
+	f = new(limitedPriorityLevelConfigurationFieldsTable)
 	_ = annotated
-	f.NominalConcurrencyShares = diefields.NewField[LimitedPriorityLevelConfiguration, int32]("nominalConcurrencyShares")
-	f.LimitResponse = diefields.NewStruct[LimitedPriorityLevelConfiguration, LimitResponse, *LimitResponseDie, *LimitResponseDieMut]("limitResponse")
-	f.LendablePercent = diefields.NewField[LimitedPriorityLevelConfiguration, *int32]("lendablePercent")
-	f.BorrowingLimitPercent = diefields.NewField[LimitedPriorityLevelConfiguration, *int32]("borrowingLimitPercent")
+	f.NominalConcurrencyShares = diefields.NewField[*LimitedPriorityLevelConfiguration, int32]("nominalConcurrencyShares")
+	f.LimitResponse = diefields.NewStruct[*LimitedPriorityLevelConfiguration, *LimitResponseDie, *LimitResponseDieMut]("limitResponse")
+	f.LendablePercent = diefields.NewField[*LimitedPriorityLevelConfiguration, *int32]("lendablePercent")
+	f.BorrowingLimitPercent = diefields.NewField[*LimitedPriorityLevelConfiguration, *int32]("borrowingLimitPercent")
 	return
 }}
 
@@ -901,7 +911,7 @@ func (d *LimitedPriorityLevelConfigurationDieMut) BorrowingLimitPercent() diefie
 // NonResourcePolicyRuleDie is immutable: it reads.
 // [NonResourcePolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type NonResourcePolicyRuleDie struct {
-	diebase.DieBase[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
+	diebase.DieBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -909,14 +919,14 @@ type NonResourcePolicyRuleDie struct {
 
 // NonResourcePolicyRuleDieMut is the mutable die of [NonResourcePolicyRule]: see [NonResourcePolicyRuleDie].
 type NonResourcePolicyRuleDieMut struct {
-	diebase.DieMutBase[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
+	diebase.DieMutBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
 }
 
-func (*NonResourcePolicyRuleDie) DieFrom(b diebase.DieBase[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]) *NonResourcePolicyRuleDie {
+func (*NonResourcePolicyRuleDie) DieFrom(b diebase.DieBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]) *NonResourcePolicyRuleDie {
 	return &NonResourcePolicyRuleDie{b}
 }
 
-func (*NonResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]) *NonResourcePolicyRuleDieMut {
+func (*NonResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]) *NonResourcePolicyRuleDieMut {
 	return &NonResourcePolicyRuleDieMut{b}
 }
 
@@ -926,14 +936,15 @@ var NonResourcePolicyRuleBlank = diebase.Blank[NonResourcePolicyRule, *NonResour
 // +k8s:deepcopy-gen=false
 
 type nonResourcePolicyRuleFieldsTable struct {
-	Verbs           diefields.ListField[NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	Verbs           diefields.ListField[*NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	NonResourceURLs diefields.ListField[*NonResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var nonResourcePolicyRuleFields = &diefields.Table[nonResourcePolicyRuleFieldsTable]{Build: func() (f nonResourcePolicyRuleFieldsTable) {
+var nonResourcePolicyRuleFields = &diefields.Table[*nonResourcePolicyRuleFieldsTable]{Build: func() (f *nonResourcePolicyRuleFieldsTable) {
+	f = new(nonResourcePolicyRuleFieldsTable)
 	_ = annotated
-	f.Verbs = diefields.NewValueList[NonResourcePolicyRule, string]("verbs")
-	f.NonResourceURLs = diefields.NewValueList[NonResourcePolicyRule, string]("nonResourceURLs")
+	f.Verbs = diefields.NewValueList[*NonResourcePolicyRule, string]("verbs")
+	f.NonResourceURLs = diefields.NewValueList[*NonResourcePolicyRule, string]("nonResourceURLs")
 	return
 }}
 
@@ -990,7 +1001,7 @@ func (d *NonResourcePolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[strin
 // PolicyRulesWithSubjectsDie is immutable: it reads.
 // [PolicyRulesWithSubjectsDieMut], its mutable die, also writes, as DieStamp passes it.
 type PolicyRulesWithSubjectsDie struct {
-	diebase.DieBase[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
+	diebase.DieBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -998,14 +1009,14 @@ type PolicyRulesWithSubjectsDie struct {
 
 // PolicyRulesWithSubjectsDieMut is the mutable die of [PolicyRulesWithSubjects]: see [PolicyRulesWithSubjectsDie].
 type PolicyRulesWithSubjectsDieMut struct {
-	diebase.DieMutBase[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
+	diebase.DieMutBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]
 }
 
-func (*PolicyRulesWithSubjectsDie) DieFrom(b diebase.DieBase[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]) *PolicyRulesWithSubjectsDie {
+func (*PolicyRulesWithSubjectsDie) DieFrom(b diebase.DieBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]) *PolicyRulesWithSubjectsDie {
 	return &PolicyRulesWithSubjectsDie{b}
 }
 
-func (*PolicyRulesWithSubjectsDieMut) DieFrom(b diebase.DieMutBase[PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]) *PolicyRulesWithSubjectsDieMut {
+func (*PolicyRulesWithSubjectsDieMut) DieFrom(b diebase.DieMutBase[*PolicyRulesWithSubjects, *PolicyRulesWithSubjectsDie, *PolicyRulesWithSubjectsDieMut]) *PolicyRulesWithSubjectsDieMut {
 	return &PolicyRulesWithSubjectsDieMut{b}
 }
 
@@ -1015,16 +1026,17 @@ var PolicyRulesWithSubjectsBlank = diebase.Blank[PolicyRulesWithSubjects, *Polic
 // +k8s:deepcopy-gen=false
 
 type policyRulesWithSubjectsFieldsTable struct {
-	Subjects         diefields.ListField[PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]
-	ResourceRules    diefields.ListField[PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
-	NonResourceRules diefields.ListField[PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
+	Subjects         diefields.ListField[*PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]
+	ResourceRules    diefields.ListField[*PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
+	NonResourceRules diefields.ListField[*PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]
 }
 
-var policyRulesWithSubjectsFields = &diefields.Table[policyRulesWithSubjectsFieldsTable]{Build: func() (f policyRulesWithSubjectsFieldsTable) {
+var policyRulesWithSubjectsFields = &diefields.Table[*policyRulesWithSubjectsFieldsTable]{Build: func() (f *policyRulesWithSubjectsFieldsTable) {
+	f = new(policyRulesWithSubjectsFieldsTable)
 	_ = annotated
-	f.Subjects = diefields.NewList[PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.ResourceRules = diefields.NewList[PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]("resourceRules")
-	f.NonResourceRules = diefields.NewList[PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]("nonResourceRules")
+	f.Subjects = diefields.NewList[*PolicyRulesWithSubjects, Subject, *SubjectDie, *SubjectDieMut]("subjects")
+	f.ResourceRules = diefields.NewList[*PolicyRulesWithSubjects, ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]("resourceRules")
+	f.NonResourceRules = diefields.NewList[*PolicyRulesWithSubjects, NonResourcePolicyRule, *NonResourcePolicyRuleDie, *NonResourcePolicyRuleDieMut]("nonResourceRules")
 	return
 }}
 
@@ -1078,7 +1090,7 @@ func (d *PolicyRulesWithSubjectsDieMut) NonResourceRules() *diefields.ListMut[No
 // PriorityLevelConfigurationDie is immutable: it reads.
 // [PriorityLevelConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationDie struct {
-	diebase.DieObjectBase[PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]
+	diebase.DieObjectBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1086,14 +1098,14 @@ type PriorityLevelConfigurationDie struct {
 
 // PriorityLevelConfigurationDieMut is the mutable die of [PriorityLevelConfiguration]: see [PriorityLevelConfigurationDie].
 type PriorityLevelConfigurationDieMut struct {
-	diebase.DieObjectMutBase[PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]
+	diebase.DieObjectMutBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]
 }
 
-func (*PriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]) *PriorityLevelConfigurationDie {
+func (*PriorityLevelConfigurationDie) DieFrom(b diebase.DieBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]) *PriorityLevelConfigurationDie {
 	return &PriorityLevelConfigurationDie{diebase.AsObject(b)}
 }
 
-func (*PriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]) *PriorityLevelConfigurationDieMut {
+func (*PriorityLevelConfigurationDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfiguration, *PriorityLevelConfigurationDie, *PriorityLevelConfigurationDieMut]) *PriorityLevelConfigurationDieMut {
 	return &PriorityLevelConfigurationDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1103,20 +1115,21 @@ var PriorityLevelConfigurationBlank = diebase.BlankOf[PriorityLevelConfiguration
 // +k8s:deepcopy-gen=false
 
 type priorityLevelConfigurationFieldsTable struct {
-	Kind       diefields.Field[PriorityLevelConfiguration, string]
-	APIVersion diefields.Field[PriorityLevelConfiguration, string]
-	Metadata   diefields.Struct[PriorityLevelConfiguration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[PriorityLevelConfiguration, PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
-	Status     diefields.Struct[PriorityLevelConfiguration, PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
+	Kind       diefields.Field[*PriorityLevelConfiguration, string]
+	APIVersion diefields.Field[*PriorityLevelConfiguration, string]
+	Metadata   diefields.Struct[*PriorityLevelConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*PriorityLevelConfiguration, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
+	Status     diefields.Struct[*PriorityLevelConfiguration, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
 }
 
-var priorityLevelConfigurationFields = &diefields.Table[priorityLevelConfigurationFieldsTable]{Build: func() (f priorityLevelConfigurationFieldsTable) {
+var priorityLevelConfigurationFields = &diefields.Table[*priorityLevelConfigurationFieldsTable]{Build: func() (f *priorityLevelConfigurationFieldsTable) {
+	f = new(priorityLevelConfigurationFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[PriorityLevelConfiguration, string]("kind")
-	f.APIVersion = diefields.NewField[PriorityLevelConfiguration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[PriorityLevelConfiguration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[PriorityLevelConfiguration, PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[PriorityLevelConfiguration, PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]("status")
+	f.Kind = diefields.NewField[*PriorityLevelConfiguration, string]("kind")
+	f.APIVersion = diefields.NewField[*PriorityLevelConfiguration, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*PriorityLevelConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*PriorityLevelConfiguration, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*PriorityLevelConfiguration, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]("status")
 	return
 }}
 
@@ -1198,7 +1211,7 @@ func (d *PriorityLevelConfigurationDieMut) Status() *PriorityLevelConfigurationS
 // PriorityLevelConfigurationConditionDie is immutable: it reads.
 // [PriorityLevelConfigurationConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationConditionDie struct {
-	diebase.DieBase[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1206,14 +1219,14 @@ type PriorityLevelConfigurationConditionDie struct {
 
 // PriorityLevelConfigurationConditionDieMut is the mutable die of [PriorityLevelConfigurationCondition]: see [PriorityLevelConfigurationConditionDie].
 type PriorityLevelConfigurationConditionDieMut struct {
-	diebase.DieMutBase[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]
 }
 
-func (*PriorityLevelConfigurationConditionDie) DieFrom(b diebase.DieBase[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]) *PriorityLevelConfigurationConditionDie {
+func (*PriorityLevelConfigurationConditionDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]) *PriorityLevelConfigurationConditionDie {
 	return &PriorityLevelConfigurationConditionDie{b}
 }
 
-func (*PriorityLevelConfigurationConditionDieMut) DieFrom(b diebase.DieMutBase[PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]) *PriorityLevelConfigurationConditionDieMut {
+func (*PriorityLevelConfigurationConditionDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]) *PriorityLevelConfigurationConditionDieMut {
 	return &PriorityLevelConfigurationConditionDieMut{b}
 }
 
@@ -1223,20 +1236,21 @@ var PriorityLevelConfigurationConditionBlank = diebase.Blank[PriorityLevelConfig
 // +k8s:deepcopy-gen=false
 
 type priorityLevelConfigurationConditionFieldsTable struct {
-	Type               diefields.Field[PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]
-	Status             diefields.Field[PriorityLevelConfigurationCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[PriorityLevelConfigurationCondition, diemetav1.Time]
-	Reason             diefields.Field[PriorityLevelConfigurationCondition, string]
-	Message            diefields.Field[PriorityLevelConfigurationCondition, string]
+	Type               diefields.Field[*PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]
+	Status             diefields.Field[*PriorityLevelConfigurationCondition, ConditionStatus]
+	LastTransitionTime diefields.Field[*PriorityLevelConfigurationCondition, diemetav1.Time]
+	Reason             diefields.Field[*PriorityLevelConfigurationCondition, string]
+	Message            diefields.Field[*PriorityLevelConfigurationCondition, string]
 }
 
-var priorityLevelConfigurationConditionFields = &diefields.Table[priorityLevelConfigurationConditionFieldsTable]{Build: func() (f priorityLevelConfigurationConditionFieldsTable) {
+var priorityLevelConfigurationConditionFields = &diefields.Table[*priorityLevelConfigurationConditionFieldsTable]{Build: func() (f *priorityLevelConfigurationConditionFieldsTable) {
+	f = new(priorityLevelConfigurationConditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]("type")
-	f.Status = diefields.NewField[PriorityLevelConfigurationCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[PriorityLevelConfigurationCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[PriorityLevelConfigurationCondition, string]("reason")
-	f.Message = diefields.NewField[PriorityLevelConfigurationCondition, string]("message")
+	f.Type = diefields.NewField[*PriorityLevelConfigurationCondition, PriorityLevelConfigurationConditionType]("type")
+	f.Status = diefields.NewField[*PriorityLevelConfigurationCondition, ConditionStatus]("status")
+	f.LastTransitionTime = diefields.NewField[*PriorityLevelConfigurationCondition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*PriorityLevelConfigurationCondition, string]("reason")
+	f.Message = diefields.NewField[*PriorityLevelConfigurationCondition, string]("message")
 	return
 }}
 
@@ -1324,7 +1338,7 @@ func NewPriorityLevelConfigurationListMut(items ...*PriorityLevelConfigurationDi
 // PriorityLevelConfigurationReferenceDie is immutable: it reads.
 // [PriorityLevelConfigurationReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationReferenceDie struct {
-	diebase.DieBase[PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1332,14 +1346,14 @@ type PriorityLevelConfigurationReferenceDie struct {
 
 // PriorityLevelConfigurationReferenceDieMut is the mutable die of [PriorityLevelConfigurationReference]: see [PriorityLevelConfigurationReferenceDie].
 type PriorityLevelConfigurationReferenceDieMut struct {
-	diebase.DieMutBase[PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]
 }
 
-func (*PriorityLevelConfigurationReferenceDie) DieFrom(b diebase.DieBase[PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]) *PriorityLevelConfigurationReferenceDie {
+func (*PriorityLevelConfigurationReferenceDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]) *PriorityLevelConfigurationReferenceDie {
 	return &PriorityLevelConfigurationReferenceDie{b}
 }
 
-func (*PriorityLevelConfigurationReferenceDieMut) DieFrom(b diebase.DieMutBase[PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]) *PriorityLevelConfigurationReferenceDieMut {
+func (*PriorityLevelConfigurationReferenceDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationReference, *PriorityLevelConfigurationReferenceDie, *PriorityLevelConfigurationReferenceDieMut]) *PriorityLevelConfigurationReferenceDieMut {
 	return &PriorityLevelConfigurationReferenceDieMut{b}
 }
 
@@ -1349,12 +1363,13 @@ var PriorityLevelConfigurationReferenceBlank = diebase.Blank[PriorityLevelConfig
 // +k8s:deepcopy-gen=false
 
 type priorityLevelConfigurationReferenceFieldsTable struct {
-	Name diefields.Field[PriorityLevelConfigurationReference, string]
+	Name diefields.Field[*PriorityLevelConfigurationReference, string]
 }
 
-var priorityLevelConfigurationReferenceFields = &diefields.Table[priorityLevelConfigurationReferenceFieldsTable]{Build: func() (f priorityLevelConfigurationReferenceFieldsTable) {
+var priorityLevelConfigurationReferenceFields = &diefields.Table[*priorityLevelConfigurationReferenceFieldsTable]{Build: func() (f *priorityLevelConfigurationReferenceFieldsTable) {
+	f = new(priorityLevelConfigurationReferenceFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[PriorityLevelConfigurationReference, string]("name")
+	f.Name = diefields.NewField[*PriorityLevelConfigurationReference, string]("name")
 	return
 }}
 
@@ -1378,7 +1393,7 @@ func (d *PriorityLevelConfigurationReferenceDieMut) Name() diefields.ValueMut[st
 // PriorityLevelConfigurationSpecDie is immutable: it reads.
 // [PriorityLevelConfigurationSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationSpecDie struct {
-	diebase.DieBase[PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1386,14 +1401,14 @@ type PriorityLevelConfigurationSpecDie struct {
 
 // PriorityLevelConfigurationSpecDieMut is the mutable die of [PriorityLevelConfigurationSpec]: see [PriorityLevelConfigurationSpecDie].
 type PriorityLevelConfigurationSpecDieMut struct {
-	diebase.DieMutBase[PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]
 }
 
-func (*PriorityLevelConfigurationSpecDie) DieFrom(b diebase.DieBase[PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]) *PriorityLevelConfigurationSpecDie {
+func (*PriorityLevelConfigurationSpecDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]) *PriorityLevelConfigurationSpecDie {
 	return &PriorityLevelConfigurationSpecDie{b}
 }
 
-func (*PriorityLevelConfigurationSpecDieMut) DieFrom(b diebase.DieMutBase[PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]) *PriorityLevelConfigurationSpecDieMut {
+func (*PriorityLevelConfigurationSpecDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationSpec, *PriorityLevelConfigurationSpecDie, *PriorityLevelConfigurationSpecDieMut]) *PriorityLevelConfigurationSpecDieMut {
 	return &PriorityLevelConfigurationSpecDieMut{b}
 }
 
@@ -1403,16 +1418,17 @@ var PriorityLevelConfigurationSpecBlank = diebase.Blank[PriorityLevelConfigurati
 // +k8s:deepcopy-gen=false
 
 type priorityLevelConfigurationSpecFieldsTable struct {
-	Type    diefields.Field[PriorityLevelConfigurationSpec, PriorityLevelEnablement]
-	Limited diefields.Struct[PriorityLevelConfigurationSpec, LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
-	Exempt  diefields.Struct[PriorityLevelConfigurationSpec, ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
+	Type    diefields.Field[*PriorityLevelConfigurationSpec, PriorityLevelEnablement]
+	Limited diefields.Struct[*PriorityLevelConfigurationSpec, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]
+	Exempt  diefields.Struct[*PriorityLevelConfigurationSpec, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]
 }
 
-var priorityLevelConfigurationSpecFields = &diefields.Table[priorityLevelConfigurationSpecFieldsTable]{Build: func() (f priorityLevelConfigurationSpecFieldsTable) {
+var priorityLevelConfigurationSpecFields = &diefields.Table[*priorityLevelConfigurationSpecFieldsTable]{Build: func() (f *priorityLevelConfigurationSpecFieldsTable) {
+	f = new(priorityLevelConfigurationSpecFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[PriorityLevelConfigurationSpec, PriorityLevelEnablement]("type")
-	f.Limited = diefields.NewStruct[PriorityLevelConfigurationSpec, LimitedPriorityLevelConfiguration, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]("limited")
-	f.Exempt = diefields.NewStruct[PriorityLevelConfigurationSpec, ExemptPriorityLevelConfiguration, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]("exempt")
+	f.Type = diefields.NewField[*PriorityLevelConfigurationSpec, PriorityLevelEnablement]("type")
+	f.Limited = diefields.NewStruct[*PriorityLevelConfigurationSpec, *LimitedPriorityLevelConfigurationDie, *LimitedPriorityLevelConfigurationDieMut]("limited")
+	f.Exempt = diefields.NewStruct[*PriorityLevelConfigurationSpec, *ExemptPriorityLevelConfigurationDie, *ExemptPriorityLevelConfigurationDieMut]("exempt")
 	return
 }}
 
@@ -1480,7 +1496,7 @@ func (d *PriorityLevelConfigurationSpecDieMut) Exempt() *ExemptPriorityLevelConf
 // PriorityLevelConfigurationStatusDie is immutable: it reads.
 // [PriorityLevelConfigurationStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityLevelConfigurationStatusDie struct {
-	diebase.DieBase[PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
+	diebase.DieBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1488,14 +1504,14 @@ type PriorityLevelConfigurationStatusDie struct {
 
 // PriorityLevelConfigurationStatusDieMut is the mutable die of [PriorityLevelConfigurationStatus]: see [PriorityLevelConfigurationStatusDie].
 type PriorityLevelConfigurationStatusDieMut struct {
-	diebase.DieMutBase[PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
+	diebase.DieMutBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]
 }
 
-func (*PriorityLevelConfigurationStatusDie) DieFrom(b diebase.DieBase[PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]) *PriorityLevelConfigurationStatusDie {
+func (*PriorityLevelConfigurationStatusDie) DieFrom(b diebase.DieBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]) *PriorityLevelConfigurationStatusDie {
 	return &PriorityLevelConfigurationStatusDie{b}
 }
 
-func (*PriorityLevelConfigurationStatusDieMut) DieFrom(b diebase.DieMutBase[PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]) *PriorityLevelConfigurationStatusDieMut {
+func (*PriorityLevelConfigurationStatusDieMut) DieFrom(b diebase.DieMutBase[*PriorityLevelConfigurationStatus, *PriorityLevelConfigurationStatusDie, *PriorityLevelConfigurationStatusDieMut]) *PriorityLevelConfigurationStatusDieMut {
 	return &PriorityLevelConfigurationStatusDieMut{b}
 }
 
@@ -1505,12 +1521,13 @@ var PriorityLevelConfigurationStatusBlank = diebase.Blank[PriorityLevelConfigura
 // +k8s:deepcopy-gen=false
 
 type priorityLevelConfigurationStatusFieldsTable struct {
-	Conditions diefields.ListMapField[PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType]
+	Conditions diefields.ListMapField[*PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut, PriorityLevelConfigurationConditionType]
 }
 
-var priorityLevelConfigurationStatusFields = &diefields.Table[priorityLevelConfigurationStatusFieldsTable]{Build: func() (f priorityLevelConfigurationStatusFieldsTable) {
+var priorityLevelConfigurationStatusFields = &diefields.Table[*priorityLevelConfigurationStatusFieldsTable]{Build: func() (f *priorityLevelConfigurationStatusFieldsTable) {
+	f = new(priorityLevelConfigurationStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]("conditions", func(k PriorityLevelConfigurationConditionType) []any { return []any{k} }, func(e PriorityLevelConfigurationCondition) PriorityLevelConfigurationConditionType { return e.Type })
+	f.Conditions = diefields.NewListMap[*PriorityLevelConfigurationStatus, PriorityLevelConfigurationCondition, *PriorityLevelConfigurationConditionDie, *PriorityLevelConfigurationConditionDieMut]("conditions", func(k PriorityLevelConfigurationConditionType) []any { return []any{k} }, func(e PriorityLevelConfigurationCondition) PriorityLevelConfigurationConditionType { return e.Type })
 	return
 }}
 
@@ -1532,7 +1549,7 @@ func (d *PriorityLevelConfigurationStatusDieMut) Conditions() *PriorityLevelConf
 // QueuingConfigurationDie is immutable: it reads.
 // [QueuingConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type QueuingConfigurationDie struct {
-	diebase.DieBase[QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
+	diebase.DieBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1540,14 +1557,14 @@ type QueuingConfigurationDie struct {
 
 // QueuingConfigurationDieMut is the mutable die of [QueuingConfiguration]: see [QueuingConfigurationDie].
 type QueuingConfigurationDieMut struct {
-	diebase.DieMutBase[QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
+	diebase.DieMutBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]
 }
 
-func (*QueuingConfigurationDie) DieFrom(b diebase.DieBase[QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]) *QueuingConfigurationDie {
+func (*QueuingConfigurationDie) DieFrom(b diebase.DieBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]) *QueuingConfigurationDie {
 	return &QueuingConfigurationDie{b}
 }
 
-func (*QueuingConfigurationDieMut) DieFrom(b diebase.DieMutBase[QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]) *QueuingConfigurationDieMut {
+func (*QueuingConfigurationDieMut) DieFrom(b diebase.DieMutBase[*QueuingConfiguration, *QueuingConfigurationDie, *QueuingConfigurationDieMut]) *QueuingConfigurationDieMut {
 	return &QueuingConfigurationDieMut{b}
 }
 
@@ -1557,16 +1574,17 @@ var QueuingConfigurationBlank = diebase.Blank[QueuingConfiguration, *QueuingConf
 // +k8s:deepcopy-gen=false
 
 type queuingConfigurationFieldsTable struct {
-	Queues           diefields.Field[QueuingConfiguration, int32]
-	HandSize         diefields.Field[QueuingConfiguration, int32]
-	QueueLengthLimit diefields.Field[QueuingConfiguration, int32]
+	Queues           diefields.Field[*QueuingConfiguration, int32]
+	HandSize         diefields.Field[*QueuingConfiguration, int32]
+	QueueLengthLimit diefields.Field[*QueuingConfiguration, int32]
 }
 
-var queuingConfigurationFields = &diefields.Table[queuingConfigurationFieldsTable]{Build: func() (f queuingConfigurationFieldsTable) {
+var queuingConfigurationFields = &diefields.Table[*queuingConfigurationFieldsTable]{Build: func() (f *queuingConfigurationFieldsTable) {
+	f = new(queuingConfigurationFieldsTable)
 	_ = annotated
-	f.Queues = diefields.NewField[QueuingConfiguration, int32]("queues")
-	f.HandSize = diefields.NewField[QueuingConfiguration, int32]("handSize")
-	f.QueueLengthLimit = diefields.NewField[QueuingConfiguration, int32]("queueLengthLimit")
+	f.Queues = diefields.NewField[*QueuingConfiguration, int32]("queues")
+	f.HandSize = diefields.NewField[*QueuingConfiguration, int32]("handSize")
+	f.QueueLengthLimit = diefields.NewField[*QueuingConfiguration, int32]("queueLengthLimit")
 	return
 }}
 
@@ -1652,7 +1670,7 @@ func (d *QueuingConfigurationDieMut) QueueLengthLimit() diefields.ValueMut[int32
 // ResourcePolicyRuleDie is immutable: it reads.
 // [ResourcePolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePolicyRuleDie struct {
-	diebase.DieBase[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
+	diebase.DieBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1660,14 +1678,14 @@ type ResourcePolicyRuleDie struct {
 
 // ResourcePolicyRuleDieMut is the mutable die of [ResourcePolicyRule]: see [ResourcePolicyRuleDie].
 type ResourcePolicyRuleDieMut struct {
-	diebase.DieMutBase[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
+	diebase.DieMutBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]
 }
 
-func (*ResourcePolicyRuleDie) DieFrom(b diebase.DieBase[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]) *ResourcePolicyRuleDie {
+func (*ResourcePolicyRuleDie) DieFrom(b diebase.DieBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]) *ResourcePolicyRuleDie {
 	return &ResourcePolicyRuleDie{b}
 }
 
-func (*ResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]) *ResourcePolicyRuleDieMut {
+func (*ResourcePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*ResourcePolicyRule, *ResourcePolicyRuleDie, *ResourcePolicyRuleDieMut]) *ResourcePolicyRuleDieMut {
 	return &ResourcePolicyRuleDieMut{b}
 }
 
@@ -1677,20 +1695,21 @@ var ResourcePolicyRuleBlank = diebase.Blank[ResourcePolicyRule, *ResourcePolicyR
 // +k8s:deepcopy-gen=false
 
 type resourcePolicyRuleFieldsTable struct {
-	Verbs        diefields.ListField[ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups    diefields.ListField[ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources    diefields.ListField[ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ClusterScope diefields.Field[ResourcePolicyRule, bool]
-	Namespaces   diefields.ListField[ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	Verbs        diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	APIGroups    diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	Resources    diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	ClusterScope diefields.Field[*ResourcePolicyRule, bool]
+	Namespaces   diefields.ListField[*ResourcePolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var resourcePolicyRuleFields = &diefields.Table[resourcePolicyRuleFieldsTable]{Build: func() (f resourcePolicyRuleFieldsTable) {
+var resourcePolicyRuleFields = &diefields.Table[*resourcePolicyRuleFieldsTable]{Build: func() (f *resourcePolicyRuleFieldsTable) {
+	f = new(resourcePolicyRuleFieldsTable)
 	_ = annotated
-	f.Verbs = diefields.NewValueList[ResourcePolicyRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[ResourcePolicyRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[ResourcePolicyRule, string]("resources")
-	f.ClusterScope = diefields.NewField[ResourcePolicyRule, bool]("clusterScope")
-	f.Namespaces = diefields.NewValueList[ResourcePolicyRule, string]("namespaces")
+	f.Verbs = diefields.NewValueList[*ResourcePolicyRule, string]("verbs")
+	f.APIGroups = diefields.NewValueList[*ResourcePolicyRule, string]("apiGroups")
+	f.Resources = diefields.NewValueList[*ResourcePolicyRule, string]("resources")
+	f.ClusterScope = diefields.NewField[*ResourcePolicyRule, bool]("clusterScope")
+	f.Namespaces = diefields.NewValueList[*ResourcePolicyRule, string]("namespaces")
 	return
 }}
 
@@ -1790,7 +1809,7 @@ func (d *ResourcePolicyRuleDieMut) Namespaces() *diefields.ListMut[string, diefi
 // ServiceAccountSubjectDie is immutable: it reads.
 // [ServiceAccountSubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceAccountSubjectDie struct {
-	diebase.DieBase[ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
+	diebase.DieBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1798,14 +1817,14 @@ type ServiceAccountSubjectDie struct {
 
 // ServiceAccountSubjectDieMut is the mutable die of [ServiceAccountSubject]: see [ServiceAccountSubjectDie].
 type ServiceAccountSubjectDieMut struct {
-	diebase.DieMutBase[ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
+	diebase.DieMutBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
 }
 
-func (*ServiceAccountSubjectDie) DieFrom(b diebase.DieBase[ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]) *ServiceAccountSubjectDie {
+func (*ServiceAccountSubjectDie) DieFrom(b diebase.DieBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]) *ServiceAccountSubjectDie {
 	return &ServiceAccountSubjectDie{b}
 }
 
-func (*ServiceAccountSubjectDieMut) DieFrom(b diebase.DieMutBase[ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]) *ServiceAccountSubjectDieMut {
+func (*ServiceAccountSubjectDieMut) DieFrom(b diebase.DieMutBase[*ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]) *ServiceAccountSubjectDieMut {
 	return &ServiceAccountSubjectDieMut{b}
 }
 
@@ -1815,14 +1834,15 @@ var ServiceAccountSubjectBlank = diebase.Blank[ServiceAccountSubject, *ServiceAc
 // +k8s:deepcopy-gen=false
 
 type serviceAccountSubjectFieldsTable struct {
-	Namespace diefields.Field[ServiceAccountSubject, string]
-	Name      diefields.Field[ServiceAccountSubject, string]
+	Namespace diefields.Field[*ServiceAccountSubject, string]
+	Name      diefields.Field[*ServiceAccountSubject, string]
 }
 
-var serviceAccountSubjectFields = &diefields.Table[serviceAccountSubjectFieldsTable]{Build: func() (f serviceAccountSubjectFieldsTable) {
+var serviceAccountSubjectFields = &diefields.Table[*serviceAccountSubjectFieldsTable]{Build: func() (f *serviceAccountSubjectFieldsTable) {
+	f = new(serviceAccountSubjectFieldsTable)
 	_ = annotated
-	f.Namespace = diefields.NewField[ServiceAccountSubject, string]("namespace")
-	f.Name = diefields.NewField[ServiceAccountSubject, string]("name")
+	f.Namespace = diefields.NewField[*ServiceAccountSubject, string]("namespace")
+	f.Name = diefields.NewField[*ServiceAccountSubject, string]("name")
 	return
 }}
 
@@ -1859,7 +1879,7 @@ func (d *ServiceAccountSubjectDieMut) Name() diefields.ValueMut[string] {
 // SubjectDie is immutable: it reads.
 // [SubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectDie struct {
-	diebase.DieBase[Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1867,14 +1887,14 @@ type SubjectDie struct {
 
 // SubjectDieMut is the mutable die of [Subject]: see [SubjectDie].
 type SubjectDieMut struct {
-	diebase.DieMutBase[Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]
 }
 
-func (*SubjectDie) DieFrom(b diebase.DieBase[Subject, *SubjectDie, *SubjectDieMut]) *SubjectDie {
+func (*SubjectDie) DieFrom(b diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDie {
 	return &SubjectDie{b}
 }
 
-func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[Subject, *SubjectDie, *SubjectDieMut]) *SubjectDieMut {
+func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDieMut {
 	return &SubjectDieMut{b}
 }
 
@@ -1884,18 +1904,19 @@ var SubjectBlank = diebase.Blank[Subject, *SubjectDie, *SubjectDieMut]()
 // +k8s:deepcopy-gen=false
 
 type subjectFieldsTable struct {
-	Kind           diefields.Field[Subject, SubjectKind]
-	User           diefields.Struct[Subject, UserSubject, *UserSubjectDie, *UserSubjectDieMut]
-	Group          diefields.Struct[Subject, GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]
-	ServiceAccount diefields.Struct[Subject, ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
+	Kind           diefields.Field[*Subject, SubjectKind]
+	User           diefields.Struct[*Subject, *UserSubjectDie, *UserSubjectDieMut]
+	Group          diefields.Struct[*Subject, *GroupSubjectDie, *GroupSubjectDieMut]
+	ServiceAccount diefields.Struct[*Subject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]
 }
 
-var subjectFields = &diefields.Table[subjectFieldsTable]{Build: func() (f subjectFieldsTable) {
+var subjectFields = &diefields.Table[*subjectFieldsTable]{Build: func() (f *subjectFieldsTable) {
+	f = new(subjectFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Subject, SubjectKind]("kind")
-	f.User = diefields.NewStruct[Subject, UserSubject, *UserSubjectDie, *UserSubjectDieMut]("user")
-	f.Group = diefields.NewStruct[Subject, GroupSubject, *GroupSubjectDie, *GroupSubjectDieMut]("group")
-	f.ServiceAccount = diefields.NewStruct[Subject, ServiceAccountSubject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]("serviceAccount")
+	f.Kind = diefields.NewField[*Subject, SubjectKind]("kind")
+	f.User = diefields.NewStruct[*Subject, *UserSubjectDie, *UserSubjectDieMut]("user")
+	f.Group = diefields.NewStruct[*Subject, *GroupSubjectDie, *GroupSubjectDieMut]("group")
+	f.ServiceAccount = diefields.NewStruct[*Subject, *ServiceAccountSubjectDie, *ServiceAccountSubjectDieMut]("serviceAccount")
 	return
 }}
 
@@ -1945,7 +1966,7 @@ func (d *SubjectDieMut) ServiceAccount() *ServiceAccountSubjectDieMut {
 // UserSubjectDie is immutable: it reads.
 // [UserSubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type UserSubjectDie struct {
-	diebase.DieBase[UserSubject, *UserSubjectDie, *UserSubjectDieMut]
+	diebase.DieBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1953,14 +1974,14 @@ type UserSubjectDie struct {
 
 // UserSubjectDieMut is the mutable die of [UserSubject]: see [UserSubjectDie].
 type UserSubjectDieMut struct {
-	diebase.DieMutBase[UserSubject, *UserSubjectDie, *UserSubjectDieMut]
+	diebase.DieMutBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]
 }
 
-func (*UserSubjectDie) DieFrom(b diebase.DieBase[UserSubject, *UserSubjectDie, *UserSubjectDieMut]) *UserSubjectDie {
+func (*UserSubjectDie) DieFrom(b diebase.DieBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]) *UserSubjectDie {
 	return &UserSubjectDie{b}
 }
 
-func (*UserSubjectDieMut) DieFrom(b diebase.DieMutBase[UserSubject, *UserSubjectDie, *UserSubjectDieMut]) *UserSubjectDieMut {
+func (*UserSubjectDieMut) DieFrom(b diebase.DieMutBase[*UserSubject, *UserSubjectDie, *UserSubjectDieMut]) *UserSubjectDieMut {
 	return &UserSubjectDieMut{b}
 }
 
@@ -1970,12 +1991,13 @@ var UserSubjectBlank = diebase.Blank[UserSubject, *UserSubjectDie, *UserSubjectD
 // +k8s:deepcopy-gen=false
 
 type userSubjectFieldsTable struct {
-	Name diefields.Field[UserSubject, string]
+	Name diefields.Field[*UserSubject, string]
 }
 
-var userSubjectFields = &diefields.Table[userSubjectFieldsTable]{Build: func() (f userSubjectFieldsTable) {
+var userSubjectFields = &diefields.Table[*userSubjectFieldsTable]{Build: func() (f *userSubjectFieldsTable) {
+	f = new(userSubjectFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[UserSubject, string]("name")
+	f.Name = diefields.NewField[*UserSubject, string]("name")
 	return
 }}
 
@@ -2058,81 +2080,81 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/flowcontrol/v1beta3",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[FlowDistinguisherMethod](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[FlowDistinguisherMethod](), map[string]string{
 			"Type": "required",
 		})
-		diecodegen.Object[FlowSchema]("flowcontrol.apiserver.k8s.io/v1beta3", "FlowSchema")
-		diecodegen.Annotate[FlowSchema](map[string]string{
+		diecodegen.Object(reflect.TypeFor[FlowSchema](), "flowcontrol.apiserver.k8s.io/v1beta3", "FlowSchema")
+		diecodegen.Annotate(reflect.TypeFor[FlowSchema](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Annotate[FlowSchemaCondition](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[FlowSchemaCondition](), map[string]string{
 			"Type": "required",
 		})
-		diecodegen.Object[FlowSchemaList]("flowcontrol.apiserver.k8s.io/v1beta3", "FlowSchemaList")
-		diecodegen.Annotate[FlowSchemaSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[FlowSchemaList](), "flowcontrol.apiserver.k8s.io/v1beta3", "FlowSchemaList")
+		diecodegen.Annotate(reflect.TypeFor[FlowSchemaSpec](), map[string]string{
 			"PriorityLevelConfiguration": "required",
 			"Rules":                      "atomic",
 		})
-		diecodegen.Annotate[FlowSchemaStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[FlowSchemaStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
-		diecodegen.Annotate[GroupSubject](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[GroupSubject](), map[string]string{
 			"Name": "required",
 		})
-		diecodegen.Annotate[LimitResponse](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[LimitResponse](), map[string]string{
 			"Type":    "discriminator=union;required;beta.required",
 			"Queuing": "union=union;discriminated=Queue",
 		})
-		diecodegen.Annotate[LimitedPriorityLevelConfiguration](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[LimitedPriorityLevelConfiguration](), map[string]string{
 			"LimitResponse": "required",
 		})
-		diecodegen.Annotate[NonResourcePolicyRule](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[NonResourcePolicyRule](), map[string]string{
 			"Verbs":           "atomic;required;unique",
 			"NonResourceURLs": "atomic;required;unique",
 		})
-		diecodegen.Annotate[PolicyRulesWithSubjects](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PolicyRulesWithSubjects](), map[string]string{
 			"Subjects":         "atomic;required",
 			"ResourceRules":    "atomic",
 			"NonResourceRules": "atomic",
 		})
-		diecodegen.Object[PriorityLevelConfiguration]("flowcontrol.apiserver.k8s.io/v1beta3", "PriorityLevelConfiguration")
-		diecodegen.Annotate[PriorityLevelConfiguration](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PriorityLevelConfiguration](), "flowcontrol.apiserver.k8s.io/v1beta3", "PriorityLevelConfiguration")
+		diecodegen.Annotate(reflect.TypeFor[PriorityLevelConfiguration](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Annotate[PriorityLevelConfigurationCondition](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PriorityLevelConfigurationCondition](), map[string]string{
 			"Type": "required",
 		})
-		diecodegen.Object[PriorityLevelConfigurationList]("flowcontrol.apiserver.k8s.io/v1beta3", "PriorityLevelConfigurationList")
-		diecodegen.Annotate[PriorityLevelConfigurationReference](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PriorityLevelConfigurationList](), "flowcontrol.apiserver.k8s.io/v1beta3", "PriorityLevelConfigurationList")
+		diecodegen.Annotate(reflect.TypeFor[PriorityLevelConfigurationReference](), map[string]string{
 			"Name": "required",
 		})
-		diecodegen.Annotate[PriorityLevelConfigurationSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PriorityLevelConfigurationSpec](), map[string]string{
 			"Type":    "discriminator=union;required;beta.required",
 			"Limited": "union=union;discriminated=Limited",
 			"Exempt":  "union=union;discriminated=Exempt",
 		})
-		diecodegen.Annotate[PriorityLevelConfigurationStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PriorityLevelConfigurationStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
-		diecodegen.Annotate[ResourcePolicyRule](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ResourcePolicyRule](), map[string]string{
 			"Verbs":      "atomic;required;unique",
 			"APIGroups":  "atomic;required;unique",
 			"Resources":  "atomic;required;unique",
 			"Namespaces": "atomic;unique",
 		})
-		diecodegen.Annotate[ServiceAccountSubject](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ServiceAccountSubject](), map[string]string{
 			"Namespace": "required",
 			"Name":      "required",
 		})
-		diecodegen.Annotate[Subject](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Subject](), map[string]string{
 			"Kind":           "discriminator=union;required",
 			"User":           "union=union;discriminated=User",
 			"Group":          "union=union;discriminated=Group",
 			"ServiceAccount": "union=union;discriminated=ServiceAccount",
 		})
-		diecodegen.Annotate[UserSubject](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[UserSubject](), map[string]string{
 			"Name": "required",
 		})
 	},

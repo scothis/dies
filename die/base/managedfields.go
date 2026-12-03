@@ -101,6 +101,11 @@ func ManagedFieldsOf(t reflect.Type) []FieldInfo {
 
 // DieFields returns the fields this die manages, in order, as locations
 // within it.
-func (b *state[T]) DieFields() []FieldInfo {
-	return fieldInfos(reflect.TypeFor[T](), b.DieRootType(), b.at)
+func (b *DieBase[P, D, M]) DieFields() []FieldInfo {
+	return fieldInfos(elem[P](), b.DieRootType(), b.at)
+}
+
+// DieFields is [DieBase.DieFields], of a mutable die.
+func (b *DieMutBase[P, D, M]) DieFields() []FieldInfo {
+	return fieldInfos(elem[P](), b.DieRootType(), b.at)
 }

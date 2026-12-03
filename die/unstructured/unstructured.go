@@ -40,19 +40,19 @@ import (
 // accessors: their values are read, and an ObjectMut's written, through
 // nodes, from [Object.Node].
 type Object struct {
-	base.DieObjectBase[map[string]any, *Object, *ObjectMut]
+	base.DieObjectBase[*map[string]any, *Object, *ObjectMut]
 }
 
-func (*Object) DieFrom(b base.DieBase[map[string]any, *Object, *ObjectMut]) *Object {
+func (*Object) DieFrom(b base.DieBase[*map[string]any, *Object, *ObjectMut]) *Object {
 	return &Object{base.AsObject(b)}
 }
 
 // ObjectMut is the mutable die of an object with no Go type: see [Object].
 type ObjectMut struct {
-	base.DieObjectMutBase[map[string]any, *Object, *ObjectMut]
+	base.DieObjectMutBase[*map[string]any, *Object, *ObjectMut]
 }
 
-func (*ObjectMut) DieFrom(b base.DieMutBase[map[string]any, *Object, *ObjectMut]) *ObjectMut {
+func (*ObjectMut) DieFrom(b base.DieMutBase[*map[string]any, *Object, *ObjectMut]) *ObjectMut {
 	return &ObjectMut{base.AsObjectMut(b)}
 }
 
@@ -219,9 +219,9 @@ func eachListItem(h *core.Holder, at base.Path, alloc bool, fn func(runtime.Obje
 			}
 			obj = o
 		case h.Mutable:
-			obj = dies.WrapDieMut[map[string]any, *Object](h, itemAt(at, i))
+			obj = dies.Wrap[*ObjectMut](h, itemAt(at, i))
 		default:
-			obj = dies.WrapDie[map[string]any, *Object, *ObjectMut](h, itemAt(at, i))
+			obj = dies.Wrap[*Object](h, itemAt(at, i))
 		}
 		if err := fn(obj); err != nil {
 			return err

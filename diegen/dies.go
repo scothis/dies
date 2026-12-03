@@ -540,7 +540,11 @@ func (pg *pkgGen) emit() error {
 		}
 
 		ob := pg.objectBase(tg, name, dname)
-		params := fmt.Sprintf("%s, *%s, *%s", name, dname, mname)
+		// the bases are of the pointer type of the value, so that their
+		// methods are compiled once for every die: see die/base's bases
+		params := fmt.Sprintf("*%s, *%s, *%s", name, dname, mname)
+		// the blanks, as DieOf and DieMutOf, are of the value type
+		blankParams := fmt.Sprintf("%s, *%s, *%s", name, dname, mname)
 		f.noDeepCopy()
 		if doc := docText(tg.doc); len(doc) > 0 {
 			f.doc(doc)
@@ -568,13 +572,13 @@ func (pg *pkgGen) emit() error {
 		if ob.check != "die.DieOf" {
 			pg.checks = append(pg.checks, dieCheck{name: name, check: ob.check, mutCheck: ob.mutCheck})
 		}
-		blank := fmt.Sprintf("die.Blank[%s]()", params)
+		blank := fmt.Sprintf("die.Blank[%s]()", blankParams)
 		if m, ok := findDieMarker(tg.doc, "die:object"); ok {
 			if typeMeta(tg.st) {
 				// a literal, so that a blank costs no field table at init
-				blank = fmt.Sprintf("die.BlankOf[%s](%s{TypeMeta: %s.TypeMeta{APIVersion: %q, Kind: %q}})", params, name, f.use("k8s.io/apimachinery/pkg/apis/meta/v1"), m.arg("apiVersion"), m.arg("kind"))
+				blank = fmt.Sprintf("die.BlankOf[%s](%s{TypeMeta: %s.TypeMeta{APIVersion: %q, Kind: %q}})", blankParams, name, f.use("k8s.io/apimachinery/pkg/apis/meta/v1"), m.arg("apiVersion"), m.arg("kind"))
 			} else {
-				blank = fmt.Sprintf("die.TypedBlank[%s](%q, %q)", params, m.arg("apiVersion"), m.arg("kind"))
+				blank = fmt.Sprintf("die.TypedBlank[%s](%q, %q)", blankParams, m.arg("apiVersion"), m.arg("kind"))
 			}
 		}
 		f.p("var %sBlank = %s", name, blank)
@@ -593,7 +597,10 @@ func (pg *pkgGen) emit() error {
 		}
 		f.p("}")
 		f.p("")
-		f.p("var %s = &die.Table[%sTable]{Build: func() (f %sTable) {", table, table, table)
+		// of a pointer to the table, so that its methods are compiled once
+		// for every die: see die/fields' Table
+		f.p("var %s = &die.Table[*%sTable]{Build: func() (f *%sTable) {", table, table, table)
+		f.p("\tf = new(%sTable)", table)
 		if len(annotations) > 0 {
 			// so that the package is annotated before any of its code that
 			// runs at init uses a table
@@ -979,12 +986,12 @@ func (pg *pkgGen) annotations() []string {
 		// nor is the identity of an object without a kind, which is not the
 		// identity of the resources it's applied to
 		if m, ok := findDieMarker(tg.doc, "die:object"); ok && m.arg("kind") != "" {
-			lines = append(lines, fmt.Sprintf("\tdie.Object[%s](%q, %q)", tg.name(), m.arg("apiVersion"), m.arg("kind")))
+			lines = append(lines, fmt.Sprintf("\tdie.Object(%s.TypeFor[%s](), %q, %q)", pg.f.use("reflect"), tg.name(), m.arg("apiVersion"), m.arg("kind")))
 		}
 		if len(ann) == 0 {
 			continue
 		}
-		lines = append(lines, fmt.Sprintf("\tdie.Annotate[%s](map[string]string{", tg.name()))
+		lines = append(lines, fmt.Sprintf("\tdie.Annotate(%s.TypeFor[%s](), map[string]string{", pg.f.use("reflect"), tg.name()))
 		lines = append(lines, ann...)
 		lines = append(lines, "\t})")
 	}
@@ -1034,18 +1041,21 @@ func (pg *pkgGen) checkAccessors(tg *target, fields []wfield) error {
 
 // fieldRef returns the declaration and initializer of a field table entry.
 func (pg *pkgGen) fieldRef(tg *target, wf wfield) (string, string) {
-	t := tg.name()
+	// of the pointer type of the value, and a struct field of its dies, so
+	// that the generic code of field tables is compiled once for every die:
+	// see die/fields
+	t := "*" + tg.name()
 	ft := types.Unalias(wf.v.Type())
 	if wf.inline {
-		c, cd, cdm := pg.typeExpr(deref(ft)), pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
-		return fmt.Sprintf("die.Struct[%s, %s, %s, %s]", t, c, cd, cdm),
-			fmt.Sprintf("die.NewInlineStruct[%s, %s, %s, %s]()", t, c, cd, cdm)
+		cd, cdm := pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
+		return fmt.Sprintf("die.Struct[%s, %s, %s]", t, cd, cdm),
+			fmt.Sprintf("die.NewInlineStruct[%s, %s, %s]()", t, cd, cdm)
 	}
 	switch pg.kind(wf) {
 	case fChild:
-		c, cd, cdm := pg.typeExpr(deref(ft)), pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
-		return fmt.Sprintf("die.Struct[%s, %s, %s, %s]", t, c, cd, cdm),
-			fmt.Sprintf("die.NewStruct[%s, %s, %s, %s](%q)", t, c, cd, cdm, wf.wire)
+		cd, cdm := pg.dieExpr(deref(ft)), pg.dieMutExpr(deref(ft))
+		return fmt.Sprintf("die.Struct[%s, %s, %s]", t, cd, cdm),
+			fmt.Sprintf("die.NewStruct[%s, %s, %s](%q)", t, cd, cdm, wf.wire)
 	case fListMap:
 		elem := ft.Underlying().(*types.Slice).Elem()
 		c, cd, cdm := pg.typeExpr(elem), pg.dieExpr(elem), pg.dieMutExpr(elem)

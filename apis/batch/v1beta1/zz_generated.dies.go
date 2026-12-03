@@ -32,6 +32,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -42,7 +43,7 @@ import (
 // CronJobDie is immutable: it reads.
 // [CronJobDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobDie struct {
-	diebase.DieObjectBase[CronJob, *CronJobDie, *CronJobDieMut]
+	diebase.DieObjectBase[*CronJob, *CronJobDie, *CronJobDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,14 +51,14 @@ type CronJobDie struct {
 
 // CronJobDieMut is the mutable die of [CronJob]: see [CronJobDie].
 type CronJobDieMut struct {
-	diebase.DieObjectMutBase[CronJob, *CronJobDie, *CronJobDieMut]
+	diebase.DieObjectMutBase[*CronJob, *CronJobDie, *CronJobDieMut]
 }
 
-func (*CronJobDie) DieFrom(b diebase.DieBase[CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDie {
+func (*CronJobDie) DieFrom(b diebase.DieBase[*CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDie {
 	return &CronJobDie{diebase.AsObject(b)}
 }
 
-func (*CronJobDieMut) DieFrom(b diebase.DieMutBase[CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDieMut {
+func (*CronJobDieMut) DieFrom(b diebase.DieMutBase[*CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDieMut {
 	return &CronJobDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -67,20 +68,21 @@ var CronJobBlank = diebase.BlankOf[CronJob, *CronJobDie, *CronJobDieMut](CronJob
 // +k8s:deepcopy-gen=false
 
 type cronJobFieldsTable struct {
-	Kind       diefields.Field[CronJob, string]
-	APIVersion diefields.Field[CronJob, string]
-	Metadata   diefields.Struct[CronJob, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[CronJob, CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
-	Status     diefields.Struct[CronJob, CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	Kind       diefields.Field[*CronJob, string]
+	APIVersion diefields.Field[*CronJob, string]
+	Metadata   diefields.Struct[*CronJob, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*CronJob, *CronJobSpecDie, *CronJobSpecDieMut]
+	Status     diefields.Struct[*CronJob, *CronJobStatusDie, *CronJobStatusDieMut]
 }
 
-var cronJobFields = &diefields.Table[cronJobFieldsTable]{Build: func() (f cronJobFieldsTable) {
+var cronJobFields = &diefields.Table[*cronJobFieldsTable]{Build: func() (f *cronJobFieldsTable) {
+	f = new(cronJobFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[CronJob, string]("kind")
-	f.APIVersion = diefields.NewField[CronJob, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[CronJob, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[CronJob, CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[CronJob, CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]("status")
+	f.Kind = diefields.NewField[*CronJob, string]("kind")
+	f.APIVersion = diefields.NewField[*CronJob, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*CronJob, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*CronJob, *CronJobSpecDie, *CronJobSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*CronJob, *CronJobStatusDie, *CronJobStatusDieMut]("status")
 	return
 }}
 
@@ -182,7 +184,7 @@ func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
 // CronJobSpecDie is immutable: it reads.
 // [CronJobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobSpecDie struct {
-	diebase.DieBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
+	diebase.DieBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -190,14 +192,14 @@ type CronJobSpecDie struct {
 
 // CronJobSpecDieMut is the mutable die of [CronJobSpec]: see [CronJobSpecDie].
 type CronJobSpecDieMut struct {
-	diebase.DieMutBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
+	diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
 }
 
-func (*CronJobSpecDie) DieFrom(b diebase.DieBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDie {
+func (*CronJobSpecDie) DieFrom(b diebase.DieBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDie {
 	return &CronJobSpecDie{b}
 }
 
-func (*CronJobSpecDieMut) DieFrom(b diebase.DieMutBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDieMut {
+func (*CronJobSpecDieMut) DieFrom(b diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDieMut {
 	return &CronJobSpecDieMut{b}
 }
 
@@ -207,26 +209,27 @@ var CronJobSpecBlank = diebase.Blank[CronJobSpec, *CronJobSpecDie, *CronJobSpecD
 // +k8s:deepcopy-gen=false
 
 type cronJobSpecFieldsTable struct {
-	Schedule                   diefields.Field[CronJobSpec, string]
-	TimeZone                   diefields.Field[CronJobSpec, *string]
-	StartingDeadlineSeconds    diefields.Field[CronJobSpec, *int64]
-	ConcurrencyPolicy          diefields.Field[CronJobSpec, ConcurrencyPolicy]
-	Suspend                    diefields.Field[CronJobSpec, *bool]
-	JobTemplate                diefields.Struct[CronJobSpec, JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
-	SuccessfulJobsHistoryLimit diefields.Field[CronJobSpec, *int32]
-	FailedJobsHistoryLimit     diefields.Field[CronJobSpec, *int32]
+	Schedule                   diefields.Field[*CronJobSpec, string]
+	TimeZone                   diefields.Field[*CronJobSpec, *string]
+	StartingDeadlineSeconds    diefields.Field[*CronJobSpec, *int64]
+	ConcurrencyPolicy          diefields.Field[*CronJobSpec, ConcurrencyPolicy]
+	Suspend                    diefields.Field[*CronJobSpec, *bool]
+	JobTemplate                diefields.Struct[*CronJobSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	SuccessfulJobsHistoryLimit diefields.Field[*CronJobSpec, *int32]
+	FailedJobsHistoryLimit     diefields.Field[*CronJobSpec, *int32]
 }
 
-var cronJobSpecFields = &diefields.Table[cronJobSpecFieldsTable]{Build: func() (f cronJobSpecFieldsTable) {
+var cronJobSpecFields = &diefields.Table[*cronJobSpecFieldsTable]{Build: func() (f *cronJobSpecFieldsTable) {
+	f = new(cronJobSpecFieldsTable)
 	_ = annotated
-	f.Schedule = diefields.NewField[CronJobSpec, string]("schedule")
-	f.TimeZone = diefields.NewField[CronJobSpec, *string]("timeZone")
-	f.StartingDeadlineSeconds = diefields.NewField[CronJobSpec, *int64]("startingDeadlineSeconds")
-	f.ConcurrencyPolicy = diefields.NewField[CronJobSpec, ConcurrencyPolicy]("concurrencyPolicy")
-	f.Suspend = diefields.NewField[CronJobSpec, *bool]("suspend")
-	f.JobTemplate = diefields.NewStruct[CronJobSpec, JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]("jobTemplate")
-	f.SuccessfulJobsHistoryLimit = diefields.NewField[CronJobSpec, *int32]("successfulJobsHistoryLimit")
-	f.FailedJobsHistoryLimit = diefields.NewField[CronJobSpec, *int32]("failedJobsHistoryLimit")
+	f.Schedule = diefields.NewField[*CronJobSpec, string]("schedule")
+	f.TimeZone = diefields.NewField[*CronJobSpec, *string]("timeZone")
+	f.StartingDeadlineSeconds = diefields.NewField[*CronJobSpec, *int64]("startingDeadlineSeconds")
+	f.ConcurrencyPolicy = diefields.NewField[*CronJobSpec, ConcurrencyPolicy]("concurrencyPolicy")
+	f.Suspend = diefields.NewField[*CronJobSpec, *bool]("suspend")
+	f.JobTemplate = diefields.NewStruct[*CronJobSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]("jobTemplate")
+	f.SuccessfulJobsHistoryLimit = diefields.NewField[*CronJobSpec, *int32]("successfulJobsHistoryLimit")
+	f.FailedJobsHistoryLimit = diefields.NewField[*CronJobSpec, *int32]("failedJobsHistoryLimit")
 	return
 }}
 
@@ -356,7 +359,7 @@ func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() diefields.OptionalMut[int32
 // CronJobStatusDie is immutable: it reads.
 // [CronJobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobStatusDie struct {
-	diebase.DieBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	diebase.DieBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -364,14 +367,14 @@ type CronJobStatusDie struct {
 
 // CronJobStatusDieMut is the mutable die of [CronJobStatus]: see [CronJobStatusDie].
 type CronJobStatusDieMut struct {
-	diebase.DieMutBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
 }
 
-func (*CronJobStatusDie) DieFrom(b diebase.DieBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDie {
+func (*CronJobStatusDie) DieFrom(b diebase.DieBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDie {
 	return &CronJobStatusDie{b}
 }
 
-func (*CronJobStatusDieMut) DieFrom(b diebase.DieMutBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDieMut {
+func (*CronJobStatusDieMut) DieFrom(b diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDieMut {
 	return &CronJobStatusDieMut{b}
 }
 
@@ -381,16 +384,17 @@ var CronJobStatusBlank = diebase.Blank[CronJobStatus, *CronJobStatusDie, *CronJo
 // +k8s:deepcopy-gen=false
 
 type cronJobStatusFieldsTable struct {
-	Active             diefields.ListField[CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	LastScheduleTime   diefields.Field[CronJobStatus, *diemetav1.Time]
-	LastSuccessfulTime diefields.Field[CronJobStatus, *diemetav1.Time]
+	Active             diefields.ListField[*CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
+	LastScheduleTime   diefields.Field[*CronJobStatus, *diemetav1.Time]
+	LastSuccessfulTime diefields.Field[*CronJobStatus, *diemetav1.Time]
 }
 
-var cronJobStatusFields = &diefields.Table[cronJobStatusFieldsTable]{Build: func() (f cronJobStatusFieldsTable) {
+var cronJobStatusFields = &diefields.Table[*cronJobStatusFieldsTable]{Build: func() (f *cronJobStatusFieldsTable) {
+	f = new(cronJobStatusFieldsTable)
 	_ = annotated
-	f.Active = diefields.NewList[CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("active")
-	f.LastScheduleTime = diefields.NewField[CronJobStatus, *diemetav1.Time]("lastScheduleTime")
-	f.LastSuccessfulTime = diefields.NewField[CronJobStatus, *diemetav1.Time]("lastSuccessfulTime")
+	f.Active = diefields.NewList[*CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("active")
+	f.LastScheduleTime = diefields.NewField[*CronJobStatus, *diemetav1.Time]("lastScheduleTime")
+	f.LastSuccessfulTime = diefields.NewField[*CronJobStatus, *diemetav1.Time]("lastSuccessfulTime")
 	return
 }}
 
@@ -432,7 +436,7 @@ func (d *CronJobStatusDieMut) LastSuccessfulTime() diefields.OptionalMut[diemeta
 // JobTemplateSpecDie is immutable: it reads.
 // [JobTemplateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobTemplateSpecDie struct {
-	diebase.DieBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -440,14 +444,14 @@ type JobTemplateSpecDie struct {
 
 // JobTemplateSpecDieMut is the mutable die of [JobTemplateSpec]: see [JobTemplateSpecDie].
 type JobTemplateSpecDieMut struct {
-	diebase.DieMutBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
 }
 
-func (*JobTemplateSpecDie) DieFrom(b diebase.DieBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDie {
+func (*JobTemplateSpecDie) DieFrom(b diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDie {
 	return &JobTemplateSpecDie{b}
 }
 
-func (*JobTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDieMut {
+func (*JobTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDieMut {
 	return &JobTemplateSpecDieMut{b}
 }
 
@@ -457,14 +461,15 @@ var JobTemplateSpecBlank = diebase.Blank[JobTemplateSpec, *JobTemplateSpecDie, *
 // +k8s:deepcopy-gen=false
 
 type jobTemplateSpecFieldsTable struct {
-	Metadata diefields.Struct[JobTemplateSpec, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec     diefields.Struct[JobTemplateSpec, diebatchv1.JobSpec, *diebatchv1.JobSpecDie, *diebatchv1.JobSpecDieMut]
+	Metadata diefields.Struct[*JobTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec     diefields.Struct[*JobTemplateSpec, *diebatchv1.JobSpecDie, *diebatchv1.JobSpecDieMut]
 }
 
-var jobTemplateSpecFields = &diefields.Table[jobTemplateSpecFieldsTable]{Build: func() (f jobTemplateSpecFieldsTable) {
+var jobTemplateSpecFields = &diefields.Table[*jobTemplateSpecFieldsTable]{Build: func() (f *jobTemplateSpecFieldsTable) {
+	f = new(jobTemplateSpecFieldsTable)
 	_ = annotated
-	f.Metadata = diefields.NewStruct[JobTemplateSpec, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[JobTemplateSpec, diebatchv1.JobSpec, *diebatchv1.JobSpecDie, *diebatchv1.JobSpecDieMut]("spec")
+	f.Metadata = diefields.NewStruct[*JobTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*JobTemplateSpec, *diebatchv1.JobSpecDie, *diebatchv1.JobSpecDieMut]("spec")
 	return
 }}
 
@@ -540,16 +545,16 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/batch/v1beta1",
 	},
 	Annotate: func() {
-		diecodegen.Object[CronJob]("batch/v1beta1", "CronJob")
-		diecodegen.Annotate[CronJob](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CronJob](), "batch/v1beta1", "CronJob")
+		diecodegen.Annotate(reflect.TypeFor[CronJob](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[CronJobList]("batch/v1beta1", "CronJobList")
-		diecodegen.Annotate[CronJobSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CronJobList](), "batch/v1beta1", "CronJobList")
+		diecodegen.Annotate(reflect.TypeFor[CronJobSpec](), map[string]string{
 			"Schedule": "required;beta.required",
 		})
-		diecodegen.Annotate[CronJobStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CronJobStatus](), map[string]string{
 			"Active": "atomic",
 		})
 	},

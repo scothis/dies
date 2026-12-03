@@ -32,6 +32,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -48,7 +49,7 @@ import (
 // ContainerResourceMetricSourceDie is immutable: it reads.
 // [ContainerResourceMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ContainerResourceMetricSourceDie struct {
-	diebase.DieBase[ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
+	diebase.DieBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -56,14 +57,14 @@ type ContainerResourceMetricSourceDie struct {
 
 // ContainerResourceMetricSourceDieMut is the mutable die of [ContainerResourceMetricSource]: see [ContainerResourceMetricSourceDie].
 type ContainerResourceMetricSourceDieMut struct {
-	diebase.DieMutBase[ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
+	diebase.DieMutBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
 }
 
-func (*ContainerResourceMetricSourceDie) DieFrom(b diebase.DieBase[ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]) *ContainerResourceMetricSourceDie {
+func (*ContainerResourceMetricSourceDie) DieFrom(b diebase.DieBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]) *ContainerResourceMetricSourceDie {
 	return &ContainerResourceMetricSourceDie{b}
 }
 
-func (*ContainerResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]) *ContainerResourceMetricSourceDieMut {
+func (*ContainerResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]) *ContainerResourceMetricSourceDieMut {
 	return &ContainerResourceMetricSourceDieMut{b}
 }
 
@@ -73,18 +74,19 @@ var ContainerResourceMetricSourceBlank = diebase.Blank[ContainerResourceMetricSo
 // +k8s:deepcopy-gen=false
 
 type containerResourceMetricSourceFieldsTable struct {
-	Name                     diefields.Field[ContainerResourceMetricSource, diecorev1.ResourceName]
-	TargetAverageUtilization diefields.Field[ContainerResourceMetricSource, *int32]
-	TargetAverageValue       diefields.Field[ContainerResourceMetricSource, *resource.Quantity]
-	Container                diefields.Field[ContainerResourceMetricSource, string]
+	Name                     diefields.Field[*ContainerResourceMetricSource, diecorev1.ResourceName]
+	TargetAverageUtilization diefields.Field[*ContainerResourceMetricSource, *int32]
+	TargetAverageValue       diefields.Field[*ContainerResourceMetricSource, *resource.Quantity]
+	Container                diefields.Field[*ContainerResourceMetricSource, string]
 }
 
-var containerResourceMetricSourceFields = &diefields.Table[containerResourceMetricSourceFieldsTable]{Build: func() (f containerResourceMetricSourceFieldsTable) {
+var containerResourceMetricSourceFields = &diefields.Table[*containerResourceMetricSourceFieldsTable]{Build: func() (f *containerResourceMetricSourceFieldsTable) {
+	f = new(containerResourceMetricSourceFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ContainerResourceMetricSource, diecorev1.ResourceName]("name")
-	f.TargetAverageUtilization = diefields.NewField[ContainerResourceMetricSource, *int32]("targetAverageUtilization")
-	f.TargetAverageValue = diefields.NewField[ContainerResourceMetricSource, *resource.Quantity]("targetAverageValue")
-	f.Container = diefields.NewField[ContainerResourceMetricSource, string]("container")
+	f.Name = diefields.NewField[*ContainerResourceMetricSource, diecorev1.ResourceName]("name")
+	f.TargetAverageUtilization = diefields.NewField[*ContainerResourceMetricSource, *int32]("targetAverageUtilization")
+	f.TargetAverageValue = diefields.NewField[*ContainerResourceMetricSource, *resource.Quantity]("targetAverageValue")
+	f.Container = diefields.NewField[*ContainerResourceMetricSource, string]("container")
 	return
 }}
 
@@ -148,7 +150,7 @@ func (d *ContainerResourceMetricSourceDieMut) Container() diefields.ValueMut[str
 // ContainerResourceMetricStatusDie is immutable: it reads.
 // [ContainerResourceMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ContainerResourceMetricStatusDie struct {
-	diebase.DieBase[ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
+	diebase.DieBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -156,14 +158,14 @@ type ContainerResourceMetricStatusDie struct {
 
 // ContainerResourceMetricStatusDieMut is the mutable die of [ContainerResourceMetricStatus]: see [ContainerResourceMetricStatusDie].
 type ContainerResourceMetricStatusDieMut struct {
-	diebase.DieMutBase[ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
+	diebase.DieMutBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
 }
 
-func (*ContainerResourceMetricStatusDie) DieFrom(b diebase.DieBase[ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]) *ContainerResourceMetricStatusDie {
+func (*ContainerResourceMetricStatusDie) DieFrom(b diebase.DieBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]) *ContainerResourceMetricStatusDie {
 	return &ContainerResourceMetricStatusDie{b}
 }
 
-func (*ContainerResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]) *ContainerResourceMetricStatusDieMut {
+func (*ContainerResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]) *ContainerResourceMetricStatusDieMut {
 	return &ContainerResourceMetricStatusDieMut{b}
 }
 
@@ -173,18 +175,19 @@ var ContainerResourceMetricStatusBlank = diebase.Blank[ContainerResourceMetricSt
 // +k8s:deepcopy-gen=false
 
 type containerResourceMetricStatusFieldsTable struct {
-	Name                      diefields.Field[ContainerResourceMetricStatus, diecorev1.ResourceName]
-	CurrentAverageUtilization diefields.Field[ContainerResourceMetricStatus, *int32]
-	CurrentAverageValue       diefields.Field[ContainerResourceMetricStatus, resource.Quantity]
-	Container                 diefields.Field[ContainerResourceMetricStatus, string]
+	Name                      diefields.Field[*ContainerResourceMetricStatus, diecorev1.ResourceName]
+	CurrentAverageUtilization diefields.Field[*ContainerResourceMetricStatus, *int32]
+	CurrentAverageValue       diefields.Field[*ContainerResourceMetricStatus, resource.Quantity]
+	Container                 diefields.Field[*ContainerResourceMetricStatus, string]
 }
 
-var containerResourceMetricStatusFields = &diefields.Table[containerResourceMetricStatusFieldsTable]{Build: func() (f containerResourceMetricStatusFieldsTable) {
+var containerResourceMetricStatusFields = &diefields.Table[*containerResourceMetricStatusFieldsTable]{Build: func() (f *containerResourceMetricStatusFieldsTable) {
+	f = new(containerResourceMetricStatusFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ContainerResourceMetricStatus, diecorev1.ResourceName]("name")
-	f.CurrentAverageUtilization = diefields.NewField[ContainerResourceMetricStatus, *int32]("currentAverageUtilization")
-	f.CurrentAverageValue = diefields.NewField[ContainerResourceMetricStatus, resource.Quantity]("currentAverageValue")
-	f.Container = diefields.NewField[ContainerResourceMetricStatus, string]("container")
+	f.Name = diefields.NewField[*ContainerResourceMetricStatus, diecorev1.ResourceName]("name")
+	f.CurrentAverageUtilization = diefields.NewField[*ContainerResourceMetricStatus, *int32]("currentAverageUtilization")
+	f.CurrentAverageValue = diefields.NewField[*ContainerResourceMetricStatus, resource.Quantity]("currentAverageValue")
+	f.Container = diefields.NewField[*ContainerResourceMetricStatus, string]("container")
 	return
 }}
 
@@ -250,7 +253,7 @@ func (d *ContainerResourceMetricStatusDieMut) Container() diefields.ValueMut[str
 // CrossVersionObjectReferenceDie is immutable: it reads.
 // [CrossVersionObjectReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type CrossVersionObjectReferenceDie struct {
-	diebase.DieBase[CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+	diebase.DieBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -258,14 +261,14 @@ type CrossVersionObjectReferenceDie struct {
 
 // CrossVersionObjectReferenceDieMut is the mutable die of [CrossVersionObjectReference]: see [CrossVersionObjectReferenceDie].
 type CrossVersionObjectReferenceDieMut struct {
-	diebase.DieMutBase[CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+	diebase.DieMutBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
 }
 
-func (*CrossVersionObjectReferenceDie) DieFrom(b diebase.DieBase[CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]) *CrossVersionObjectReferenceDie {
+func (*CrossVersionObjectReferenceDie) DieFrom(b diebase.DieBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]) *CrossVersionObjectReferenceDie {
 	return &CrossVersionObjectReferenceDie{b}
 }
 
-func (*CrossVersionObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]) *CrossVersionObjectReferenceDieMut {
+func (*CrossVersionObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[*CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]) *CrossVersionObjectReferenceDieMut {
 	return &CrossVersionObjectReferenceDieMut{b}
 }
 
@@ -275,16 +278,17 @@ var CrossVersionObjectReferenceBlank = diebase.Blank[CrossVersionObjectReference
 // +k8s:deepcopy-gen=false
 
 type crossVersionObjectReferenceFieldsTable struct {
-	Kind       diefields.Field[CrossVersionObjectReference, string]
-	Name       diefields.Field[CrossVersionObjectReference, string]
-	APIVersion diefields.Field[CrossVersionObjectReference, string]
+	Kind       diefields.Field[*CrossVersionObjectReference, string]
+	Name       diefields.Field[*CrossVersionObjectReference, string]
+	APIVersion diefields.Field[*CrossVersionObjectReference, string]
 }
 
-var crossVersionObjectReferenceFields = &diefields.Table[crossVersionObjectReferenceFieldsTable]{Build: func() (f crossVersionObjectReferenceFieldsTable) {
+var crossVersionObjectReferenceFields = &diefields.Table[*crossVersionObjectReferenceFieldsTable]{Build: func() (f *crossVersionObjectReferenceFieldsTable) {
+	f = new(crossVersionObjectReferenceFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[CrossVersionObjectReference, string]("kind")
-	f.Name = diefields.NewField[CrossVersionObjectReference, string]("name")
-	f.APIVersion = diefields.NewField[CrossVersionObjectReference, string]("apiVersion")
+	f.Kind = diefields.NewField[*CrossVersionObjectReference, string]("kind")
+	f.Name = diefields.NewField[*CrossVersionObjectReference, string]("name")
+	f.APIVersion = diefields.NewField[*CrossVersionObjectReference, string]("apiVersion")
 	return
 }}
 
@@ -328,7 +332,7 @@ func (d *CrossVersionObjectReferenceDieMut) APIVersion() diefields.ValueMut[stri
 // ExternalMetricSourceDie is immutable: it reads.
 // [ExternalMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExternalMetricSourceDie struct {
-	diebase.DieBase[ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
+	diebase.DieBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -336,14 +340,14 @@ type ExternalMetricSourceDie struct {
 
 // ExternalMetricSourceDieMut is the mutable die of [ExternalMetricSource]: see [ExternalMetricSourceDie].
 type ExternalMetricSourceDieMut struct {
-	diebase.DieMutBase[ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
+	diebase.DieMutBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
 }
 
-func (*ExternalMetricSourceDie) DieFrom(b diebase.DieBase[ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]) *ExternalMetricSourceDie {
+func (*ExternalMetricSourceDie) DieFrom(b diebase.DieBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]) *ExternalMetricSourceDie {
 	return &ExternalMetricSourceDie{b}
 }
 
-func (*ExternalMetricSourceDieMut) DieFrom(b diebase.DieMutBase[ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]) *ExternalMetricSourceDieMut {
+func (*ExternalMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]) *ExternalMetricSourceDieMut {
 	return &ExternalMetricSourceDieMut{b}
 }
 
@@ -353,18 +357,19 @@ var ExternalMetricSourceBlank = diebase.Blank[ExternalMetricSource, *ExternalMet
 // +k8s:deepcopy-gen=false
 
 type externalMetricSourceFieldsTable struct {
-	MetricName         diefields.Field[ExternalMetricSource, string]
-	MetricSelector     diefields.Struct[ExternalMetricSource, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	TargetValue        diefields.Field[ExternalMetricSource, *resource.Quantity]
-	TargetAverageValue diefields.Field[ExternalMetricSource, *resource.Quantity]
+	MetricName         diefields.Field[*ExternalMetricSource, string]
+	MetricSelector     diefields.Struct[*ExternalMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	TargetValue        diefields.Field[*ExternalMetricSource, *resource.Quantity]
+	TargetAverageValue diefields.Field[*ExternalMetricSource, *resource.Quantity]
 }
 
-var externalMetricSourceFields = &diefields.Table[externalMetricSourceFieldsTable]{Build: func() (f externalMetricSourceFieldsTable) {
+var externalMetricSourceFields = &diefields.Table[*externalMetricSourceFieldsTable]{Build: func() (f *externalMetricSourceFieldsTable) {
+	f = new(externalMetricSourceFieldsTable)
 	_ = annotated
-	f.MetricName = diefields.NewField[ExternalMetricSource, string]("metricName")
-	f.MetricSelector = diefields.NewStruct[ExternalMetricSource, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("metricSelector")
-	f.TargetValue = diefields.NewField[ExternalMetricSource, *resource.Quantity]("targetValue")
-	f.TargetAverageValue = diefields.NewField[ExternalMetricSource, *resource.Quantity]("targetAverageValue")
+	f.MetricName = diefields.NewField[*ExternalMetricSource, string]("metricName")
+	f.MetricSelector = diefields.NewStruct[*ExternalMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("metricSelector")
+	f.TargetValue = diefields.NewField[*ExternalMetricSource, *resource.Quantity]("targetValue")
+	f.TargetAverageValue = diefields.NewField[*ExternalMetricSource, *resource.Quantity]("targetAverageValue")
 	return
 }}
 
@@ -423,7 +428,7 @@ func (d *ExternalMetricSourceDieMut) TargetAverageValue() diefields.OptionalMut[
 // ExternalMetricStatusDie is immutable: it reads.
 // [ExternalMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExternalMetricStatusDie struct {
-	diebase.DieBase[ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
+	diebase.DieBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -431,14 +436,14 @@ type ExternalMetricStatusDie struct {
 
 // ExternalMetricStatusDieMut is the mutable die of [ExternalMetricStatus]: see [ExternalMetricStatusDie].
 type ExternalMetricStatusDieMut struct {
-	diebase.DieMutBase[ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
+	diebase.DieMutBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
 }
 
-func (*ExternalMetricStatusDie) DieFrom(b diebase.DieBase[ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]) *ExternalMetricStatusDie {
+func (*ExternalMetricStatusDie) DieFrom(b diebase.DieBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]) *ExternalMetricStatusDie {
 	return &ExternalMetricStatusDie{b}
 }
 
-func (*ExternalMetricStatusDieMut) DieFrom(b diebase.DieMutBase[ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]) *ExternalMetricStatusDieMut {
+func (*ExternalMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]) *ExternalMetricStatusDieMut {
 	return &ExternalMetricStatusDieMut{b}
 }
 
@@ -448,18 +453,19 @@ var ExternalMetricStatusBlank = diebase.Blank[ExternalMetricStatus, *ExternalMet
 // +k8s:deepcopy-gen=false
 
 type externalMetricStatusFieldsTable struct {
-	MetricName          diefields.Field[ExternalMetricStatus, string]
-	MetricSelector      diefields.Struct[ExternalMetricStatus, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	CurrentValue        diefields.Field[ExternalMetricStatus, resource.Quantity]
-	CurrentAverageValue diefields.Field[ExternalMetricStatus, *resource.Quantity]
+	MetricName          diefields.Field[*ExternalMetricStatus, string]
+	MetricSelector      diefields.Struct[*ExternalMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	CurrentValue        diefields.Field[*ExternalMetricStatus, resource.Quantity]
+	CurrentAverageValue diefields.Field[*ExternalMetricStatus, *resource.Quantity]
 }
 
-var externalMetricStatusFields = &diefields.Table[externalMetricStatusFieldsTable]{Build: func() (f externalMetricStatusFieldsTable) {
+var externalMetricStatusFields = &diefields.Table[*externalMetricStatusFieldsTable]{Build: func() (f *externalMetricStatusFieldsTable) {
+	f = new(externalMetricStatusFieldsTable)
 	_ = annotated
-	f.MetricName = diefields.NewField[ExternalMetricStatus, string]("metricName")
-	f.MetricSelector = diefields.NewStruct[ExternalMetricStatus, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("metricSelector")
-	f.CurrentValue = diefields.NewField[ExternalMetricStatus, resource.Quantity]("currentValue")
-	f.CurrentAverageValue = diefields.NewField[ExternalMetricStatus, *resource.Quantity]("currentAverageValue")
+	f.MetricName = diefields.NewField[*ExternalMetricStatus, string]("metricName")
+	f.MetricSelector = diefields.NewStruct[*ExternalMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("metricSelector")
+	f.CurrentValue = diefields.NewField[*ExternalMetricStatus, resource.Quantity]("currentValue")
+	f.CurrentAverageValue = diefields.NewField[*ExternalMetricStatus, *resource.Quantity]("currentAverageValue")
 	return
 }}
 
@@ -515,7 +521,7 @@ func (d *ExternalMetricStatusDieMut) CurrentAverageValue() diefields.OptionalMut
 // HorizontalPodAutoscalerDie is immutable: it reads.
 // [HorizontalPodAutoscalerDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerDie struct {
-	diebase.DieObjectBase[HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]
+	diebase.DieObjectBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -523,14 +529,14 @@ type HorizontalPodAutoscalerDie struct {
 
 // HorizontalPodAutoscalerDieMut is the mutable die of [HorizontalPodAutoscaler]: see [HorizontalPodAutoscalerDie].
 type HorizontalPodAutoscalerDieMut struct {
-	diebase.DieObjectMutBase[HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]
+	diebase.DieObjectMutBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]
 }
 
-func (*HorizontalPodAutoscalerDie) DieFrom(b diebase.DieBase[HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]) *HorizontalPodAutoscalerDie {
+func (*HorizontalPodAutoscalerDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]) *HorizontalPodAutoscalerDie {
 	return &HorizontalPodAutoscalerDie{diebase.AsObject(b)}
 }
 
-func (*HorizontalPodAutoscalerDieMut) DieFrom(b diebase.DieMutBase[HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]) *HorizontalPodAutoscalerDieMut {
+func (*HorizontalPodAutoscalerDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerDie, *HorizontalPodAutoscalerDieMut]) *HorizontalPodAutoscalerDieMut {
 	return &HorizontalPodAutoscalerDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -540,20 +546,21 @@ var HorizontalPodAutoscalerBlank = diebase.BlankOf[HorizontalPodAutoscaler, *Hor
 // +k8s:deepcopy-gen=false
 
 type horizontalPodAutoscalerFieldsTable struct {
-	Kind       diefields.Field[HorizontalPodAutoscaler, string]
-	APIVersion diefields.Field[HorizontalPodAutoscaler, string]
-	Metadata   diefields.Struct[HorizontalPodAutoscaler, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[HorizontalPodAutoscaler, HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
-	Status     diefields.Struct[HorizontalPodAutoscaler, HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
+	Kind       diefields.Field[*HorizontalPodAutoscaler, string]
+	APIVersion diefields.Field[*HorizontalPodAutoscaler, string]
+	Metadata   diefields.Struct[*HorizontalPodAutoscaler, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
+	Status     diefields.Struct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
 }
 
-var horizontalPodAutoscalerFields = &diefields.Table[horizontalPodAutoscalerFieldsTable]{Build: func() (f horizontalPodAutoscalerFieldsTable) {
+var horizontalPodAutoscalerFields = &diefields.Table[*horizontalPodAutoscalerFieldsTable]{Build: func() (f *horizontalPodAutoscalerFieldsTable) {
+	f = new(horizontalPodAutoscalerFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[HorizontalPodAutoscaler, string]("kind")
-	f.APIVersion = diefields.NewField[HorizontalPodAutoscaler, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[HorizontalPodAutoscaler, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[HorizontalPodAutoscaler, HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[HorizontalPodAutoscaler, HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]("status")
+	f.Kind = diefields.NewField[*HorizontalPodAutoscaler, string]("kind")
+	f.APIVersion = diefields.NewField[*HorizontalPodAutoscaler, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*HorizontalPodAutoscaler, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*HorizontalPodAutoscaler, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]("status")
 	return
 }}
 
@@ -630,7 +637,7 @@ func (d *HorizontalPodAutoscalerDieMut) Status() *HorizontalPodAutoscalerStatusD
 // HorizontalPodAutoscalerConditionDie is immutable: it reads.
 // [HorizontalPodAutoscalerConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerConditionDie struct {
-	diebase.DieBase[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]
+	diebase.DieBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -638,14 +645,14 @@ type HorizontalPodAutoscalerConditionDie struct {
 
 // HorizontalPodAutoscalerConditionDieMut is the mutable die of [HorizontalPodAutoscalerCondition]: see [HorizontalPodAutoscalerConditionDie].
 type HorizontalPodAutoscalerConditionDieMut struct {
-	diebase.DieMutBase[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]
 }
 
-func (*HorizontalPodAutoscalerConditionDie) DieFrom(b diebase.DieBase[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]) *HorizontalPodAutoscalerConditionDie {
+func (*HorizontalPodAutoscalerConditionDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]) *HorizontalPodAutoscalerConditionDie {
 	return &HorizontalPodAutoscalerConditionDie{b}
 }
 
-func (*HorizontalPodAutoscalerConditionDieMut) DieFrom(b diebase.DieMutBase[HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]) *HorizontalPodAutoscalerConditionDieMut {
+func (*HorizontalPodAutoscalerConditionDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscalerCondition, *HorizontalPodAutoscalerConditionDie, *HorizontalPodAutoscalerConditionDieMut]) *HorizontalPodAutoscalerConditionDieMut {
 	return &HorizontalPodAutoscalerConditionDieMut{b}
 }
 
@@ -655,22 +662,23 @@ var HorizontalPodAutoscalerConditionBlank = diebase.Blank[HorizontalPodAutoscale
 // +k8s:deepcopy-gen=false
 
 type horizontalPodAutoscalerConditionFieldsTable struct {
-	Type               diefields.Field[HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]
-	Status             diefields.Field[HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]
-	LastTransitionTime diefields.Field[HorizontalPodAutoscalerCondition, diemetav1.Time]
-	Reason             diefields.Field[HorizontalPodAutoscalerCondition, string]
-	Message            diefields.Field[HorizontalPodAutoscalerCondition, string]
-	ObservedGeneration diefields.Field[HorizontalPodAutoscalerCondition, *int64]
+	Type               diefields.Field[*HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]
+	Status             diefields.Field[*HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]
+	LastTransitionTime diefields.Field[*HorizontalPodAutoscalerCondition, diemetav1.Time]
+	Reason             diefields.Field[*HorizontalPodAutoscalerCondition, string]
+	Message            diefields.Field[*HorizontalPodAutoscalerCondition, string]
+	ObservedGeneration diefields.Field[*HorizontalPodAutoscalerCondition, *int64]
 }
 
-var horizontalPodAutoscalerConditionFields = &diefields.Table[horizontalPodAutoscalerConditionFieldsTable]{Build: func() (f horizontalPodAutoscalerConditionFieldsTable) {
+var horizontalPodAutoscalerConditionFields = &diefields.Table[*horizontalPodAutoscalerConditionFieldsTable]{Build: func() (f *horizontalPodAutoscalerConditionFieldsTable) {
+	f = new(horizontalPodAutoscalerConditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]("type")
-	f.Status = diefields.NewField[HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[HorizontalPodAutoscalerCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[HorizontalPodAutoscalerCondition, string]("reason")
-	f.Message = diefields.NewField[HorizontalPodAutoscalerCondition, string]("message")
-	f.ObservedGeneration = diefields.NewField[HorizontalPodAutoscalerCondition, *int64]("observedGeneration")
+	f.Type = diefields.NewField[*HorizontalPodAutoscalerCondition, HorizontalPodAutoscalerConditionType]("type")
+	f.Status = diefields.NewField[*HorizontalPodAutoscalerCondition, diecorev1.ConditionStatus]("status")
+	f.LastTransitionTime = diefields.NewField[*HorizontalPodAutoscalerCondition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*HorizontalPodAutoscalerCondition, string]("reason")
+	f.Message = diefields.NewField[*HorizontalPodAutoscalerCondition, string]("message")
+	f.ObservedGeneration = diefields.NewField[*HorizontalPodAutoscalerCondition, *int64]("observedGeneration")
 	return
 }}
 
@@ -772,7 +780,7 @@ func NewHorizontalPodAutoscalerListMut(items ...*HorizontalPodAutoscalerDieMut) 
 // HorizontalPodAutoscalerSpecDie is immutable: it reads.
 // [HorizontalPodAutoscalerSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerSpecDie struct {
-	diebase.DieBase[HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
+	diebase.DieBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -780,14 +788,14 @@ type HorizontalPodAutoscalerSpecDie struct {
 
 // HorizontalPodAutoscalerSpecDieMut is the mutable die of [HorizontalPodAutoscalerSpec]: see [HorizontalPodAutoscalerSpecDie].
 type HorizontalPodAutoscalerSpecDieMut struct {
-	diebase.DieMutBase[HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]
 }
 
-func (*HorizontalPodAutoscalerSpecDie) DieFrom(b diebase.DieBase[HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]) *HorizontalPodAutoscalerSpecDie {
+func (*HorizontalPodAutoscalerSpecDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]) *HorizontalPodAutoscalerSpecDie {
 	return &HorizontalPodAutoscalerSpecDie{b}
 }
 
-func (*HorizontalPodAutoscalerSpecDieMut) DieFrom(b diebase.DieMutBase[HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]) *HorizontalPodAutoscalerSpecDieMut {
+func (*HorizontalPodAutoscalerSpecDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscalerSpec, *HorizontalPodAutoscalerSpecDie, *HorizontalPodAutoscalerSpecDieMut]) *HorizontalPodAutoscalerSpecDieMut {
 	return &HorizontalPodAutoscalerSpecDieMut{b}
 }
 
@@ -797,18 +805,19 @@ var HorizontalPodAutoscalerSpecBlank = diebase.Blank[HorizontalPodAutoscalerSpec
 // +k8s:deepcopy-gen=false
 
 type horizontalPodAutoscalerSpecFieldsTable struct {
-	ScaleTargetRef                 diefields.Struct[HorizontalPodAutoscalerSpec, CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	MinReplicas                    diefields.Field[HorizontalPodAutoscalerSpec, *int32]
-	MaxReplicas                    diefields.Field[HorizontalPodAutoscalerSpec, int32]
-	TargetCPUUtilizationPercentage diefields.Field[HorizontalPodAutoscalerSpec, *int32]
+	ScaleTargetRef                 diefields.Struct[*HorizontalPodAutoscalerSpec, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+	MinReplicas                    diefields.Field[*HorizontalPodAutoscalerSpec, *int32]
+	MaxReplicas                    diefields.Field[*HorizontalPodAutoscalerSpec, int32]
+	TargetCPUUtilizationPercentage diefields.Field[*HorizontalPodAutoscalerSpec, *int32]
 }
 
-var horizontalPodAutoscalerSpecFields = &diefields.Table[horizontalPodAutoscalerSpecFieldsTable]{Build: func() (f horizontalPodAutoscalerSpecFieldsTable) {
+var horizontalPodAutoscalerSpecFields = &diefields.Table[*horizontalPodAutoscalerSpecFieldsTable]{Build: func() (f *horizontalPodAutoscalerSpecFieldsTable) {
+	f = new(horizontalPodAutoscalerSpecFieldsTable)
 	_ = annotated
-	f.ScaleTargetRef = diefields.NewStruct[HorizontalPodAutoscalerSpec, CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("scaleTargetRef")
-	f.MinReplicas = diefields.NewField[HorizontalPodAutoscalerSpec, *int32]("minReplicas")
-	f.MaxReplicas = diefields.NewField[HorizontalPodAutoscalerSpec, int32]("maxReplicas")
-	f.TargetCPUUtilizationPercentage = diefields.NewField[HorizontalPodAutoscalerSpec, *int32]("targetCPUUtilizationPercentage")
+	f.ScaleTargetRef = diefields.NewStruct[*HorizontalPodAutoscalerSpec, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("scaleTargetRef")
+	f.MinReplicas = diefields.NewField[*HorizontalPodAutoscalerSpec, *int32]("minReplicas")
+	f.MaxReplicas = diefields.NewField[*HorizontalPodAutoscalerSpec, int32]("maxReplicas")
+	f.TargetCPUUtilizationPercentage = diefields.NewField[*HorizontalPodAutoscalerSpec, *int32]("targetCPUUtilizationPercentage")
 	return
 }}
 
@@ -872,7 +881,7 @@ func (d *HorizontalPodAutoscalerSpecDieMut) TargetCPUUtilizationPercentage() die
 // HorizontalPodAutoscalerStatusDie is immutable: it reads.
 // [HorizontalPodAutoscalerStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type HorizontalPodAutoscalerStatusDie struct {
-	diebase.DieBase[HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
+	diebase.DieBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -880,14 +889,14 @@ type HorizontalPodAutoscalerStatusDie struct {
 
 // HorizontalPodAutoscalerStatusDieMut is the mutable die of [HorizontalPodAutoscalerStatus]: see [HorizontalPodAutoscalerStatusDie].
 type HorizontalPodAutoscalerStatusDieMut struct {
-	diebase.DieMutBase[HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
+	diebase.DieMutBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]
 }
 
-func (*HorizontalPodAutoscalerStatusDie) DieFrom(b diebase.DieBase[HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]) *HorizontalPodAutoscalerStatusDie {
+func (*HorizontalPodAutoscalerStatusDie) DieFrom(b diebase.DieBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]) *HorizontalPodAutoscalerStatusDie {
 	return &HorizontalPodAutoscalerStatusDie{b}
 }
 
-func (*HorizontalPodAutoscalerStatusDieMut) DieFrom(b diebase.DieMutBase[HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]) *HorizontalPodAutoscalerStatusDieMut {
+func (*HorizontalPodAutoscalerStatusDieMut) DieFrom(b diebase.DieMutBase[*HorizontalPodAutoscalerStatus, *HorizontalPodAutoscalerStatusDie, *HorizontalPodAutoscalerStatusDieMut]) *HorizontalPodAutoscalerStatusDieMut {
 	return &HorizontalPodAutoscalerStatusDieMut{b}
 }
 
@@ -897,20 +906,21 @@ var HorizontalPodAutoscalerStatusBlank = diebase.Blank[HorizontalPodAutoscalerSt
 // +k8s:deepcopy-gen=false
 
 type horizontalPodAutoscalerStatusFieldsTable struct {
-	ObservedGeneration              diefields.Field[HorizontalPodAutoscalerStatus, *int64]
-	LastScaleTime                   diefields.Field[HorizontalPodAutoscalerStatus, *diemetav1.Time]
-	CurrentReplicas                 diefields.Field[HorizontalPodAutoscalerStatus, int32]
-	DesiredReplicas                 diefields.Field[HorizontalPodAutoscalerStatus, int32]
-	CurrentCPUUtilizationPercentage diefields.Field[HorizontalPodAutoscalerStatus, *int32]
+	ObservedGeneration              diefields.Field[*HorizontalPodAutoscalerStatus, *int64]
+	LastScaleTime                   diefields.Field[*HorizontalPodAutoscalerStatus, *diemetav1.Time]
+	CurrentReplicas                 diefields.Field[*HorizontalPodAutoscalerStatus, int32]
+	DesiredReplicas                 diefields.Field[*HorizontalPodAutoscalerStatus, int32]
+	CurrentCPUUtilizationPercentage diefields.Field[*HorizontalPodAutoscalerStatus, *int32]
 }
 
-var horizontalPodAutoscalerStatusFields = &diefields.Table[horizontalPodAutoscalerStatusFieldsTable]{Build: func() (f horizontalPodAutoscalerStatusFieldsTable) {
+var horizontalPodAutoscalerStatusFields = &diefields.Table[*horizontalPodAutoscalerStatusFieldsTable]{Build: func() (f *horizontalPodAutoscalerStatusFieldsTable) {
+	f = new(horizontalPodAutoscalerStatusFieldsTable)
 	_ = annotated
-	f.ObservedGeneration = diefields.NewField[HorizontalPodAutoscalerStatus, *int64]("observedGeneration")
-	f.LastScaleTime = diefields.NewField[HorizontalPodAutoscalerStatus, *diemetav1.Time]("lastScaleTime")
-	f.CurrentReplicas = diefields.NewField[HorizontalPodAutoscalerStatus, int32]("currentReplicas")
-	f.DesiredReplicas = diefields.NewField[HorizontalPodAutoscalerStatus, int32]("desiredReplicas")
-	f.CurrentCPUUtilizationPercentage = diefields.NewField[HorizontalPodAutoscalerStatus, *int32]("currentCPUUtilizationPercentage")
+	f.ObservedGeneration = diefields.NewField[*HorizontalPodAutoscalerStatus, *int64]("observedGeneration")
+	f.LastScaleTime = diefields.NewField[*HorizontalPodAutoscalerStatus, *diemetav1.Time]("lastScaleTime")
+	f.CurrentReplicas = diefields.NewField[*HorizontalPodAutoscalerStatus, int32]("currentReplicas")
+	f.DesiredReplicas = diefields.NewField[*HorizontalPodAutoscalerStatus, int32]("desiredReplicas")
+	f.CurrentCPUUtilizationPercentage = diefields.NewField[*HorizontalPodAutoscalerStatus, *int32]("currentCPUUtilizationPercentage")
 	return
 }}
 
@@ -977,7 +987,7 @@ func (d *HorizontalPodAutoscalerStatusDieMut) CurrentCPUUtilizationPercentage() 
 // MetricSpecDie is immutable: it reads.
 // [MetricSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type MetricSpecDie struct {
-	diebase.DieBase[MetricSpec, *MetricSpecDie, *MetricSpecDieMut]
+	diebase.DieBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -985,14 +995,14 @@ type MetricSpecDie struct {
 
 // MetricSpecDieMut is the mutable die of [MetricSpec]: see [MetricSpecDie].
 type MetricSpecDieMut struct {
-	diebase.DieMutBase[MetricSpec, *MetricSpecDie, *MetricSpecDieMut]
+	diebase.DieMutBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]
 }
 
-func (*MetricSpecDie) DieFrom(b diebase.DieBase[MetricSpec, *MetricSpecDie, *MetricSpecDieMut]) *MetricSpecDie {
+func (*MetricSpecDie) DieFrom(b diebase.DieBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]) *MetricSpecDie {
 	return &MetricSpecDie{b}
 }
 
-func (*MetricSpecDieMut) DieFrom(b diebase.DieMutBase[MetricSpec, *MetricSpecDie, *MetricSpecDieMut]) *MetricSpecDieMut {
+func (*MetricSpecDieMut) DieFrom(b diebase.DieMutBase[*MetricSpec, *MetricSpecDie, *MetricSpecDieMut]) *MetricSpecDieMut {
 	return &MetricSpecDieMut{b}
 }
 
@@ -1002,22 +1012,23 @@ var MetricSpecBlank = diebase.Blank[MetricSpec, *MetricSpecDie, *MetricSpecDieMu
 // +k8s:deepcopy-gen=false
 
 type metricSpecFieldsTable struct {
-	Type              diefields.Field[MetricSpec, MetricSourceType]
-	Object            diefields.Struct[MetricSpec, ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
-	Pods              diefields.Struct[MetricSpec, PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
-	Resource          diefields.Struct[MetricSpec, ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
-	ContainerResource diefields.Struct[MetricSpec, ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
-	External          diefields.Struct[MetricSpec, ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
+	Type              diefields.Field[*MetricSpec, MetricSourceType]
+	Object            diefields.Struct[*MetricSpec, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
+	Pods              diefields.Struct[*MetricSpec, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
+	Resource          diefields.Struct[*MetricSpec, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
+	ContainerResource diefields.Struct[*MetricSpec, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]
+	External          diefields.Struct[*MetricSpec, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]
 }
 
-var metricSpecFields = &diefields.Table[metricSpecFieldsTable]{Build: func() (f metricSpecFieldsTable) {
+var metricSpecFields = &diefields.Table[*metricSpecFieldsTable]{Build: func() (f *metricSpecFieldsTable) {
+	f = new(metricSpecFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[MetricSpec, MetricSourceType]("type")
-	f.Object = diefields.NewStruct[MetricSpec, ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]("object")
-	f.Pods = diefields.NewStruct[MetricSpec, PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]("pods")
-	f.Resource = diefields.NewStruct[MetricSpec, ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]("resource")
-	f.ContainerResource = diefields.NewStruct[MetricSpec, ContainerResourceMetricSource, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]("containerResource")
-	f.External = diefields.NewStruct[MetricSpec, ExternalMetricSource, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]("external")
+	f.Type = diefields.NewField[*MetricSpec, MetricSourceType]("type")
+	f.Object = diefields.NewStruct[*MetricSpec, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]("object")
+	f.Pods = diefields.NewStruct[*MetricSpec, *PodsMetricSourceDie, *PodsMetricSourceDieMut]("pods")
+	f.Resource = diefields.NewStruct[*MetricSpec, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]("resource")
+	f.ContainerResource = diefields.NewStruct[*MetricSpec, *ContainerResourceMetricSourceDie, *ContainerResourceMetricSourceDieMut]("containerResource")
+	f.External = diefields.NewStruct[*MetricSpec, *ExternalMetricSourceDie, *ExternalMetricSourceDieMut]("external")
 	return
 }}
 
@@ -1121,7 +1132,7 @@ func (d *MetricSpecDieMut) External() *ExternalMetricSourceDieMut {
 // MetricStatusDie is immutable: it reads.
 // [MetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type MetricStatusDie struct {
-	diebase.DieBase[MetricStatus, *MetricStatusDie, *MetricStatusDieMut]
+	diebase.DieBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1129,14 +1140,14 @@ type MetricStatusDie struct {
 
 // MetricStatusDieMut is the mutable die of [MetricStatus]: see [MetricStatusDie].
 type MetricStatusDieMut struct {
-	diebase.DieMutBase[MetricStatus, *MetricStatusDie, *MetricStatusDieMut]
+	diebase.DieMutBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]
 }
 
-func (*MetricStatusDie) DieFrom(b diebase.DieBase[MetricStatus, *MetricStatusDie, *MetricStatusDieMut]) *MetricStatusDie {
+func (*MetricStatusDie) DieFrom(b diebase.DieBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]) *MetricStatusDie {
 	return &MetricStatusDie{b}
 }
 
-func (*MetricStatusDieMut) DieFrom(b diebase.DieMutBase[MetricStatus, *MetricStatusDie, *MetricStatusDieMut]) *MetricStatusDieMut {
+func (*MetricStatusDieMut) DieFrom(b diebase.DieMutBase[*MetricStatus, *MetricStatusDie, *MetricStatusDieMut]) *MetricStatusDieMut {
 	return &MetricStatusDieMut{b}
 }
 
@@ -1146,22 +1157,23 @@ var MetricStatusBlank = diebase.Blank[MetricStatus, *MetricStatusDie, *MetricSta
 // +k8s:deepcopy-gen=false
 
 type metricStatusFieldsTable struct {
-	Type              diefields.Field[MetricStatus, MetricSourceType]
-	Object            diefields.Struct[MetricStatus, ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
-	Pods              diefields.Struct[MetricStatus, PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
-	Resource          diefields.Struct[MetricStatus, ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
-	ContainerResource diefields.Struct[MetricStatus, ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
-	External          diefields.Struct[MetricStatus, ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
+	Type              diefields.Field[*MetricStatus, MetricSourceType]
+	Object            diefields.Struct[*MetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
+	Pods              diefields.Struct[*MetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
+	Resource          diefields.Struct[*MetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
+	ContainerResource diefields.Struct[*MetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]
+	External          diefields.Struct[*MetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]
 }
 
-var metricStatusFields = &diefields.Table[metricStatusFieldsTable]{Build: func() (f metricStatusFieldsTable) {
+var metricStatusFields = &diefields.Table[*metricStatusFieldsTable]{Build: func() (f *metricStatusFieldsTable) {
+	f = new(metricStatusFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[MetricStatus, MetricSourceType]("type")
-	f.Object = diefields.NewStruct[MetricStatus, ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]("object")
-	f.Pods = diefields.NewStruct[MetricStatus, PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]("pods")
-	f.Resource = diefields.NewStruct[MetricStatus, ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]("resource")
-	f.ContainerResource = diefields.NewStruct[MetricStatus, ContainerResourceMetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]("containerResource")
-	f.External = diefields.NewStruct[MetricStatus, ExternalMetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]("external")
+	f.Type = diefields.NewField[*MetricStatus, MetricSourceType]("type")
+	f.Object = diefields.NewStruct[*MetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]("object")
+	f.Pods = diefields.NewStruct[*MetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]("pods")
+	f.Resource = diefields.NewStruct[*MetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]("resource")
+	f.ContainerResource = diefields.NewStruct[*MetricStatus, *ContainerResourceMetricStatusDie, *ContainerResourceMetricStatusDieMut]("containerResource")
+	f.External = diefields.NewStruct[*MetricStatus, *ExternalMetricStatusDie, *ExternalMetricStatusDieMut]("external")
 	return
 }}
 
@@ -1266,7 +1278,7 @@ func (d *MetricStatusDieMut) External() *ExternalMetricStatusDieMut {
 // ObjectMetricSourceDie is immutable: it reads.
 // [ObjectMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ObjectMetricSourceDie struct {
-	diebase.DieBase[ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
+	diebase.DieBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1274,14 +1286,14 @@ type ObjectMetricSourceDie struct {
 
 // ObjectMetricSourceDieMut is the mutable die of [ObjectMetricSource]: see [ObjectMetricSourceDie].
 type ObjectMetricSourceDieMut struct {
-	diebase.DieMutBase[ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
+	diebase.DieMutBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]
 }
 
-func (*ObjectMetricSourceDie) DieFrom(b diebase.DieBase[ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]) *ObjectMetricSourceDie {
+func (*ObjectMetricSourceDie) DieFrom(b diebase.DieBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]) *ObjectMetricSourceDie {
 	return &ObjectMetricSourceDie{b}
 }
 
-func (*ObjectMetricSourceDieMut) DieFrom(b diebase.DieMutBase[ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]) *ObjectMetricSourceDieMut {
+func (*ObjectMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ObjectMetricSource, *ObjectMetricSourceDie, *ObjectMetricSourceDieMut]) *ObjectMetricSourceDieMut {
 	return &ObjectMetricSourceDieMut{b}
 }
 
@@ -1291,20 +1303,21 @@ var ObjectMetricSourceBlank = diebase.Blank[ObjectMetricSource, *ObjectMetricSou
 // +k8s:deepcopy-gen=false
 
 type objectMetricSourceFieldsTable struct {
-	Target       diefields.Struct[ObjectMetricSource, CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	MetricName   diefields.Field[ObjectMetricSource, string]
-	TargetValue  diefields.Field[ObjectMetricSource, resource.Quantity]
-	Selector     diefields.Struct[ObjectMetricSource, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	AverageValue diefields.Field[ObjectMetricSource, *resource.Quantity]
+	Target       diefields.Struct[*ObjectMetricSource, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+	MetricName   diefields.Field[*ObjectMetricSource, string]
+	TargetValue  diefields.Field[*ObjectMetricSource, resource.Quantity]
+	Selector     diefields.Struct[*ObjectMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	AverageValue diefields.Field[*ObjectMetricSource, *resource.Quantity]
 }
 
-var objectMetricSourceFields = &diefields.Table[objectMetricSourceFieldsTable]{Build: func() (f objectMetricSourceFieldsTable) {
+var objectMetricSourceFields = &diefields.Table[*objectMetricSourceFieldsTable]{Build: func() (f *objectMetricSourceFieldsTable) {
+	f = new(objectMetricSourceFieldsTable)
 	_ = annotated
-	f.Target = diefields.NewStruct[ObjectMetricSource, CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("target")
-	f.MetricName = diefields.NewField[ObjectMetricSource, string]("metricName")
-	f.TargetValue = diefields.NewField[ObjectMetricSource, resource.Quantity]("targetValue")
-	f.Selector = diefields.NewStruct[ObjectMetricSource, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.AverageValue = diefields.NewField[ObjectMetricSource, *resource.Quantity]("averageValue")
+	f.Target = diefields.NewStruct[*ObjectMetricSource, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("target")
+	f.MetricName = diefields.NewField[*ObjectMetricSource, string]("metricName")
+	f.TargetValue = diefields.NewField[*ObjectMetricSource, resource.Quantity]("targetValue")
+	f.Selector = diefields.NewStruct[*ObjectMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.AverageValue = diefields.NewField[*ObjectMetricSource, *resource.Quantity]("averageValue")
 	return
 }}
 
@@ -1373,7 +1386,7 @@ func (d *ObjectMetricSourceDieMut) AverageValue() diefields.OptionalMut[resource
 // ObjectMetricStatusDie is immutable: it reads.
 // [ObjectMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ObjectMetricStatusDie struct {
-	diebase.DieBase[ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
+	diebase.DieBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1381,14 +1394,14 @@ type ObjectMetricStatusDie struct {
 
 // ObjectMetricStatusDieMut is the mutable die of [ObjectMetricStatus]: see [ObjectMetricStatusDie].
 type ObjectMetricStatusDieMut struct {
-	diebase.DieMutBase[ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
+	diebase.DieMutBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]
 }
 
-func (*ObjectMetricStatusDie) DieFrom(b diebase.DieBase[ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]) *ObjectMetricStatusDie {
+func (*ObjectMetricStatusDie) DieFrom(b diebase.DieBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]) *ObjectMetricStatusDie {
 	return &ObjectMetricStatusDie{b}
 }
 
-func (*ObjectMetricStatusDieMut) DieFrom(b diebase.DieMutBase[ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]) *ObjectMetricStatusDieMut {
+func (*ObjectMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ObjectMetricStatus, *ObjectMetricStatusDie, *ObjectMetricStatusDieMut]) *ObjectMetricStatusDieMut {
 	return &ObjectMetricStatusDieMut{b}
 }
 
@@ -1398,20 +1411,21 @@ var ObjectMetricStatusBlank = diebase.Blank[ObjectMetricStatus, *ObjectMetricSta
 // +k8s:deepcopy-gen=false
 
 type objectMetricStatusFieldsTable struct {
-	Target       diefields.Struct[ObjectMetricStatus, CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
-	MetricName   diefields.Field[ObjectMetricStatus, string]
-	CurrentValue diefields.Field[ObjectMetricStatus, resource.Quantity]
-	Selector     diefields.Struct[ObjectMetricStatus, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	AverageValue diefields.Field[ObjectMetricStatus, *resource.Quantity]
+	Target       diefields.Struct[*ObjectMetricStatus, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]
+	MetricName   diefields.Field[*ObjectMetricStatus, string]
+	CurrentValue diefields.Field[*ObjectMetricStatus, resource.Quantity]
+	Selector     diefields.Struct[*ObjectMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	AverageValue diefields.Field[*ObjectMetricStatus, *resource.Quantity]
 }
 
-var objectMetricStatusFields = &diefields.Table[objectMetricStatusFieldsTable]{Build: func() (f objectMetricStatusFieldsTable) {
+var objectMetricStatusFields = &diefields.Table[*objectMetricStatusFieldsTable]{Build: func() (f *objectMetricStatusFieldsTable) {
+	f = new(objectMetricStatusFieldsTable)
 	_ = annotated
-	f.Target = diefields.NewStruct[ObjectMetricStatus, CrossVersionObjectReference, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("target")
-	f.MetricName = diefields.NewField[ObjectMetricStatus, string]("metricName")
-	f.CurrentValue = diefields.NewField[ObjectMetricStatus, resource.Quantity]("currentValue")
-	f.Selector = diefields.NewStruct[ObjectMetricStatus, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.AverageValue = diefields.NewField[ObjectMetricStatus, *resource.Quantity]("averageValue")
+	f.Target = diefields.NewStruct[*ObjectMetricStatus, *CrossVersionObjectReferenceDie, *CrossVersionObjectReferenceDieMut]("target")
+	f.MetricName = diefields.NewField[*ObjectMetricStatus, string]("metricName")
+	f.CurrentValue = diefields.NewField[*ObjectMetricStatus, resource.Quantity]("currentValue")
+	f.Selector = diefields.NewStruct[*ObjectMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.AverageValue = diefields.NewField[*ObjectMetricStatus, *resource.Quantity]("averageValue")
 	return
 }}
 
@@ -1482,7 +1496,7 @@ func (d *ObjectMetricStatusDieMut) AverageValue() diefields.OptionalMut[resource
 // PodsMetricSourceDie is immutable: it reads.
 // [PodsMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodsMetricSourceDie struct {
-	diebase.DieBase[PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
+	diebase.DieBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1490,14 +1504,14 @@ type PodsMetricSourceDie struct {
 
 // PodsMetricSourceDieMut is the mutable die of [PodsMetricSource]: see [PodsMetricSourceDie].
 type PodsMetricSourceDieMut struct {
-	diebase.DieMutBase[PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
+	diebase.DieMutBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]
 }
 
-func (*PodsMetricSourceDie) DieFrom(b diebase.DieBase[PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]) *PodsMetricSourceDie {
+func (*PodsMetricSourceDie) DieFrom(b diebase.DieBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]) *PodsMetricSourceDie {
 	return &PodsMetricSourceDie{b}
 }
 
-func (*PodsMetricSourceDieMut) DieFrom(b diebase.DieMutBase[PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]) *PodsMetricSourceDieMut {
+func (*PodsMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*PodsMetricSource, *PodsMetricSourceDie, *PodsMetricSourceDieMut]) *PodsMetricSourceDieMut {
 	return &PodsMetricSourceDieMut{b}
 }
 
@@ -1507,16 +1521,17 @@ var PodsMetricSourceBlank = diebase.Blank[PodsMetricSource, *PodsMetricSourceDie
 // +k8s:deepcopy-gen=false
 
 type podsMetricSourceFieldsTable struct {
-	MetricName         diefields.Field[PodsMetricSource, string]
-	TargetAverageValue diefields.Field[PodsMetricSource, resource.Quantity]
-	Selector           diefields.Struct[PodsMetricSource, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	MetricName         diefields.Field[*PodsMetricSource, string]
+	TargetAverageValue diefields.Field[*PodsMetricSource, resource.Quantity]
+	Selector           diefields.Struct[*PodsMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
 }
 
-var podsMetricSourceFields = &diefields.Table[podsMetricSourceFieldsTable]{Build: func() (f podsMetricSourceFieldsTable) {
+var podsMetricSourceFields = &diefields.Table[*podsMetricSourceFieldsTable]{Build: func() (f *podsMetricSourceFieldsTable) {
+	f = new(podsMetricSourceFieldsTable)
 	_ = annotated
-	f.MetricName = diefields.NewField[PodsMetricSource, string]("metricName")
-	f.TargetAverageValue = diefields.NewField[PodsMetricSource, resource.Quantity]("targetAverageValue")
-	f.Selector = diefields.NewStruct[PodsMetricSource, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.MetricName = diefields.NewField[*PodsMetricSource, string]("metricName")
+	f.TargetAverageValue = diefields.NewField[*PodsMetricSource, resource.Quantity]("targetAverageValue")
+	f.Selector = diefields.NewStruct[*PodsMetricSource, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
 	return
 }}
 
@@ -1565,7 +1580,7 @@ func (d *PodsMetricSourceDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 // PodsMetricStatusDie is immutable: it reads.
 // [PodsMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodsMetricStatusDie struct {
-	diebase.DieBase[PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
+	diebase.DieBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1573,14 +1588,14 @@ type PodsMetricStatusDie struct {
 
 // PodsMetricStatusDieMut is the mutable die of [PodsMetricStatus]: see [PodsMetricStatusDie].
 type PodsMetricStatusDieMut struct {
-	diebase.DieMutBase[PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
+	diebase.DieMutBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]
 }
 
-func (*PodsMetricStatusDie) DieFrom(b diebase.DieBase[PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]) *PodsMetricStatusDie {
+func (*PodsMetricStatusDie) DieFrom(b diebase.DieBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]) *PodsMetricStatusDie {
 	return &PodsMetricStatusDie{b}
 }
 
-func (*PodsMetricStatusDieMut) DieFrom(b diebase.DieMutBase[PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]) *PodsMetricStatusDieMut {
+func (*PodsMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*PodsMetricStatus, *PodsMetricStatusDie, *PodsMetricStatusDieMut]) *PodsMetricStatusDieMut {
 	return &PodsMetricStatusDieMut{b}
 }
 
@@ -1590,16 +1605,17 @@ var PodsMetricStatusBlank = diebase.Blank[PodsMetricStatus, *PodsMetricStatusDie
 // +k8s:deepcopy-gen=false
 
 type podsMetricStatusFieldsTable struct {
-	MetricName          diefields.Field[PodsMetricStatus, string]
-	CurrentAverageValue diefields.Field[PodsMetricStatus, resource.Quantity]
-	Selector            diefields.Struct[PodsMetricStatus, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	MetricName          diefields.Field[*PodsMetricStatus, string]
+	CurrentAverageValue diefields.Field[*PodsMetricStatus, resource.Quantity]
+	Selector            diefields.Struct[*PodsMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
 }
 
-var podsMetricStatusFields = &diefields.Table[podsMetricStatusFieldsTable]{Build: func() (f podsMetricStatusFieldsTable) {
+var podsMetricStatusFields = &diefields.Table[*podsMetricStatusFieldsTable]{Build: func() (f *podsMetricStatusFieldsTable) {
+	f = new(podsMetricStatusFieldsTable)
 	_ = annotated
-	f.MetricName = diefields.NewField[PodsMetricStatus, string]("metricName")
-	f.CurrentAverageValue = diefields.NewField[PodsMetricStatus, resource.Quantity]("currentAverageValue")
-	f.Selector = diefields.NewStruct[PodsMetricStatus, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.MetricName = diefields.NewField[*PodsMetricStatus, string]("metricName")
+	f.CurrentAverageValue = diefields.NewField[*PodsMetricStatus, resource.Quantity]("currentAverageValue")
+	f.Selector = diefields.NewStruct[*PodsMetricStatus, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
 	return
 }}
 
@@ -1653,7 +1669,7 @@ func (d *PodsMetricStatusDieMut) Selector() *diemetav1.LabelSelectorDieMut {
 // ResourceMetricSourceDie is immutable: it reads.
 // [ResourceMetricSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceMetricSourceDie struct {
-	diebase.DieBase[ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
+	diebase.DieBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1661,14 +1677,14 @@ type ResourceMetricSourceDie struct {
 
 // ResourceMetricSourceDieMut is the mutable die of [ResourceMetricSource]: see [ResourceMetricSourceDie].
 type ResourceMetricSourceDieMut struct {
-	diebase.DieMutBase[ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
+	diebase.DieMutBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]
 }
 
-func (*ResourceMetricSourceDie) DieFrom(b diebase.DieBase[ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]) *ResourceMetricSourceDie {
+func (*ResourceMetricSourceDie) DieFrom(b diebase.DieBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]) *ResourceMetricSourceDie {
 	return &ResourceMetricSourceDie{b}
 }
 
-func (*ResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]) *ResourceMetricSourceDieMut {
+func (*ResourceMetricSourceDieMut) DieFrom(b diebase.DieMutBase[*ResourceMetricSource, *ResourceMetricSourceDie, *ResourceMetricSourceDieMut]) *ResourceMetricSourceDieMut {
 	return &ResourceMetricSourceDieMut{b}
 }
 
@@ -1678,16 +1694,17 @@ var ResourceMetricSourceBlank = diebase.Blank[ResourceMetricSource, *ResourceMet
 // +k8s:deepcopy-gen=false
 
 type resourceMetricSourceFieldsTable struct {
-	Name                     diefields.Field[ResourceMetricSource, diecorev1.ResourceName]
-	TargetAverageUtilization diefields.Field[ResourceMetricSource, *int32]
-	TargetAverageValue       diefields.Field[ResourceMetricSource, *resource.Quantity]
+	Name                     diefields.Field[*ResourceMetricSource, diecorev1.ResourceName]
+	TargetAverageUtilization diefields.Field[*ResourceMetricSource, *int32]
+	TargetAverageValue       diefields.Field[*ResourceMetricSource, *resource.Quantity]
 }
 
-var resourceMetricSourceFields = &diefields.Table[resourceMetricSourceFieldsTable]{Build: func() (f resourceMetricSourceFieldsTable) {
+var resourceMetricSourceFields = &diefields.Table[*resourceMetricSourceFieldsTable]{Build: func() (f *resourceMetricSourceFieldsTable) {
+	f = new(resourceMetricSourceFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ResourceMetricSource, diecorev1.ResourceName]("name")
-	f.TargetAverageUtilization = diefields.NewField[ResourceMetricSource, *int32]("targetAverageUtilization")
-	f.TargetAverageValue = diefields.NewField[ResourceMetricSource, *resource.Quantity]("targetAverageValue")
+	f.Name = diefields.NewField[*ResourceMetricSource, diecorev1.ResourceName]("name")
+	f.TargetAverageUtilization = diefields.NewField[*ResourceMetricSource, *int32]("targetAverageUtilization")
+	f.TargetAverageValue = diefields.NewField[*ResourceMetricSource, *resource.Quantity]("targetAverageValue")
 	return
 }}
 
@@ -1741,7 +1758,7 @@ func (d *ResourceMetricSourceDieMut) TargetAverageValue() diefields.OptionalMut[
 // ResourceMetricStatusDie is immutable: it reads.
 // [ResourceMetricStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceMetricStatusDie struct {
-	diebase.DieBase[ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
+	diebase.DieBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1749,14 +1766,14 @@ type ResourceMetricStatusDie struct {
 
 // ResourceMetricStatusDieMut is the mutable die of [ResourceMetricStatus]: see [ResourceMetricStatusDie].
 type ResourceMetricStatusDieMut struct {
-	diebase.DieMutBase[ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
+	diebase.DieMutBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]
 }
 
-func (*ResourceMetricStatusDie) DieFrom(b diebase.DieBase[ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]) *ResourceMetricStatusDie {
+func (*ResourceMetricStatusDie) DieFrom(b diebase.DieBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]) *ResourceMetricStatusDie {
 	return &ResourceMetricStatusDie{b}
 }
 
-func (*ResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]) *ResourceMetricStatusDieMut {
+func (*ResourceMetricStatusDieMut) DieFrom(b diebase.DieMutBase[*ResourceMetricStatus, *ResourceMetricStatusDie, *ResourceMetricStatusDieMut]) *ResourceMetricStatusDieMut {
 	return &ResourceMetricStatusDieMut{b}
 }
 
@@ -1766,16 +1783,17 @@ var ResourceMetricStatusBlank = diebase.Blank[ResourceMetricStatus, *ResourceMet
 // +k8s:deepcopy-gen=false
 
 type resourceMetricStatusFieldsTable struct {
-	Name                      diefields.Field[ResourceMetricStatus, diecorev1.ResourceName]
-	CurrentAverageUtilization diefields.Field[ResourceMetricStatus, *int32]
-	CurrentAverageValue       diefields.Field[ResourceMetricStatus, resource.Quantity]
+	Name                      diefields.Field[*ResourceMetricStatus, diecorev1.ResourceName]
+	CurrentAverageUtilization diefields.Field[*ResourceMetricStatus, *int32]
+	CurrentAverageValue       diefields.Field[*ResourceMetricStatus, resource.Quantity]
 }
 
-var resourceMetricStatusFields = &diefields.Table[resourceMetricStatusFieldsTable]{Build: func() (f resourceMetricStatusFieldsTable) {
+var resourceMetricStatusFields = &diefields.Table[*resourceMetricStatusFieldsTable]{Build: func() (f *resourceMetricStatusFieldsTable) {
+	f = new(resourceMetricStatusFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ResourceMetricStatus, diecorev1.ResourceName]("name")
-	f.CurrentAverageUtilization = diefields.NewField[ResourceMetricStatus, *int32]("currentAverageUtilization")
-	f.CurrentAverageValue = diefields.NewField[ResourceMetricStatus, resource.Quantity]("currentAverageValue")
+	f.Name = diefields.NewField[*ResourceMetricStatus, diecorev1.ResourceName]("name")
+	f.CurrentAverageUtilization = diefields.NewField[*ResourceMetricStatus, *int32]("currentAverageUtilization")
+	f.CurrentAverageValue = diefields.NewField[*ResourceMetricStatus, resource.Quantity]("currentAverageValue")
 	return
 }}
 
@@ -1831,7 +1849,7 @@ func (d *ResourceMetricStatusDieMut) CurrentAverageValue() diefields.ValueMut[re
 // ScaleDie is immutable: it reads.
 // [ScaleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ScaleDie struct {
-	diebase.DieObjectBase[Scale, *ScaleDie, *ScaleDieMut]
+	diebase.DieObjectBase[*Scale, *ScaleDie, *ScaleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1839,14 +1857,14 @@ type ScaleDie struct {
 
 // ScaleDieMut is the mutable die of [Scale]: see [ScaleDie].
 type ScaleDieMut struct {
-	diebase.DieObjectMutBase[Scale, *ScaleDie, *ScaleDieMut]
+	diebase.DieObjectMutBase[*Scale, *ScaleDie, *ScaleDieMut]
 }
 
-func (*ScaleDie) DieFrom(b diebase.DieBase[Scale, *ScaleDie, *ScaleDieMut]) *ScaleDie {
+func (*ScaleDie) DieFrom(b diebase.DieBase[*Scale, *ScaleDie, *ScaleDieMut]) *ScaleDie {
 	return &ScaleDie{diebase.AsObject(b)}
 }
 
-func (*ScaleDieMut) DieFrom(b diebase.DieMutBase[Scale, *ScaleDie, *ScaleDieMut]) *ScaleDieMut {
+func (*ScaleDieMut) DieFrom(b diebase.DieMutBase[*Scale, *ScaleDie, *ScaleDieMut]) *ScaleDieMut {
 	return &ScaleDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1856,20 +1874,21 @@ var ScaleBlank = diebase.BlankOf[Scale, *ScaleDie, *ScaleDieMut](Scale{TypeMeta:
 // +k8s:deepcopy-gen=false
 
 type scaleFieldsTable struct {
-	Kind       diefields.Field[Scale, string]
-	APIVersion diefields.Field[Scale, string]
-	Metadata   diefields.Struct[Scale, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[Scale, ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]
-	Status     diefields.Struct[Scale, ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]
+	Kind       diefields.Field[*Scale, string]
+	APIVersion diefields.Field[*Scale, string]
+	Metadata   diefields.Struct[*Scale, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*Scale, *ScaleSpecDie, *ScaleSpecDieMut]
+	Status     diefields.Struct[*Scale, *ScaleStatusDie, *ScaleStatusDieMut]
 }
 
-var scaleFields = &diefields.Table[scaleFieldsTable]{Build: func() (f scaleFieldsTable) {
+var scaleFields = &diefields.Table[*scaleFieldsTable]{Build: func() (f *scaleFieldsTable) {
+	f = new(scaleFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Scale, string]("kind")
-	f.APIVersion = diefields.NewField[Scale, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[Scale, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[Scale, ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[Scale, ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]("status")
+	f.Kind = diefields.NewField[*Scale, string]("kind")
+	f.APIVersion = diefields.NewField[*Scale, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*Scale, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*Scale, *ScaleSpecDie, *ScaleSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*Scale, *ScaleStatusDie, *ScaleStatusDieMut]("status")
 	return
 }}
 
@@ -1939,7 +1958,7 @@ func (d *ScaleDieMut) Status() *ScaleStatusDieMut {
 // ScaleSpecDie is immutable: it reads.
 // [ScaleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ScaleSpecDie struct {
-	diebase.DieBase[ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]
+	diebase.DieBase[*ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1947,14 +1966,14 @@ type ScaleSpecDie struct {
 
 // ScaleSpecDieMut is the mutable die of [ScaleSpec]: see [ScaleSpecDie].
 type ScaleSpecDieMut struct {
-	diebase.DieMutBase[ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]
+	diebase.DieMutBase[*ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]
 }
 
-func (*ScaleSpecDie) DieFrom(b diebase.DieBase[ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]) *ScaleSpecDie {
+func (*ScaleSpecDie) DieFrom(b diebase.DieBase[*ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]) *ScaleSpecDie {
 	return &ScaleSpecDie{b}
 }
 
-func (*ScaleSpecDieMut) DieFrom(b diebase.DieMutBase[ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]) *ScaleSpecDieMut {
+func (*ScaleSpecDieMut) DieFrom(b diebase.DieMutBase[*ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]) *ScaleSpecDieMut {
 	return &ScaleSpecDieMut{b}
 }
 
@@ -1964,12 +1983,13 @@ var ScaleSpecBlank = diebase.Blank[ScaleSpec, *ScaleSpecDie, *ScaleSpecDieMut]()
 // +k8s:deepcopy-gen=false
 
 type scaleSpecFieldsTable struct {
-	Replicas diefields.Field[ScaleSpec, int32]
+	Replicas diefields.Field[*ScaleSpec, int32]
 }
 
-var scaleSpecFields = &diefields.Table[scaleSpecFieldsTable]{Build: func() (f scaleSpecFieldsTable) {
+var scaleSpecFields = &diefields.Table[*scaleSpecFieldsTable]{Build: func() (f *scaleSpecFieldsTable) {
+	f = new(scaleSpecFieldsTable)
 	_ = annotated
-	f.Replicas = diefields.NewField[ScaleSpec, int32]("replicas")
+	f.Replicas = diefields.NewField[*ScaleSpec, int32]("replicas")
 	return
 }}
 
@@ -1991,7 +2011,7 @@ func (d *ScaleSpecDieMut) Replicas() diefields.ValueMut[int32] {
 // ScaleStatusDie is immutable: it reads.
 // [ScaleStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ScaleStatusDie struct {
-	diebase.DieBase[ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]
+	diebase.DieBase[*ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1999,14 +2019,14 @@ type ScaleStatusDie struct {
 
 // ScaleStatusDieMut is the mutable die of [ScaleStatus]: see [ScaleStatusDie].
 type ScaleStatusDieMut struct {
-	diebase.DieMutBase[ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]
+	diebase.DieMutBase[*ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]
 }
 
-func (*ScaleStatusDie) DieFrom(b diebase.DieBase[ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]) *ScaleStatusDie {
+func (*ScaleStatusDie) DieFrom(b diebase.DieBase[*ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]) *ScaleStatusDie {
 	return &ScaleStatusDie{b}
 }
 
-func (*ScaleStatusDieMut) DieFrom(b diebase.DieMutBase[ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]) *ScaleStatusDieMut {
+func (*ScaleStatusDieMut) DieFrom(b diebase.DieMutBase[*ScaleStatus, *ScaleStatusDie, *ScaleStatusDieMut]) *ScaleStatusDieMut {
 	return &ScaleStatusDieMut{b}
 }
 
@@ -2016,14 +2036,15 @@ var ScaleStatusBlank = diebase.Blank[ScaleStatus, *ScaleStatusDie, *ScaleStatusD
 // +k8s:deepcopy-gen=false
 
 type scaleStatusFieldsTable struct {
-	Replicas diefields.Field[ScaleStatus, int32]
-	Selector diefields.Field[ScaleStatus, string]
+	Replicas diefields.Field[*ScaleStatus, int32]
+	Selector diefields.Field[*ScaleStatus, string]
 }
 
-var scaleStatusFields = &diefields.Table[scaleStatusFieldsTable]{Build: func() (f scaleStatusFieldsTable) {
+var scaleStatusFields = &diefields.Table[*scaleStatusFieldsTable]{Build: func() (f *scaleStatusFieldsTable) {
+	f = new(scaleStatusFieldsTable)
 	_ = annotated
-	f.Replicas = diefields.NewField[ScaleStatus, int32]("replicas")
-	f.Selector = diefields.NewField[ScaleStatus, string]("selector")
+	f.Replicas = diefields.NewField[*ScaleStatus, int32]("replicas")
+	f.Selector = diefields.NewField[*ScaleStatus, string]("selector")
 	return
 }}
 
@@ -2105,57 +2126,57 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/autoscaling/v1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[ContainerResourceMetricSource](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ContainerResourceMetricSource](), map[string]string{
 			"TargetAverageUtilization": "union=target",
 			"TargetAverageValue":       "union=target",
 		})
-		diecodegen.Annotate[CrossVersionObjectReference](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CrossVersionObjectReference](), map[string]string{
 			"Kind": "alpha.required",
 			"Name": "alpha.required",
 		})
-		diecodegen.Annotate[ExternalMetricSource](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ExternalMetricSource](), map[string]string{
 			"MetricSelector": "atomic",
 		})
-		diecodegen.Annotate[ExternalMetricStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ExternalMetricStatus](), map[string]string{
 			"MetricSelector": "atomic",
 		})
-		diecodegen.Object[HorizontalPodAutoscaler]("autoscaling/v1", "HorizontalPodAutoscaler")
-		diecodegen.Annotate[HorizontalPodAutoscaler](map[string]string{
+		diecodegen.Object(reflect.TypeFor[HorizontalPodAutoscaler](), "autoscaling/v1", "HorizontalPodAutoscaler")
+		diecodegen.Annotate(reflect.TypeFor[HorizontalPodAutoscaler](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[HorizontalPodAutoscalerList]("autoscaling/v1", "HorizontalPodAutoscalerList")
-		diecodegen.Annotate[HorizontalPodAutoscalerSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[HorizontalPodAutoscalerList](), "autoscaling/v1", "HorizontalPodAutoscalerList")
+		diecodegen.Annotate(reflect.TypeFor[HorizontalPodAutoscalerSpec](), map[string]string{
 			"ScaleTargetRef": "atomic",
 			"MinReplicas":    "beta.ifDisabled(HPAScaleToZero).minimum=1;beta.ifEnabled(HPAScaleToZero).minimum=0",
 			"MaxReplicas":    "required;beta.minimum=1;beta.required",
 		})
-		diecodegen.Annotate[MetricSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[MetricSpec](), map[string]string{
 			"Type": "enum=[\"ContainerResource\",\"External\",\"Object\",\"Pods\",\"Resource\"]",
 		})
-		diecodegen.Annotate[MetricStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[MetricStatus](), map[string]string{
 			"Type": "enum=[\"ContainerResource\",\"External\",\"Object\",\"Pods\",\"Resource\"]",
 		})
-		diecodegen.Annotate[ObjectMetricSource](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ObjectMetricSource](), map[string]string{
 			"Target":   "atomic",
 			"Selector": "atomic",
 		})
-		diecodegen.Annotate[ObjectMetricStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ObjectMetricStatus](), map[string]string{
 			"Target":   "atomic",
 			"Selector": "atomic",
 		})
-		diecodegen.Annotate[PodsMetricSource](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PodsMetricSource](), map[string]string{
 			"Selector": "atomic",
 		})
-		diecodegen.Annotate[PodsMetricStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PodsMetricStatus](), map[string]string{
 			"Selector": "atomic",
 		})
-		diecodegen.Annotate[ResourceMetricSource](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ResourceMetricSource](), map[string]string{
 			"TargetAverageUtilization": "union=target",
 			"TargetAverageValue":       "union=target",
 		})
-		diecodegen.Object[Scale]("autoscaling/v1", "Scale")
-		diecodegen.Annotate[ScaleSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[Scale](), "autoscaling/v1", "Scale")
+		diecodegen.Annotate(reflect.TypeFor[ScaleSpec](), map[string]string{
 			"Replicas": "default=0;beta.minimum=0",
 		})
 	},

@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -43,7 +44,7 @@ import (
 // EvictionDie is immutable: it reads.
 // [EvictionDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionDie struct {
-	diebase.DieObjectBase[Eviction, *EvictionDie, *EvictionDieMut]
+	diebase.DieObjectBase[*Eviction, *EvictionDie, *EvictionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,14 +52,14 @@ type EvictionDie struct {
 
 // EvictionDieMut is the mutable die of [Eviction]: see [EvictionDie].
 type EvictionDieMut struct {
-	diebase.DieObjectMutBase[Eviction, *EvictionDie, *EvictionDieMut]
+	diebase.DieObjectMutBase[*Eviction, *EvictionDie, *EvictionDieMut]
 }
 
-func (*EvictionDie) DieFrom(b diebase.DieBase[Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDie {
+func (*EvictionDie) DieFrom(b diebase.DieBase[*Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDie {
 	return &EvictionDie{diebase.AsObject(b)}
 }
 
-func (*EvictionDieMut) DieFrom(b diebase.DieMutBase[Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDieMut {
+func (*EvictionDieMut) DieFrom(b diebase.DieMutBase[*Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDieMut {
 	return &EvictionDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -68,18 +69,19 @@ var EvictionBlank = diebase.BlankOf[Eviction, *EvictionDie, *EvictionDieMut](Evi
 // +k8s:deepcopy-gen=false
 
 type evictionFieldsTable struct {
-	Kind          diefields.Field[Eviction, string]
-	APIVersion    diefields.Field[Eviction, string]
-	Metadata      diefields.Struct[Eviction, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	DeleteOptions diefields.Struct[Eviction, diemetav1.DeleteOptions, *diemetav1.DeleteOptionsDie, *diemetav1.DeleteOptionsDieMut]
+	Kind          diefields.Field[*Eviction, string]
+	APIVersion    diefields.Field[*Eviction, string]
+	Metadata      diefields.Struct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	DeleteOptions diefields.Struct[*Eviction, *diemetav1.DeleteOptionsDie, *diemetav1.DeleteOptionsDieMut]
 }
 
-var evictionFields = &diefields.Table[evictionFieldsTable]{Build: func() (f evictionFieldsTable) {
+var evictionFields = &diefields.Table[*evictionFieldsTable]{Build: func() (f *evictionFieldsTable) {
+	f = new(evictionFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Eviction, string]("kind")
-	f.APIVersion = diefields.NewField[Eviction, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[Eviction, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.DeleteOptions = diefields.NewStruct[Eviction, diemetav1.DeleteOptions, *diemetav1.DeleteOptionsDie, *diemetav1.DeleteOptionsDieMut]("deleteOptions")
+	f.Kind = diefields.NewField[*Eviction, string]("kind")
+	f.APIVersion = diefields.NewField[*Eviction, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.DeleteOptions = diefields.NewStruct[*Eviction, *diemetav1.DeleteOptionsDie, *diemetav1.DeleteOptionsDieMut]("deleteOptions")
 	return
 }}
 
@@ -145,7 +147,7 @@ func (d *EvictionDieMut) DeleteOptions() *diemetav1.DeleteOptionsDieMut {
 // PodDisruptionBudgetDie is immutable: it reads.
 // [PodDisruptionBudgetDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodDisruptionBudgetDie struct {
-	diebase.DieObjectBase[PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]
+	diebase.DieObjectBase[*PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -153,14 +155,14 @@ type PodDisruptionBudgetDie struct {
 
 // PodDisruptionBudgetDieMut is the mutable die of [PodDisruptionBudget]: see [PodDisruptionBudgetDie].
 type PodDisruptionBudgetDieMut struct {
-	diebase.DieObjectMutBase[PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]
+	diebase.DieObjectMutBase[*PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]
 }
 
-func (*PodDisruptionBudgetDie) DieFrom(b diebase.DieBase[PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]) *PodDisruptionBudgetDie {
+func (*PodDisruptionBudgetDie) DieFrom(b diebase.DieBase[*PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]) *PodDisruptionBudgetDie {
 	return &PodDisruptionBudgetDie{diebase.AsObject(b)}
 }
 
-func (*PodDisruptionBudgetDieMut) DieFrom(b diebase.DieMutBase[PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]) *PodDisruptionBudgetDieMut {
+func (*PodDisruptionBudgetDieMut) DieFrom(b diebase.DieMutBase[*PodDisruptionBudget, *PodDisruptionBudgetDie, *PodDisruptionBudgetDieMut]) *PodDisruptionBudgetDieMut {
 	return &PodDisruptionBudgetDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -170,20 +172,21 @@ var PodDisruptionBudgetBlank = diebase.BlankOf[PodDisruptionBudget, *PodDisrupti
 // +k8s:deepcopy-gen=false
 
 type podDisruptionBudgetFieldsTable struct {
-	Kind       diefields.Field[PodDisruptionBudget, string]
-	APIVersion diefields.Field[PodDisruptionBudget, string]
-	Metadata   diefields.Struct[PodDisruptionBudget, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[PodDisruptionBudget, PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]
-	Status     diefields.Struct[PodDisruptionBudget, PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]
+	Kind       diefields.Field[*PodDisruptionBudget, string]
+	APIVersion diefields.Field[*PodDisruptionBudget, string]
+	Metadata   diefields.Struct[*PodDisruptionBudget, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*PodDisruptionBudget, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]
+	Status     diefields.Struct[*PodDisruptionBudget, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]
 }
 
-var podDisruptionBudgetFields = &diefields.Table[podDisruptionBudgetFieldsTable]{Build: func() (f podDisruptionBudgetFieldsTable) {
+var podDisruptionBudgetFields = &diefields.Table[*podDisruptionBudgetFieldsTable]{Build: func() (f *podDisruptionBudgetFieldsTable) {
+	f = new(podDisruptionBudgetFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[PodDisruptionBudget, string]("kind")
-	f.APIVersion = diefields.NewField[PodDisruptionBudget, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[PodDisruptionBudget, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[PodDisruptionBudget, PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[PodDisruptionBudget, PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]("status")
+	f.Kind = diefields.NewField[*PodDisruptionBudget, string]("kind")
+	f.APIVersion = diefields.NewField[*PodDisruptionBudget, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*PodDisruptionBudget, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*PodDisruptionBudget, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*PodDisruptionBudget, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]("status")
 	return
 }}
 
@@ -283,7 +286,7 @@ func NewPodDisruptionBudgetListMut(items ...*PodDisruptionBudgetDieMut) *PodDisr
 // PodDisruptionBudgetSpecDie is immutable: it reads.
 // [PodDisruptionBudgetSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodDisruptionBudgetSpecDie struct {
-	diebase.DieBase[PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]
+	diebase.DieBase[*PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -291,14 +294,14 @@ type PodDisruptionBudgetSpecDie struct {
 
 // PodDisruptionBudgetSpecDieMut is the mutable die of [PodDisruptionBudgetSpec]: see [PodDisruptionBudgetSpecDie].
 type PodDisruptionBudgetSpecDieMut struct {
-	diebase.DieMutBase[PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]
+	diebase.DieMutBase[*PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]
 }
 
-func (*PodDisruptionBudgetSpecDie) DieFrom(b diebase.DieBase[PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]) *PodDisruptionBudgetSpecDie {
+func (*PodDisruptionBudgetSpecDie) DieFrom(b diebase.DieBase[*PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]) *PodDisruptionBudgetSpecDie {
 	return &PodDisruptionBudgetSpecDie{b}
 }
 
-func (*PodDisruptionBudgetSpecDieMut) DieFrom(b diebase.DieMutBase[PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]) *PodDisruptionBudgetSpecDieMut {
+func (*PodDisruptionBudgetSpecDieMut) DieFrom(b diebase.DieMutBase[*PodDisruptionBudgetSpec, *PodDisruptionBudgetSpecDie, *PodDisruptionBudgetSpecDieMut]) *PodDisruptionBudgetSpecDieMut {
 	return &PodDisruptionBudgetSpecDieMut{b}
 }
 
@@ -308,18 +311,19 @@ var PodDisruptionBudgetSpecBlank = diebase.Blank[PodDisruptionBudgetSpec, *PodDi
 // +k8s:deepcopy-gen=false
 
 type podDisruptionBudgetSpecFieldsTable struct {
-	MinAvailable               diefields.Field[PodDisruptionBudgetSpec, *intstr.IntOrString]
-	Selector                   diefields.Struct[PodDisruptionBudgetSpec, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	MaxUnavailable             diefields.Field[PodDisruptionBudgetSpec, *intstr.IntOrString]
-	UnhealthyPodEvictionPolicy diefields.Field[PodDisruptionBudgetSpec, *UnhealthyPodEvictionPolicyType]
+	MinAvailable               diefields.Field[*PodDisruptionBudgetSpec, *intstr.IntOrString]
+	Selector                   diefields.Struct[*PodDisruptionBudgetSpec, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	MaxUnavailable             diefields.Field[*PodDisruptionBudgetSpec, *intstr.IntOrString]
+	UnhealthyPodEvictionPolicy diefields.Field[*PodDisruptionBudgetSpec, *UnhealthyPodEvictionPolicyType]
 }
 
-var podDisruptionBudgetSpecFields = &diefields.Table[podDisruptionBudgetSpecFieldsTable]{Build: func() (f podDisruptionBudgetSpecFieldsTable) {
+var podDisruptionBudgetSpecFields = &diefields.Table[*podDisruptionBudgetSpecFieldsTable]{Build: func() (f *podDisruptionBudgetSpecFieldsTable) {
+	f = new(podDisruptionBudgetSpecFieldsTable)
 	_ = annotated
-	f.MinAvailable = diefields.NewField[PodDisruptionBudgetSpec, *intstr.IntOrString]("minAvailable")
-	f.Selector = diefields.NewStruct[PodDisruptionBudgetSpec, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.MaxUnavailable = diefields.NewField[PodDisruptionBudgetSpec, *intstr.IntOrString]("maxUnavailable")
-	f.UnhealthyPodEvictionPolicy = diefields.NewField[PodDisruptionBudgetSpec, *UnhealthyPodEvictionPolicyType]("unhealthyPodEvictionPolicy")
+	f.MinAvailable = diefields.NewField[*PodDisruptionBudgetSpec, *intstr.IntOrString]("minAvailable")
+	f.Selector = diefields.NewStruct[*PodDisruptionBudgetSpec, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.MaxUnavailable = diefields.NewField[*PodDisruptionBudgetSpec, *intstr.IntOrString]("maxUnavailable")
+	f.UnhealthyPodEvictionPolicy = diefields.NewField[*PodDisruptionBudgetSpec, *UnhealthyPodEvictionPolicyType]("unhealthyPodEvictionPolicy")
 	return
 }}
 
@@ -434,7 +438,7 @@ func (d *PodDisruptionBudgetSpecDieMut) UnhealthyPodEvictionPolicy() diefields.O
 // PodDisruptionBudgetStatusDie is immutable: it reads.
 // [PodDisruptionBudgetStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodDisruptionBudgetStatusDie struct {
-	diebase.DieBase[PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]
+	diebase.DieBase[*PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -442,14 +446,14 @@ type PodDisruptionBudgetStatusDie struct {
 
 // PodDisruptionBudgetStatusDieMut is the mutable die of [PodDisruptionBudgetStatus]: see [PodDisruptionBudgetStatusDie].
 type PodDisruptionBudgetStatusDieMut struct {
-	diebase.DieMutBase[PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]
+	diebase.DieMutBase[*PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]
 }
 
-func (*PodDisruptionBudgetStatusDie) DieFrom(b diebase.DieBase[PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]) *PodDisruptionBudgetStatusDie {
+func (*PodDisruptionBudgetStatusDie) DieFrom(b diebase.DieBase[*PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]) *PodDisruptionBudgetStatusDie {
 	return &PodDisruptionBudgetStatusDie{b}
 }
 
-func (*PodDisruptionBudgetStatusDieMut) DieFrom(b diebase.DieMutBase[PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]) *PodDisruptionBudgetStatusDieMut {
+func (*PodDisruptionBudgetStatusDieMut) DieFrom(b diebase.DieMutBase[*PodDisruptionBudgetStatus, *PodDisruptionBudgetStatusDie, *PodDisruptionBudgetStatusDieMut]) *PodDisruptionBudgetStatusDieMut {
 	return &PodDisruptionBudgetStatusDieMut{b}
 }
 
@@ -459,24 +463,25 @@ var PodDisruptionBudgetStatusBlank = diebase.Blank[PodDisruptionBudgetStatus, *P
 // +k8s:deepcopy-gen=false
 
 type podDisruptionBudgetStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[PodDisruptionBudgetStatus, int64]
-	DisruptedPods      diefields.MapField[PodDisruptionBudgetStatus, string, diemetav1.Time]
-	DisruptionsAllowed diefields.Field[PodDisruptionBudgetStatus, int32]
-	CurrentHealthy     diefields.Field[PodDisruptionBudgetStatus, int32]
-	DesiredHealthy     diefields.Field[PodDisruptionBudgetStatus, int32]
-	ExpectedPods       diefields.Field[PodDisruptionBudgetStatus, int32]
-	Conditions         diefields.ListMapField[PodDisruptionBudgetStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	ObservedGeneration diefields.Field[*PodDisruptionBudgetStatus, int64]
+	DisruptedPods      diefields.MapField[*PodDisruptionBudgetStatus, string, diemetav1.Time]
+	DisruptionsAllowed diefields.Field[*PodDisruptionBudgetStatus, int32]
+	CurrentHealthy     diefields.Field[*PodDisruptionBudgetStatus, int32]
+	DesiredHealthy     diefields.Field[*PodDisruptionBudgetStatus, int32]
+	ExpectedPods       diefields.Field[*PodDisruptionBudgetStatus, int32]
+	Conditions         diefields.ListMapField[*PodDisruptionBudgetStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
 }
 
-var podDisruptionBudgetStatusFields = &diefields.Table[podDisruptionBudgetStatusFieldsTable]{Build: func() (f podDisruptionBudgetStatusFieldsTable) {
+var podDisruptionBudgetStatusFields = &diefields.Table[*podDisruptionBudgetStatusFieldsTable]{Build: func() (f *podDisruptionBudgetStatusFieldsTable) {
+	f = new(podDisruptionBudgetStatusFieldsTable)
 	_ = annotated
-	f.ObservedGeneration = diefields.NewField[PodDisruptionBudgetStatus, int64]("observedGeneration")
-	f.DisruptedPods = diefields.NewMap[PodDisruptionBudgetStatus, string, diemetav1.Time]("disruptedPods")
-	f.DisruptionsAllowed = diefields.NewField[PodDisruptionBudgetStatus, int32]("disruptionsAllowed")
-	f.CurrentHealthy = diefields.NewField[PodDisruptionBudgetStatus, int32]("currentHealthy")
-	f.DesiredHealthy = diefields.NewField[PodDisruptionBudgetStatus, int32]("desiredHealthy")
-	f.ExpectedPods = diefields.NewField[PodDisruptionBudgetStatus, int32]("expectedPods")
-	f.Conditions = diefields.NewListMap[PodDisruptionBudgetStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.ObservedGeneration = diefields.NewField[*PodDisruptionBudgetStatus, int64]("observedGeneration")
+	f.DisruptedPods = diefields.NewMap[*PodDisruptionBudgetStatus, string, diemetav1.Time]("disruptedPods")
+	f.DisruptionsAllowed = diefields.NewField[*PodDisruptionBudgetStatus, int32]("disruptionsAllowed")
+	f.CurrentHealthy = diefields.NewField[*PodDisruptionBudgetStatus, int32]("currentHealthy")
+	f.DesiredHealthy = diefields.NewField[*PodDisruptionBudgetStatus, int32]("desiredHealthy")
+	f.ExpectedPods = diefields.NewField[*PodDisruptionBudgetStatus, int32]("expectedPods")
+	f.Conditions = diefields.NewListMap[*PodDisruptionBudgetStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
 	return
 }}
 
@@ -646,17 +651,17 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/policy/v1beta1",
 	},
 	Annotate: func() {
-		diecodegen.Object[Eviction]("policy/v1beta1", "Eviction")
-		diecodegen.Object[PodDisruptionBudget]("policy/v1beta1", "PodDisruptionBudget")
-		diecodegen.Annotate[PodDisruptionBudget](map[string]string{
+		diecodegen.Object(reflect.TypeFor[Eviction](), "policy/v1beta1", "Eviction")
+		diecodegen.Object(reflect.TypeFor[PodDisruptionBudget](), "policy/v1beta1", "PodDisruptionBudget")
+		diecodegen.Annotate(reflect.TypeFor[PodDisruptionBudget](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[PodDisruptionBudgetList]("policy/v1beta1", "PodDisruptionBudgetList")
-		diecodegen.Annotate[PodDisruptionBudgetSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PodDisruptionBudgetList](), "policy/v1beta1", "PodDisruptionBudgetList")
+		diecodegen.Annotate(reflect.TypeFor[PodDisruptionBudgetSpec](), map[string]string{
 			"Selector":                   "atomic",
 			"UnhealthyPodEvictionPolicy": "enum=[\"AlwaysAllow\",\"IfHealthyBudget\"]",
 		})
-		diecodegen.Annotate[PodDisruptionBudgetStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PodDisruptionBudgetStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
 	},

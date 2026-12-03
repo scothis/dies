@@ -27,6 +27,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -38,7 +39,7 @@ import (
 // BatchDie is immutable: it reads.
 // [BatchDieMut], its mutable die, also writes, as DieStamp passes it.
 type BatchDie struct {
-	diebase.DieBase[Batch, *BatchDie, *BatchDieMut]
+	diebase.DieBase[*Batch, *BatchDie, *BatchDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -46,14 +47,14 @@ type BatchDie struct {
 
 // BatchDieMut is the mutable die of [Batch]: see [BatchDie].
 type BatchDieMut struct {
-	diebase.DieMutBase[Batch, *BatchDie, *BatchDieMut]
+	diebase.DieMutBase[*Batch, *BatchDie, *BatchDieMut]
 }
 
-func (*BatchDie) DieFrom(b diebase.DieBase[Batch, *BatchDie, *BatchDieMut]) *BatchDie {
+func (*BatchDie) DieFrom(b diebase.DieBase[*Batch, *BatchDie, *BatchDieMut]) *BatchDie {
 	return &BatchDie{b}
 }
 
-func (*BatchDieMut) DieFrom(b diebase.DieMutBase[Batch, *BatchDie, *BatchDieMut]) *BatchDieMut {
+func (*BatchDieMut) DieFrom(b diebase.DieMutBase[*Batch, *BatchDie, *BatchDieMut]) *BatchDieMut {
 	return &BatchDieMut{b}
 }
 
@@ -63,14 +64,15 @@ var BatchBlank = diebase.Blank[Batch, *BatchDie, *BatchDieMut]()
 // +k8s:deepcopy-gen=false
 
 type batchFieldsTable struct {
-	Containers diefields.ListField[Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
-	Init       diefields.Struct[Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
+	Containers diefields.ListField[*Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
+	Init       diefields.Struct[*Batch, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
 }
 
-var batchFields = &diefields.Table[batchFieldsTable]{Build: func() (f batchFieldsTable) {
+var batchFields = &diefields.Table[*batchFieldsTable]{Build: func() (f *batchFieldsTable) {
+	f = new(batchFieldsTable)
 	_ = annotated
-	f.Containers = diefields.NewList[Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers")
-	f.Init = diefields.NewStruct[Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("init")
+	f.Containers = diefields.NewList[*Batch, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers")
+	f.Init = diefields.NewStruct[*Batch, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("init")
 	return
 }}
 
@@ -94,7 +96,7 @@ func (d *BatchDieMut) Init() *diecorev1.ContainerDieMut {
 // BuilderDie is immutable: it reads.
 // [BuilderDieMut], its mutable die, also writes, as DieStamp passes it.
 type BuilderDie struct {
-	diebase.DieBase[Builder, *BuilderDie, *BuilderDieMut]
+	diebase.DieBase[*Builder, *BuilderDie, *BuilderDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -102,14 +104,14 @@ type BuilderDie struct {
 
 // BuilderDieMut is the mutable die of [Builder]: see [BuilderDie].
 type BuilderDieMut struct {
-	diebase.DieMutBase[Builder, *BuilderDie, *BuilderDieMut]
+	diebase.DieMutBase[*Builder, *BuilderDie, *BuilderDieMut]
 }
 
-func (*BuilderDie) DieFrom(b diebase.DieBase[Builder, *BuilderDie, *BuilderDieMut]) *BuilderDie {
+func (*BuilderDie) DieFrom(b diebase.DieBase[*Builder, *BuilderDie, *BuilderDieMut]) *BuilderDie {
 	return &BuilderDie{b}
 }
 
-func (*BuilderDieMut) DieFrom(b diebase.DieMutBase[Builder, *BuilderDie, *BuilderDieMut]) *BuilderDieMut {
+func (*BuilderDieMut) DieFrom(b diebase.DieMutBase[*Builder, *BuilderDie, *BuilderDieMut]) *BuilderDieMut {
 	return &BuilderDieMut{b}
 }
 
@@ -119,16 +121,17 @@ var BuilderBlank = diebase.Blank[Builder, *BuilderDie, *BuilderDieMut]()
 // +k8s:deepcopy-gen=false
 
 type builderFieldsTable struct {
-	Name  diefields.Field[Builder, string]
-	Image diefields.Field[Builder, string]
-	Env   diefields.ListMapField[Builder, diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut, string]
+	Name  diefields.Field[*Builder, string]
+	Image diefields.Field[*Builder, string]
+	Env   diefields.ListMapField[*Builder, diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut, string]
 }
 
-var builderFields = &diefields.Table[builderFieldsTable]{Build: func() (f builderFieldsTable) {
+var builderFields = &diefields.Table[*builderFieldsTable]{Build: func() (f *builderFieldsTable) {
+	f = new(builderFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[Builder, string]("name")
-	f.Image = diefields.NewField[Builder, string]("image")
-	f.Env = diefields.NewListMap[Builder, diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut]("env", func(k string) []any { return []any{k} }, func(e diecorev1.EnvVar) string { return e.Name })
+	f.Name = diefields.NewField[*Builder, string]("name")
+	f.Image = diefields.NewField[*Builder, string]("image")
+	f.Env = diefields.NewListMap[*Builder, diecorev1.EnvVar, *diecorev1.EnvVarDie, *diecorev1.EnvVarDieMut]("env", func(k string) []any { return []any{k} }, func(e diecorev1.EnvVar) string { return e.Name })
 	return
 }}
 
@@ -164,7 +167,7 @@ func (d *BuilderDieMut) Env() *diecorev1.EnvVarListMapMut {
 // ConditionedDie is immutable: it reads.
 // [ConditionedDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionedDie struct {
-	diebase.DieBase[Conditioned, *ConditionedDie, *ConditionedDieMut]
+	diebase.DieBase[*Conditioned, *ConditionedDie, *ConditionedDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -172,14 +175,14 @@ type ConditionedDie struct {
 
 // ConditionedDieMut is the mutable die of [Conditioned]: see [ConditionedDie].
 type ConditionedDieMut struct {
-	diebase.DieMutBase[Conditioned, *ConditionedDie, *ConditionedDieMut]
+	diebase.DieMutBase[*Conditioned, *ConditionedDie, *ConditionedDieMut]
 }
 
-func (*ConditionedDie) DieFrom(b diebase.DieBase[Conditioned, *ConditionedDie, *ConditionedDieMut]) *ConditionedDie {
+func (*ConditionedDie) DieFrom(b diebase.DieBase[*Conditioned, *ConditionedDie, *ConditionedDieMut]) *ConditionedDie {
 	return &ConditionedDie{b}
 }
 
-func (*ConditionedDieMut) DieFrom(b diebase.DieMutBase[Conditioned, *ConditionedDie, *ConditionedDieMut]) *ConditionedDieMut {
+func (*ConditionedDieMut) DieFrom(b diebase.DieMutBase[*Conditioned, *ConditionedDie, *ConditionedDieMut]) *ConditionedDieMut {
 	return &ConditionedDieMut{b}
 }
 
@@ -189,12 +192,13 @@ var ConditionedBlank = diebase.Blank[Conditioned, *ConditionedDie, *ConditionedD
 // +k8s:deepcopy-gen=false
 
 type conditionedFieldsTable struct {
-	Conditions diefields.ListMapField[Conditioned, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	Conditions diefields.ListMapField[*Conditioned, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
 }
 
-var conditionedFields = &diefields.Table[conditionedFieldsTable]{Build: func() (f conditionedFieldsTable) {
+var conditionedFields = &diefields.Table[*conditionedFieldsTable]{Build: func() (f *conditionedFieldsTable) {
+	f = new(conditionedFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[Conditioned, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.Conditions = diefields.NewListMap[*Conditioned, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
 	return
 }}
 
@@ -214,7 +218,7 @@ func (d *ConditionedDieMut) Conditions() *diemetav1.ConditionListMapMut {
 // ContainerImageDie is immutable: it reads.
 // [ContainerImageDieMut], its mutable die, also writes, as DieStamp passes it.
 type ContainerImageDie struct {
-	diebase.DieBase[ContainerImage, *ContainerImageDie, *ContainerImageDieMut]
+	diebase.DieBase[*ContainerImage, *ContainerImageDie, *ContainerImageDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -222,14 +226,14 @@ type ContainerImageDie struct {
 
 // ContainerImageDieMut is the mutable die of [ContainerImage]: see [ContainerImageDie].
 type ContainerImageDieMut struct {
-	diebase.DieMutBase[ContainerImage, *ContainerImageDie, *ContainerImageDieMut]
+	diebase.DieMutBase[*ContainerImage, *ContainerImageDie, *ContainerImageDieMut]
 }
 
-func (*ContainerImageDie) DieFrom(b diebase.DieBase[ContainerImage, *ContainerImageDie, *ContainerImageDieMut]) *ContainerImageDie {
+func (*ContainerImageDie) DieFrom(b diebase.DieBase[*ContainerImage, *ContainerImageDie, *ContainerImageDieMut]) *ContainerImageDie {
 	return &ContainerImageDie{b}
 }
 
-func (*ContainerImageDieMut) DieFrom(b diebase.DieMutBase[ContainerImage, *ContainerImageDie, *ContainerImageDieMut]) *ContainerImageDieMut {
+func (*ContainerImageDieMut) DieFrom(b diebase.DieMutBase[*ContainerImage, *ContainerImageDie, *ContainerImageDieMut]) *ContainerImageDieMut {
 	return &ContainerImageDieMut{b}
 }
 
@@ -239,14 +243,15 @@ var ContainerImageBlank = diebase.Blank[ContainerImage, *ContainerImageDie, *Con
 // +k8s:deepcopy-gen=false
 
 type containerImageFieldsTable struct {
-	Name  diefields.Field[ContainerImage, string]
-	Image diefields.Struct[ContainerImage, ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]
+	Name  diefields.Field[*ContainerImage, string]
+	Image diefields.Struct[*ContainerImage, *ImageReferenceDie, *ImageReferenceDieMut]
 }
 
-var containerImageFields = &diefields.Table[containerImageFieldsTable]{Build: func() (f containerImageFieldsTable) {
+var containerImageFields = &diefields.Table[*containerImageFieldsTable]{Build: func() (f *containerImageFieldsTable) {
+	f = new(containerImageFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ContainerImage, string]("name")
-	f.Image = diefields.NewStruct[ContainerImage, ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]("image")
+	f.Name = diefields.NewField[*ContainerImage, string]("name")
+	f.Image = diefields.NewStruct[*ContainerImage, *ImageReferenceDie, *ImageReferenceDieMut]("image")
 	return
 }}
 
@@ -275,7 +280,7 @@ func (d *ContainerImageDieMut) Image() *ImageReferenceDieMut {
 // ImageReferenceDie is immutable: it reads.
 // [ImageReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReferenceDie struct {
-	diebase.DieBase[ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]
+	diebase.DieBase[*ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -283,14 +288,14 @@ type ImageReferenceDie struct {
 
 // ImageReferenceDieMut is the mutable die of [ImageReference]: see [ImageReferenceDie].
 type ImageReferenceDieMut struct {
-	diebase.DieMutBase[ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]
+	diebase.DieMutBase[*ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]
 }
 
-func (*ImageReferenceDie) DieFrom(b diebase.DieBase[ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]) *ImageReferenceDie {
+func (*ImageReferenceDie) DieFrom(b diebase.DieBase[*ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]) *ImageReferenceDie {
 	return &ImageReferenceDie{b}
 }
 
-func (*ImageReferenceDieMut) DieFrom(b diebase.DieMutBase[ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]) *ImageReferenceDieMut {
+func (*ImageReferenceDieMut) DieFrom(b diebase.DieMutBase[*ImageReference, *ImageReferenceDie, *ImageReferenceDieMut]) *ImageReferenceDieMut {
 	return &ImageReferenceDieMut{b}
 }
 
@@ -300,16 +305,17 @@ var ImageReferenceBlank = diebase.Blank[ImageReference, *ImageReferenceDie, *Ima
 // +k8s:deepcopy-gen=false
 
 type imageReferenceFieldsTable struct {
-	Repository diefields.Field[ImageReference, string]
-	Tag        diefields.Field[ImageReference, string]
-	Digest     diefields.Field[ImageReference, string]
+	Repository diefields.Field[*ImageReference, string]
+	Tag        diefields.Field[*ImageReference, string]
+	Digest     diefields.Field[*ImageReference, string]
 }
 
-var imageReferenceFields = &diefields.Table[imageReferenceFieldsTable]{Build: func() (f imageReferenceFieldsTable) {
+var imageReferenceFields = &diefields.Table[*imageReferenceFieldsTable]{Build: func() (f *imageReferenceFieldsTable) {
+	f = new(imageReferenceFieldsTable)
 	_ = annotated
-	f.Repository = diefields.NewField[ImageReference, string]("repository")
-	f.Tag = diefields.NewField[ImageReference, string]("tag")
-	f.Digest = diefields.NewField[ImageReference, string]("digest")
+	f.Repository = diefields.NewField[*ImageReference, string]("repository")
+	f.Tag = diefields.NewField[*ImageReference, string]("tag")
+	f.Digest = diefields.NewField[*ImageReference, string]("digest")
 	return
 }}
 
@@ -346,7 +352,7 @@ func (d *ImageReferenceDieMut) Digest() diefields.ValueMut[string] {
 // PipelineDie is immutable: it reads.
 // [PipelineDieMut], its mutable die, also writes, as DieStamp passes it.
 type PipelineDie struct {
-	diebase.DieBase[Pipeline, *PipelineDie, *PipelineDieMut]
+	diebase.DieBase[*Pipeline, *PipelineDie, *PipelineDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -354,14 +360,14 @@ type PipelineDie struct {
 
 // PipelineDieMut is the mutable die of [Pipeline]: see [PipelineDie].
 type PipelineDieMut struct {
-	diebase.DieMutBase[Pipeline, *PipelineDie, *PipelineDieMut]
+	diebase.DieMutBase[*Pipeline, *PipelineDie, *PipelineDieMut]
 }
 
-func (*PipelineDie) DieFrom(b diebase.DieBase[Pipeline, *PipelineDie, *PipelineDieMut]) *PipelineDie {
+func (*PipelineDie) DieFrom(b diebase.DieBase[*Pipeline, *PipelineDie, *PipelineDieMut]) *PipelineDie {
 	return &PipelineDie{b}
 }
 
-func (*PipelineDieMut) DieFrom(b diebase.DieMutBase[Pipeline, *PipelineDie, *PipelineDieMut]) *PipelineDieMut {
+func (*PipelineDieMut) DieFrom(b diebase.DieMutBase[*Pipeline, *PipelineDie, *PipelineDieMut]) *PipelineDieMut {
 	return &PipelineDieMut{b}
 }
 
@@ -371,16 +377,17 @@ var PipelineBlank = diebase.Blank[Pipeline, *PipelineDie, *PipelineDieMut]()
 // +k8s:deepcopy-gen=false
 
 type pipelineFieldsTable struct {
-	Steps   diefields.ListMapField[Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
-	Sidecar diefields.Struct[Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
-	Builder diefields.Struct[Pipeline, Builder, *BuilderDie, *BuilderDieMut]
+	Steps   diefields.ListMapField[*Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
+	Sidecar diefields.Struct[*Pipeline, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]
+	Builder diefields.Struct[*Pipeline, *BuilderDie, *BuilderDieMut]
 }
 
-var pipelineFields = &diefields.Table[pipelineFieldsTable]{Build: func() (f pipelineFieldsTable) {
+var pipelineFields = &diefields.Table[*pipelineFieldsTable]{Build: func() (f *pipelineFieldsTable) {
+	f = new(pipelineFieldsTable)
 	_ = annotated
-	f.Steps = diefields.NewListMap[Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("steps", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
-	f.Sidecar = diefields.NewStruct[Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("sidecar")
-	f.Builder = diefields.NewStruct[Pipeline, Builder, *BuilderDie, *BuilderDieMut]("builder")
+	f.Steps = diefields.NewListMap[*Pipeline, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("steps", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
+	f.Sidecar = diefields.NewStruct[*Pipeline, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("sidecar")
+	f.Builder = diefields.NewStruct[*Pipeline, *BuilderDie, *BuilderDieMut]("builder")
 	return
 }}
 
@@ -414,7 +421,7 @@ func (d *PipelineDieMut) Builder() *BuilderDieMut {
 // PodSpecableDie is immutable: it reads.
 // [PodSpecableDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodSpecableDie struct {
-	diebase.DieBase[PodSpecable, *PodSpecableDie, *PodSpecableDieMut]
+	diebase.DieBase[*PodSpecable, *PodSpecableDie, *PodSpecableDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -422,14 +429,14 @@ type PodSpecableDie struct {
 
 // PodSpecableDieMut is the mutable die of [PodSpecable]: see [PodSpecableDie].
 type PodSpecableDieMut struct {
-	diebase.DieMutBase[PodSpecable, *PodSpecableDie, *PodSpecableDieMut]
+	diebase.DieMutBase[*PodSpecable, *PodSpecableDie, *PodSpecableDieMut]
 }
 
-func (*PodSpecableDie) DieFrom(b diebase.DieBase[PodSpecable, *PodSpecableDie, *PodSpecableDieMut]) *PodSpecableDie {
+func (*PodSpecableDie) DieFrom(b diebase.DieBase[*PodSpecable, *PodSpecableDie, *PodSpecableDieMut]) *PodSpecableDie {
 	return &PodSpecableDie{b}
 }
 
-func (*PodSpecableDieMut) DieFrom(b diebase.DieMutBase[PodSpecable, *PodSpecableDie, *PodSpecableDieMut]) *PodSpecableDieMut {
+func (*PodSpecableDieMut) DieFrom(b diebase.DieMutBase[*PodSpecable, *PodSpecableDie, *PodSpecableDieMut]) *PodSpecableDieMut {
 	return &PodSpecableDieMut{b}
 }
 
@@ -439,14 +446,15 @@ var PodSpecableBlank = diebase.Blank[PodSpecable, *PodSpecableDie, *PodSpecableD
 // +k8s:deepcopy-gen=false
 
 type podSpecableFieldsTable struct {
-	Metadata diefields.Struct[PodSpecable, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Template diefields.Struct[PodSpecable, diecorev1.PodTemplateSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
+	Metadata diefields.Struct[*PodSpecable, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Template diefields.Struct[*PodSpecable, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
 }
 
-var podSpecableFields = &diefields.Table[podSpecableFieldsTable]{Build: func() (f podSpecableFieldsTable) {
+var podSpecableFields = &diefields.Table[*podSpecableFieldsTable]{Build: func() (f *podSpecableFieldsTable) {
+	f = new(podSpecableFieldsTable)
 	_ = annotated
-	f.Metadata = diefields.NewStruct[PodSpecable, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Template = diefields.NewStruct[PodSpecable, diecorev1.PodTemplateSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
+	f.Metadata = diefields.NewStruct[*PodSpecable, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Template = diefields.NewStruct[*PodSpecable, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
 	return
 }}
 
@@ -476,7 +484,7 @@ func (d *PodSpecableDieMut) Template() *diecorev1.PodTemplateSpecDieMut {
 // WorkloadDie is immutable: it reads.
 // [WorkloadDieMut], its mutable die, also writes, as DieStamp passes it.
 type WorkloadDie struct {
-	diebase.DieBase[Workload, *WorkloadDie, *WorkloadDieMut]
+	diebase.DieBase[*Workload, *WorkloadDie, *WorkloadDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -484,14 +492,14 @@ type WorkloadDie struct {
 
 // WorkloadDieMut is the mutable die of [Workload]: see [WorkloadDie].
 type WorkloadDieMut struct {
-	diebase.DieMutBase[Workload, *WorkloadDie, *WorkloadDieMut]
+	diebase.DieMutBase[*Workload, *WorkloadDie, *WorkloadDieMut]
 }
 
-func (*WorkloadDie) DieFrom(b diebase.DieBase[Workload, *WorkloadDie, *WorkloadDieMut]) *WorkloadDie {
+func (*WorkloadDie) DieFrom(b diebase.DieBase[*Workload, *WorkloadDie, *WorkloadDieMut]) *WorkloadDie {
 	return &WorkloadDie{b}
 }
 
-func (*WorkloadDieMut) DieFrom(b diebase.DieMutBase[Workload, *WorkloadDie, *WorkloadDieMut]) *WorkloadDieMut {
+func (*WorkloadDieMut) DieFrom(b diebase.DieMutBase[*Workload, *WorkloadDie, *WorkloadDieMut]) *WorkloadDieMut {
 	return &WorkloadDieMut{b}
 }
 
@@ -501,18 +509,19 @@ var WorkloadBlank = diebase.Blank[Workload, *WorkloadDie, *WorkloadDieMut]()
 // +k8s:deepcopy-gen=false
 
 type workloadFieldsTable struct {
-	Metadata       diefields.Struct[Workload, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	PodAnnotations diefields.MapField[Workload, string, string]
-	Containers     diefields.ListMapField[Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
-	Volumes        diefields.ListMapField[Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string]
+	Metadata       diefields.Struct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	PodAnnotations diefields.MapField[*Workload, string, string]
+	Containers     diefields.ListMapField[*Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut, string]
+	Volumes        diefields.ListMapField[*Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut, string]
 }
 
-var workloadFields = &diefields.Table[workloadFieldsTable]{Build: func() (f workloadFieldsTable) {
+var workloadFields = &diefields.Table[*workloadFieldsTable]{Build: func() (f *workloadFieldsTable) {
+	f = new(workloadFieldsTable)
 	_ = annotated
-	f.Metadata = diefields.NewStruct[Workload, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.PodAnnotations = diefields.NewMap[Workload, string, string]("podAnnotations")
-	f.Containers = diefields.NewListMap[Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
-	f.Volumes = diefields.NewListMap[Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut]("volumes", func(k string) []any { return []any{k} }, func(e diecorev1.Volume) string { return e.Name })
+	f.Metadata = diefields.NewStruct[*Workload, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.PodAnnotations = diefields.NewMap[*Workload, string, string]("podAnnotations")
+	f.Containers = diefields.NewListMap[*Workload, diecorev1.Container, *diecorev1.ContainerDie, *diecorev1.ContainerDieMut]("containers", func(k string) []any { return []any{k} }, func(e diecorev1.Container) string { return e.Name })
+	f.Volumes = diefields.NewListMap[*Workload, diecorev1.Volume, *diecorev1.VolumeDie, *diecorev1.VolumeDieMut]("volumes", func(k string) []any { return []any{k} }, func(e diecorev1.Volume) string { return e.Name })
 	return
 }}
 
@@ -567,19 +576,19 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/jigs/v1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[Batch](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Batch](), map[string]string{
 			"Containers": "atomic",
 		})
-		diecodegen.Annotate[Builder](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Builder](), map[string]string{
 			"Env": "listMap=name",
 		})
-		diecodegen.Annotate[Conditioned](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Conditioned](), map[string]string{
 			"Conditions": "listMap=type",
 		})
-		diecodegen.Annotate[Pipeline](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Pipeline](), map[string]string{
 			"Steps": "listMap=name",
 		})
-		diecodegen.Annotate[Workload](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Workload](), map[string]string{
 			"Containers": "listMap=name",
 			"Volumes":    "listMap=name",
 		})

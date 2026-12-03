@@ -229,9 +229,10 @@ func CheckManaged[T any]() error {
 // Object registers the apiVersion and kind of an object type, for an apply
 // patch from a die whose value doesn't have them, such as one a client
 // decoded into, which strips them from typed objects. Generated dies call it
-// from their package's annotations.
-func Object[T any](apiVersion, kind string) {
-	core.SetIdentity(reflect.TypeFor[T](), apiVersion, kind)
+// from their package's annotations, with reflect.TypeFor of the type: a
+// function of the type itself would be compiled once for each.
+func Object(t reflect.Type, apiVersion, kind string) {
+	core.SetIdentity(t, apiVersion, kind)
 }
 
 // TypedBlank returns a blank with its type metadata tared into its base,
@@ -254,9 +255,10 @@ func TypedBlank[T any, D base.DieOf[T, D, M], M fields.DieTypedMutOf[T, D, M]](a
 // Annotate supplies die tags, keyed by Go field name, for a type whose
 // declaration cannot carry them, such as an apimachinery type reused as is.
 // It must be called before the type's schema is first used: generated dies
-// call it from their package's Annotate, which runs before then.
-func Annotate[T any](tags map[string]string) {
-	core.AnnotateType(reflect.TypeFor[T](), tags)
+// call it from their package's Annotate, which runs before then, with
+// reflect.TypeFor of the type, as they call [Object].
+func Annotate(t reflect.Type, tags map[string]string) {
+	core.AnnotateType(t, tags)
 }
 
 // WireFields returns the wire names of T's fields, with embedded structs

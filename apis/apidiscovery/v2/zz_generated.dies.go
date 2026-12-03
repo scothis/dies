@@ -30,6 +30,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -42,7 +43,7 @@ import (
 // APIGroupDiscoveryDie is immutable: it reads.
 // [APIGroupDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIGroupDiscoveryDie struct {
-	diebase.DieObjectBase[APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]
+	diebase.DieObjectBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,14 +51,14 @@ type APIGroupDiscoveryDie struct {
 
 // APIGroupDiscoveryDieMut is the mutable die of [APIGroupDiscovery]: see [APIGroupDiscoveryDie].
 type APIGroupDiscoveryDieMut struct {
-	diebase.DieObjectMutBase[APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]
+	diebase.DieObjectMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]
 }
 
-func (*APIGroupDiscoveryDie) DieFrom(b diebase.DieBase[APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]) *APIGroupDiscoveryDie {
+func (*APIGroupDiscoveryDie) DieFrom(b diebase.DieBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]) *APIGroupDiscoveryDie {
 	return &APIGroupDiscoveryDie{diebase.AsObject(b)}
 }
 
-func (*APIGroupDiscoveryDieMut) DieFrom(b diebase.DieMutBase[APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]) *APIGroupDiscoveryDieMut {
+func (*APIGroupDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIGroupDiscovery, *APIGroupDiscoveryDie, *APIGroupDiscoveryDieMut]) *APIGroupDiscoveryDieMut {
 	return &APIGroupDiscoveryDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -67,18 +68,19 @@ var APIGroupDiscoveryBlank = diebase.BlankOf[APIGroupDiscovery, *APIGroupDiscove
 // +k8s:deepcopy-gen=false
 
 type aPIGroupDiscoveryFieldsTable struct {
-	Kind       diefields.Field[APIGroupDiscovery, string]
-	APIVersion diefields.Field[APIGroupDiscovery, string]
-	Metadata   diefields.Struct[APIGroupDiscovery, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Versions   diefields.ListMapField[APIGroupDiscovery, APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut, string]
+	Kind       diefields.Field[*APIGroupDiscovery, string]
+	APIVersion diefields.Field[*APIGroupDiscovery, string]
+	Metadata   diefields.Struct[*APIGroupDiscovery, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Versions   diefields.ListMapField[*APIGroupDiscovery, APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut, string]
 }
 
-var aPIGroupDiscoveryFields = &diefields.Table[aPIGroupDiscoveryFieldsTable]{Build: func() (f aPIGroupDiscoveryFieldsTable) {
+var aPIGroupDiscoveryFields = &diefields.Table[*aPIGroupDiscoveryFieldsTable]{Build: func() (f *aPIGroupDiscoveryFieldsTable) {
+	f = new(aPIGroupDiscoveryFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[APIGroupDiscovery, string]("kind")
-	f.APIVersion = diefields.NewField[APIGroupDiscovery, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[APIGroupDiscovery, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Versions = diefields.NewListMap[APIGroupDiscovery, APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]("versions", func(k string) []any { return []any{k} }, func(e APIVersionDiscovery) string { return e.Version })
+	f.Kind = diefields.NewField[*APIGroupDiscovery, string]("kind")
+	f.APIVersion = diefields.NewField[*APIGroupDiscovery, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*APIGroupDiscovery, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Versions = diefields.NewListMap[*APIGroupDiscovery, APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]("versions", func(k string) []any { return []any{k} }, func(e APIVersionDiscovery) string { return e.Version })
 	return
 }}
 
@@ -182,7 +184,7 @@ func NewAPIGroupDiscoveryListMut(items ...*APIGroupDiscoveryDieMut) *APIGroupDis
 // APIResourceDiscoveryDie is immutable: it reads.
 // [APIResourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIResourceDiscoveryDie struct {
-	diebase.DieBase[APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]
+	diebase.DieBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -190,14 +192,14 @@ type APIResourceDiscoveryDie struct {
 
 // APIResourceDiscoveryDieMut is the mutable die of [APIResourceDiscovery]: see [APIResourceDiscoveryDie].
 type APIResourceDiscoveryDieMut struct {
-	diebase.DieMutBase[APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]
+	diebase.DieMutBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]
 }
 
-func (*APIResourceDiscoveryDie) DieFrom(b diebase.DieBase[APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]) *APIResourceDiscoveryDie {
+func (*APIResourceDiscoveryDie) DieFrom(b diebase.DieBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]) *APIResourceDiscoveryDie {
 	return &APIResourceDiscoveryDie{b}
 }
 
-func (*APIResourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]) *APIResourceDiscoveryDieMut {
+func (*APIResourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]) *APIResourceDiscoveryDieMut {
 	return &APIResourceDiscoveryDieMut{b}
 }
 
@@ -207,26 +209,27 @@ var APIResourceDiscoveryBlank = diebase.Blank[APIResourceDiscovery, *APIResource
 // +k8s:deepcopy-gen=false
 
 type aPIResourceDiscoveryFieldsTable struct {
-	Resource         diefields.Field[APIResourceDiscovery, string]
-	ResponseKind     diefields.Struct[APIResourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	Scope            diefields.Field[APIResourceDiscovery, ResourceScope]
-	SingularResource diefields.Field[APIResourceDiscovery, string]
-	Verbs            diefields.ListField[APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
-	ShortNames       diefields.ListField[APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
-	Categories       diefields.ListField[APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
-	Subresources     diefields.ListMapField[APIResourceDiscovery, APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut, string]
+	Resource         diefields.Field[*APIResourceDiscovery, string]
+	ResponseKind     diefields.Struct[*APIResourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
+	Scope            diefields.Field[*APIResourceDiscovery, ResourceScope]
+	SingularResource diefields.Field[*APIResourceDiscovery, string]
+	Verbs            diefields.ListField[*APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
+	ShortNames       diefields.ListField[*APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
+	Categories       diefields.ListField[*APIResourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
+	Subresources     diefields.ListMapField[*APIResourceDiscovery, APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut, string]
 }
 
-var aPIResourceDiscoveryFields = &diefields.Table[aPIResourceDiscoveryFieldsTable]{Build: func() (f aPIResourceDiscoveryFieldsTable) {
+var aPIResourceDiscoveryFields = &diefields.Table[*aPIResourceDiscoveryFieldsTable]{Build: func() (f *aPIResourceDiscoveryFieldsTable) {
+	f = new(aPIResourceDiscoveryFieldsTable)
 	_ = annotated
-	f.Resource = diefields.NewField[APIResourceDiscovery, string]("resource")
-	f.ResponseKind = diefields.NewStruct[APIResourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("responseKind")
-	f.Scope = diefields.NewField[APIResourceDiscovery, ResourceScope]("scope")
-	f.SingularResource = diefields.NewField[APIResourceDiscovery, string]("singularResource")
-	f.Verbs = diefields.NewValueList[APIResourceDiscovery, string]("verbs")
-	f.ShortNames = diefields.NewValueList[APIResourceDiscovery, string]("shortNames")
-	f.Categories = diefields.NewValueList[APIResourceDiscovery, string]("categories")
-	f.Subresources = diefields.NewListMap[APIResourceDiscovery, APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]("subresources", func(k string) []any { return []any{k} }, func(e APISubresourceDiscovery) string { return e.Subresource })
+	f.Resource = diefields.NewField[*APIResourceDiscovery, string]("resource")
+	f.ResponseKind = diefields.NewStruct[*APIResourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("responseKind")
+	f.Scope = diefields.NewField[*APIResourceDiscovery, ResourceScope]("scope")
+	f.SingularResource = diefields.NewField[*APIResourceDiscovery, string]("singularResource")
+	f.Verbs = diefields.NewValueList[*APIResourceDiscovery, string]("verbs")
+	f.ShortNames = diefields.NewValueList[*APIResourceDiscovery, string]("shortNames")
+	f.Categories = diefields.NewValueList[*APIResourceDiscovery, string]("categories")
+	f.Subresources = diefields.NewListMap[*APIResourceDiscovery, APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]("subresources", func(k string) []any { return []any{k} }, func(e APISubresourceDiscovery) string { return e.Subresource })
 	return
 }}
 
@@ -340,7 +343,7 @@ func (d *APIResourceDiscoveryDieMut) Subresources() *APISubresourceDiscoveryList
 // APISubresourceDiscoveryDie is immutable: it reads.
 // [APISubresourceDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APISubresourceDiscoveryDie struct {
-	diebase.DieBase[APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]
+	diebase.DieBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -348,14 +351,14 @@ type APISubresourceDiscoveryDie struct {
 
 // APISubresourceDiscoveryDieMut is the mutable die of [APISubresourceDiscovery]: see [APISubresourceDiscoveryDie].
 type APISubresourceDiscoveryDieMut struct {
-	diebase.DieMutBase[APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]
+	diebase.DieMutBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]
 }
 
-func (*APISubresourceDiscoveryDie) DieFrom(b diebase.DieBase[APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]) *APISubresourceDiscoveryDie {
+func (*APISubresourceDiscoveryDie) DieFrom(b diebase.DieBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]) *APISubresourceDiscoveryDie {
 	return &APISubresourceDiscoveryDie{b}
 }
 
-func (*APISubresourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]) *APISubresourceDiscoveryDieMut {
+func (*APISubresourceDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APISubresourceDiscovery, *APISubresourceDiscoveryDie, *APISubresourceDiscoveryDieMut]) *APISubresourceDiscoveryDieMut {
 	return &APISubresourceDiscoveryDieMut{b}
 }
 
@@ -365,20 +368,21 @@ var APISubresourceDiscoveryBlank = diebase.Blank[APISubresourceDiscovery, *APISu
 // +k8s:deepcopy-gen=false
 
 type aPISubresourceDiscoveryFieldsTable struct {
-	Subresource   diefields.Field[APISubresourceDiscovery, string]
-	ResponseKind  diefields.Struct[APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	AcceptedTypes diefields.ListMapField[APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut, GroupVersionKindKey]
-	Verbs         diefields.ListField[APISubresourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
+	Subresource   diefields.Field[*APISubresourceDiscovery, string]
+	ResponseKind  diefields.Struct[*APISubresourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
+	AcceptedTypes diefields.ListMapField[*APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut, GroupVersionKindKey]
+	Verbs         diefields.ListField[*APISubresourceDiscovery, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var aPISubresourceDiscoveryFields = &diefields.Table[aPISubresourceDiscoveryFieldsTable]{Build: func() (f aPISubresourceDiscoveryFieldsTable) {
+var aPISubresourceDiscoveryFields = &diefields.Table[*aPISubresourceDiscoveryFieldsTable]{Build: func() (f *aPISubresourceDiscoveryFieldsTable) {
+	f = new(aPISubresourceDiscoveryFieldsTable)
 	_ = annotated
-	f.Subresource = diefields.NewField[APISubresourceDiscovery, string]("subresource")
-	f.ResponseKind = diefields.NewStruct[APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("responseKind")
-	f.AcceptedTypes = diefields.NewListMap[APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("acceptedTypes", func(k GroupVersionKindKey) []any { return []any{k.Group, k.Version, k.Kind} }, func(e diemetav1.GroupVersionKind) GroupVersionKindKey {
+	f.Subresource = diefields.NewField[*APISubresourceDiscovery, string]("subresource")
+	f.ResponseKind = diefields.NewStruct[*APISubresourceDiscovery, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("responseKind")
+	f.AcceptedTypes = diefields.NewListMap[*APISubresourceDiscovery, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("acceptedTypes", func(k GroupVersionKindKey) []any { return []any{k.Group, k.Version, k.Kind} }, func(e diemetav1.GroupVersionKind) GroupVersionKindKey {
 		return GroupVersionKindKey{Group: e.Group, Version: e.Version, Kind: e.Kind}
 	})
-	f.Verbs = diefields.NewValueList[APISubresourceDiscovery, string]("verbs")
+	f.Verbs = diefields.NewValueList[*APISubresourceDiscovery, string]("verbs")
 	return
 }}
 
@@ -450,7 +454,7 @@ func (d *APISubresourceDiscoveryDieMut) Verbs() *diefields.ListMut[string, diefi
 // APIVersionDiscoveryDie is immutable: it reads.
 // [APIVersionDiscoveryDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIVersionDiscoveryDie struct {
-	diebase.DieBase[APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]
+	diebase.DieBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -458,14 +462,14 @@ type APIVersionDiscoveryDie struct {
 
 // APIVersionDiscoveryDieMut is the mutable die of [APIVersionDiscovery]: see [APIVersionDiscoveryDie].
 type APIVersionDiscoveryDieMut struct {
-	diebase.DieMutBase[APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]
+	diebase.DieMutBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]
 }
 
-func (*APIVersionDiscoveryDie) DieFrom(b diebase.DieBase[APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]) *APIVersionDiscoveryDie {
+func (*APIVersionDiscoveryDie) DieFrom(b diebase.DieBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]) *APIVersionDiscoveryDie {
 	return &APIVersionDiscoveryDie{b}
 }
 
-func (*APIVersionDiscoveryDieMut) DieFrom(b diebase.DieMutBase[APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]) *APIVersionDiscoveryDieMut {
+func (*APIVersionDiscoveryDieMut) DieFrom(b diebase.DieMutBase[*APIVersionDiscovery, *APIVersionDiscoveryDie, *APIVersionDiscoveryDieMut]) *APIVersionDiscoveryDieMut {
 	return &APIVersionDiscoveryDieMut{b}
 }
 
@@ -475,16 +479,17 @@ var APIVersionDiscoveryBlank = diebase.Blank[APIVersionDiscovery, *APIVersionDis
 // +k8s:deepcopy-gen=false
 
 type aPIVersionDiscoveryFieldsTable struct {
-	Version   diefields.Field[APIVersionDiscovery, string]
-	Resources diefields.ListMapField[APIVersionDiscovery, APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut, string]
-	Freshness diefields.Field[APIVersionDiscovery, DiscoveryFreshness]
+	Version   diefields.Field[*APIVersionDiscovery, string]
+	Resources diefields.ListMapField[*APIVersionDiscovery, APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut, string]
+	Freshness diefields.Field[*APIVersionDiscovery, DiscoveryFreshness]
 }
 
-var aPIVersionDiscoveryFields = &diefields.Table[aPIVersionDiscoveryFieldsTable]{Build: func() (f aPIVersionDiscoveryFieldsTable) {
+var aPIVersionDiscoveryFields = &diefields.Table[*aPIVersionDiscoveryFieldsTable]{Build: func() (f *aPIVersionDiscoveryFieldsTable) {
+	f = new(aPIVersionDiscoveryFieldsTable)
 	_ = annotated
-	f.Version = diefields.NewField[APIVersionDiscovery, string]("version")
-	f.Resources = diefields.NewListMap[APIVersionDiscovery, APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]("resources", func(k string) []any { return []any{k} }, func(e APIResourceDiscovery) string { return e.Resource })
-	f.Freshness = diefields.NewField[APIVersionDiscovery, DiscoveryFreshness]("freshness")
+	f.Version = diefields.NewField[*APIVersionDiscovery, string]("version")
+	f.Resources = diefields.NewListMap[*APIVersionDiscovery, APIResourceDiscovery, *APIResourceDiscoveryDie, *APIResourceDiscoveryDieMut]("resources", func(k string) []any { return []any{k} }, func(e APIResourceDiscovery) string { return e.Resource })
+	f.Freshness = diefields.NewField[*APIVersionDiscovery, DiscoveryFreshness]("freshness")
 	return
 }}
 
@@ -606,22 +611,22 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/apidiscovery/v2",
 	},
 	Annotate: func() {
-		diecodegen.Object[APIGroupDiscovery]("apidiscovery.k8s.io/v2", "APIGroupDiscovery")
-		diecodegen.Annotate[APIGroupDiscovery](map[string]string{
+		diecodegen.Object(reflect.TypeFor[APIGroupDiscovery](), "apidiscovery.k8s.io/v2", "APIGroupDiscovery")
+		diecodegen.Annotate(reflect.TypeFor[APIGroupDiscovery](), map[string]string{
 			"Versions": "listMap=version",
 		})
-		diecodegen.Object[APIGroupDiscoveryList]("apidiscovery.k8s.io/v2", "APIGroupDiscoveryList")
-		diecodegen.Annotate[APIResourceDiscovery](map[string]string{
+		diecodegen.Object(reflect.TypeFor[APIGroupDiscoveryList](), "apidiscovery.k8s.io/v2", "APIGroupDiscoveryList")
+		diecodegen.Annotate(reflect.TypeFor[APIResourceDiscovery](), map[string]string{
 			"Verbs":        "atomic;unique",
 			"ShortNames":   "atomic;unique",
 			"Categories":   "atomic;unique",
 			"Subresources": "listMap=subresource",
 		})
-		diecodegen.Annotate[APISubresourceDiscovery](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[APISubresourceDiscovery](), map[string]string{
 			"AcceptedTypes": "listMap=group,version,kind",
 			"Verbs":         "atomic;unique",
 		})
-		diecodegen.Annotate[APIVersionDiscovery](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[APIVersionDiscovery](), map[string]string{
 			"Resources": "listMap=resource",
 		})
 	},

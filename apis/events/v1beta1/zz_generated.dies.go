@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -46,7 +47,7 @@ import (
 // EventDie is immutable: it reads.
 // [EventDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventDie struct {
-	diebase.DieObjectBase[Event, *EventDie, *EventDieMut]
+	diebase.DieObjectBase[*Event, *EventDie, *EventDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -54,14 +55,14 @@ type EventDie struct {
 
 // EventDieMut is the mutable die of [Event]: see [EventDie].
 type EventDieMut struct {
-	diebase.DieObjectMutBase[Event, *EventDie, *EventDieMut]
+	diebase.DieObjectMutBase[*Event, *EventDie, *EventDieMut]
 }
 
-func (*EventDie) DieFrom(b diebase.DieBase[Event, *EventDie, *EventDieMut]) *EventDie {
+func (*EventDie) DieFrom(b diebase.DieBase[*Event, *EventDie, *EventDieMut]) *EventDie {
 	return &EventDie{diebase.AsObject(b)}
 }
 
-func (*EventDieMut) DieFrom(b diebase.DieMutBase[Event, *EventDie, *EventDieMut]) *EventDieMut {
+func (*EventDieMut) DieFrom(b diebase.DieMutBase[*Event, *EventDie, *EventDieMut]) *EventDieMut {
 	return &EventDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -71,44 +72,45 @@ var EventBlank = diebase.BlankOf[Event, *EventDie, *EventDieMut](Event{TypeMeta:
 // +k8s:deepcopy-gen=false
 
 type eventFieldsTable struct {
-	Kind                     diefields.Field[Event, string]
-	APIVersion               diefields.Field[Event, string]
-	Metadata                 diefields.Struct[Event, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	EventTime                diefields.Field[Event, diemetav1.MicroTime]
-	Series                   diefields.Struct[Event, EventSeries, *EventSeriesDie, *EventSeriesDieMut]
-	ReportingController      diefields.Field[Event, string]
-	ReportingInstance        diefields.Field[Event, string]
-	Action                   diefields.Field[Event, string]
-	Reason                   diefields.Field[Event, string]
-	Regarding                diefields.Struct[Event, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	Related                  diefields.Struct[Event, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	Note                     diefields.Field[Event, string]
-	Type                     diefields.Field[Event, string]
-	DeprecatedSource         diefields.Struct[Event, diecorev1.EventSource, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]
-	DeprecatedFirstTimestamp diefields.Field[Event, diemetav1.Time]
-	DeprecatedLastTimestamp  diefields.Field[Event, diemetav1.Time]
-	DeprecatedCount          diefields.Field[Event, int32]
+	Kind                     diefields.Field[*Event, string]
+	APIVersion               diefields.Field[*Event, string]
+	Metadata                 diefields.Struct[*Event, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	EventTime                diefields.Field[*Event, diemetav1.MicroTime]
+	Series                   diefields.Struct[*Event, *EventSeriesDie, *EventSeriesDieMut]
+	ReportingController      diefields.Field[*Event, string]
+	ReportingInstance        diefields.Field[*Event, string]
+	Action                   diefields.Field[*Event, string]
+	Reason                   diefields.Field[*Event, string]
+	Regarding                diefields.Struct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
+	Related                  diefields.Struct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
+	Note                     diefields.Field[*Event, string]
+	Type                     diefields.Field[*Event, string]
+	DeprecatedSource         diefields.Struct[*Event, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]
+	DeprecatedFirstTimestamp diefields.Field[*Event, diemetav1.Time]
+	DeprecatedLastTimestamp  diefields.Field[*Event, diemetav1.Time]
+	DeprecatedCount          diefields.Field[*Event, int32]
 }
 
-var eventFields = &diefields.Table[eventFieldsTable]{Build: func() (f eventFieldsTable) {
+var eventFields = &diefields.Table[*eventFieldsTable]{Build: func() (f *eventFieldsTable) {
+	f = new(eventFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Event, string]("kind")
-	f.APIVersion = diefields.NewField[Event, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[Event, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.EventTime = diefields.NewField[Event, diemetav1.MicroTime]("eventTime")
-	f.Series = diefields.NewStruct[Event, EventSeries, *EventSeriesDie, *EventSeriesDieMut]("series")
-	f.ReportingController = diefields.NewField[Event, string]("reportingController")
-	f.ReportingInstance = diefields.NewField[Event, string]("reportingInstance")
-	f.Action = diefields.NewField[Event, string]("action")
-	f.Reason = diefields.NewField[Event, string]("reason")
-	f.Regarding = diefields.NewStruct[Event, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("regarding")
-	f.Related = diefields.NewStruct[Event, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("related")
-	f.Note = diefields.NewField[Event, string]("note")
-	f.Type = diefields.NewField[Event, string]("type")
-	f.DeprecatedSource = diefields.NewStruct[Event, diecorev1.EventSource, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]("deprecatedSource")
-	f.DeprecatedFirstTimestamp = diefields.NewField[Event, diemetav1.Time]("deprecatedFirstTimestamp")
-	f.DeprecatedLastTimestamp = diefields.NewField[Event, diemetav1.Time]("deprecatedLastTimestamp")
-	f.DeprecatedCount = diefields.NewField[Event, int32]("deprecatedCount")
+	f.Kind = diefields.NewField[*Event, string]("kind")
+	f.APIVersion = diefields.NewField[*Event, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*Event, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.EventTime = diefields.NewField[*Event, diemetav1.MicroTime]("eventTime")
+	f.Series = diefields.NewStruct[*Event, *EventSeriesDie, *EventSeriesDieMut]("series")
+	f.ReportingController = diefields.NewField[*Event, string]("reportingController")
+	f.ReportingInstance = diefields.NewField[*Event, string]("reportingInstance")
+	f.Action = diefields.NewField[*Event, string]("action")
+	f.Reason = diefields.NewField[*Event, string]("reason")
+	f.Regarding = diefields.NewStruct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("regarding")
+	f.Related = diefields.NewStruct[*Event, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("related")
+	f.Note = diefields.NewField[*Event, string]("note")
+	f.Type = diefields.NewField[*Event, string]("type")
+	f.DeprecatedSource = diefields.NewStruct[*Event, *diecorev1.EventSourceDie, *diecorev1.EventSourceDieMut]("deprecatedSource")
+	f.DeprecatedFirstTimestamp = diefields.NewField[*Event, diemetav1.Time]("deprecatedFirstTimestamp")
+	f.DeprecatedLastTimestamp = diefields.NewField[*Event, diemetav1.Time]("deprecatedLastTimestamp")
+	f.DeprecatedCount = diefields.NewField[*Event, int32]("deprecatedCount")
 	return
 }}
 
@@ -347,7 +349,7 @@ func NewEventListMut(items ...*EventDieMut) *EventListDieMut {
 // EventSeriesDie is immutable: it reads.
 // [EventSeriesDieMut], its mutable die, also writes, as DieStamp passes it.
 type EventSeriesDie struct {
-	diebase.DieBase[EventSeries, *EventSeriesDie, *EventSeriesDieMut]
+	diebase.DieBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -355,14 +357,14 @@ type EventSeriesDie struct {
 
 // EventSeriesDieMut is the mutable die of [EventSeries]: see [EventSeriesDie].
 type EventSeriesDieMut struct {
-	diebase.DieMutBase[EventSeries, *EventSeriesDie, *EventSeriesDieMut]
+	diebase.DieMutBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]
 }
 
-func (*EventSeriesDie) DieFrom(b diebase.DieBase[EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDie {
+func (*EventSeriesDie) DieFrom(b diebase.DieBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDie {
 	return &EventSeriesDie{b}
 }
 
-func (*EventSeriesDieMut) DieFrom(b diebase.DieMutBase[EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDieMut {
+func (*EventSeriesDieMut) DieFrom(b diebase.DieMutBase[*EventSeries, *EventSeriesDie, *EventSeriesDieMut]) *EventSeriesDieMut {
 	return &EventSeriesDieMut{b}
 }
 
@@ -372,14 +374,15 @@ var EventSeriesBlank = diebase.Blank[EventSeries, *EventSeriesDie, *EventSeriesD
 // +k8s:deepcopy-gen=false
 
 type eventSeriesFieldsTable struct {
-	Count            diefields.Field[EventSeries, int32]
-	LastObservedTime diefields.Field[EventSeries, diemetav1.MicroTime]
+	Count            diefields.Field[*EventSeries, int32]
+	LastObservedTime diefields.Field[*EventSeries, diemetav1.MicroTime]
 }
 
-var eventSeriesFields = &diefields.Table[eventSeriesFieldsTable]{Build: func() (f eventSeriesFieldsTable) {
+var eventSeriesFields = &diefields.Table[*eventSeriesFieldsTable]{Build: func() (f *eventSeriesFieldsTable) {
+	f = new(eventSeriesFieldsTable)
 	_ = annotated
-	f.Count = diefields.NewField[EventSeries, int32]("count")
-	f.LastObservedTime = diefields.NewField[EventSeries, diemetav1.MicroTime]("lastObservedTime")
+	f.Count = diefields.NewField[*EventSeries, int32]("count")
+	f.LastObservedTime = diefields.NewField[*EventSeries, diemetav1.MicroTime]("lastObservedTime")
 	return
 }}
 
@@ -451,12 +454,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/events/v1beta1",
 	},
 	Annotate: func() {
-		diecodegen.Object[Event]("events.k8s.io/v1beta1", "Event")
-		diecodegen.Annotate[Event](map[string]string{
+		diecodegen.Object(reflect.TypeFor[Event](), "events.k8s.io/v1beta1", "Event")
+		diecodegen.Annotate(reflect.TypeFor[Event](), map[string]string{
 			"Regarding": "atomic",
 			"Related":   "atomic",
 		})
-		diecodegen.Object[EventList]("events.k8s.io/v1beta1", "EventList")
+		diecodegen.Object(reflect.TypeFor[EventList](), "events.k8s.io/v1beta1", "EventList")
 	},
 })
 

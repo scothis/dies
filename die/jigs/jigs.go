@@ -296,7 +296,7 @@ func (v *Jig[V, VD, VDM]) Hold(source base.ImmutableDie) (VD, bool, error) {
 	if err != nil {
 		return zero, true, err
 	}
-	return dies.WrapDie[V, VD](h, nil), true, nil
+	return dies.Wrap[VD](h, nil), true, nil
 }
 
 // MustHold is [Jig.Hold], panicking rather than returning an error.
@@ -320,7 +320,7 @@ func (v *Jig[V, VD, VDM]) HoldMut(source base.MutableDie) (VDM, bool, error) {
 	if err != nil {
 		return zero, true, err
 	}
-	return dies.WrapDieMut[V, VD](h, nil), true, nil
+	return dies.Wrap[VDM](h, nil), true, nil
 }
 
 // MustHoldMut is [Jig.HoldMut], panicking rather than returning an error.
@@ -362,7 +362,7 @@ func (v *Jig[V, VD, VDM]) HoldUnstructured(u *unstructured.Unstructured) (VDM, b
 	if err != nil {
 		return zero, true, err
 	}
-	return dies.WrapDieMut[V, VD](h, nil), true, nil
+	return dies.Wrap[VDM](h, nil), true, nil
 }
 
 // MustHoldUnstructured is [Jig.HoldUnstructured], panicking rather than returning an

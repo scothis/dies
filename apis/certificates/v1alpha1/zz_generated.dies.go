@@ -30,6 +30,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -54,7 +55,7 @@ import (
 // ClusterTrustBundleDie is immutable: it reads.
 // [ClusterTrustBundleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleDie struct {
-	diebase.DieObjectBase[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieObjectBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -62,14 +63,14 @@ type ClusterTrustBundleDie struct {
 
 // ClusterTrustBundleDieMut is the mutable die of [ClusterTrustBundle]: see [ClusterTrustBundleDie].
 type ClusterTrustBundleDieMut struct {
-	diebase.DieObjectMutBase[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
+	diebase.DieObjectMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]
 }
 
-func (*ClusterTrustBundleDie) DieFrom(b diebase.DieBase[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDie {
+func (*ClusterTrustBundleDie) DieFrom(b diebase.DieBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDie {
 	return &ClusterTrustBundleDie{diebase.AsObject(b)}
 }
 
-func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDieMut {
+func (*ClusterTrustBundleDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundle, *ClusterTrustBundleDie, *ClusterTrustBundleDieMut]) *ClusterTrustBundleDieMut {
 	return &ClusterTrustBundleDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -79,18 +80,19 @@ var ClusterTrustBundleBlank = diebase.BlankOf[ClusterTrustBundle, *ClusterTrustB
 // +k8s:deepcopy-gen=false
 
 type clusterTrustBundleFieldsTable struct {
-	Kind       diefields.Field[ClusterTrustBundle, string]
-	APIVersion diefields.Field[ClusterTrustBundle, string]
-	Metadata   diefields.Struct[ClusterTrustBundle, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[ClusterTrustBundle, ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	Kind       diefields.Field[*ClusterTrustBundle, string]
+	APIVersion diefields.Field[*ClusterTrustBundle, string]
+	Metadata   diefields.Struct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
 }
 
-var clusterTrustBundleFields = &diefields.Table[clusterTrustBundleFieldsTable]{Build: func() (f clusterTrustBundleFieldsTable) {
+var clusterTrustBundleFields = &diefields.Table[*clusterTrustBundleFieldsTable]{Build: func() (f *clusterTrustBundleFieldsTable) {
+	f = new(clusterTrustBundleFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ClusterTrustBundle, string]("kind")
-	f.APIVersion = diefields.NewField[ClusterTrustBundle, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ClusterTrustBundle, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ClusterTrustBundle, ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*ClusterTrustBundle, string]("kind")
+	f.APIVersion = diefields.NewField[*ClusterTrustBundle, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ClusterTrustBundle, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ClusterTrustBundle, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]("spec")
 	return
 }}
 
@@ -178,7 +180,7 @@ func NewClusterTrustBundleListMut(items ...*ClusterTrustBundleDieMut) *ClusterTr
 // ClusterTrustBundleSpecDie is immutable: it reads.
 // [ClusterTrustBundleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterTrustBundleSpecDie struct {
-	diebase.DieBase[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -186,14 +188,14 @@ type ClusterTrustBundleSpecDie struct {
 
 // ClusterTrustBundleSpecDieMut is the mutable die of [ClusterTrustBundleSpec]: see [ClusterTrustBundleSpecDie].
 type ClusterTrustBundleSpecDieMut struct {
-	diebase.DieMutBase[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
+	diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]
 }
 
-func (*ClusterTrustBundleSpecDie) DieFrom(b diebase.DieBase[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDie {
+func (*ClusterTrustBundleSpecDie) DieFrom(b diebase.DieBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDie {
 	return &ClusterTrustBundleSpecDie{b}
 }
 
-func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDieMut {
+func (*ClusterTrustBundleSpecDieMut) DieFrom(b diebase.DieMutBase[*ClusterTrustBundleSpec, *ClusterTrustBundleSpecDie, *ClusterTrustBundleSpecDieMut]) *ClusterTrustBundleSpecDieMut {
 	return &ClusterTrustBundleSpecDieMut{b}
 }
 
@@ -203,14 +205,15 @@ var ClusterTrustBundleSpecBlank = diebase.Blank[ClusterTrustBundleSpec, *Cluster
 // +k8s:deepcopy-gen=false
 
 type clusterTrustBundleSpecFieldsTable struct {
-	SignerName  diefields.Field[ClusterTrustBundleSpec, string]
-	TrustBundle diefields.Field[ClusterTrustBundleSpec, string]
+	SignerName  diefields.Field[*ClusterTrustBundleSpec, string]
+	TrustBundle diefields.Field[*ClusterTrustBundleSpec, string]
 }
 
-var clusterTrustBundleSpecFields = &diefields.Table[clusterTrustBundleSpecFieldsTable]{Build: func() (f clusterTrustBundleSpecFieldsTable) {
+var clusterTrustBundleSpecFields = &diefields.Table[*clusterTrustBundleSpecFieldsTable]{Build: func() (f *clusterTrustBundleSpecFieldsTable) {
+	f = new(clusterTrustBundleSpecFieldsTable)
 	_ = annotated
-	f.SignerName = diefields.NewField[ClusterTrustBundleSpec, string]("signerName")
-	f.TrustBundle = diefields.NewField[ClusterTrustBundleSpec, string]("trustBundle")
+	f.SignerName = diefields.NewField[*ClusterTrustBundleSpec, string]("signerName")
+	f.TrustBundle = diefields.NewField[*ClusterTrustBundleSpec, string]("trustBundle")
 	return
 }}
 
@@ -336,9 +339,9 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/certificates/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Object[ClusterTrustBundle]("certificates.k8s.io/v1alpha1", "ClusterTrustBundle")
-		diecodegen.Object[ClusterTrustBundleList]("certificates.k8s.io/v1alpha1", "ClusterTrustBundleList")
-		diecodegen.Annotate[ClusterTrustBundleSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ClusterTrustBundle](), "certificates.k8s.io/v1alpha1", "ClusterTrustBundle")
+		diecodegen.Object(reflect.TypeFor[ClusterTrustBundleList](), "certificates.k8s.io/v1alpha1", "ClusterTrustBundleList")
+		diecodegen.Annotate(reflect.TypeFor[ClusterTrustBundleSpec](), map[string]string{
 			"SignerName": "alpha.immutable",
 		})
 	},

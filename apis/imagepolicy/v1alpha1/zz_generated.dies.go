@@ -29,6 +29,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -39,7 +40,7 @@ import (
 // ImageReviewDie is immutable: it reads.
 // [ImageReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewDie struct {
-	diebase.DieObjectBase[ImageReview, *ImageReviewDie, *ImageReviewDieMut]
+	diebase.DieObjectBase[*ImageReview, *ImageReviewDie, *ImageReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -47,14 +48,14 @@ type ImageReviewDie struct {
 
 // ImageReviewDieMut is the mutable die of [ImageReview]: see [ImageReviewDie].
 type ImageReviewDieMut struct {
-	diebase.DieObjectMutBase[ImageReview, *ImageReviewDie, *ImageReviewDieMut]
+	diebase.DieObjectMutBase[*ImageReview, *ImageReviewDie, *ImageReviewDieMut]
 }
 
-func (*ImageReviewDie) DieFrom(b diebase.DieBase[ImageReview, *ImageReviewDie, *ImageReviewDieMut]) *ImageReviewDie {
+func (*ImageReviewDie) DieFrom(b diebase.DieBase[*ImageReview, *ImageReviewDie, *ImageReviewDieMut]) *ImageReviewDie {
 	return &ImageReviewDie{diebase.AsObject(b)}
 }
 
-func (*ImageReviewDieMut) DieFrom(b diebase.DieMutBase[ImageReview, *ImageReviewDie, *ImageReviewDieMut]) *ImageReviewDieMut {
+func (*ImageReviewDieMut) DieFrom(b diebase.DieMutBase[*ImageReview, *ImageReviewDie, *ImageReviewDieMut]) *ImageReviewDieMut {
 	return &ImageReviewDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -64,20 +65,21 @@ var ImageReviewBlank = diebase.BlankOf[ImageReview, *ImageReviewDie, *ImageRevie
 // +k8s:deepcopy-gen=false
 
 type imageReviewFieldsTable struct {
-	Kind       diefields.Field[ImageReview, string]
-	APIVersion diefields.Field[ImageReview, string]
-	Metadata   diefields.Struct[ImageReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[ImageReview, ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]
-	Status     diefields.Struct[ImageReview, ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]
+	Kind       diefields.Field[*ImageReview, string]
+	APIVersion diefields.Field[*ImageReview, string]
+	Metadata   diefields.Struct[*ImageReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*ImageReview, *ImageReviewSpecDie, *ImageReviewSpecDieMut]
+	Status     diefields.Struct[*ImageReview, *ImageReviewStatusDie, *ImageReviewStatusDieMut]
 }
 
-var imageReviewFields = &diefields.Table[imageReviewFieldsTable]{Build: func() (f imageReviewFieldsTable) {
+var imageReviewFields = &diefields.Table[*imageReviewFieldsTable]{Build: func() (f *imageReviewFieldsTable) {
+	f = new(imageReviewFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ImageReview, string]("kind")
-	f.APIVersion = diefields.NewField[ImageReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ImageReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ImageReview, ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[ImageReview, ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]("status")
+	f.Kind = diefields.NewField[*ImageReview, string]("kind")
+	f.APIVersion = diefields.NewField[*ImageReview, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ImageReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ImageReview, *ImageReviewSpecDie, *ImageReviewSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*ImageReview, *ImageReviewStatusDie, *ImageReviewStatusDieMut]("status")
 	return
 }}
 
@@ -155,7 +157,7 @@ func (d *ImageReviewDieMut) Status() *ImageReviewStatusDieMut {
 // ImageReviewContainerSpecDie is immutable: it reads.
 // [ImageReviewContainerSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewContainerSpecDie struct {
-	diebase.DieBase[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]
+	diebase.DieBase[*ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -163,14 +165,14 @@ type ImageReviewContainerSpecDie struct {
 
 // ImageReviewContainerSpecDieMut is the mutable die of [ImageReviewContainerSpec]: see [ImageReviewContainerSpecDie].
 type ImageReviewContainerSpecDieMut struct {
-	diebase.DieMutBase[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]
+	diebase.DieMutBase[*ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]
 }
 
-func (*ImageReviewContainerSpecDie) DieFrom(b diebase.DieBase[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]) *ImageReviewContainerSpecDie {
+func (*ImageReviewContainerSpecDie) DieFrom(b diebase.DieBase[*ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]) *ImageReviewContainerSpecDie {
 	return &ImageReviewContainerSpecDie{b}
 }
 
-func (*ImageReviewContainerSpecDieMut) DieFrom(b diebase.DieMutBase[ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]) *ImageReviewContainerSpecDieMut {
+func (*ImageReviewContainerSpecDieMut) DieFrom(b diebase.DieMutBase[*ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]) *ImageReviewContainerSpecDieMut {
 	return &ImageReviewContainerSpecDieMut{b}
 }
 
@@ -180,12 +182,13 @@ var ImageReviewContainerSpecBlank = diebase.Blank[ImageReviewContainerSpec, *Ima
 // +k8s:deepcopy-gen=false
 
 type imageReviewContainerSpecFieldsTable struct {
-	Image diefields.Field[ImageReviewContainerSpec, string]
+	Image diefields.Field[*ImageReviewContainerSpec, string]
 }
 
-var imageReviewContainerSpecFields = &diefields.Table[imageReviewContainerSpecFieldsTable]{Build: func() (f imageReviewContainerSpecFieldsTable) {
+var imageReviewContainerSpecFields = &diefields.Table[*imageReviewContainerSpecFieldsTable]{Build: func() (f *imageReviewContainerSpecFieldsTable) {
+	f = new(imageReviewContainerSpecFieldsTable)
 	_ = annotated
-	f.Image = diefields.NewField[ImageReviewContainerSpec, string]("image")
+	f.Image = diefields.NewField[*ImageReviewContainerSpec, string]("image")
 	return
 }}
 
@@ -207,7 +210,7 @@ func (d *ImageReviewContainerSpecDieMut) Image() diefields.ValueMut[string] {
 // ImageReviewSpecDie is immutable: it reads.
 // [ImageReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewSpecDie struct {
-	diebase.DieBase[ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]
+	diebase.DieBase[*ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -215,14 +218,14 @@ type ImageReviewSpecDie struct {
 
 // ImageReviewSpecDieMut is the mutable die of [ImageReviewSpec]: see [ImageReviewSpecDie].
 type ImageReviewSpecDieMut struct {
-	diebase.DieMutBase[ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]
+	diebase.DieMutBase[*ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]
 }
 
-func (*ImageReviewSpecDie) DieFrom(b diebase.DieBase[ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]) *ImageReviewSpecDie {
+func (*ImageReviewSpecDie) DieFrom(b diebase.DieBase[*ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]) *ImageReviewSpecDie {
 	return &ImageReviewSpecDie{b}
 }
 
-func (*ImageReviewSpecDieMut) DieFrom(b diebase.DieMutBase[ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]) *ImageReviewSpecDieMut {
+func (*ImageReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*ImageReviewSpec, *ImageReviewSpecDie, *ImageReviewSpecDieMut]) *ImageReviewSpecDieMut {
 	return &ImageReviewSpecDieMut{b}
 }
 
@@ -232,16 +235,17 @@ var ImageReviewSpecBlank = diebase.Blank[ImageReviewSpec, *ImageReviewSpecDie, *
 // +k8s:deepcopy-gen=false
 
 type imageReviewSpecFieldsTable struct {
-	Containers  diefields.ListField[ImageReviewSpec, ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]
-	Annotations diefields.MapField[ImageReviewSpec, string, string]
-	Namespace   diefields.Field[ImageReviewSpec, string]
+	Containers  diefields.ListField[*ImageReviewSpec, ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]
+	Annotations diefields.MapField[*ImageReviewSpec, string, string]
+	Namespace   diefields.Field[*ImageReviewSpec, string]
 }
 
-var imageReviewSpecFields = &diefields.Table[imageReviewSpecFieldsTable]{Build: func() (f imageReviewSpecFieldsTable) {
+var imageReviewSpecFields = &diefields.Table[*imageReviewSpecFieldsTable]{Build: func() (f *imageReviewSpecFieldsTable) {
+	f = new(imageReviewSpecFieldsTable)
 	_ = annotated
-	f.Containers = diefields.NewList[ImageReviewSpec, ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]("containers")
-	f.Annotations = diefields.NewMap[ImageReviewSpec, string, string]("annotations")
-	f.Namespace = diefields.NewField[ImageReviewSpec, string]("namespace")
+	f.Containers = diefields.NewList[*ImageReviewSpec, ImageReviewContainerSpec, *ImageReviewContainerSpecDie, *ImageReviewContainerSpecDieMut]("containers")
+	f.Annotations = diefields.NewMap[*ImageReviewSpec, string, string]("annotations")
+	f.Namespace = diefields.NewField[*ImageReviewSpec, string]("namespace")
 	return
 }}
 
@@ -287,7 +291,7 @@ func (d *ImageReviewSpecDieMut) Namespace() diefields.ValueMut[string] {
 // ImageReviewStatusDie is immutable: it reads.
 // [ImageReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ImageReviewStatusDie struct {
-	diebase.DieBase[ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]
+	diebase.DieBase[*ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -295,14 +299,14 @@ type ImageReviewStatusDie struct {
 
 // ImageReviewStatusDieMut is the mutable die of [ImageReviewStatus]: see [ImageReviewStatusDie].
 type ImageReviewStatusDieMut struct {
-	diebase.DieMutBase[ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]
+	diebase.DieMutBase[*ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]
 }
 
-func (*ImageReviewStatusDie) DieFrom(b diebase.DieBase[ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]) *ImageReviewStatusDie {
+func (*ImageReviewStatusDie) DieFrom(b diebase.DieBase[*ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]) *ImageReviewStatusDie {
 	return &ImageReviewStatusDie{b}
 }
 
-func (*ImageReviewStatusDieMut) DieFrom(b diebase.DieMutBase[ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]) *ImageReviewStatusDieMut {
+func (*ImageReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*ImageReviewStatus, *ImageReviewStatusDie, *ImageReviewStatusDieMut]) *ImageReviewStatusDieMut {
 	return &ImageReviewStatusDieMut{b}
 }
 
@@ -312,16 +316,17 @@ var ImageReviewStatusBlank = diebase.Blank[ImageReviewStatus, *ImageReviewStatus
 // +k8s:deepcopy-gen=false
 
 type imageReviewStatusFieldsTable struct {
-	Allowed          diefields.Field[ImageReviewStatus, bool]
-	Reason           diefields.Field[ImageReviewStatus, string]
-	AuditAnnotations diefields.MapField[ImageReviewStatus, string, string]
+	Allowed          diefields.Field[*ImageReviewStatus, bool]
+	Reason           diefields.Field[*ImageReviewStatus, string]
+	AuditAnnotations diefields.MapField[*ImageReviewStatus, string, string]
 }
 
-var imageReviewStatusFields = &diefields.Table[imageReviewStatusFieldsTable]{Build: func() (f imageReviewStatusFieldsTable) {
+var imageReviewStatusFields = &diefields.Table[*imageReviewStatusFieldsTable]{Build: func() (f *imageReviewStatusFieldsTable) {
+	f = new(imageReviewStatusFieldsTable)
 	_ = annotated
-	f.Allowed = diefields.NewField[ImageReviewStatus, bool]("allowed")
-	f.Reason = diefields.NewField[ImageReviewStatus, string]("reason")
-	f.AuditAnnotations = diefields.NewMap[ImageReviewStatus, string, string]("auditAnnotations")
+	f.Allowed = diefields.NewField[*ImageReviewStatus, bool]("allowed")
+	f.Reason = diefields.NewField[*ImageReviewStatus, string]("reason")
+	f.AuditAnnotations = diefields.NewMap[*ImageReviewStatus, string, string]("auditAnnotations")
 	return
 }}
 
@@ -410,11 +415,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/imagepolicy/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Object[ImageReview]("imagepolicy.k8s.io/v1alpha1", "ImageReview")
-		diecodegen.Annotate[ImageReview](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ImageReview](), "imagepolicy.k8s.io/v1alpha1", "ImageReview")
+		diecodegen.Annotate(reflect.TypeFor[ImageReview](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Annotate[ImageReviewSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ImageReviewSpec](), map[string]string{
 			"Containers": "atomic",
 		})
 	},

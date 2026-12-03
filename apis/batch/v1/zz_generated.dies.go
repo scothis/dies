@@ -33,6 +33,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -43,7 +44,7 @@ import (
 // CronJobDie is immutable: it reads.
 // [CronJobDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobDie struct {
-	diebase.DieObjectBase[CronJob, *CronJobDie, *CronJobDieMut]
+	diebase.DieObjectBase[*CronJob, *CronJobDie, *CronJobDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -51,14 +52,14 @@ type CronJobDie struct {
 
 // CronJobDieMut is the mutable die of [CronJob]: see [CronJobDie].
 type CronJobDieMut struct {
-	diebase.DieObjectMutBase[CronJob, *CronJobDie, *CronJobDieMut]
+	diebase.DieObjectMutBase[*CronJob, *CronJobDie, *CronJobDieMut]
 }
 
-func (*CronJobDie) DieFrom(b diebase.DieBase[CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDie {
+func (*CronJobDie) DieFrom(b diebase.DieBase[*CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDie {
 	return &CronJobDie{diebase.AsObject(b)}
 }
 
-func (*CronJobDieMut) DieFrom(b diebase.DieMutBase[CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDieMut {
+func (*CronJobDieMut) DieFrom(b diebase.DieMutBase[*CronJob, *CronJobDie, *CronJobDieMut]) *CronJobDieMut {
 	return &CronJobDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -68,20 +69,21 @@ var CronJobBlank = diebase.BlankOf[CronJob, *CronJobDie, *CronJobDieMut](CronJob
 // +k8s:deepcopy-gen=false
 
 type cronJobFieldsTable struct {
-	Kind       diefields.Field[CronJob, string]
-	APIVersion diefields.Field[CronJob, string]
-	Metadata   diefields.Struct[CronJob, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[CronJob, CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
-	Status     diefields.Struct[CronJob, CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	Kind       diefields.Field[*CronJob, string]
+	APIVersion diefields.Field[*CronJob, string]
+	Metadata   diefields.Struct[*CronJob, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*CronJob, *CronJobSpecDie, *CronJobSpecDieMut]
+	Status     diefields.Struct[*CronJob, *CronJobStatusDie, *CronJobStatusDieMut]
 }
 
-var cronJobFields = &diefields.Table[cronJobFieldsTable]{Build: func() (f cronJobFieldsTable) {
+var cronJobFields = &diefields.Table[*cronJobFieldsTable]{Build: func() (f *cronJobFieldsTable) {
+	f = new(cronJobFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[CronJob, string]("kind")
-	f.APIVersion = diefields.NewField[CronJob, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[CronJob, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[CronJob, CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[CronJob, CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]("status")
+	f.Kind = diefields.NewField[*CronJob, string]("kind")
+	f.APIVersion = diefields.NewField[*CronJob, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*CronJob, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*CronJob, *CronJobSpecDie, *CronJobSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*CronJob, *CronJobStatusDie, *CronJobStatusDieMut]("status")
 	return
 }}
 
@@ -183,7 +185,7 @@ func NewCronJobListMut(items ...*CronJobDieMut) *CronJobListDieMut {
 // CronJobSpecDie is immutable: it reads.
 // [CronJobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobSpecDie struct {
-	diebase.DieBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
+	diebase.DieBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -191,14 +193,14 @@ type CronJobSpecDie struct {
 
 // CronJobSpecDieMut is the mutable die of [CronJobSpec]: see [CronJobSpecDie].
 type CronJobSpecDieMut struct {
-	diebase.DieMutBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
+	diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]
 }
 
-func (*CronJobSpecDie) DieFrom(b diebase.DieBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDie {
+func (*CronJobSpecDie) DieFrom(b diebase.DieBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDie {
 	return &CronJobSpecDie{b}
 }
 
-func (*CronJobSpecDieMut) DieFrom(b diebase.DieMutBase[CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDieMut {
+func (*CronJobSpecDieMut) DieFrom(b diebase.DieMutBase[*CronJobSpec, *CronJobSpecDie, *CronJobSpecDieMut]) *CronJobSpecDieMut {
 	return &CronJobSpecDieMut{b}
 }
 
@@ -208,26 +210,27 @@ var CronJobSpecBlank = diebase.Blank[CronJobSpec, *CronJobSpecDie, *CronJobSpecD
 // +k8s:deepcopy-gen=false
 
 type cronJobSpecFieldsTable struct {
-	Schedule                   diefields.Field[CronJobSpec, string]
-	TimeZone                   diefields.Field[CronJobSpec, *string]
-	StartingDeadlineSeconds    diefields.Field[CronJobSpec, *int64]
-	ConcurrencyPolicy          diefields.Field[CronJobSpec, ConcurrencyPolicy]
-	Suspend                    diefields.Field[CronJobSpec, *bool]
-	JobTemplate                diefields.Struct[CronJobSpec, JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
-	SuccessfulJobsHistoryLimit diefields.Field[CronJobSpec, *int32]
-	FailedJobsHistoryLimit     diefields.Field[CronJobSpec, *int32]
+	Schedule                   diefields.Field[*CronJobSpec, string]
+	TimeZone                   diefields.Field[*CronJobSpec, *string]
+	StartingDeadlineSeconds    diefields.Field[*CronJobSpec, *int64]
+	ConcurrencyPolicy          diefields.Field[*CronJobSpec, ConcurrencyPolicy]
+	Suspend                    diefields.Field[*CronJobSpec, *bool]
+	JobTemplate                diefields.Struct[*CronJobSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	SuccessfulJobsHistoryLimit diefields.Field[*CronJobSpec, *int32]
+	FailedJobsHistoryLimit     diefields.Field[*CronJobSpec, *int32]
 }
 
-var cronJobSpecFields = &diefields.Table[cronJobSpecFieldsTable]{Build: func() (f cronJobSpecFieldsTable) {
+var cronJobSpecFields = &diefields.Table[*cronJobSpecFieldsTable]{Build: func() (f *cronJobSpecFieldsTable) {
+	f = new(cronJobSpecFieldsTable)
 	_ = annotated
-	f.Schedule = diefields.NewField[CronJobSpec, string]("schedule")
-	f.TimeZone = diefields.NewField[CronJobSpec, *string]("timeZone")
-	f.StartingDeadlineSeconds = diefields.NewField[CronJobSpec, *int64]("startingDeadlineSeconds")
-	f.ConcurrencyPolicy = diefields.NewField[CronJobSpec, ConcurrencyPolicy]("concurrencyPolicy")
-	f.Suspend = diefields.NewField[CronJobSpec, *bool]("suspend")
-	f.JobTemplate = diefields.NewStruct[CronJobSpec, JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]("jobTemplate")
-	f.SuccessfulJobsHistoryLimit = diefields.NewField[CronJobSpec, *int32]("successfulJobsHistoryLimit")
-	f.FailedJobsHistoryLimit = diefields.NewField[CronJobSpec, *int32]("failedJobsHistoryLimit")
+	f.Schedule = diefields.NewField[*CronJobSpec, string]("schedule")
+	f.TimeZone = diefields.NewField[*CronJobSpec, *string]("timeZone")
+	f.StartingDeadlineSeconds = diefields.NewField[*CronJobSpec, *int64]("startingDeadlineSeconds")
+	f.ConcurrencyPolicy = diefields.NewField[*CronJobSpec, ConcurrencyPolicy]("concurrencyPolicy")
+	f.Suspend = diefields.NewField[*CronJobSpec, *bool]("suspend")
+	f.JobTemplate = diefields.NewStruct[*CronJobSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]("jobTemplate")
+	f.SuccessfulJobsHistoryLimit = diefields.NewField[*CronJobSpec, *int32]("successfulJobsHistoryLimit")
+	f.FailedJobsHistoryLimit = diefields.NewField[*CronJobSpec, *int32]("failedJobsHistoryLimit")
 	return
 }}
 
@@ -353,7 +356,7 @@ func (d *CronJobSpecDieMut) FailedJobsHistoryLimit() diefields.OptionalMut[int32
 // CronJobStatusDie is immutable: it reads.
 // [CronJobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CronJobStatusDie struct {
-	diebase.DieBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	diebase.DieBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -361,14 +364,14 @@ type CronJobStatusDie struct {
 
 // CronJobStatusDieMut is the mutable die of [CronJobStatus]: see [CronJobStatusDie].
 type CronJobStatusDieMut struct {
-	diebase.DieMutBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
+	diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]
 }
 
-func (*CronJobStatusDie) DieFrom(b diebase.DieBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDie {
+func (*CronJobStatusDie) DieFrom(b diebase.DieBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDie {
 	return &CronJobStatusDie{b}
 }
 
-func (*CronJobStatusDieMut) DieFrom(b diebase.DieMutBase[CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDieMut {
+func (*CronJobStatusDieMut) DieFrom(b diebase.DieMutBase[*CronJobStatus, *CronJobStatusDie, *CronJobStatusDieMut]) *CronJobStatusDieMut {
 	return &CronJobStatusDieMut{b}
 }
 
@@ -378,16 +381,17 @@ var CronJobStatusBlank = diebase.Blank[CronJobStatus, *CronJobStatusDie, *CronJo
 // +k8s:deepcopy-gen=false
 
 type cronJobStatusFieldsTable struct {
-	Active             diefields.ListField[CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
-	LastScheduleTime   diefields.Field[CronJobStatus, *diemetav1.Time]
-	LastSuccessfulTime diefields.Field[CronJobStatus, *diemetav1.Time]
+	Active             diefields.ListField[*CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]
+	LastScheduleTime   diefields.Field[*CronJobStatus, *diemetav1.Time]
+	LastSuccessfulTime diefields.Field[*CronJobStatus, *diemetav1.Time]
 }
 
-var cronJobStatusFields = &diefields.Table[cronJobStatusFieldsTable]{Build: func() (f cronJobStatusFieldsTable) {
+var cronJobStatusFields = &diefields.Table[*cronJobStatusFieldsTable]{Build: func() (f *cronJobStatusFieldsTable) {
+	f = new(cronJobStatusFieldsTable)
 	_ = annotated
-	f.Active = diefields.NewList[CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("active")
-	f.LastScheduleTime = diefields.NewField[CronJobStatus, *diemetav1.Time]("lastScheduleTime")
-	f.LastSuccessfulTime = diefields.NewField[CronJobStatus, *diemetav1.Time]("lastSuccessfulTime")
+	f.Active = diefields.NewList[*CronJobStatus, diecorev1.ObjectReference, *diecorev1.ObjectReferenceDie, *diecorev1.ObjectReferenceDieMut]("active")
+	f.LastScheduleTime = diefields.NewField[*CronJobStatus, *diemetav1.Time]("lastScheduleTime")
+	f.LastSuccessfulTime = diefields.NewField[*CronJobStatus, *diemetav1.Time]("lastSuccessfulTime")
 	return
 }}
 
@@ -429,7 +433,7 @@ func (d *CronJobStatusDieMut) LastSuccessfulTime() diefields.OptionalMut[diemeta
 // JobDie is immutable: it reads.
 // [JobDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobDie struct {
-	diebase.DieObjectBase[Job, *JobDie, *JobDieMut]
+	diebase.DieObjectBase[*Job, *JobDie, *JobDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -437,14 +441,14 @@ type JobDie struct {
 
 // JobDieMut is the mutable die of [Job]: see [JobDie].
 type JobDieMut struct {
-	diebase.DieObjectMutBase[Job, *JobDie, *JobDieMut]
+	diebase.DieObjectMutBase[*Job, *JobDie, *JobDieMut]
 }
 
-func (*JobDie) DieFrom(b diebase.DieBase[Job, *JobDie, *JobDieMut]) *JobDie {
+func (*JobDie) DieFrom(b diebase.DieBase[*Job, *JobDie, *JobDieMut]) *JobDie {
 	return &JobDie{diebase.AsObject(b)}
 }
 
-func (*JobDieMut) DieFrom(b diebase.DieMutBase[Job, *JobDie, *JobDieMut]) *JobDieMut {
+func (*JobDieMut) DieFrom(b diebase.DieMutBase[*Job, *JobDie, *JobDieMut]) *JobDieMut {
 	return &JobDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -454,20 +458,21 @@ var JobBlank = diebase.BlankOf[Job, *JobDie, *JobDieMut](Job{TypeMeta: metav1.Ty
 // +k8s:deepcopy-gen=false
 
 type jobFieldsTable struct {
-	Kind       diefields.Field[Job, string]
-	APIVersion diefields.Field[Job, string]
-	Metadata   diefields.Struct[Job, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[Job, JobSpec, *JobSpecDie, *JobSpecDieMut]
-	Status     diefields.Struct[Job, JobStatus, *JobStatusDie, *JobStatusDieMut]
+	Kind       diefields.Field[*Job, string]
+	APIVersion diefields.Field[*Job, string]
+	Metadata   diefields.Struct[*Job, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*Job, *JobSpecDie, *JobSpecDieMut]
+	Status     diefields.Struct[*Job, *JobStatusDie, *JobStatusDieMut]
 }
 
-var jobFields = &diefields.Table[jobFieldsTable]{Build: func() (f jobFieldsTable) {
+var jobFields = &diefields.Table[*jobFieldsTable]{Build: func() (f *jobFieldsTable) {
+	f = new(jobFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Job, string]("kind")
-	f.APIVersion = diefields.NewField[Job, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[Job, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[Job, JobSpec, *JobSpecDie, *JobSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[Job, JobStatus, *JobStatusDie, *JobStatusDieMut]("status")
+	f.Kind = diefields.NewField[*Job, string]("kind")
+	f.APIVersion = diefields.NewField[*Job, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*Job, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*Job, *JobSpecDie, *JobSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*Job, *JobStatusDie, *JobStatusDieMut]("status")
 	return
 }}
 
@@ -539,7 +544,7 @@ func (d *JobDieMut) Status() *JobStatusDieMut { return diefields.ChildMut(d, job
 // JobConditionDie is immutable: it reads.
 // [JobConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobConditionDie struct {
-	diebase.DieBase[JobCondition, *JobConditionDie, *JobConditionDieMut]
+	diebase.DieBase[*JobCondition, *JobConditionDie, *JobConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -547,14 +552,14 @@ type JobConditionDie struct {
 
 // JobConditionDieMut is the mutable die of [JobCondition]: see [JobConditionDie].
 type JobConditionDieMut struct {
-	diebase.DieMutBase[JobCondition, *JobConditionDie, *JobConditionDieMut]
+	diebase.DieMutBase[*JobCondition, *JobConditionDie, *JobConditionDieMut]
 }
 
-func (*JobConditionDie) DieFrom(b diebase.DieBase[JobCondition, *JobConditionDie, *JobConditionDieMut]) *JobConditionDie {
+func (*JobConditionDie) DieFrom(b diebase.DieBase[*JobCondition, *JobConditionDie, *JobConditionDieMut]) *JobConditionDie {
 	return &JobConditionDie{b}
 }
 
-func (*JobConditionDieMut) DieFrom(b diebase.DieMutBase[JobCondition, *JobConditionDie, *JobConditionDieMut]) *JobConditionDieMut {
+func (*JobConditionDieMut) DieFrom(b diebase.DieMutBase[*JobCondition, *JobConditionDie, *JobConditionDieMut]) *JobConditionDieMut {
 	return &JobConditionDieMut{b}
 }
 
@@ -564,22 +569,23 @@ var JobConditionBlank = diebase.Blank[JobCondition, *JobConditionDie, *JobCondit
 // +k8s:deepcopy-gen=false
 
 type jobConditionFieldsTable struct {
-	Type               diefields.Field[JobCondition, JobConditionType]
-	Status             diefields.Field[JobCondition, diecorev1.ConditionStatus]
-	LastProbeTime      diefields.Field[JobCondition, diemetav1.Time]
-	LastTransitionTime diefields.Field[JobCondition, diemetav1.Time]
-	Reason             diefields.Field[JobCondition, string]
-	Message            diefields.Field[JobCondition, string]
+	Type               diefields.Field[*JobCondition, JobConditionType]
+	Status             diefields.Field[*JobCondition, diecorev1.ConditionStatus]
+	LastProbeTime      diefields.Field[*JobCondition, diemetav1.Time]
+	LastTransitionTime diefields.Field[*JobCondition, diemetav1.Time]
+	Reason             diefields.Field[*JobCondition, string]
+	Message            diefields.Field[*JobCondition, string]
 }
 
-var jobConditionFields = &diefields.Table[jobConditionFieldsTable]{Build: func() (f jobConditionFieldsTable) {
+var jobConditionFields = &diefields.Table[*jobConditionFieldsTable]{Build: func() (f *jobConditionFieldsTable) {
+	f = new(jobConditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[JobCondition, JobConditionType]("type")
-	f.Status = diefields.NewField[JobCondition, diecorev1.ConditionStatus]("status")
-	f.LastProbeTime = diefields.NewField[JobCondition, diemetav1.Time]("lastProbeTime")
-	f.LastTransitionTime = diefields.NewField[JobCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[JobCondition, string]("reason")
-	f.Message = diefields.NewField[JobCondition, string]("message")
+	f.Type = diefields.NewField[*JobCondition, JobConditionType]("type")
+	f.Status = diefields.NewField[*JobCondition, diecorev1.ConditionStatus]("status")
+	f.LastProbeTime = diefields.NewField[*JobCondition, diemetav1.Time]("lastProbeTime")
+	f.LastTransitionTime = diefields.NewField[*JobCondition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*JobCondition, string]("reason")
+	f.Message = diefields.NewField[*JobCondition, string]("message")
 	return
 }}
 
@@ -674,7 +680,7 @@ func NewJobListMut(items ...*JobDieMut) *JobListDieMut {
 // JobSchedulingConfigurationDie is immutable: it reads.
 // [JobSchedulingConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobSchedulingConfigurationDie struct {
-	diebase.DieBase[JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]
+	diebase.DieBase[*JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -682,14 +688,14 @@ type JobSchedulingConfigurationDie struct {
 
 // JobSchedulingConfigurationDieMut is the mutable die of [JobSchedulingConfiguration]: see [JobSchedulingConfigurationDie].
 type JobSchedulingConfigurationDieMut struct {
-	diebase.DieMutBase[JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]
+	diebase.DieMutBase[*JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]
 }
 
-func (*JobSchedulingConfigurationDie) DieFrom(b diebase.DieBase[JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]) *JobSchedulingConfigurationDie {
+func (*JobSchedulingConfigurationDie) DieFrom(b diebase.DieBase[*JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]) *JobSchedulingConfigurationDie {
 	return &JobSchedulingConfigurationDie{b}
 }
 
-func (*JobSchedulingConfigurationDieMut) DieFrom(b diebase.DieMutBase[JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]) *JobSchedulingConfigurationDieMut {
+func (*JobSchedulingConfigurationDieMut) DieFrom(b diebase.DieMutBase[*JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]) *JobSchedulingConfigurationDieMut {
 	return &JobSchedulingConfigurationDieMut{b}
 }
 
@@ -699,18 +705,19 @@ var JobSchedulingConfigurationBlank = diebase.Blank[JobSchedulingConfiguration, 
 // +k8s:deepcopy-gen=false
 
 type jobSchedulingConfigurationFieldsTable struct {
-	SchedulingPolicy      diefields.Struct[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicy, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDieMut]
-	SchedulingConstraints diefields.Struct[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraints, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDieMut]
-	DisruptionMode        diefields.Struct[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupDisruptionMode, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDieMut]
-	ResourceClaims        diefields.ListMapField[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDieMut, string]
+	SchedulingPolicy      diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDieMut]
+	SchedulingConstraints diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDieMut]
+	DisruptionMode        diefields.Struct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDieMut]
+	ResourceClaims        diefields.ListMapField[*JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDieMut, string]
 }
 
-var jobSchedulingConfigurationFields = &diefields.Table[jobSchedulingConfigurationFieldsTable]{Build: func() (f jobSchedulingConfigurationFieldsTable) {
+var jobSchedulingConfigurationFields = &diefields.Table[*jobSchedulingConfigurationFieldsTable]{Build: func() (f *jobSchedulingConfigurationFieldsTable) {
+	f = new(jobSchedulingConfigurationFieldsTable)
 	_ = annotated
-	f.SchedulingPolicy = diefields.NewStruct[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicy, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDieMut]("schedulingPolicy")
-	f.SchedulingConstraints = diefields.NewStruct[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraints, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
-	f.DisruptionMode = diefields.NewStruct[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupDisruptionMode, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDieMut]("disruptionMode")
-	f.ResourceClaims = diefields.NewListMap[JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e dieschedulingv1alpha3.WorkloadPodGroupResourceClaim) string { return e.Name })
+	f.SchedulingPolicy = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingPolicyDieMut]("schedulingPolicy")
+	f.SchedulingConstraints = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDie, *dieschedulingv1alpha3.WorkloadPodGroupSchedulingConstraintsDieMut]("schedulingConstraints")
+	f.DisruptionMode = diefields.NewStruct[*JobSchedulingConfiguration, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDie, *dieschedulingv1alpha3.WorkloadPodGroupDisruptionModeDieMut]("disruptionMode")
+	f.ResourceClaims = diefields.NewListMap[*JobSchedulingConfiguration, dieschedulingv1alpha3.WorkloadPodGroupResourceClaim, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDie, *dieschedulingv1alpha3.WorkloadPodGroupResourceClaimDieMut]("resourceClaims", func(k string) []any { return []any{k} }, func(e dieschedulingv1alpha3.WorkloadPodGroupResourceClaim) string { return e.Name })
 	return
 }}
 
@@ -794,7 +801,7 @@ func (d *JobSchedulingConfigurationDieMut) ResourceClaims() *diefields.ListMapMu
 // JobSpecDie is immutable: it reads.
 // [JobSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobSpecDie struct {
-	diebase.DieBase[JobSpec, *JobSpecDie, *JobSpecDieMut]
+	diebase.DieBase[*JobSpec, *JobSpecDie, *JobSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -802,14 +809,14 @@ type JobSpecDie struct {
 
 // JobSpecDieMut is the mutable die of [JobSpec]: see [JobSpecDie].
 type JobSpecDieMut struct {
-	diebase.DieMutBase[JobSpec, *JobSpecDie, *JobSpecDieMut]
+	diebase.DieMutBase[*JobSpec, *JobSpecDie, *JobSpecDieMut]
 }
 
-func (*JobSpecDie) DieFrom(b diebase.DieBase[JobSpec, *JobSpecDie, *JobSpecDieMut]) *JobSpecDie {
+func (*JobSpecDie) DieFrom(b diebase.DieBase[*JobSpec, *JobSpecDie, *JobSpecDieMut]) *JobSpecDie {
 	return &JobSpecDie{b}
 }
 
-func (*JobSpecDieMut) DieFrom(b diebase.DieMutBase[JobSpec, *JobSpecDie, *JobSpecDieMut]) *JobSpecDieMut {
+func (*JobSpecDieMut) DieFrom(b diebase.DieMutBase[*JobSpec, *JobSpecDie, *JobSpecDieMut]) *JobSpecDieMut {
 	return &JobSpecDieMut{b}
 }
 
@@ -819,44 +826,45 @@ var JobSpecBlank = diebase.Blank[JobSpec, *JobSpecDie, *JobSpecDieMut]()
 // +k8s:deepcopy-gen=false
 
 type jobSpecFieldsTable struct {
-	Parallelism             diefields.Field[JobSpec, *int32]
-	Completions             diefields.Field[JobSpec, *int32]
-	ActiveDeadlineSeconds   diefields.Field[JobSpec, *int64]
-	PodFailurePolicy        diefields.Struct[JobSpec, PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]
-	SuccessPolicy           diefields.Struct[JobSpec, SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]
-	BackoffLimit            diefields.Field[JobSpec, *int32]
-	BackoffLimitPerIndex    diefields.Field[JobSpec, *int32]
-	MaxFailedIndexes        diefields.Field[JobSpec, *int32]
-	Selector                diefields.Struct[JobSpec, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ManualSelector          diefields.Field[JobSpec, *bool]
-	Template                diefields.Struct[JobSpec, diecorev1.PodTemplateSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
-	TTLSecondsAfterFinished diefields.Field[JobSpec, *int32]
-	CompletionMode          diefields.Field[JobSpec, *CompletionMode]
-	Suspend                 diefields.Field[JobSpec, *bool]
-	PodReplacementPolicy    diefields.Field[JobSpec, *PodReplacementPolicy]
-	ManagedBy               diefields.Field[JobSpec, *string]
-	Scheduling              diefields.Struct[JobSpec, JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]
+	Parallelism             diefields.Field[*JobSpec, *int32]
+	Completions             diefields.Field[*JobSpec, *int32]
+	ActiveDeadlineSeconds   diefields.Field[*JobSpec, *int64]
+	PodFailurePolicy        diefields.Struct[*JobSpec, *PodFailurePolicyDie, *PodFailurePolicyDieMut]
+	SuccessPolicy           diefields.Struct[*JobSpec, *SuccessPolicyDie, *SuccessPolicyDieMut]
+	BackoffLimit            diefields.Field[*JobSpec, *int32]
+	BackoffLimitPerIndex    diefields.Field[*JobSpec, *int32]
+	MaxFailedIndexes        diefields.Field[*JobSpec, *int32]
+	Selector                diefields.Struct[*JobSpec, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	ManualSelector          diefields.Field[*JobSpec, *bool]
+	Template                diefields.Struct[*JobSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]
+	TTLSecondsAfterFinished diefields.Field[*JobSpec, *int32]
+	CompletionMode          diefields.Field[*JobSpec, *CompletionMode]
+	Suspend                 diefields.Field[*JobSpec, *bool]
+	PodReplacementPolicy    diefields.Field[*JobSpec, *PodReplacementPolicy]
+	ManagedBy               diefields.Field[*JobSpec, *string]
+	Scheduling              diefields.Struct[*JobSpec, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]
 }
 
-var jobSpecFields = &diefields.Table[jobSpecFieldsTable]{Build: func() (f jobSpecFieldsTable) {
+var jobSpecFields = &diefields.Table[*jobSpecFieldsTable]{Build: func() (f *jobSpecFieldsTable) {
+	f = new(jobSpecFieldsTable)
 	_ = annotated
-	f.Parallelism = diefields.NewField[JobSpec, *int32]("parallelism")
-	f.Completions = diefields.NewField[JobSpec, *int32]("completions")
-	f.ActiveDeadlineSeconds = diefields.NewField[JobSpec, *int64]("activeDeadlineSeconds")
-	f.PodFailurePolicy = diefields.NewStruct[JobSpec, PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]("podFailurePolicy")
-	f.SuccessPolicy = diefields.NewStruct[JobSpec, SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]("successPolicy")
-	f.BackoffLimit = diefields.NewField[JobSpec, *int32]("backoffLimit")
-	f.BackoffLimitPerIndex = diefields.NewField[JobSpec, *int32]("backoffLimitPerIndex")
-	f.MaxFailedIndexes = diefields.NewField[JobSpec, *int32]("maxFailedIndexes")
-	f.Selector = diefields.NewStruct[JobSpec, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.ManualSelector = diefields.NewField[JobSpec, *bool]("manualSelector")
-	f.Template = diefields.NewStruct[JobSpec, diecorev1.PodTemplateSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
-	f.TTLSecondsAfterFinished = diefields.NewField[JobSpec, *int32]("ttlSecondsAfterFinished")
-	f.CompletionMode = diefields.NewField[JobSpec, *CompletionMode]("completionMode")
-	f.Suspend = diefields.NewField[JobSpec, *bool]("suspend")
-	f.PodReplacementPolicy = diefields.NewField[JobSpec, *PodReplacementPolicy]("podReplacementPolicy")
-	f.ManagedBy = diefields.NewField[JobSpec, *string]("managedBy")
-	f.Scheduling = diefields.NewStruct[JobSpec, JobSchedulingConfiguration, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]("scheduling")
+	f.Parallelism = diefields.NewField[*JobSpec, *int32]("parallelism")
+	f.Completions = diefields.NewField[*JobSpec, *int32]("completions")
+	f.ActiveDeadlineSeconds = diefields.NewField[*JobSpec, *int64]("activeDeadlineSeconds")
+	f.PodFailurePolicy = diefields.NewStruct[*JobSpec, *PodFailurePolicyDie, *PodFailurePolicyDieMut]("podFailurePolicy")
+	f.SuccessPolicy = diefields.NewStruct[*JobSpec, *SuccessPolicyDie, *SuccessPolicyDieMut]("successPolicy")
+	f.BackoffLimit = diefields.NewField[*JobSpec, *int32]("backoffLimit")
+	f.BackoffLimitPerIndex = diefields.NewField[*JobSpec, *int32]("backoffLimitPerIndex")
+	f.MaxFailedIndexes = diefields.NewField[*JobSpec, *int32]("maxFailedIndexes")
+	f.Selector = diefields.NewStruct[*JobSpec, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.ManualSelector = diefields.NewField[*JobSpec, *bool]("manualSelector")
+	f.Template = diefields.NewStruct[*JobSpec, *diecorev1.PodTemplateSpecDie, *diecorev1.PodTemplateSpecDieMut]("template")
+	f.TTLSecondsAfterFinished = diefields.NewField[*JobSpec, *int32]("ttlSecondsAfterFinished")
+	f.CompletionMode = diefields.NewField[*JobSpec, *CompletionMode]("completionMode")
+	f.Suspend = diefields.NewField[*JobSpec, *bool]("suspend")
+	f.PodReplacementPolicy = diefields.NewField[*JobSpec, *PodReplacementPolicy]("podReplacementPolicy")
+	f.ManagedBy = diefields.NewField[*JobSpec, *string]("managedBy")
+	f.Scheduling = diefields.NewStruct[*JobSpec, *JobSchedulingConfigurationDie, *JobSchedulingConfigurationDieMut]("scheduling")
 	return
 }}
 
@@ -1250,7 +1258,7 @@ func (d *JobSpecDieMut) Scheduling() *JobSchedulingConfigurationDieMut {
 // JobStatusDie is immutable: it reads.
 // [JobStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobStatusDie struct {
-	diebase.DieBase[JobStatus, *JobStatusDie, *JobStatusDieMut]
+	diebase.DieBase[*JobStatus, *JobStatusDie, *JobStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1258,14 +1266,14 @@ type JobStatusDie struct {
 
 // JobStatusDieMut is the mutable die of [JobStatus]: see [JobStatusDie].
 type JobStatusDieMut struct {
-	diebase.DieMutBase[JobStatus, *JobStatusDie, *JobStatusDieMut]
+	diebase.DieMutBase[*JobStatus, *JobStatusDie, *JobStatusDieMut]
 }
 
-func (*JobStatusDie) DieFrom(b diebase.DieBase[JobStatus, *JobStatusDie, *JobStatusDieMut]) *JobStatusDie {
+func (*JobStatusDie) DieFrom(b diebase.DieBase[*JobStatus, *JobStatusDie, *JobStatusDieMut]) *JobStatusDie {
 	return &JobStatusDie{b}
 }
 
-func (*JobStatusDieMut) DieFrom(b diebase.DieMutBase[JobStatus, *JobStatusDie, *JobStatusDieMut]) *JobStatusDieMut {
+func (*JobStatusDieMut) DieFrom(b diebase.DieMutBase[*JobStatus, *JobStatusDie, *JobStatusDieMut]) *JobStatusDieMut {
 	return &JobStatusDieMut{b}
 }
 
@@ -1275,32 +1283,33 @@ var JobStatusBlank = diebase.Blank[JobStatus, *JobStatusDie, *JobStatusDieMut]()
 // +k8s:deepcopy-gen=false
 
 type jobStatusFieldsTable struct {
-	Conditions              diefields.ListField[JobStatus, JobCondition, *JobConditionDie, *JobConditionDieMut]
-	StartTime               diefields.Field[JobStatus, *diemetav1.Time]
-	CompletionTime          diefields.Field[JobStatus, *diemetav1.Time]
-	Active                  diefields.Field[JobStatus, int32]
-	Succeeded               diefields.Field[JobStatus, int32]
-	Failed                  diefields.Field[JobStatus, int32]
-	Terminating             diefields.Field[JobStatus, *int32]
-	CompletedIndexes        diefields.Field[JobStatus, string]
-	FailedIndexes           diefields.Field[JobStatus, *string]
-	UncountedTerminatedPods diefields.Struct[JobStatus, UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]
-	Ready                   diefields.Field[JobStatus, *int32]
+	Conditions              diefields.ListField[*JobStatus, JobCondition, *JobConditionDie, *JobConditionDieMut]
+	StartTime               diefields.Field[*JobStatus, *diemetav1.Time]
+	CompletionTime          diefields.Field[*JobStatus, *diemetav1.Time]
+	Active                  diefields.Field[*JobStatus, int32]
+	Succeeded               diefields.Field[*JobStatus, int32]
+	Failed                  diefields.Field[*JobStatus, int32]
+	Terminating             diefields.Field[*JobStatus, *int32]
+	CompletedIndexes        diefields.Field[*JobStatus, string]
+	FailedIndexes           diefields.Field[*JobStatus, *string]
+	UncountedTerminatedPods diefields.Struct[*JobStatus, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]
+	Ready                   diefields.Field[*JobStatus, *int32]
 }
 
-var jobStatusFields = &diefields.Table[jobStatusFieldsTable]{Build: func() (f jobStatusFieldsTable) {
+var jobStatusFields = &diefields.Table[*jobStatusFieldsTable]{Build: func() (f *jobStatusFieldsTable) {
+	f = new(jobStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewList[JobStatus, JobCondition, *JobConditionDie, *JobConditionDieMut]("conditions")
-	f.StartTime = diefields.NewField[JobStatus, *diemetav1.Time]("startTime")
-	f.CompletionTime = diefields.NewField[JobStatus, *diemetav1.Time]("completionTime")
-	f.Active = diefields.NewField[JobStatus, int32]("active")
-	f.Succeeded = diefields.NewField[JobStatus, int32]("succeeded")
-	f.Failed = diefields.NewField[JobStatus, int32]("failed")
-	f.Terminating = diefields.NewField[JobStatus, *int32]("terminating")
-	f.CompletedIndexes = diefields.NewField[JobStatus, string]("completedIndexes")
-	f.FailedIndexes = diefields.NewField[JobStatus, *string]("failedIndexes")
-	f.UncountedTerminatedPods = diefields.NewStruct[JobStatus, UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]("uncountedTerminatedPods")
-	f.Ready = diefields.NewField[JobStatus, *int32]("ready")
+	f.Conditions = diefields.NewList[*JobStatus, JobCondition, *JobConditionDie, *JobConditionDieMut]("conditions")
+	f.StartTime = diefields.NewField[*JobStatus, *diemetav1.Time]("startTime")
+	f.CompletionTime = diefields.NewField[*JobStatus, *diemetav1.Time]("completionTime")
+	f.Active = diefields.NewField[*JobStatus, int32]("active")
+	f.Succeeded = diefields.NewField[*JobStatus, int32]("succeeded")
+	f.Failed = diefields.NewField[*JobStatus, int32]("failed")
+	f.Terminating = diefields.NewField[*JobStatus, *int32]("terminating")
+	f.CompletedIndexes = diefields.NewField[*JobStatus, string]("completedIndexes")
+	f.FailedIndexes = diefields.NewField[*JobStatus, *string]("failedIndexes")
+	f.UncountedTerminatedPods = diefields.NewStruct[*JobStatus, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]("uncountedTerminatedPods")
+	f.Ready = diefields.NewField[*JobStatus, *int32]("ready")
 	return
 }}
 
@@ -1538,7 +1547,7 @@ func (d *JobStatusDieMut) Ready() diefields.OptionalMut[int32] {
 // JobTemplateSpecDie is immutable: it reads.
 // [JobTemplateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type JobTemplateSpecDie struct {
-	diebase.DieBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1546,14 +1555,14 @@ type JobTemplateSpecDie struct {
 
 // JobTemplateSpecDieMut is the mutable die of [JobTemplateSpec]: see [JobTemplateSpecDie].
 type JobTemplateSpecDieMut struct {
-	diebase.DieMutBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
+	diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]
 }
 
-func (*JobTemplateSpecDie) DieFrom(b diebase.DieBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDie {
+func (*JobTemplateSpecDie) DieFrom(b diebase.DieBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDie {
 	return &JobTemplateSpecDie{b}
 }
 
-func (*JobTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDieMut {
+func (*JobTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[*JobTemplateSpec, *JobTemplateSpecDie, *JobTemplateSpecDieMut]) *JobTemplateSpecDieMut {
 	return &JobTemplateSpecDieMut{b}
 }
 
@@ -1563,14 +1572,15 @@ var JobTemplateSpecBlank = diebase.Blank[JobTemplateSpec, *JobTemplateSpecDie, *
 // +k8s:deepcopy-gen=false
 
 type jobTemplateSpecFieldsTable struct {
-	Metadata diefields.Struct[JobTemplateSpec, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec     diefields.Struct[JobTemplateSpec, JobSpec, *JobSpecDie, *JobSpecDieMut]
+	Metadata diefields.Struct[*JobTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec     diefields.Struct[*JobTemplateSpec, *JobSpecDie, *JobSpecDieMut]
 }
 
-var jobTemplateSpecFields = &diefields.Table[jobTemplateSpecFieldsTable]{Build: func() (f jobTemplateSpecFieldsTable) {
+var jobTemplateSpecFields = &diefields.Table[*jobTemplateSpecFieldsTable]{Build: func() (f *jobTemplateSpecFieldsTable) {
+	f = new(jobTemplateSpecFieldsTable)
 	_ = annotated
-	f.Metadata = diefields.NewStruct[JobTemplateSpec, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[JobTemplateSpec, JobSpec, *JobSpecDie, *JobSpecDieMut]("spec")
+	f.Metadata = diefields.NewStruct[*JobTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*JobTemplateSpec, *JobSpecDie, *JobSpecDieMut]("spec")
 	return
 }}
 
@@ -1606,7 +1616,7 @@ func (d *JobTemplateSpecDieMut) Spec() *JobSpecDieMut {
 // PodFailurePolicyDie is immutable: it reads.
 // [PodFailurePolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodFailurePolicyDie struct {
-	diebase.DieBase[PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]
+	diebase.DieBase[*PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1614,14 +1624,14 @@ type PodFailurePolicyDie struct {
 
 // PodFailurePolicyDieMut is the mutable die of [PodFailurePolicy]: see [PodFailurePolicyDie].
 type PodFailurePolicyDieMut struct {
-	diebase.DieMutBase[PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]
+	diebase.DieMutBase[*PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]
 }
 
-func (*PodFailurePolicyDie) DieFrom(b diebase.DieBase[PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]) *PodFailurePolicyDie {
+func (*PodFailurePolicyDie) DieFrom(b diebase.DieBase[*PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]) *PodFailurePolicyDie {
 	return &PodFailurePolicyDie{b}
 }
 
-func (*PodFailurePolicyDieMut) DieFrom(b diebase.DieMutBase[PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]) *PodFailurePolicyDieMut {
+func (*PodFailurePolicyDieMut) DieFrom(b diebase.DieMutBase[*PodFailurePolicy, *PodFailurePolicyDie, *PodFailurePolicyDieMut]) *PodFailurePolicyDieMut {
 	return &PodFailurePolicyDieMut{b}
 }
 
@@ -1631,12 +1641,13 @@ var PodFailurePolicyBlank = diebase.Blank[PodFailurePolicy, *PodFailurePolicyDie
 // +k8s:deepcopy-gen=false
 
 type podFailurePolicyFieldsTable struct {
-	Rules diefields.ListField[PodFailurePolicy, PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]
+	Rules diefields.ListField[*PodFailurePolicy, PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]
 }
 
-var podFailurePolicyFields = &diefields.Table[podFailurePolicyFieldsTable]{Build: func() (f podFailurePolicyFieldsTable) {
+var podFailurePolicyFields = &diefields.Table[*podFailurePolicyFieldsTable]{Build: func() (f *podFailurePolicyFieldsTable) {
+	f = new(podFailurePolicyFieldsTable)
 	_ = annotated
-	f.Rules = diefields.NewList[PodFailurePolicy, PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]("rules")
+	f.Rules = diefields.NewList[*PodFailurePolicy, PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]("rules")
 	return
 }}
 
@@ -1671,7 +1682,7 @@ func (d *PodFailurePolicyDieMut) Rules() *diefields.ListMut[PodFailurePolicyRule
 // PodFailurePolicyOnExitCodesRequirementDie is immutable: it reads.
 // [PodFailurePolicyOnExitCodesRequirementDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodFailurePolicyOnExitCodesRequirementDie struct {
-	diebase.DieBase[PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]
+	diebase.DieBase[*PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1679,14 +1690,14 @@ type PodFailurePolicyOnExitCodesRequirementDie struct {
 
 // PodFailurePolicyOnExitCodesRequirementDieMut is the mutable die of [PodFailurePolicyOnExitCodesRequirement]: see [PodFailurePolicyOnExitCodesRequirementDie].
 type PodFailurePolicyOnExitCodesRequirementDieMut struct {
-	diebase.DieMutBase[PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]
+	diebase.DieMutBase[*PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]
 }
 
-func (*PodFailurePolicyOnExitCodesRequirementDie) DieFrom(b diebase.DieBase[PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]) *PodFailurePolicyOnExitCodesRequirementDie {
+func (*PodFailurePolicyOnExitCodesRequirementDie) DieFrom(b diebase.DieBase[*PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]) *PodFailurePolicyOnExitCodesRequirementDie {
 	return &PodFailurePolicyOnExitCodesRequirementDie{b}
 }
 
-func (*PodFailurePolicyOnExitCodesRequirementDieMut) DieFrom(b diebase.DieMutBase[PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]) *PodFailurePolicyOnExitCodesRequirementDieMut {
+func (*PodFailurePolicyOnExitCodesRequirementDieMut) DieFrom(b diebase.DieMutBase[*PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]) *PodFailurePolicyOnExitCodesRequirementDieMut {
 	return &PodFailurePolicyOnExitCodesRequirementDieMut{b}
 }
 
@@ -1696,16 +1707,17 @@ var PodFailurePolicyOnExitCodesRequirementBlank = diebase.Blank[PodFailurePolicy
 // +k8s:deepcopy-gen=false
 
 type podFailurePolicyOnExitCodesRequirementFieldsTable struct {
-	ContainerName diefields.Field[PodFailurePolicyOnExitCodesRequirement, *string]
-	Operator      diefields.Field[PodFailurePolicyOnExitCodesRequirement, PodFailurePolicyOnExitCodesOperator]
-	Values        diefields.ListField[PodFailurePolicyOnExitCodesRequirement, int32, diefields.Value[int32], diefields.ValueMut[int32]]
+	ContainerName diefields.Field[*PodFailurePolicyOnExitCodesRequirement, *string]
+	Operator      diefields.Field[*PodFailurePolicyOnExitCodesRequirement, PodFailurePolicyOnExitCodesOperator]
+	Values        diefields.ListField[*PodFailurePolicyOnExitCodesRequirement, int32, diefields.Value[int32], diefields.ValueMut[int32]]
 }
 
-var podFailurePolicyOnExitCodesRequirementFields = &diefields.Table[podFailurePolicyOnExitCodesRequirementFieldsTable]{Build: func() (f podFailurePolicyOnExitCodesRequirementFieldsTable) {
+var podFailurePolicyOnExitCodesRequirementFields = &diefields.Table[*podFailurePolicyOnExitCodesRequirementFieldsTable]{Build: func() (f *podFailurePolicyOnExitCodesRequirementFieldsTable) {
+	f = new(podFailurePolicyOnExitCodesRequirementFieldsTable)
 	_ = annotated
-	f.ContainerName = diefields.NewField[PodFailurePolicyOnExitCodesRequirement, *string]("containerName")
-	f.Operator = diefields.NewField[PodFailurePolicyOnExitCodesRequirement, PodFailurePolicyOnExitCodesOperator]("operator")
-	f.Values = diefields.NewValueList[PodFailurePolicyOnExitCodesRequirement, int32]("values")
+	f.ContainerName = diefields.NewField[*PodFailurePolicyOnExitCodesRequirement, *string]("containerName")
+	f.Operator = diefields.NewField[*PodFailurePolicyOnExitCodesRequirement, PodFailurePolicyOnExitCodesOperator]("operator")
+	f.Values = diefields.NewValueList[*PodFailurePolicyOnExitCodesRequirement, int32]("values")
 	return
 }}
 
@@ -1786,7 +1798,7 @@ func (d *PodFailurePolicyOnExitCodesRequirementDieMut) Values() *diefields.ListM
 // PodFailurePolicyOnPodConditionsPatternDie is immutable: it reads.
 // [PodFailurePolicyOnPodConditionsPatternDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodFailurePolicyOnPodConditionsPatternDie struct {
-	diebase.DieBase[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]
+	diebase.DieBase[*PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1794,14 +1806,14 @@ type PodFailurePolicyOnPodConditionsPatternDie struct {
 
 // PodFailurePolicyOnPodConditionsPatternDieMut is the mutable die of [PodFailurePolicyOnPodConditionsPattern]: see [PodFailurePolicyOnPodConditionsPatternDie].
 type PodFailurePolicyOnPodConditionsPatternDieMut struct {
-	diebase.DieMutBase[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]
+	diebase.DieMutBase[*PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]
 }
 
-func (*PodFailurePolicyOnPodConditionsPatternDie) DieFrom(b diebase.DieBase[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]) *PodFailurePolicyOnPodConditionsPatternDie {
+func (*PodFailurePolicyOnPodConditionsPatternDie) DieFrom(b diebase.DieBase[*PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]) *PodFailurePolicyOnPodConditionsPatternDie {
 	return &PodFailurePolicyOnPodConditionsPatternDie{b}
 }
 
-func (*PodFailurePolicyOnPodConditionsPatternDieMut) DieFrom(b diebase.DieMutBase[PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]) *PodFailurePolicyOnPodConditionsPatternDieMut {
+func (*PodFailurePolicyOnPodConditionsPatternDieMut) DieFrom(b diebase.DieMutBase[*PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]) *PodFailurePolicyOnPodConditionsPatternDieMut {
 	return &PodFailurePolicyOnPodConditionsPatternDieMut{b}
 }
 
@@ -1811,14 +1823,15 @@ var PodFailurePolicyOnPodConditionsPatternBlank = diebase.Blank[PodFailurePolicy
 // +k8s:deepcopy-gen=false
 
 type podFailurePolicyOnPodConditionsPatternFieldsTable struct {
-	Type   diefields.Field[PodFailurePolicyOnPodConditionsPattern, diecorev1.PodConditionType]
-	Status diefields.Field[PodFailurePolicyOnPodConditionsPattern, diecorev1.ConditionStatus]
+	Type   diefields.Field[*PodFailurePolicyOnPodConditionsPattern, diecorev1.PodConditionType]
+	Status diefields.Field[*PodFailurePolicyOnPodConditionsPattern, diecorev1.ConditionStatus]
 }
 
-var podFailurePolicyOnPodConditionsPatternFields = &diefields.Table[podFailurePolicyOnPodConditionsPatternFieldsTable]{Build: func() (f podFailurePolicyOnPodConditionsPatternFieldsTable) {
+var podFailurePolicyOnPodConditionsPatternFields = &diefields.Table[*podFailurePolicyOnPodConditionsPatternFieldsTable]{Build: func() (f *podFailurePolicyOnPodConditionsPatternFieldsTable) {
+	f = new(podFailurePolicyOnPodConditionsPatternFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[PodFailurePolicyOnPodConditionsPattern, diecorev1.PodConditionType]("type")
-	f.Status = diefields.NewField[PodFailurePolicyOnPodConditionsPattern, diecorev1.ConditionStatus]("status")
+	f.Type = diefields.NewField[*PodFailurePolicyOnPodConditionsPattern, diecorev1.PodConditionType]("type")
+	f.Status = diefields.NewField[*PodFailurePolicyOnPodConditionsPattern, diecorev1.ConditionStatus]("status")
 	return
 }}
 
@@ -1857,7 +1870,7 @@ func (d *PodFailurePolicyOnPodConditionsPatternDieMut) Status() diefields.ValueM
 // PodFailurePolicyRuleDie is immutable: it reads.
 // [PodFailurePolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type PodFailurePolicyRuleDie struct {
-	diebase.DieBase[PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]
+	diebase.DieBase[*PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1865,14 +1878,14 @@ type PodFailurePolicyRuleDie struct {
 
 // PodFailurePolicyRuleDieMut is the mutable die of [PodFailurePolicyRule]: see [PodFailurePolicyRuleDie].
 type PodFailurePolicyRuleDieMut struct {
-	diebase.DieMutBase[PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]
+	diebase.DieMutBase[*PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]
 }
 
-func (*PodFailurePolicyRuleDie) DieFrom(b diebase.DieBase[PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]) *PodFailurePolicyRuleDie {
+func (*PodFailurePolicyRuleDie) DieFrom(b diebase.DieBase[*PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]) *PodFailurePolicyRuleDie {
 	return &PodFailurePolicyRuleDie{b}
 }
 
-func (*PodFailurePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]) *PodFailurePolicyRuleDieMut {
+func (*PodFailurePolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*PodFailurePolicyRule, *PodFailurePolicyRuleDie, *PodFailurePolicyRuleDieMut]) *PodFailurePolicyRuleDieMut {
 	return &PodFailurePolicyRuleDieMut{b}
 }
 
@@ -1882,16 +1895,17 @@ var PodFailurePolicyRuleBlank = diebase.Blank[PodFailurePolicyRule, *PodFailureP
 // +k8s:deepcopy-gen=false
 
 type podFailurePolicyRuleFieldsTable struct {
-	Action          diefields.Field[PodFailurePolicyRule, PodFailurePolicyAction]
-	OnExitCodes     diefields.Struct[PodFailurePolicyRule, PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]
-	OnPodConditions diefields.ListField[PodFailurePolicyRule, PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]
+	Action          diefields.Field[*PodFailurePolicyRule, PodFailurePolicyAction]
+	OnExitCodes     diefields.Struct[*PodFailurePolicyRule, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]
+	OnPodConditions diefields.ListField[*PodFailurePolicyRule, PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]
 }
 
-var podFailurePolicyRuleFields = &diefields.Table[podFailurePolicyRuleFieldsTable]{Build: func() (f podFailurePolicyRuleFieldsTable) {
+var podFailurePolicyRuleFields = &diefields.Table[*podFailurePolicyRuleFieldsTable]{Build: func() (f *podFailurePolicyRuleFieldsTable) {
+	f = new(podFailurePolicyRuleFieldsTable)
 	_ = annotated
-	f.Action = diefields.NewField[PodFailurePolicyRule, PodFailurePolicyAction]("action")
-	f.OnExitCodes = diefields.NewStruct[PodFailurePolicyRule, PodFailurePolicyOnExitCodesRequirement, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]("onExitCodes")
-	f.OnPodConditions = diefields.NewList[PodFailurePolicyRule, PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]("onPodConditions")
+	f.Action = diefields.NewField[*PodFailurePolicyRule, PodFailurePolicyAction]("action")
+	f.OnExitCodes = diefields.NewStruct[*PodFailurePolicyRule, *PodFailurePolicyOnExitCodesRequirementDie, *PodFailurePolicyOnExitCodesRequirementDieMut]("onExitCodes")
+	f.OnPodConditions = diefields.NewList[*PodFailurePolicyRule, PodFailurePolicyOnPodConditionsPattern, *PodFailurePolicyOnPodConditionsPatternDie, *PodFailurePolicyOnPodConditionsPatternDieMut]("onPodConditions")
 	return
 }}
 
@@ -1963,7 +1977,7 @@ func (d *PodFailurePolicyRuleDieMut) OnPodConditions() *diefields.ListMut[PodFai
 // SuccessPolicyDie is immutable: it reads.
 // [SuccessPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type SuccessPolicyDie struct {
-	diebase.DieBase[SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]
+	diebase.DieBase[*SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1971,14 +1985,14 @@ type SuccessPolicyDie struct {
 
 // SuccessPolicyDieMut is the mutable die of [SuccessPolicy]: see [SuccessPolicyDie].
 type SuccessPolicyDieMut struct {
-	diebase.DieMutBase[SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]
+	diebase.DieMutBase[*SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]
 }
 
-func (*SuccessPolicyDie) DieFrom(b diebase.DieBase[SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]) *SuccessPolicyDie {
+func (*SuccessPolicyDie) DieFrom(b diebase.DieBase[*SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]) *SuccessPolicyDie {
 	return &SuccessPolicyDie{b}
 }
 
-func (*SuccessPolicyDieMut) DieFrom(b diebase.DieMutBase[SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]) *SuccessPolicyDieMut {
+func (*SuccessPolicyDieMut) DieFrom(b diebase.DieMutBase[*SuccessPolicy, *SuccessPolicyDie, *SuccessPolicyDieMut]) *SuccessPolicyDieMut {
 	return &SuccessPolicyDieMut{b}
 }
 
@@ -1988,12 +2002,13 @@ var SuccessPolicyBlank = diebase.Blank[SuccessPolicy, *SuccessPolicyDie, *Succes
 // +k8s:deepcopy-gen=false
 
 type successPolicyFieldsTable struct {
-	Rules diefields.ListField[SuccessPolicy, SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]
+	Rules diefields.ListField[*SuccessPolicy, SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]
 }
 
-var successPolicyFields = &diefields.Table[successPolicyFieldsTable]{Build: func() (f successPolicyFieldsTable) {
+var successPolicyFields = &diefields.Table[*successPolicyFieldsTable]{Build: func() (f *successPolicyFieldsTable) {
+	f = new(successPolicyFieldsTable)
 	_ = annotated
-	f.Rules = diefields.NewList[SuccessPolicy, SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]("rules")
+	f.Rules = diefields.NewList[*SuccessPolicy, SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]("rules")
 	return
 }}
 
@@ -2026,7 +2041,7 @@ func (d *SuccessPolicyDieMut) Rules() *diefields.ListMut[SuccessPolicyRule, *Suc
 // SuccessPolicyRuleDie is immutable: it reads.
 // [SuccessPolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type SuccessPolicyRuleDie struct {
-	diebase.DieBase[SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]
+	diebase.DieBase[*SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2034,14 +2049,14 @@ type SuccessPolicyRuleDie struct {
 
 // SuccessPolicyRuleDieMut is the mutable die of [SuccessPolicyRule]: see [SuccessPolicyRuleDie].
 type SuccessPolicyRuleDieMut struct {
-	diebase.DieMutBase[SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]
+	diebase.DieMutBase[*SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]
 }
 
-func (*SuccessPolicyRuleDie) DieFrom(b diebase.DieBase[SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]) *SuccessPolicyRuleDie {
+func (*SuccessPolicyRuleDie) DieFrom(b diebase.DieBase[*SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]) *SuccessPolicyRuleDie {
 	return &SuccessPolicyRuleDie{b}
 }
 
-func (*SuccessPolicyRuleDieMut) DieFrom(b diebase.DieMutBase[SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]) *SuccessPolicyRuleDieMut {
+func (*SuccessPolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*SuccessPolicyRule, *SuccessPolicyRuleDie, *SuccessPolicyRuleDieMut]) *SuccessPolicyRuleDieMut {
 	return &SuccessPolicyRuleDieMut{b}
 }
 
@@ -2051,14 +2066,15 @@ var SuccessPolicyRuleBlank = diebase.Blank[SuccessPolicyRule, *SuccessPolicyRule
 // +k8s:deepcopy-gen=false
 
 type successPolicyRuleFieldsTable struct {
-	SucceededIndexes diefields.Field[SuccessPolicyRule, *string]
-	SucceededCount   diefields.Field[SuccessPolicyRule, *int32]
+	SucceededIndexes diefields.Field[*SuccessPolicyRule, *string]
+	SucceededCount   diefields.Field[*SuccessPolicyRule, *int32]
 }
 
-var successPolicyRuleFields = &diefields.Table[successPolicyRuleFieldsTable]{Build: func() (f successPolicyRuleFieldsTable) {
+var successPolicyRuleFields = &diefields.Table[*successPolicyRuleFieldsTable]{Build: func() (f *successPolicyRuleFieldsTable) {
+	f = new(successPolicyRuleFieldsTable)
 	_ = annotated
-	f.SucceededIndexes = diefields.NewField[SuccessPolicyRule, *string]("succeededIndexes")
-	f.SucceededCount = diefields.NewField[SuccessPolicyRule, *int32]("succeededCount")
+	f.SucceededIndexes = diefields.NewField[*SuccessPolicyRule, *string]("succeededIndexes")
+	f.SucceededCount = diefields.NewField[*SuccessPolicyRule, *int32]("succeededCount")
 	return
 }}
 
@@ -2129,7 +2145,7 @@ func (d *SuccessPolicyRuleDieMut) SucceededCount() diefields.OptionalMut[int32] 
 // UncountedTerminatedPodsDie is immutable: it reads.
 // [UncountedTerminatedPodsDieMut], its mutable die, also writes, as DieStamp passes it.
 type UncountedTerminatedPodsDie struct {
-	diebase.DieBase[UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]
+	diebase.DieBase[*UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2137,14 +2153,14 @@ type UncountedTerminatedPodsDie struct {
 
 // UncountedTerminatedPodsDieMut is the mutable die of [UncountedTerminatedPods]: see [UncountedTerminatedPodsDie].
 type UncountedTerminatedPodsDieMut struct {
-	diebase.DieMutBase[UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]
+	diebase.DieMutBase[*UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]
 }
 
-func (*UncountedTerminatedPodsDie) DieFrom(b diebase.DieBase[UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]) *UncountedTerminatedPodsDie {
+func (*UncountedTerminatedPodsDie) DieFrom(b diebase.DieBase[*UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]) *UncountedTerminatedPodsDie {
 	return &UncountedTerminatedPodsDie{b}
 }
 
-func (*UncountedTerminatedPodsDieMut) DieFrom(b diebase.DieMutBase[UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]) *UncountedTerminatedPodsDieMut {
+func (*UncountedTerminatedPodsDieMut) DieFrom(b diebase.DieMutBase[*UncountedTerminatedPods, *UncountedTerminatedPodsDie, *UncountedTerminatedPodsDieMut]) *UncountedTerminatedPodsDieMut {
 	return &UncountedTerminatedPodsDieMut{b}
 }
 
@@ -2154,14 +2170,15 @@ var UncountedTerminatedPodsBlank = diebase.Blank[UncountedTerminatedPods, *Uncou
 // +k8s:deepcopy-gen=false
 
 type uncountedTerminatedPodsFieldsTable struct {
-	Succeeded diefields.ListField[UncountedTerminatedPods, types.UID, diefields.Value[types.UID], diefields.ValueMut[types.UID]]
-	Failed    diefields.ListField[UncountedTerminatedPods, types.UID, diefields.Value[types.UID], diefields.ValueMut[types.UID]]
+	Succeeded diefields.ListField[*UncountedTerminatedPods, types.UID, diefields.Value[types.UID], diefields.ValueMut[types.UID]]
+	Failed    diefields.ListField[*UncountedTerminatedPods, types.UID, diefields.Value[types.UID], diefields.ValueMut[types.UID]]
 }
 
-var uncountedTerminatedPodsFields = &diefields.Table[uncountedTerminatedPodsFieldsTable]{Build: func() (f uncountedTerminatedPodsFieldsTable) {
+var uncountedTerminatedPodsFields = &diefields.Table[*uncountedTerminatedPodsFieldsTable]{Build: func() (f *uncountedTerminatedPodsFieldsTable) {
+	f = new(uncountedTerminatedPodsFieldsTable)
 	_ = annotated
-	f.Succeeded = diefields.NewValueList[UncountedTerminatedPods, types.UID]("succeeded")
-	f.Failed = diefields.NewValueList[UncountedTerminatedPods, types.UID]("failed")
+	f.Succeeded = diefields.NewValueList[*UncountedTerminatedPods, types.UID]("succeeded")
+	f.Failed = diefields.NewValueList[*UncountedTerminatedPods, types.UID]("failed")
 	return
 }}
 
@@ -2240,54 +2257,54 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/batch/v1",
 	},
 	Annotate: func() {
-		diecodegen.Object[CronJob]("batch/v1", "CronJob")
-		diecodegen.Annotate[CronJob](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CronJob](), "batch/v1", "CronJob")
+		diecodegen.Annotate(reflect.TypeFor[CronJob](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[CronJobList]("batch/v1", "CronJobList")
-		diecodegen.Annotate[CronJobSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CronJobList](), "batch/v1", "CronJobList")
+		diecodegen.Annotate(reflect.TypeFor[CronJobSpec](), map[string]string{
 			"Schedule":          "required;beta.required",
 			"ConcurrencyPolicy": "enum=[\"Allow\",\"Forbid\",\"Replace\"]",
 		})
-		diecodegen.Annotate[CronJobStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CronJobStatus](), map[string]string{
 			"Active": "atomic",
 		})
-		diecodegen.Object[Job]("batch/v1", "Job")
-		diecodegen.Annotate[Job](map[string]string{
+		diecodegen.Object(reflect.TypeFor[Job](), "batch/v1", "Job")
+		diecodegen.Annotate(reflect.TypeFor[Job](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[JobList]("batch/v1", "JobList")
-		diecodegen.Annotate[JobSchedulingConfiguration](map[string]string{
+		diecodegen.Object(reflect.TypeFor[JobList](), "batch/v1", "JobList")
+		diecodegen.Annotate(reflect.TypeFor[JobSchedulingConfiguration](), map[string]string{
 			"SchedulingPolicy":      "update=NoSet,NoUnset",
 			"SchedulingConstraints": "immutable",
 			"DisruptionMode":        "immutable",
 			"ResourceClaims":        "listMap=name;maxItems=4;immutable",
 		})
-		diecodegen.Annotate[JobSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[JobSpec](), map[string]string{
 			"Selector":             "atomic",
 			"CompletionMode":       "enum=[\"Indexed\",\"NonIndexed\"]",
 			"PodReplacementPolicy": "enum=[\"Failed\",\"TerminatingOrFailed\"]",
 			"Scheduling":           "update=NoSet,NoUnset;ifDisabled(WorkloadWithJob).forbidden",
 		})
-		diecodegen.Annotate[JobStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[JobStatus](), map[string]string{
 			"Conditions": "atomic",
 		})
-		diecodegen.Annotate[PodFailurePolicy](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PodFailurePolicy](), map[string]string{
 			"Rules": "atomic",
 		})
-		diecodegen.Annotate[PodFailurePolicyOnExitCodesRequirement](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PodFailurePolicyOnExitCodesRequirement](), map[string]string{
 			"Operator": "enum=[\"In\",\"NotIn\"]",
 			"Values":   "atomic;unique",
 		})
-		diecodegen.Annotate[PodFailurePolicyRule](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PodFailurePolicyRule](), map[string]string{
 			"Action":          "enum=[\"Count\",\"FailIndex\",\"FailJob\",\"Ignore\"]",
 			"OnPodConditions": "atomic",
 		})
-		diecodegen.Annotate[SuccessPolicy](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[SuccessPolicy](), map[string]string{
 			"Rules": "atomic",
 		})
-		diecodegen.Annotate[UncountedTerminatedPods](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[UncountedTerminatedPods](), map[string]string{
 			"Succeeded": "atomic;unique",
 			"Failed":    "atomic;unique",
 		})

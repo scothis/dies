@@ -32,6 +32,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -42,7 +43,7 @@ import (
 // OverheadDie is immutable: it reads.
 // [OverheadDieMut], its mutable die, also writes, as DieStamp passes it.
 type OverheadDie struct {
-	diebase.DieBase[Overhead, *OverheadDie, *OverheadDieMut]
+	diebase.DieBase[*Overhead, *OverheadDie, *OverheadDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,14 +51,14 @@ type OverheadDie struct {
 
 // OverheadDieMut is the mutable die of [Overhead]: see [OverheadDie].
 type OverheadDieMut struct {
-	diebase.DieMutBase[Overhead, *OverheadDie, *OverheadDieMut]
+	diebase.DieMutBase[*Overhead, *OverheadDie, *OverheadDieMut]
 }
 
-func (*OverheadDie) DieFrom(b diebase.DieBase[Overhead, *OverheadDie, *OverheadDieMut]) *OverheadDie {
+func (*OverheadDie) DieFrom(b diebase.DieBase[*Overhead, *OverheadDie, *OverheadDieMut]) *OverheadDie {
 	return &OverheadDie{b}
 }
 
-func (*OverheadDieMut) DieFrom(b diebase.DieMutBase[Overhead, *OverheadDie, *OverheadDieMut]) *OverheadDieMut {
+func (*OverheadDieMut) DieFrom(b diebase.DieMutBase[*Overhead, *OverheadDie, *OverheadDieMut]) *OverheadDieMut {
 	return &OverheadDieMut{b}
 }
 
@@ -67,12 +68,13 @@ var OverheadBlank = diebase.Blank[Overhead, *OverheadDie, *OverheadDieMut]()
 // +k8s:deepcopy-gen=false
 
 type overheadFieldsTable struct {
-	PodFixed diefields.MapField[Overhead, diecorev1.ResourceName, resource.Quantity]
+	PodFixed diefields.MapField[*Overhead, diecorev1.ResourceName, resource.Quantity]
 }
 
-var overheadFields = &diefields.Table[overheadFieldsTable]{Build: func() (f overheadFieldsTable) {
+var overheadFields = &diefields.Table[*overheadFieldsTable]{Build: func() (f *overheadFieldsTable) {
+	f = new(overheadFieldsTable)
 	_ = annotated
-	f.PodFixed = diefields.NewMap[Overhead, diecorev1.ResourceName, resource.Quantity]("podFixed")
+	f.PodFixed = diefields.NewMap[*Overhead, diecorev1.ResourceName, resource.Quantity]("podFixed")
 	return
 }}
 
@@ -100,7 +102,7 @@ func (d *OverheadDieMut) PodFixed() *diefields.MapMut[diecorev1.ResourceName, re
 // RuntimeClassDie is immutable: it reads.
 // [RuntimeClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type RuntimeClassDie struct {
-	diebase.DieObjectBase[RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]
+	diebase.DieObjectBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -108,14 +110,14 @@ type RuntimeClassDie struct {
 
 // RuntimeClassDieMut is the mutable die of [RuntimeClass]: see [RuntimeClassDie].
 type RuntimeClassDieMut struct {
-	diebase.DieObjectMutBase[RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]
+	diebase.DieObjectMutBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]
 }
 
-func (*RuntimeClassDie) DieFrom(b diebase.DieBase[RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]) *RuntimeClassDie {
+func (*RuntimeClassDie) DieFrom(b diebase.DieBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]) *RuntimeClassDie {
 	return &RuntimeClassDie{diebase.AsObject(b)}
 }
 
-func (*RuntimeClassDieMut) DieFrom(b diebase.DieMutBase[RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]) *RuntimeClassDieMut {
+func (*RuntimeClassDieMut) DieFrom(b diebase.DieMutBase[*RuntimeClass, *RuntimeClassDie, *RuntimeClassDieMut]) *RuntimeClassDieMut {
 	return &RuntimeClassDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -125,18 +127,19 @@ var RuntimeClassBlank = diebase.BlankOf[RuntimeClass, *RuntimeClassDie, *Runtime
 // +k8s:deepcopy-gen=false
 
 type runtimeClassFieldsTable struct {
-	Kind       diefields.Field[RuntimeClass, string]
-	APIVersion diefields.Field[RuntimeClass, string]
-	Metadata   diefields.Struct[RuntimeClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[RuntimeClass, RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
+	Kind       diefields.Field[*RuntimeClass, string]
+	APIVersion diefields.Field[*RuntimeClass, string]
+	Metadata   diefields.Struct[*RuntimeClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*RuntimeClass, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
 }
 
-var runtimeClassFields = &diefields.Table[runtimeClassFieldsTable]{Build: func() (f runtimeClassFieldsTable) {
+var runtimeClassFields = &diefields.Table[*runtimeClassFieldsTable]{Build: func() (f *runtimeClassFieldsTable) {
+	f = new(runtimeClassFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[RuntimeClass, string]("kind")
-	f.APIVersion = diefields.NewField[RuntimeClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[RuntimeClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[RuntimeClass, RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*RuntimeClass, string]("kind")
+	f.APIVersion = diefields.NewField[*RuntimeClass, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*RuntimeClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*RuntimeClass, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]("spec")
 	return
 }}
 
@@ -231,7 +234,7 @@ func NewRuntimeClassListMut(items ...*RuntimeClassDieMut) *RuntimeClassListDieMu
 // RuntimeClassSpecDie is immutable: it reads.
 // [RuntimeClassSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type RuntimeClassSpecDie struct {
-	diebase.DieBase[RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
+	diebase.DieBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -239,14 +242,14 @@ type RuntimeClassSpecDie struct {
 
 // RuntimeClassSpecDieMut is the mutable die of [RuntimeClassSpec]: see [RuntimeClassSpecDie].
 type RuntimeClassSpecDieMut struct {
-	diebase.DieMutBase[RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
+	diebase.DieMutBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]
 }
 
-func (*RuntimeClassSpecDie) DieFrom(b diebase.DieBase[RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]) *RuntimeClassSpecDie {
+func (*RuntimeClassSpecDie) DieFrom(b diebase.DieBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]) *RuntimeClassSpecDie {
 	return &RuntimeClassSpecDie{b}
 }
 
-func (*RuntimeClassSpecDieMut) DieFrom(b diebase.DieMutBase[RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]) *RuntimeClassSpecDieMut {
+func (*RuntimeClassSpecDieMut) DieFrom(b diebase.DieMutBase[*RuntimeClassSpec, *RuntimeClassSpecDie, *RuntimeClassSpecDieMut]) *RuntimeClassSpecDieMut {
 	return &RuntimeClassSpecDieMut{b}
 }
 
@@ -256,16 +259,17 @@ var RuntimeClassSpecBlank = diebase.Blank[RuntimeClassSpec, *RuntimeClassSpecDie
 // +k8s:deepcopy-gen=false
 
 type runtimeClassSpecFieldsTable struct {
-	RuntimeHandler diefields.Field[RuntimeClassSpec, string]
-	Overhead       diefields.Struct[RuntimeClassSpec, Overhead, *OverheadDie, *OverheadDieMut]
-	Scheduling     diefields.Struct[RuntimeClassSpec, Scheduling, *SchedulingDie, *SchedulingDieMut]
+	RuntimeHandler diefields.Field[*RuntimeClassSpec, string]
+	Overhead       diefields.Struct[*RuntimeClassSpec, *OverheadDie, *OverheadDieMut]
+	Scheduling     diefields.Struct[*RuntimeClassSpec, *SchedulingDie, *SchedulingDieMut]
 }
 
-var runtimeClassSpecFields = &diefields.Table[runtimeClassSpecFieldsTable]{Build: func() (f runtimeClassSpecFieldsTable) {
+var runtimeClassSpecFields = &diefields.Table[*runtimeClassSpecFieldsTable]{Build: func() (f *runtimeClassSpecFieldsTable) {
+	f = new(runtimeClassSpecFieldsTable)
 	_ = annotated
-	f.RuntimeHandler = diefields.NewField[RuntimeClassSpec, string]("runtimeHandler")
-	f.Overhead = diefields.NewStruct[RuntimeClassSpec, Overhead, *OverheadDie, *OverheadDieMut]("overhead")
-	f.Scheduling = diefields.NewStruct[RuntimeClassSpec, Scheduling, *SchedulingDie, *SchedulingDieMut]("scheduling")
+	f.RuntimeHandler = diefields.NewField[*RuntimeClassSpec, string]("runtimeHandler")
+	f.Overhead = diefields.NewStruct[*RuntimeClassSpec, *OverheadDie, *OverheadDieMut]("overhead")
+	f.Scheduling = diefields.NewStruct[*RuntimeClassSpec, *SchedulingDie, *SchedulingDieMut]("scheduling")
 	return
 }}
 
@@ -336,7 +340,7 @@ func (d *RuntimeClassSpecDieMut) Scheduling() *SchedulingDieMut {
 // SchedulingDie is immutable: it reads.
 // [SchedulingDieMut], its mutable die, also writes, as DieStamp passes it.
 type SchedulingDie struct {
-	diebase.DieBase[Scheduling, *SchedulingDie, *SchedulingDieMut]
+	diebase.DieBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -344,14 +348,14 @@ type SchedulingDie struct {
 
 // SchedulingDieMut is the mutable die of [Scheduling]: see [SchedulingDie].
 type SchedulingDieMut struct {
-	diebase.DieMutBase[Scheduling, *SchedulingDie, *SchedulingDieMut]
+	diebase.DieMutBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]
 }
 
-func (*SchedulingDie) DieFrom(b diebase.DieBase[Scheduling, *SchedulingDie, *SchedulingDieMut]) *SchedulingDie {
+func (*SchedulingDie) DieFrom(b diebase.DieBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]) *SchedulingDie {
 	return &SchedulingDie{b}
 }
 
-func (*SchedulingDieMut) DieFrom(b diebase.DieMutBase[Scheduling, *SchedulingDie, *SchedulingDieMut]) *SchedulingDieMut {
+func (*SchedulingDieMut) DieFrom(b diebase.DieMutBase[*Scheduling, *SchedulingDie, *SchedulingDieMut]) *SchedulingDieMut {
 	return &SchedulingDieMut{b}
 }
 
@@ -361,14 +365,15 @@ var SchedulingBlank = diebase.Blank[Scheduling, *SchedulingDie, *SchedulingDieMu
 // +k8s:deepcopy-gen=false
 
 type schedulingFieldsTable struct {
-	NodeSelector diefields.Field[Scheduling, map[string]string]
-	Tolerations  diefields.ListField[Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]
+	NodeSelector diefields.Field[*Scheduling, map[string]string]
+	Tolerations  diefields.ListField[*Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]
 }
 
-var schedulingFields = &diefields.Table[schedulingFieldsTable]{Build: func() (f schedulingFieldsTable) {
+var schedulingFields = &diefields.Table[*schedulingFieldsTable]{Build: func() (f *schedulingFieldsTable) {
+	f = new(schedulingFieldsTable)
 	_ = annotated
-	f.NodeSelector = diefields.NewField[Scheduling, map[string]string]("nodeSelector")
-	f.Tolerations = diefields.NewList[Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]("tolerations")
+	f.NodeSelector = diefields.NewField[*Scheduling, map[string]string]("nodeSelector")
+	f.Tolerations = diefields.NewList[*Scheduling, diecorev1.Toleration, *diecorev1.TolerationDie, *diecorev1.TolerationDieMut]("tolerations")
 	return
 }}
 
@@ -452,15 +457,15 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/node/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Object[RuntimeClass]("node.k8s.io/v1alpha1", "RuntimeClass")
-		diecodegen.Annotate[RuntimeClass](map[string]string{
+		diecodegen.Object(reflect.TypeFor[RuntimeClass](), "node.k8s.io/v1alpha1", "RuntimeClass")
+		diecodegen.Annotate(reflect.TypeFor[RuntimeClass](), map[string]string{
 			"Spec": "required",
 		})
-		diecodegen.Object[RuntimeClassList]("node.k8s.io/v1alpha1", "RuntimeClassList")
-		diecodegen.Annotate[RuntimeClassSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[RuntimeClassList](), "node.k8s.io/v1alpha1", "RuntimeClassList")
+		diecodegen.Annotate(reflect.TypeFor[RuntimeClassSpec](), map[string]string{
 			"RuntimeHandler": "required;beta.format=\"k8s-short-name\";beta.immutable;beta.required",
 		})
-		diecodegen.Annotate[Scheduling](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Scheduling](), map[string]string{
 			"NodeSelector": "atomic",
 			"Tolerations":  "atomic",
 		})

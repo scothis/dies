@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -41,7 +42,7 @@ import (
 // ConversionRequestDie is immutable: it reads.
 // [ConversionRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConversionRequestDie struct {
-	diebase.DieBase[ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]
+	diebase.DieBase[*ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,14 +50,14 @@ type ConversionRequestDie struct {
 
 // ConversionRequestDieMut is the mutable die of [ConversionRequest]: see [ConversionRequestDie].
 type ConversionRequestDieMut struct {
-	diebase.DieMutBase[ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]
+	diebase.DieMutBase[*ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]
 }
 
-func (*ConversionRequestDie) DieFrom(b diebase.DieBase[ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]) *ConversionRequestDie {
+func (*ConversionRequestDie) DieFrom(b diebase.DieBase[*ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]) *ConversionRequestDie {
 	return &ConversionRequestDie{b}
 }
 
-func (*ConversionRequestDieMut) DieFrom(b diebase.DieMutBase[ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]) *ConversionRequestDieMut {
+func (*ConversionRequestDieMut) DieFrom(b diebase.DieMutBase[*ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]) *ConversionRequestDieMut {
 	return &ConversionRequestDieMut{b}
 }
 
@@ -66,16 +67,17 @@ var ConversionRequestBlank = diebase.Blank[ConversionRequest, *ConversionRequest
 // +k8s:deepcopy-gen=false
 
 type conversionRequestFieldsTable struct {
-	UID               diefields.Field[ConversionRequest, types.UID]
-	DesiredAPIVersion diefields.Field[ConversionRequest, string]
-	Objects           diefields.ListField[ConversionRequest, runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]]
+	UID               diefields.Field[*ConversionRequest, types.UID]
+	DesiredAPIVersion diefields.Field[*ConversionRequest, string]
+	Objects           diefields.ListField[*ConversionRequest, runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]]
 }
 
-var conversionRequestFields = &diefields.Table[conversionRequestFieldsTable]{Build: func() (f conversionRequestFieldsTable) {
+var conversionRequestFields = &diefields.Table[*conversionRequestFieldsTable]{Build: func() (f *conversionRequestFieldsTable) {
+	f = new(conversionRequestFieldsTable)
 	_ = annotated
-	f.UID = diefields.NewField[ConversionRequest, types.UID]("uid")
-	f.DesiredAPIVersion = diefields.NewField[ConversionRequest, string]("desiredAPIVersion")
-	f.Objects = diefields.NewValueList[ConversionRequest, runtime.RawExtension]("objects")
+	f.UID = diefields.NewField[*ConversionRequest, types.UID]("uid")
+	f.DesiredAPIVersion = diefields.NewField[*ConversionRequest, string]("desiredAPIVersion")
+	f.Objects = diefields.NewValueList[*ConversionRequest, runtime.RawExtension]("objects")
 	return
 }}
 
@@ -123,7 +125,7 @@ func (d *ConversionRequestDieMut) Objects() *diefields.ListMut[runtime.RawExtens
 // ConversionResponseDie is immutable: it reads.
 // [ConversionResponseDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConversionResponseDie struct {
-	diebase.DieBase[ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]
+	diebase.DieBase[*ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -131,14 +133,14 @@ type ConversionResponseDie struct {
 
 // ConversionResponseDieMut is the mutable die of [ConversionResponse]: see [ConversionResponseDie].
 type ConversionResponseDieMut struct {
-	diebase.DieMutBase[ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]
+	diebase.DieMutBase[*ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]
 }
 
-func (*ConversionResponseDie) DieFrom(b diebase.DieBase[ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]) *ConversionResponseDie {
+func (*ConversionResponseDie) DieFrom(b diebase.DieBase[*ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]) *ConversionResponseDie {
 	return &ConversionResponseDie{b}
 }
 
-func (*ConversionResponseDieMut) DieFrom(b diebase.DieMutBase[ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]) *ConversionResponseDieMut {
+func (*ConversionResponseDieMut) DieFrom(b diebase.DieMutBase[*ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]) *ConversionResponseDieMut {
 	return &ConversionResponseDieMut{b}
 }
 
@@ -148,16 +150,17 @@ var ConversionResponseBlank = diebase.Blank[ConversionResponse, *ConversionRespo
 // +k8s:deepcopy-gen=false
 
 type conversionResponseFieldsTable struct {
-	UID              diefields.Field[ConversionResponse, types.UID]
-	ConvertedObjects diefields.ListField[ConversionResponse, runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]]
-	Result           diefields.Struct[ConversionResponse, diemetav1.Status, *diemetav1.StatusDie, *diemetav1.StatusDieMut]
+	UID              diefields.Field[*ConversionResponse, types.UID]
+	ConvertedObjects diefields.ListField[*ConversionResponse, runtime.RawExtension, diefields.Value[runtime.RawExtension], diefields.ValueMut[runtime.RawExtension]]
+	Result           diefields.Struct[*ConversionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]
 }
 
-var conversionResponseFields = &diefields.Table[conversionResponseFieldsTable]{Build: func() (f conversionResponseFieldsTable) {
+var conversionResponseFields = &diefields.Table[*conversionResponseFieldsTable]{Build: func() (f *conversionResponseFieldsTable) {
+	f = new(conversionResponseFieldsTable)
 	_ = annotated
-	f.UID = diefields.NewField[ConversionResponse, types.UID]("uid")
-	f.ConvertedObjects = diefields.NewValueList[ConversionResponse, runtime.RawExtension]("convertedObjects")
-	f.Result = diefields.NewStruct[ConversionResponse, diemetav1.Status, *diemetav1.StatusDie, *diemetav1.StatusDieMut]("result")
+	f.UID = diefields.NewField[*ConversionResponse, types.UID]("uid")
+	f.ConvertedObjects = diefields.NewValueList[*ConversionResponse, runtime.RawExtension]("convertedObjects")
+	f.Result = diefields.NewStruct[*ConversionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]("result")
 	return
 }}
 
@@ -215,7 +218,7 @@ func (d *ConversionResponseDieMut) Result() *diemetav1.StatusDieMut {
 // ConversionReviewDie is immutable: it reads.
 // [ConversionReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConversionReviewDie struct {
-	diebase.DieTypedBase[ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]
+	diebase.DieTypedBase[*ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -223,14 +226,14 @@ type ConversionReviewDie struct {
 
 // ConversionReviewDieMut is the mutable die of [ConversionReview]: see [ConversionReviewDie].
 type ConversionReviewDieMut struct {
-	diebase.DieTypedMutBase[ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]
+	diebase.DieTypedMutBase[*ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]
 }
 
-func (*ConversionReviewDie) DieFrom(b diebase.DieBase[ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]) *ConversionReviewDie {
+func (*ConversionReviewDie) DieFrom(b diebase.DieBase[*ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]) *ConversionReviewDie {
 	return &ConversionReviewDie{diebase.AsTyped(b)}
 }
 
-func (*ConversionReviewDieMut) DieFrom(b diebase.DieMutBase[ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]) *ConversionReviewDieMut {
+func (*ConversionReviewDieMut) DieFrom(b diebase.DieMutBase[*ConversionReview, *ConversionReviewDie, *ConversionReviewDieMut]) *ConversionReviewDieMut {
 	return &ConversionReviewDieMut{diebase.AsTypedMut(b)}
 }
 
@@ -240,18 +243,19 @@ var ConversionReviewBlank = diebase.BlankOf[ConversionReview, *ConversionReviewD
 // +k8s:deepcopy-gen=false
 
 type conversionReviewFieldsTable struct {
-	Kind       diefields.Field[ConversionReview, string]
-	APIVersion diefields.Field[ConversionReview, string]
-	Request    diefields.Struct[ConversionReview, ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]
-	Response   diefields.Struct[ConversionReview, ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]
+	Kind       diefields.Field[*ConversionReview, string]
+	APIVersion diefields.Field[*ConversionReview, string]
+	Request    diefields.Struct[*ConversionReview, *ConversionRequestDie, *ConversionRequestDieMut]
+	Response   diefields.Struct[*ConversionReview, *ConversionResponseDie, *ConversionResponseDieMut]
 }
 
-var conversionReviewFields = &diefields.Table[conversionReviewFieldsTable]{Build: func() (f conversionReviewFieldsTable) {
+var conversionReviewFields = &diefields.Table[*conversionReviewFieldsTable]{Build: func() (f *conversionReviewFieldsTable) {
+	f = new(conversionReviewFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ConversionReview, string]("kind")
-	f.APIVersion = diefields.NewField[ConversionReview, string]("apiVersion")
-	f.Request = diefields.NewStruct[ConversionReview, ConversionRequest, *ConversionRequestDie, *ConversionRequestDieMut]("request")
-	f.Response = diefields.NewStruct[ConversionReview, ConversionResponse, *ConversionResponseDie, *ConversionResponseDieMut]("response")
+	f.Kind = diefields.NewField[*ConversionReview, string]("kind")
+	f.APIVersion = diefields.NewField[*ConversionReview, string]("apiVersion")
+	f.Request = diefields.NewStruct[*ConversionReview, *ConversionRequestDie, *ConversionRequestDieMut]("request")
+	f.Response = diefields.NewStruct[*ConversionReview, *ConversionResponseDie, *ConversionResponseDieMut]("response")
 	return
 }}
 
@@ -317,7 +321,7 @@ func (d *ConversionReviewDieMut) Response() *ConversionResponseDieMut {
 // CustomResourceColumnDefinitionDie is immutable: it reads.
 // [CustomResourceColumnDefinitionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceColumnDefinitionDie struct {
-	diebase.DieBase[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]
+	diebase.DieBase[*CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -325,14 +329,14 @@ type CustomResourceColumnDefinitionDie struct {
 
 // CustomResourceColumnDefinitionDieMut is the mutable die of [CustomResourceColumnDefinition]: see [CustomResourceColumnDefinitionDie].
 type CustomResourceColumnDefinitionDieMut struct {
-	diebase.DieMutBase[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]
+	diebase.DieMutBase[*CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]
 }
 
-func (*CustomResourceColumnDefinitionDie) DieFrom(b diebase.DieBase[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]) *CustomResourceColumnDefinitionDie {
+func (*CustomResourceColumnDefinitionDie) DieFrom(b diebase.DieBase[*CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]) *CustomResourceColumnDefinitionDie {
 	return &CustomResourceColumnDefinitionDie{b}
 }
 
-func (*CustomResourceColumnDefinitionDieMut) DieFrom(b diebase.DieMutBase[CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]) *CustomResourceColumnDefinitionDieMut {
+func (*CustomResourceColumnDefinitionDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]) *CustomResourceColumnDefinitionDieMut {
 	return &CustomResourceColumnDefinitionDieMut{b}
 }
 
@@ -342,22 +346,23 @@ var CustomResourceColumnDefinitionBlank = diebase.Blank[CustomResourceColumnDefi
 // +k8s:deepcopy-gen=false
 
 type customResourceColumnDefinitionFieldsTable struct {
-	Name        diefields.Field[CustomResourceColumnDefinition, string]
-	Type        diefields.Field[CustomResourceColumnDefinition, string]
-	Format      diefields.Field[CustomResourceColumnDefinition, string]
-	Description diefields.Field[CustomResourceColumnDefinition, string]
-	Priority    diefields.Field[CustomResourceColumnDefinition, int32]
-	JSONPath    diefields.Field[CustomResourceColumnDefinition, string]
+	Name        diefields.Field[*CustomResourceColumnDefinition, string]
+	Type        diefields.Field[*CustomResourceColumnDefinition, string]
+	Format      diefields.Field[*CustomResourceColumnDefinition, string]
+	Description diefields.Field[*CustomResourceColumnDefinition, string]
+	Priority    diefields.Field[*CustomResourceColumnDefinition, int32]
+	JSONPath    diefields.Field[*CustomResourceColumnDefinition, string]
 }
 
-var customResourceColumnDefinitionFields = &diefields.Table[customResourceColumnDefinitionFieldsTable]{Build: func() (f customResourceColumnDefinitionFieldsTable) {
+var customResourceColumnDefinitionFields = &diefields.Table[*customResourceColumnDefinitionFieldsTable]{Build: func() (f *customResourceColumnDefinitionFieldsTable) {
+	f = new(customResourceColumnDefinitionFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[CustomResourceColumnDefinition, string]("name")
-	f.Type = diefields.NewField[CustomResourceColumnDefinition, string]("type")
-	f.Format = diefields.NewField[CustomResourceColumnDefinition, string]("format")
-	f.Description = diefields.NewField[CustomResourceColumnDefinition, string]("description")
-	f.Priority = diefields.NewField[CustomResourceColumnDefinition, int32]("priority")
-	f.JSONPath = diefields.NewField[CustomResourceColumnDefinition, string]("jsonPath")
+	f.Name = diefields.NewField[*CustomResourceColumnDefinition, string]("name")
+	f.Type = diefields.NewField[*CustomResourceColumnDefinition, string]("type")
+	f.Format = diefields.NewField[*CustomResourceColumnDefinition, string]("format")
+	f.Description = diefields.NewField[*CustomResourceColumnDefinition, string]("description")
+	f.Priority = diefields.NewField[*CustomResourceColumnDefinition, int32]("priority")
+	f.JSONPath = diefields.NewField[*CustomResourceColumnDefinition, string]("jsonPath")
 	return
 }}
 
@@ -441,7 +446,7 @@ func (d *CustomResourceColumnDefinitionDieMut) JSONPath() diefields.ValueMut[str
 // CustomResourceConversionDie is immutable: it reads.
 // [CustomResourceConversionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceConversionDie struct {
-	diebase.DieBase[CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]
+	diebase.DieBase[*CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -449,14 +454,14 @@ type CustomResourceConversionDie struct {
 
 // CustomResourceConversionDieMut is the mutable die of [CustomResourceConversion]: see [CustomResourceConversionDie].
 type CustomResourceConversionDieMut struct {
-	diebase.DieMutBase[CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]
+	diebase.DieMutBase[*CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]
 }
 
-func (*CustomResourceConversionDie) DieFrom(b diebase.DieBase[CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]) *CustomResourceConversionDie {
+func (*CustomResourceConversionDie) DieFrom(b diebase.DieBase[*CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]) *CustomResourceConversionDie {
 	return &CustomResourceConversionDie{b}
 }
 
-func (*CustomResourceConversionDieMut) DieFrom(b diebase.DieMutBase[CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]) *CustomResourceConversionDieMut {
+func (*CustomResourceConversionDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]) *CustomResourceConversionDieMut {
 	return &CustomResourceConversionDieMut{b}
 }
 
@@ -466,14 +471,15 @@ var CustomResourceConversionBlank = diebase.Blank[CustomResourceConversion, *Cus
 // +k8s:deepcopy-gen=false
 
 type customResourceConversionFieldsTable struct {
-	Strategy diefields.Field[CustomResourceConversion, ConversionStrategyType]
-	Webhook  diefields.Struct[CustomResourceConversion, WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]
+	Strategy diefields.Field[*CustomResourceConversion, ConversionStrategyType]
+	Webhook  diefields.Struct[*CustomResourceConversion, *WebhookConversionDie, *WebhookConversionDieMut]
 }
 
-var customResourceConversionFields = &diefields.Table[customResourceConversionFieldsTable]{Build: func() (f customResourceConversionFieldsTable) {
+var customResourceConversionFields = &diefields.Table[*customResourceConversionFieldsTable]{Build: func() (f *customResourceConversionFieldsTable) {
+	f = new(customResourceConversionFieldsTable)
 	_ = annotated
-	f.Strategy = diefields.NewField[CustomResourceConversion, ConversionStrategyType]("strategy")
-	f.Webhook = diefields.NewStruct[CustomResourceConversion, WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]("webhook")
+	f.Strategy = diefields.NewField[*CustomResourceConversion, ConversionStrategyType]("strategy")
+	f.Webhook = diefields.NewStruct[*CustomResourceConversion, *WebhookConversionDie, *WebhookConversionDieMut]("webhook")
 	return
 }}
 
@@ -512,7 +518,7 @@ func (d *CustomResourceConversionDieMut) Webhook() *WebhookConversionDieMut {
 // CustomResourceDefinitionDie is immutable: it reads.
 // [CustomResourceDefinitionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceDefinitionDie struct {
-	diebase.DieObjectBase[CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]
+	diebase.DieObjectBase[*CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -520,14 +526,14 @@ type CustomResourceDefinitionDie struct {
 
 // CustomResourceDefinitionDieMut is the mutable die of [CustomResourceDefinition]: see [CustomResourceDefinitionDie].
 type CustomResourceDefinitionDieMut struct {
-	diebase.DieObjectMutBase[CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]
+	diebase.DieObjectMutBase[*CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]
 }
 
-func (*CustomResourceDefinitionDie) DieFrom(b diebase.DieBase[CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]) *CustomResourceDefinitionDie {
+func (*CustomResourceDefinitionDie) DieFrom(b diebase.DieBase[*CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]) *CustomResourceDefinitionDie {
 	return &CustomResourceDefinitionDie{diebase.AsObject(b)}
 }
 
-func (*CustomResourceDefinitionDieMut) DieFrom(b diebase.DieMutBase[CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]) *CustomResourceDefinitionDieMut {
+func (*CustomResourceDefinitionDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceDefinition, *CustomResourceDefinitionDie, *CustomResourceDefinitionDieMut]) *CustomResourceDefinitionDieMut {
 	return &CustomResourceDefinitionDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -537,20 +543,21 @@ var CustomResourceDefinitionBlank = diebase.BlankOf[CustomResourceDefinition, *C
 // +k8s:deepcopy-gen=false
 
 type customResourceDefinitionFieldsTable struct {
-	Kind       diefields.Field[CustomResourceDefinition, string]
-	APIVersion diefields.Field[CustomResourceDefinition, string]
-	Metadata   diefields.Struct[CustomResourceDefinition, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[CustomResourceDefinition, CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]
-	Status     diefields.Struct[CustomResourceDefinition, CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]
+	Kind       diefields.Field[*CustomResourceDefinition, string]
+	APIVersion diefields.Field[*CustomResourceDefinition, string]
+	Metadata   diefields.Struct[*CustomResourceDefinition, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*CustomResourceDefinition, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]
+	Status     diefields.Struct[*CustomResourceDefinition, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]
 }
 
-var customResourceDefinitionFields = &diefields.Table[customResourceDefinitionFieldsTable]{Build: func() (f customResourceDefinitionFieldsTable) {
+var customResourceDefinitionFields = &diefields.Table[*customResourceDefinitionFieldsTable]{Build: func() (f *customResourceDefinitionFieldsTable) {
+	f = new(customResourceDefinitionFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[CustomResourceDefinition, string]("kind")
-	f.APIVersion = diefields.NewField[CustomResourceDefinition, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[CustomResourceDefinition, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[CustomResourceDefinition, CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[CustomResourceDefinition, CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]("status")
+	f.Kind = diefields.NewField[*CustomResourceDefinition, string]("kind")
+	f.APIVersion = diefields.NewField[*CustomResourceDefinition, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*CustomResourceDefinition, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*CustomResourceDefinition, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*CustomResourceDefinition, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]("status")
 	return
 }}
 
@@ -628,7 +635,7 @@ func (d *CustomResourceDefinitionDieMut) Status() *CustomResourceDefinitionStatu
 // CustomResourceDefinitionConditionDie is immutable: it reads.
 // [CustomResourceDefinitionConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceDefinitionConditionDie struct {
-	diebase.DieBase[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]
+	diebase.DieBase[*CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -636,14 +643,14 @@ type CustomResourceDefinitionConditionDie struct {
 
 // CustomResourceDefinitionConditionDieMut is the mutable die of [CustomResourceDefinitionCondition]: see [CustomResourceDefinitionConditionDie].
 type CustomResourceDefinitionConditionDieMut struct {
-	diebase.DieMutBase[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]
+	diebase.DieMutBase[*CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]
 }
 
-func (*CustomResourceDefinitionConditionDie) DieFrom(b diebase.DieBase[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]) *CustomResourceDefinitionConditionDie {
+func (*CustomResourceDefinitionConditionDie) DieFrom(b diebase.DieBase[*CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]) *CustomResourceDefinitionConditionDie {
 	return &CustomResourceDefinitionConditionDie{b}
 }
 
-func (*CustomResourceDefinitionConditionDieMut) DieFrom(b diebase.DieMutBase[CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]) *CustomResourceDefinitionConditionDieMut {
+func (*CustomResourceDefinitionConditionDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]) *CustomResourceDefinitionConditionDieMut {
 	return &CustomResourceDefinitionConditionDieMut{b}
 }
 
@@ -653,22 +660,23 @@ var CustomResourceDefinitionConditionBlank = diebase.Blank[CustomResourceDefinit
 // +k8s:deepcopy-gen=false
 
 type customResourceDefinitionConditionFieldsTable struct {
-	Type               diefields.Field[CustomResourceDefinitionCondition, CustomResourceDefinitionConditionType]
-	Status             diefields.Field[CustomResourceDefinitionCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[CustomResourceDefinitionCondition, diemetav1.Time]
-	Reason             diefields.Field[CustomResourceDefinitionCondition, string]
-	Message            diefields.Field[CustomResourceDefinitionCondition, string]
-	ObservedGeneration diefields.Field[CustomResourceDefinitionCondition, int64]
+	Type               diefields.Field[*CustomResourceDefinitionCondition, CustomResourceDefinitionConditionType]
+	Status             diefields.Field[*CustomResourceDefinitionCondition, ConditionStatus]
+	LastTransitionTime diefields.Field[*CustomResourceDefinitionCondition, diemetav1.Time]
+	Reason             diefields.Field[*CustomResourceDefinitionCondition, string]
+	Message            diefields.Field[*CustomResourceDefinitionCondition, string]
+	ObservedGeneration diefields.Field[*CustomResourceDefinitionCondition, int64]
 }
 
-var customResourceDefinitionConditionFields = &diefields.Table[customResourceDefinitionConditionFieldsTable]{Build: func() (f customResourceDefinitionConditionFieldsTable) {
+var customResourceDefinitionConditionFields = &diefields.Table[*customResourceDefinitionConditionFieldsTable]{Build: func() (f *customResourceDefinitionConditionFieldsTable) {
+	f = new(customResourceDefinitionConditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[CustomResourceDefinitionCondition, CustomResourceDefinitionConditionType]("type")
-	f.Status = diefields.NewField[CustomResourceDefinitionCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[CustomResourceDefinitionCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[CustomResourceDefinitionCondition, string]("reason")
-	f.Message = diefields.NewField[CustomResourceDefinitionCondition, string]("message")
-	f.ObservedGeneration = diefields.NewField[CustomResourceDefinitionCondition, int64]("observedGeneration")
+	f.Type = diefields.NewField[*CustomResourceDefinitionCondition, CustomResourceDefinitionConditionType]("type")
+	f.Status = diefields.NewField[*CustomResourceDefinitionCondition, ConditionStatus]("status")
+	f.LastTransitionTime = diefields.NewField[*CustomResourceDefinitionCondition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*CustomResourceDefinitionCondition, string]("reason")
+	f.Message = diefields.NewField[*CustomResourceDefinitionCondition, string]("message")
+	f.ObservedGeneration = diefields.NewField[*CustomResourceDefinitionCondition, int64]("observedGeneration")
 	return
 }}
 
@@ -768,7 +776,7 @@ func NewCustomResourceDefinitionListMut(items ...*CustomResourceDefinitionDieMut
 // CustomResourceDefinitionNamesDie is immutable: it reads.
 // [CustomResourceDefinitionNamesDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceDefinitionNamesDie struct {
-	diebase.DieBase[CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
+	diebase.DieBase[*CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -776,14 +784,14 @@ type CustomResourceDefinitionNamesDie struct {
 
 // CustomResourceDefinitionNamesDieMut is the mutable die of [CustomResourceDefinitionNames]: see [CustomResourceDefinitionNamesDie].
 type CustomResourceDefinitionNamesDieMut struct {
-	diebase.DieMutBase[CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
+	diebase.DieMutBase[*CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
 }
 
-func (*CustomResourceDefinitionNamesDie) DieFrom(b diebase.DieBase[CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]) *CustomResourceDefinitionNamesDie {
+func (*CustomResourceDefinitionNamesDie) DieFrom(b diebase.DieBase[*CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]) *CustomResourceDefinitionNamesDie {
 	return &CustomResourceDefinitionNamesDie{b}
 }
 
-func (*CustomResourceDefinitionNamesDieMut) DieFrom(b diebase.DieMutBase[CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]) *CustomResourceDefinitionNamesDieMut {
+func (*CustomResourceDefinitionNamesDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]) *CustomResourceDefinitionNamesDieMut {
 	return &CustomResourceDefinitionNamesDieMut{b}
 }
 
@@ -793,22 +801,23 @@ var CustomResourceDefinitionNamesBlank = diebase.Blank[CustomResourceDefinitionN
 // +k8s:deepcopy-gen=false
 
 type customResourceDefinitionNamesFieldsTable struct {
-	Plural     diefields.Field[CustomResourceDefinitionNames, string]
-	Singular   diefields.Field[CustomResourceDefinitionNames, string]
-	ShortNames diefields.ListField[CustomResourceDefinitionNames, string, diefields.Value[string], diefields.ValueMut[string]]
-	Kind       diefields.Field[CustomResourceDefinitionNames, string]
-	ListKind   diefields.Field[CustomResourceDefinitionNames, string]
-	Categories diefields.ListField[CustomResourceDefinitionNames, string, diefields.Value[string], diefields.ValueMut[string]]
+	Plural     diefields.Field[*CustomResourceDefinitionNames, string]
+	Singular   diefields.Field[*CustomResourceDefinitionNames, string]
+	ShortNames diefields.ListField[*CustomResourceDefinitionNames, string, diefields.Value[string], diefields.ValueMut[string]]
+	Kind       diefields.Field[*CustomResourceDefinitionNames, string]
+	ListKind   diefields.Field[*CustomResourceDefinitionNames, string]
+	Categories diefields.ListField[*CustomResourceDefinitionNames, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var customResourceDefinitionNamesFields = &diefields.Table[customResourceDefinitionNamesFieldsTable]{Build: func() (f customResourceDefinitionNamesFieldsTable) {
+var customResourceDefinitionNamesFields = &diefields.Table[*customResourceDefinitionNamesFieldsTable]{Build: func() (f *customResourceDefinitionNamesFieldsTable) {
+	f = new(customResourceDefinitionNamesFieldsTable)
 	_ = annotated
-	f.Plural = diefields.NewField[CustomResourceDefinitionNames, string]("plural")
-	f.Singular = diefields.NewField[CustomResourceDefinitionNames, string]("singular")
-	f.ShortNames = diefields.NewValueList[CustomResourceDefinitionNames, string]("shortNames")
-	f.Kind = diefields.NewField[CustomResourceDefinitionNames, string]("kind")
-	f.ListKind = diefields.NewField[CustomResourceDefinitionNames, string]("listKind")
-	f.Categories = diefields.NewValueList[CustomResourceDefinitionNames, string]("categories")
+	f.Plural = diefields.NewField[*CustomResourceDefinitionNames, string]("plural")
+	f.Singular = diefields.NewField[*CustomResourceDefinitionNames, string]("singular")
+	f.ShortNames = diefields.NewValueList[*CustomResourceDefinitionNames, string]("shortNames")
+	f.Kind = diefields.NewField[*CustomResourceDefinitionNames, string]("kind")
+	f.ListKind = diefields.NewField[*CustomResourceDefinitionNames, string]("listKind")
+	f.Categories = diefields.NewValueList[*CustomResourceDefinitionNames, string]("categories")
 	return
 }}
 
@@ -896,7 +905,7 @@ func (d *CustomResourceDefinitionNamesDieMut) Categories() *diefields.ListMut[st
 // CustomResourceDefinitionSpecDie is immutable: it reads.
 // [CustomResourceDefinitionSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceDefinitionSpecDie struct {
-	diebase.DieBase[CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]
+	diebase.DieBase[*CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -904,14 +913,14 @@ type CustomResourceDefinitionSpecDie struct {
 
 // CustomResourceDefinitionSpecDieMut is the mutable die of [CustomResourceDefinitionSpec]: see [CustomResourceDefinitionSpecDie].
 type CustomResourceDefinitionSpecDieMut struct {
-	diebase.DieMutBase[CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]
+	diebase.DieMutBase[*CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]
 }
 
-func (*CustomResourceDefinitionSpecDie) DieFrom(b diebase.DieBase[CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]) *CustomResourceDefinitionSpecDie {
+func (*CustomResourceDefinitionSpecDie) DieFrom(b diebase.DieBase[*CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]) *CustomResourceDefinitionSpecDie {
 	return &CustomResourceDefinitionSpecDie{b}
 }
 
-func (*CustomResourceDefinitionSpecDieMut) DieFrom(b diebase.DieMutBase[CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]) *CustomResourceDefinitionSpecDieMut {
+func (*CustomResourceDefinitionSpecDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceDefinitionSpec, *CustomResourceDefinitionSpecDie, *CustomResourceDefinitionSpecDieMut]) *CustomResourceDefinitionSpecDieMut {
 	return &CustomResourceDefinitionSpecDieMut{b}
 }
 
@@ -921,22 +930,23 @@ var CustomResourceDefinitionSpecBlank = diebase.Blank[CustomResourceDefinitionSp
 // +k8s:deepcopy-gen=false
 
 type customResourceDefinitionSpecFieldsTable struct {
-	Group                 diefields.Field[CustomResourceDefinitionSpec, string]
-	Names                 diefields.Struct[CustomResourceDefinitionSpec, CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
-	Scope                 diefields.Field[CustomResourceDefinitionSpec, ResourceScope]
-	Versions              diefields.ListField[CustomResourceDefinitionSpec, CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]
-	Conversion            diefields.Struct[CustomResourceDefinitionSpec, CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]
-	PreserveUnknownFields diefields.Field[CustomResourceDefinitionSpec, bool]
+	Group                 diefields.Field[*CustomResourceDefinitionSpec, string]
+	Names                 diefields.Struct[*CustomResourceDefinitionSpec, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
+	Scope                 diefields.Field[*CustomResourceDefinitionSpec, ResourceScope]
+	Versions              diefields.ListField[*CustomResourceDefinitionSpec, CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]
+	Conversion            diefields.Struct[*CustomResourceDefinitionSpec, *CustomResourceConversionDie, *CustomResourceConversionDieMut]
+	PreserveUnknownFields diefields.Field[*CustomResourceDefinitionSpec, bool]
 }
 
-var customResourceDefinitionSpecFields = &diefields.Table[customResourceDefinitionSpecFieldsTable]{Build: func() (f customResourceDefinitionSpecFieldsTable) {
+var customResourceDefinitionSpecFields = &diefields.Table[*customResourceDefinitionSpecFieldsTable]{Build: func() (f *customResourceDefinitionSpecFieldsTable) {
+	f = new(customResourceDefinitionSpecFieldsTable)
 	_ = annotated
-	f.Group = diefields.NewField[CustomResourceDefinitionSpec, string]("group")
-	f.Names = diefields.NewStruct[CustomResourceDefinitionSpec, CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]("names")
-	f.Scope = diefields.NewField[CustomResourceDefinitionSpec, ResourceScope]("scope")
-	f.Versions = diefields.NewList[CustomResourceDefinitionSpec, CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]("versions")
-	f.Conversion = diefields.NewStruct[CustomResourceDefinitionSpec, CustomResourceConversion, *CustomResourceConversionDie, *CustomResourceConversionDieMut]("conversion")
-	f.PreserveUnknownFields = diefields.NewField[CustomResourceDefinitionSpec, bool]("preserveUnknownFields")
+	f.Group = diefields.NewField[*CustomResourceDefinitionSpec, string]("group")
+	f.Names = diefields.NewStruct[*CustomResourceDefinitionSpec, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]("names")
+	f.Scope = diefields.NewField[*CustomResourceDefinitionSpec, ResourceScope]("scope")
+	f.Versions = diefields.NewList[*CustomResourceDefinitionSpec, CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]("versions")
+	f.Conversion = diefields.NewStruct[*CustomResourceDefinitionSpec, *CustomResourceConversionDie, *CustomResourceConversionDieMut]("conversion")
+	f.PreserveUnknownFields = diefields.NewField[*CustomResourceDefinitionSpec, bool]("preserveUnknownFields")
 	return
 }}
 
@@ -1036,7 +1046,7 @@ func (d *CustomResourceDefinitionSpecDieMut) PreserveUnknownFields() diefields.V
 // CustomResourceDefinitionStatusDie is immutable: it reads.
 // [CustomResourceDefinitionStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceDefinitionStatusDie struct {
-	diebase.DieBase[CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]
+	diebase.DieBase[*CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1044,14 +1054,14 @@ type CustomResourceDefinitionStatusDie struct {
 
 // CustomResourceDefinitionStatusDieMut is the mutable die of [CustomResourceDefinitionStatus]: see [CustomResourceDefinitionStatusDie].
 type CustomResourceDefinitionStatusDieMut struct {
-	diebase.DieMutBase[CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]
+	diebase.DieMutBase[*CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]
 }
 
-func (*CustomResourceDefinitionStatusDie) DieFrom(b diebase.DieBase[CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]) *CustomResourceDefinitionStatusDie {
+func (*CustomResourceDefinitionStatusDie) DieFrom(b diebase.DieBase[*CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]) *CustomResourceDefinitionStatusDie {
 	return &CustomResourceDefinitionStatusDie{b}
 }
 
-func (*CustomResourceDefinitionStatusDieMut) DieFrom(b diebase.DieMutBase[CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]) *CustomResourceDefinitionStatusDieMut {
+func (*CustomResourceDefinitionStatusDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceDefinitionStatus, *CustomResourceDefinitionStatusDie, *CustomResourceDefinitionStatusDieMut]) *CustomResourceDefinitionStatusDieMut {
 	return &CustomResourceDefinitionStatusDieMut{b}
 }
 
@@ -1061,18 +1071,19 @@ var CustomResourceDefinitionStatusBlank = diebase.Blank[CustomResourceDefinition
 // +k8s:deepcopy-gen=false
 
 type customResourceDefinitionStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[CustomResourceDefinitionStatus, CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut, CustomResourceDefinitionConditionType]
-	AcceptedNames      diefields.Struct[CustomResourceDefinitionStatus, CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
-	StoredVersions     diefields.ListField[CustomResourceDefinitionStatus, string, diefields.Value[string], diefields.ValueMut[string]]
-	ObservedGeneration diefields.Field[CustomResourceDefinitionStatus, int64]
+	Conditions         diefields.ListMapField[*CustomResourceDefinitionStatus, CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut, CustomResourceDefinitionConditionType]
+	AcceptedNames      diefields.Struct[*CustomResourceDefinitionStatus, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]
+	StoredVersions     diefields.ListField[*CustomResourceDefinitionStatus, string, diefields.Value[string], diefields.ValueMut[string]]
+	ObservedGeneration diefields.Field[*CustomResourceDefinitionStatus, int64]
 }
 
-var customResourceDefinitionStatusFields = &diefields.Table[customResourceDefinitionStatusFieldsTable]{Build: func() (f customResourceDefinitionStatusFieldsTable) {
+var customResourceDefinitionStatusFields = &diefields.Table[*customResourceDefinitionStatusFieldsTable]{Build: func() (f *customResourceDefinitionStatusFieldsTable) {
+	f = new(customResourceDefinitionStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[CustomResourceDefinitionStatus, CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]("conditions", func(k CustomResourceDefinitionConditionType) []any { return []any{k} }, func(e CustomResourceDefinitionCondition) CustomResourceDefinitionConditionType { return e.Type })
-	f.AcceptedNames = diefields.NewStruct[CustomResourceDefinitionStatus, CustomResourceDefinitionNames, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]("acceptedNames")
-	f.StoredVersions = diefields.NewValueList[CustomResourceDefinitionStatus, string]("storedVersions")
-	f.ObservedGeneration = diefields.NewField[CustomResourceDefinitionStatus, int64]("observedGeneration")
+	f.Conditions = diefields.NewListMap[*CustomResourceDefinitionStatus, CustomResourceDefinitionCondition, *CustomResourceDefinitionConditionDie, *CustomResourceDefinitionConditionDieMut]("conditions", func(k CustomResourceDefinitionConditionType) []any { return []any{k} }, func(e CustomResourceDefinitionCondition) CustomResourceDefinitionConditionType { return e.Type })
+	f.AcceptedNames = diefields.NewStruct[*CustomResourceDefinitionStatus, *CustomResourceDefinitionNamesDie, *CustomResourceDefinitionNamesDieMut]("acceptedNames")
+	f.StoredVersions = diefields.NewValueList[*CustomResourceDefinitionStatus, string]("storedVersions")
+	f.ObservedGeneration = diefields.NewField[*CustomResourceDefinitionStatus, int64]("observedGeneration")
 	return
 }}
 
@@ -1136,7 +1147,7 @@ func (d *CustomResourceDefinitionStatusDieMut) ObservedGeneration() diefields.Va
 // CustomResourceDefinitionVersionDie is immutable: it reads.
 // [CustomResourceDefinitionVersionDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceDefinitionVersionDie struct {
-	diebase.DieBase[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]
+	diebase.DieBase[*CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1144,14 +1155,14 @@ type CustomResourceDefinitionVersionDie struct {
 
 // CustomResourceDefinitionVersionDieMut is the mutable die of [CustomResourceDefinitionVersion]: see [CustomResourceDefinitionVersionDie].
 type CustomResourceDefinitionVersionDieMut struct {
-	diebase.DieMutBase[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]
+	diebase.DieMutBase[*CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]
 }
 
-func (*CustomResourceDefinitionVersionDie) DieFrom(b diebase.DieBase[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]) *CustomResourceDefinitionVersionDie {
+func (*CustomResourceDefinitionVersionDie) DieFrom(b diebase.DieBase[*CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]) *CustomResourceDefinitionVersionDie {
 	return &CustomResourceDefinitionVersionDie{b}
 }
 
-func (*CustomResourceDefinitionVersionDieMut) DieFrom(b diebase.DieMutBase[CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]) *CustomResourceDefinitionVersionDieMut {
+func (*CustomResourceDefinitionVersionDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceDefinitionVersion, *CustomResourceDefinitionVersionDie, *CustomResourceDefinitionVersionDieMut]) *CustomResourceDefinitionVersionDieMut {
 	return &CustomResourceDefinitionVersionDieMut{b}
 }
 
@@ -1161,28 +1172,29 @@ var CustomResourceDefinitionVersionBlank = diebase.Blank[CustomResourceDefinitio
 // +k8s:deepcopy-gen=false
 
 type customResourceDefinitionVersionFieldsTable struct {
-	Name                     diefields.Field[CustomResourceDefinitionVersion, string]
-	Served                   diefields.Field[CustomResourceDefinitionVersion, bool]
-	Storage                  diefields.Field[CustomResourceDefinitionVersion, bool]
-	Deprecated               diefields.Field[CustomResourceDefinitionVersion, bool]
-	DeprecationWarning       diefields.Field[CustomResourceDefinitionVersion, *string]
-	Schema                   diefields.Struct[CustomResourceDefinitionVersion, CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]
-	Subresources             diefields.Struct[CustomResourceDefinitionVersion, CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]
-	AdditionalPrinterColumns diefields.ListField[CustomResourceDefinitionVersion, CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]
-	SelectableFields         diefields.ListField[CustomResourceDefinitionVersion, SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]
+	Name                     diefields.Field[*CustomResourceDefinitionVersion, string]
+	Served                   diefields.Field[*CustomResourceDefinitionVersion, bool]
+	Storage                  diefields.Field[*CustomResourceDefinitionVersion, bool]
+	Deprecated               diefields.Field[*CustomResourceDefinitionVersion, bool]
+	DeprecationWarning       diefields.Field[*CustomResourceDefinitionVersion, *string]
+	Schema                   diefields.Struct[*CustomResourceDefinitionVersion, *CustomResourceValidationDie, *CustomResourceValidationDieMut]
+	Subresources             diefields.Struct[*CustomResourceDefinitionVersion, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]
+	AdditionalPrinterColumns diefields.ListField[*CustomResourceDefinitionVersion, CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]
+	SelectableFields         diefields.ListField[*CustomResourceDefinitionVersion, SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]
 }
 
-var customResourceDefinitionVersionFields = &diefields.Table[customResourceDefinitionVersionFieldsTable]{Build: func() (f customResourceDefinitionVersionFieldsTable) {
+var customResourceDefinitionVersionFields = &diefields.Table[*customResourceDefinitionVersionFieldsTable]{Build: func() (f *customResourceDefinitionVersionFieldsTable) {
+	f = new(customResourceDefinitionVersionFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[CustomResourceDefinitionVersion, string]("name")
-	f.Served = diefields.NewField[CustomResourceDefinitionVersion, bool]("served")
-	f.Storage = diefields.NewField[CustomResourceDefinitionVersion, bool]("storage")
-	f.Deprecated = diefields.NewField[CustomResourceDefinitionVersion, bool]("deprecated")
-	f.DeprecationWarning = diefields.NewField[CustomResourceDefinitionVersion, *string]("deprecationWarning")
-	f.Schema = diefields.NewStruct[CustomResourceDefinitionVersion, CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]("schema")
-	f.Subresources = diefields.NewStruct[CustomResourceDefinitionVersion, CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]("subresources")
-	f.AdditionalPrinterColumns = diefields.NewList[CustomResourceDefinitionVersion, CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]("additionalPrinterColumns")
-	f.SelectableFields = diefields.NewList[CustomResourceDefinitionVersion, SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]("selectableFields")
+	f.Name = diefields.NewField[*CustomResourceDefinitionVersion, string]("name")
+	f.Served = diefields.NewField[*CustomResourceDefinitionVersion, bool]("served")
+	f.Storage = diefields.NewField[*CustomResourceDefinitionVersion, bool]("storage")
+	f.Deprecated = diefields.NewField[*CustomResourceDefinitionVersion, bool]("deprecated")
+	f.DeprecationWarning = diefields.NewField[*CustomResourceDefinitionVersion, *string]("deprecationWarning")
+	f.Schema = diefields.NewStruct[*CustomResourceDefinitionVersion, *CustomResourceValidationDie, *CustomResourceValidationDieMut]("schema")
+	f.Subresources = diefields.NewStruct[*CustomResourceDefinitionVersion, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]("subresources")
+	f.AdditionalPrinterColumns = diefields.NewList[*CustomResourceDefinitionVersion, CustomResourceColumnDefinition, *CustomResourceColumnDefinitionDie, *CustomResourceColumnDefinitionDieMut]("additionalPrinterColumns")
+	f.SelectableFields = diefields.NewList[*CustomResourceDefinitionVersion, SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]("selectableFields")
 	return
 }}
 
@@ -1306,7 +1318,7 @@ func (d *CustomResourceDefinitionVersionDieMut) SelectableFields() *diefields.Li
 // CustomResourceSubresourceScaleDie is immutable: it reads.
 // [CustomResourceSubresourceScaleDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceSubresourceScaleDie struct {
-	diebase.DieBase[CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]
+	diebase.DieBase[*CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1314,14 +1326,14 @@ type CustomResourceSubresourceScaleDie struct {
 
 // CustomResourceSubresourceScaleDieMut is the mutable die of [CustomResourceSubresourceScale]: see [CustomResourceSubresourceScaleDie].
 type CustomResourceSubresourceScaleDieMut struct {
-	diebase.DieMutBase[CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]
+	diebase.DieMutBase[*CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]
 }
 
-func (*CustomResourceSubresourceScaleDie) DieFrom(b diebase.DieBase[CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]) *CustomResourceSubresourceScaleDie {
+func (*CustomResourceSubresourceScaleDie) DieFrom(b diebase.DieBase[*CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]) *CustomResourceSubresourceScaleDie {
 	return &CustomResourceSubresourceScaleDie{b}
 }
 
-func (*CustomResourceSubresourceScaleDieMut) DieFrom(b diebase.DieMutBase[CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]) *CustomResourceSubresourceScaleDieMut {
+func (*CustomResourceSubresourceScaleDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]) *CustomResourceSubresourceScaleDieMut {
 	return &CustomResourceSubresourceScaleDieMut{b}
 }
 
@@ -1331,16 +1343,17 @@ var CustomResourceSubresourceScaleBlank = diebase.Blank[CustomResourceSubresourc
 // +k8s:deepcopy-gen=false
 
 type customResourceSubresourceScaleFieldsTable struct {
-	SpecReplicasPath   diefields.Field[CustomResourceSubresourceScale, string]
-	StatusReplicasPath diefields.Field[CustomResourceSubresourceScale, string]
-	LabelSelectorPath  diefields.Field[CustomResourceSubresourceScale, *string]
+	SpecReplicasPath   diefields.Field[*CustomResourceSubresourceScale, string]
+	StatusReplicasPath diefields.Field[*CustomResourceSubresourceScale, string]
+	LabelSelectorPath  diefields.Field[*CustomResourceSubresourceScale, *string]
 }
 
-var customResourceSubresourceScaleFields = &diefields.Table[customResourceSubresourceScaleFieldsTable]{Build: func() (f customResourceSubresourceScaleFieldsTable) {
+var customResourceSubresourceScaleFields = &diefields.Table[*customResourceSubresourceScaleFieldsTable]{Build: func() (f *customResourceSubresourceScaleFieldsTable) {
+	f = new(customResourceSubresourceScaleFieldsTable)
 	_ = annotated
-	f.SpecReplicasPath = diefields.NewField[CustomResourceSubresourceScale, string]("specReplicasPath")
-	f.StatusReplicasPath = diefields.NewField[CustomResourceSubresourceScale, string]("statusReplicasPath")
-	f.LabelSelectorPath = diefields.NewField[CustomResourceSubresourceScale, *string]("labelSelectorPath")
+	f.SpecReplicasPath = diefields.NewField[*CustomResourceSubresourceScale, string]("specReplicasPath")
+	f.StatusReplicasPath = diefields.NewField[*CustomResourceSubresourceScale, string]("statusReplicasPath")
+	f.LabelSelectorPath = diefields.NewField[*CustomResourceSubresourceScale, *string]("labelSelectorPath")
 	return
 }}
 
@@ -1416,7 +1429,7 @@ func (d *CustomResourceSubresourceScaleDieMut) LabelSelectorPath() diefields.Opt
 // CustomResourceSubresourceStatusDie is immutable: it reads.
 // [CustomResourceSubresourceStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceSubresourceStatusDie struct {
-	diebase.DieBase[CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]
+	diebase.DieBase[*CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1424,14 +1437,14 @@ type CustomResourceSubresourceStatusDie struct {
 
 // CustomResourceSubresourceStatusDieMut is the mutable die of [CustomResourceSubresourceStatus]: see [CustomResourceSubresourceStatusDie].
 type CustomResourceSubresourceStatusDieMut struct {
-	diebase.DieMutBase[CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]
+	diebase.DieMutBase[*CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]
 }
 
-func (*CustomResourceSubresourceStatusDie) DieFrom(b diebase.DieBase[CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]) *CustomResourceSubresourceStatusDie {
+func (*CustomResourceSubresourceStatusDie) DieFrom(b diebase.DieBase[*CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]) *CustomResourceSubresourceStatusDie {
 	return &CustomResourceSubresourceStatusDie{b}
 }
 
-func (*CustomResourceSubresourceStatusDieMut) DieFrom(b diebase.DieMutBase[CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]) *CustomResourceSubresourceStatusDieMut {
+func (*CustomResourceSubresourceStatusDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]) *CustomResourceSubresourceStatusDieMut {
 	return &CustomResourceSubresourceStatusDieMut{b}
 }
 
@@ -1443,7 +1456,8 @@ var CustomResourceSubresourceStatusBlank = diebase.Blank[CustomResourceSubresour
 type customResourceSubresourceStatusFieldsTable struct {
 }
 
-var customResourceSubresourceStatusFields = &diefields.Table[customResourceSubresourceStatusFieldsTable]{Build: func() (f customResourceSubresourceStatusFieldsTable) {
+var customResourceSubresourceStatusFields = &diefields.Table[*customResourceSubresourceStatusFieldsTable]{Build: func() (f *customResourceSubresourceStatusFieldsTable) {
+	f = new(customResourceSubresourceStatusFieldsTable)
 	_ = annotated
 	return
 }}
@@ -1456,7 +1470,7 @@ var customResourceSubresourceStatusFields = &diefields.Table[customResourceSubre
 // CustomResourceSubresourcesDie is immutable: it reads.
 // [CustomResourceSubresourcesDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceSubresourcesDie struct {
-	diebase.DieBase[CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]
+	diebase.DieBase[*CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1464,14 +1478,14 @@ type CustomResourceSubresourcesDie struct {
 
 // CustomResourceSubresourcesDieMut is the mutable die of [CustomResourceSubresources]: see [CustomResourceSubresourcesDie].
 type CustomResourceSubresourcesDieMut struct {
-	diebase.DieMutBase[CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]
+	diebase.DieMutBase[*CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]
 }
 
-func (*CustomResourceSubresourcesDie) DieFrom(b diebase.DieBase[CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]) *CustomResourceSubresourcesDie {
+func (*CustomResourceSubresourcesDie) DieFrom(b diebase.DieBase[*CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]) *CustomResourceSubresourcesDie {
 	return &CustomResourceSubresourcesDie{b}
 }
 
-func (*CustomResourceSubresourcesDieMut) DieFrom(b diebase.DieMutBase[CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]) *CustomResourceSubresourcesDieMut {
+func (*CustomResourceSubresourcesDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceSubresources, *CustomResourceSubresourcesDie, *CustomResourceSubresourcesDieMut]) *CustomResourceSubresourcesDieMut {
 	return &CustomResourceSubresourcesDieMut{b}
 }
 
@@ -1481,14 +1495,15 @@ var CustomResourceSubresourcesBlank = diebase.Blank[CustomResourceSubresources, 
 // +k8s:deepcopy-gen=false
 
 type customResourceSubresourcesFieldsTable struct {
-	Status diefields.Struct[CustomResourceSubresources, CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]
-	Scale  diefields.Struct[CustomResourceSubresources, CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]
+	Status diefields.Struct[*CustomResourceSubresources, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]
+	Scale  diefields.Struct[*CustomResourceSubresources, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]
 }
 
-var customResourceSubresourcesFields = &diefields.Table[customResourceSubresourcesFieldsTable]{Build: func() (f customResourceSubresourcesFieldsTable) {
+var customResourceSubresourcesFields = &diefields.Table[*customResourceSubresourcesFieldsTable]{Build: func() (f *customResourceSubresourcesFieldsTable) {
+	f = new(customResourceSubresourcesFieldsTable)
 	_ = annotated
-	f.Status = diefields.NewStruct[CustomResourceSubresources, CustomResourceSubresourceStatus, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]("status")
-	f.Scale = diefields.NewStruct[CustomResourceSubresources, CustomResourceSubresourceScale, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]("scale")
+	f.Status = diefields.NewStruct[*CustomResourceSubresources, *CustomResourceSubresourceStatusDie, *CustomResourceSubresourceStatusDieMut]("status")
+	f.Scale = diefields.NewStruct[*CustomResourceSubresources, *CustomResourceSubresourceScaleDie, *CustomResourceSubresourceScaleDieMut]("scale")
 	return
 }}
 
@@ -1526,7 +1541,7 @@ func (d *CustomResourceSubresourcesDieMut) Scale() *CustomResourceSubresourceSca
 // CustomResourceValidationDie is immutable: it reads.
 // [CustomResourceValidationDieMut], its mutable die, also writes, as DieStamp passes it.
 type CustomResourceValidationDie struct {
-	diebase.DieBase[CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]
+	diebase.DieBase[*CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1534,14 +1549,14 @@ type CustomResourceValidationDie struct {
 
 // CustomResourceValidationDieMut is the mutable die of [CustomResourceValidation]: see [CustomResourceValidationDie].
 type CustomResourceValidationDieMut struct {
-	diebase.DieMutBase[CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]
+	diebase.DieMutBase[*CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]
 }
 
-func (*CustomResourceValidationDie) DieFrom(b diebase.DieBase[CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]) *CustomResourceValidationDie {
+func (*CustomResourceValidationDie) DieFrom(b diebase.DieBase[*CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]) *CustomResourceValidationDie {
 	return &CustomResourceValidationDie{b}
 }
 
-func (*CustomResourceValidationDieMut) DieFrom(b diebase.DieMutBase[CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]) *CustomResourceValidationDieMut {
+func (*CustomResourceValidationDieMut) DieFrom(b diebase.DieMutBase[*CustomResourceValidation, *CustomResourceValidationDie, *CustomResourceValidationDieMut]) *CustomResourceValidationDieMut {
 	return &CustomResourceValidationDieMut{b}
 }
 
@@ -1551,12 +1566,13 @@ var CustomResourceValidationBlank = diebase.Blank[CustomResourceValidation, *Cus
 // +k8s:deepcopy-gen=false
 
 type customResourceValidationFieldsTable struct {
-	OpenAPIV3Schema diefields.Struct[CustomResourceValidation, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
+	OpenAPIV3Schema diefields.Struct[*CustomResourceValidation, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
 }
 
-var customResourceValidationFields = &diefields.Table[customResourceValidationFieldsTable]{Build: func() (f customResourceValidationFieldsTable) {
+var customResourceValidationFields = &diefields.Table[*customResourceValidationFieldsTable]{Build: func() (f *customResourceValidationFieldsTable) {
+	f = new(customResourceValidationFieldsTable)
 	_ = annotated
-	f.OpenAPIV3Schema = diefields.NewStruct[CustomResourceValidation, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("openAPIV3Schema")
+	f.OpenAPIV3Schema = diefields.NewStruct[*CustomResourceValidation, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("openAPIV3Schema")
 	return
 }}
 
@@ -1578,7 +1594,7 @@ func (d *CustomResourceValidationDieMut) OpenAPIV3Schema() *JSONSchemaPropsDieMu
 // ExternalDocumentationDie is immutable: it reads.
 // [ExternalDocumentationDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExternalDocumentationDie struct {
-	diebase.DieBase[ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]
+	diebase.DieBase[*ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1586,14 +1602,14 @@ type ExternalDocumentationDie struct {
 
 // ExternalDocumentationDieMut is the mutable die of [ExternalDocumentation]: see [ExternalDocumentationDie].
 type ExternalDocumentationDieMut struct {
-	diebase.DieMutBase[ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]
+	diebase.DieMutBase[*ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]
 }
 
-func (*ExternalDocumentationDie) DieFrom(b diebase.DieBase[ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]) *ExternalDocumentationDie {
+func (*ExternalDocumentationDie) DieFrom(b diebase.DieBase[*ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]) *ExternalDocumentationDie {
 	return &ExternalDocumentationDie{b}
 }
 
-func (*ExternalDocumentationDieMut) DieFrom(b diebase.DieMutBase[ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]) *ExternalDocumentationDieMut {
+func (*ExternalDocumentationDieMut) DieFrom(b diebase.DieMutBase[*ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]) *ExternalDocumentationDieMut {
 	return &ExternalDocumentationDieMut{b}
 }
 
@@ -1603,14 +1619,15 @@ var ExternalDocumentationBlank = diebase.Blank[ExternalDocumentation, *ExternalD
 // +k8s:deepcopy-gen=false
 
 type externalDocumentationFieldsTable struct {
-	Description diefields.Field[ExternalDocumentation, string]
-	URL         diefields.Field[ExternalDocumentation, string]
+	Description diefields.Field[*ExternalDocumentation, string]
+	URL         diefields.Field[*ExternalDocumentation, string]
 }
 
-var externalDocumentationFields = &diefields.Table[externalDocumentationFieldsTable]{Build: func() (f externalDocumentationFieldsTable) {
+var externalDocumentationFields = &diefields.Table[*externalDocumentationFieldsTable]{Build: func() (f *externalDocumentationFieldsTable) {
+	f = new(externalDocumentationFieldsTable)
 	_ = annotated
-	f.Description = diefields.NewField[ExternalDocumentation, string]("description")
-	f.URL = diefields.NewField[ExternalDocumentation, string]("url")
+	f.Description = diefields.NewField[*ExternalDocumentation, string]("description")
+	f.URL = diefields.NewField[*ExternalDocumentation, string]("url")
 	return
 }}
 
@@ -1638,7 +1655,7 @@ func (d *ExternalDocumentationDieMut) URL() diefields.ValueMut[string] {
 // JSONSchemaPropsDie is immutable: it reads.
 // [JSONSchemaPropsDieMut], its mutable die, also writes, as DieStamp passes it.
 type JSONSchemaPropsDie struct {
-	diebase.DieBase[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
+	diebase.DieBase[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1646,14 +1663,14 @@ type JSONSchemaPropsDie struct {
 
 // JSONSchemaPropsDieMut is the mutable die of [JSONSchemaProps]: see [JSONSchemaPropsDie].
 type JSONSchemaPropsDieMut struct {
-	diebase.DieMutBase[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
+	diebase.DieMutBase[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
 }
 
-func (*JSONSchemaPropsDie) DieFrom(b diebase.DieBase[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]) *JSONSchemaPropsDie {
+func (*JSONSchemaPropsDie) DieFrom(b diebase.DieBase[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]) *JSONSchemaPropsDie {
 	return &JSONSchemaPropsDie{b}
 }
 
-func (*JSONSchemaPropsDieMut) DieFrom(b diebase.DieMutBase[JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]) *JSONSchemaPropsDieMut {
+func (*JSONSchemaPropsDieMut) DieFrom(b diebase.DieMutBase[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]) *JSONSchemaPropsDieMut {
 	return &JSONSchemaPropsDieMut{b}
 }
 
@@ -1663,98 +1680,99 @@ var JSONSchemaPropsBlank = diebase.Blank[JSONSchemaProps, *JSONSchemaPropsDie, *
 // +k8s:deepcopy-gen=false
 
 type jSONSchemaPropsFieldsTable struct {
-	ID                     diefields.Field[JSONSchemaProps, string]
-	Schema                 diefields.Field[JSONSchemaProps, JSONSchemaURL]
-	Ref                    diefields.Field[JSONSchemaProps, *string]
-	Description            diefields.Field[JSONSchemaProps, string]
-	Type                   diefields.Field[JSONSchemaProps, string]
-	Format                 diefields.Field[JSONSchemaProps, string]
-	Title                  diefields.Field[JSONSchemaProps, string]
-	Default                diefields.Field[JSONSchemaProps, *JSON]
-	Maximum                diefields.Field[JSONSchemaProps, *float64]
-	ExclusiveMaximum       diefields.Field[JSONSchemaProps, bool]
-	Minimum                diefields.Field[JSONSchemaProps, *float64]
-	ExclusiveMinimum       diefields.Field[JSONSchemaProps, bool]
-	MaxLength              diefields.Field[JSONSchemaProps, *int64]
-	MinLength              diefields.Field[JSONSchemaProps, *int64]
-	Pattern                diefields.Field[JSONSchemaProps, string]
-	MaxItems               diefields.Field[JSONSchemaProps, *int64]
-	MinItems               diefields.Field[JSONSchemaProps, *int64]
-	UniqueItems            diefields.Field[JSONSchemaProps, bool]
-	MultipleOf             diefields.Field[JSONSchemaProps, *float64]
-	Enum                   diefields.ListField[JSONSchemaProps, JSON, diefields.Value[JSON], diefields.ValueMut[JSON]]
-	MaxProperties          diefields.Field[JSONSchemaProps, *int64]
-	MinProperties          diefields.Field[JSONSchemaProps, *int64]
-	Required               diefields.ListField[JSONSchemaProps, string, diefields.Value[string], diefields.ValueMut[string]]
-	Items                  diefields.Field[JSONSchemaProps, *JSONSchemaPropsOrArray]
-	AllOf                  diefields.ListField[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	OneOf                  diefields.ListField[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	AnyOf                  diefields.ListField[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	Not                    diefields.Struct[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
-	Properties             diefields.Field[JSONSchemaProps, map[string]JSONSchemaProps]
-	AdditionalProperties   diefields.Field[JSONSchemaProps, *JSONSchemaPropsOrBool]
-	PatternProperties      diefields.Field[JSONSchemaProps, map[string]JSONSchemaProps]
-	Dependencies           diefields.MapField[JSONSchemaProps, string, JSONSchemaPropsOrStringArray]
-	AdditionalItems        diefields.Field[JSONSchemaProps, *JSONSchemaPropsOrBool]
-	Definitions            diefields.Field[JSONSchemaProps, JSONSchemaDefinitions]
-	ExternalDocs           diefields.Struct[JSONSchemaProps, ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]
-	Example                diefields.Field[JSONSchemaProps, *JSON]
-	Nullable               diefields.Field[JSONSchemaProps, bool]
-	XPreserveUnknownFields diefields.Field[JSONSchemaProps, *bool]
-	XEmbeddedResource      diefields.Field[JSONSchemaProps, bool]
-	XIntOrString           diefields.Field[JSONSchemaProps, bool]
-	XListMapKeys           diefields.ListField[JSONSchemaProps, string, diefields.Value[string], diefields.ValueMut[string]]
-	XListType              diefields.Field[JSONSchemaProps, *string]
-	XMapType               diefields.Field[JSONSchemaProps, *string]
-	XValidations           diefields.ListMapField[JSONSchemaProps, ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut, string]
+	ID                     diefields.Field[*JSONSchemaProps, string]
+	Schema                 diefields.Field[*JSONSchemaProps, JSONSchemaURL]
+	Ref                    diefields.Field[*JSONSchemaProps, *string]
+	Description            diefields.Field[*JSONSchemaProps, string]
+	Type                   diefields.Field[*JSONSchemaProps, string]
+	Format                 diefields.Field[*JSONSchemaProps, string]
+	Title                  diefields.Field[*JSONSchemaProps, string]
+	Default                diefields.Field[*JSONSchemaProps, *JSON]
+	Maximum                diefields.Field[*JSONSchemaProps, *float64]
+	ExclusiveMaximum       diefields.Field[*JSONSchemaProps, bool]
+	Minimum                diefields.Field[*JSONSchemaProps, *float64]
+	ExclusiveMinimum       diefields.Field[*JSONSchemaProps, bool]
+	MaxLength              diefields.Field[*JSONSchemaProps, *int64]
+	MinLength              diefields.Field[*JSONSchemaProps, *int64]
+	Pattern                diefields.Field[*JSONSchemaProps, string]
+	MaxItems               diefields.Field[*JSONSchemaProps, *int64]
+	MinItems               diefields.Field[*JSONSchemaProps, *int64]
+	UniqueItems            diefields.Field[*JSONSchemaProps, bool]
+	MultipleOf             diefields.Field[*JSONSchemaProps, *float64]
+	Enum                   diefields.ListField[*JSONSchemaProps, JSON, diefields.Value[JSON], diefields.ValueMut[JSON]]
+	MaxProperties          diefields.Field[*JSONSchemaProps, *int64]
+	MinProperties          diefields.Field[*JSONSchemaProps, *int64]
+	Required               diefields.ListField[*JSONSchemaProps, string, diefields.Value[string], diefields.ValueMut[string]]
+	Items                  diefields.Field[*JSONSchemaProps, *JSONSchemaPropsOrArray]
+	AllOf                  diefields.ListField[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
+	OneOf                  diefields.ListField[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
+	AnyOf                  diefields.ListField[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
+	Not                    diefields.Struct[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]
+	Properties             diefields.Field[*JSONSchemaProps, map[string]JSONSchemaProps]
+	AdditionalProperties   diefields.Field[*JSONSchemaProps, *JSONSchemaPropsOrBool]
+	PatternProperties      diefields.Field[*JSONSchemaProps, map[string]JSONSchemaProps]
+	Dependencies           diefields.MapField[*JSONSchemaProps, string, JSONSchemaPropsOrStringArray]
+	AdditionalItems        diefields.Field[*JSONSchemaProps, *JSONSchemaPropsOrBool]
+	Definitions            diefields.Field[*JSONSchemaProps, JSONSchemaDefinitions]
+	ExternalDocs           diefields.Struct[*JSONSchemaProps, *ExternalDocumentationDie, *ExternalDocumentationDieMut]
+	Example                diefields.Field[*JSONSchemaProps, *JSON]
+	Nullable               diefields.Field[*JSONSchemaProps, bool]
+	XPreserveUnknownFields diefields.Field[*JSONSchemaProps, *bool]
+	XEmbeddedResource      diefields.Field[*JSONSchemaProps, bool]
+	XIntOrString           diefields.Field[*JSONSchemaProps, bool]
+	XListMapKeys           diefields.ListField[*JSONSchemaProps, string, diefields.Value[string], diefields.ValueMut[string]]
+	XListType              diefields.Field[*JSONSchemaProps, *string]
+	XMapType               diefields.Field[*JSONSchemaProps, *string]
+	XValidations           diefields.ListMapField[*JSONSchemaProps, ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut, string]
 }
 
-var jSONSchemaPropsFields = &diefields.Table[jSONSchemaPropsFieldsTable]{Build: func() (f jSONSchemaPropsFieldsTable) {
+var jSONSchemaPropsFields = &diefields.Table[*jSONSchemaPropsFieldsTable]{Build: func() (f *jSONSchemaPropsFieldsTable) {
+	f = new(jSONSchemaPropsFieldsTable)
 	_ = annotated
-	f.ID = diefields.NewField[JSONSchemaProps, string]("id")
-	f.Schema = diefields.NewField[JSONSchemaProps, JSONSchemaURL]("$schema")
-	f.Ref = diefields.NewField[JSONSchemaProps, *string]("$ref")
-	f.Description = diefields.NewField[JSONSchemaProps, string]("description")
-	f.Type = diefields.NewField[JSONSchemaProps, string]("type")
-	f.Format = diefields.NewField[JSONSchemaProps, string]("format")
-	f.Title = diefields.NewField[JSONSchemaProps, string]("title")
-	f.Default = diefields.NewField[JSONSchemaProps, *JSON]("default")
-	f.Maximum = diefields.NewField[JSONSchemaProps, *float64]("maximum")
-	f.ExclusiveMaximum = diefields.NewField[JSONSchemaProps, bool]("exclusiveMaximum")
-	f.Minimum = diefields.NewField[JSONSchemaProps, *float64]("minimum")
-	f.ExclusiveMinimum = diefields.NewField[JSONSchemaProps, bool]("exclusiveMinimum")
-	f.MaxLength = diefields.NewField[JSONSchemaProps, *int64]("maxLength")
-	f.MinLength = diefields.NewField[JSONSchemaProps, *int64]("minLength")
-	f.Pattern = diefields.NewField[JSONSchemaProps, string]("pattern")
-	f.MaxItems = diefields.NewField[JSONSchemaProps, *int64]("maxItems")
-	f.MinItems = diefields.NewField[JSONSchemaProps, *int64]("minItems")
-	f.UniqueItems = diefields.NewField[JSONSchemaProps, bool]("uniqueItems")
-	f.MultipleOf = diefields.NewField[JSONSchemaProps, *float64]("multipleOf")
-	f.Enum = diefields.NewValueList[JSONSchemaProps, JSON]("enum")
-	f.MaxProperties = diefields.NewField[JSONSchemaProps, *int64]("maxProperties")
-	f.MinProperties = diefields.NewField[JSONSchemaProps, *int64]("minProperties")
-	f.Required = diefields.NewValueList[JSONSchemaProps, string]("required")
-	f.Items = diefields.NewField[JSONSchemaProps, *JSONSchemaPropsOrArray]("items")
-	f.AllOf = diefields.NewList[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("allOf")
-	f.OneOf = diefields.NewList[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("oneOf")
-	f.AnyOf = diefields.NewList[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("anyOf")
-	f.Not = diefields.NewStruct[JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("not")
-	f.Properties = diefields.NewField[JSONSchemaProps, map[string]JSONSchemaProps]("properties")
-	f.AdditionalProperties = diefields.NewField[JSONSchemaProps, *JSONSchemaPropsOrBool]("additionalProperties")
-	f.PatternProperties = diefields.NewField[JSONSchemaProps, map[string]JSONSchemaProps]("patternProperties")
-	f.Dependencies = diefields.NewMap[JSONSchemaProps, string, JSONSchemaPropsOrStringArray]("dependencies")
-	f.AdditionalItems = diefields.NewField[JSONSchemaProps, *JSONSchemaPropsOrBool]("additionalItems")
-	f.Definitions = diefields.NewField[JSONSchemaProps, JSONSchemaDefinitions]("definitions")
-	f.ExternalDocs = diefields.NewStruct[JSONSchemaProps, ExternalDocumentation, *ExternalDocumentationDie, *ExternalDocumentationDieMut]("externalDocs")
-	f.Example = diefields.NewField[JSONSchemaProps, *JSON]("example")
-	f.Nullable = diefields.NewField[JSONSchemaProps, bool]("nullable")
-	f.XPreserveUnknownFields = diefields.NewField[JSONSchemaProps, *bool]("x-kubernetes-preserve-unknown-fields")
-	f.XEmbeddedResource = diefields.NewField[JSONSchemaProps, bool]("x-kubernetes-embedded-resource")
-	f.XIntOrString = diefields.NewField[JSONSchemaProps, bool]("x-kubernetes-int-or-string")
-	f.XListMapKeys = diefields.NewValueList[JSONSchemaProps, string]("x-kubernetes-list-map-keys")
-	f.XListType = diefields.NewField[JSONSchemaProps, *string]("x-kubernetes-list-type")
-	f.XMapType = diefields.NewField[JSONSchemaProps, *string]("x-kubernetes-map-type")
-	f.XValidations = diefields.NewListMap[JSONSchemaProps, ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]("x-kubernetes-validations", func(k string) []any { return []any{k} }, func(e ValidationRule) string { return e.Rule })
+	f.ID = diefields.NewField[*JSONSchemaProps, string]("id")
+	f.Schema = diefields.NewField[*JSONSchemaProps, JSONSchemaURL]("$schema")
+	f.Ref = diefields.NewField[*JSONSchemaProps, *string]("$ref")
+	f.Description = diefields.NewField[*JSONSchemaProps, string]("description")
+	f.Type = diefields.NewField[*JSONSchemaProps, string]("type")
+	f.Format = diefields.NewField[*JSONSchemaProps, string]("format")
+	f.Title = diefields.NewField[*JSONSchemaProps, string]("title")
+	f.Default = diefields.NewField[*JSONSchemaProps, *JSON]("default")
+	f.Maximum = diefields.NewField[*JSONSchemaProps, *float64]("maximum")
+	f.ExclusiveMaximum = diefields.NewField[*JSONSchemaProps, bool]("exclusiveMaximum")
+	f.Minimum = diefields.NewField[*JSONSchemaProps, *float64]("minimum")
+	f.ExclusiveMinimum = diefields.NewField[*JSONSchemaProps, bool]("exclusiveMinimum")
+	f.MaxLength = diefields.NewField[*JSONSchemaProps, *int64]("maxLength")
+	f.MinLength = diefields.NewField[*JSONSchemaProps, *int64]("minLength")
+	f.Pattern = diefields.NewField[*JSONSchemaProps, string]("pattern")
+	f.MaxItems = diefields.NewField[*JSONSchemaProps, *int64]("maxItems")
+	f.MinItems = diefields.NewField[*JSONSchemaProps, *int64]("minItems")
+	f.UniqueItems = diefields.NewField[*JSONSchemaProps, bool]("uniqueItems")
+	f.MultipleOf = diefields.NewField[*JSONSchemaProps, *float64]("multipleOf")
+	f.Enum = diefields.NewValueList[*JSONSchemaProps, JSON]("enum")
+	f.MaxProperties = diefields.NewField[*JSONSchemaProps, *int64]("maxProperties")
+	f.MinProperties = diefields.NewField[*JSONSchemaProps, *int64]("minProperties")
+	f.Required = diefields.NewValueList[*JSONSchemaProps, string]("required")
+	f.Items = diefields.NewField[*JSONSchemaProps, *JSONSchemaPropsOrArray]("items")
+	f.AllOf = diefields.NewList[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("allOf")
+	f.OneOf = diefields.NewList[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("oneOf")
+	f.AnyOf = diefields.NewList[*JSONSchemaProps, JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("anyOf")
+	f.Not = diefields.NewStruct[*JSONSchemaProps, *JSONSchemaPropsDie, *JSONSchemaPropsDieMut]("not")
+	f.Properties = diefields.NewField[*JSONSchemaProps, map[string]JSONSchemaProps]("properties")
+	f.AdditionalProperties = diefields.NewField[*JSONSchemaProps, *JSONSchemaPropsOrBool]("additionalProperties")
+	f.PatternProperties = diefields.NewField[*JSONSchemaProps, map[string]JSONSchemaProps]("patternProperties")
+	f.Dependencies = diefields.NewMap[*JSONSchemaProps, string, JSONSchemaPropsOrStringArray]("dependencies")
+	f.AdditionalItems = diefields.NewField[*JSONSchemaProps, *JSONSchemaPropsOrBool]("additionalItems")
+	f.Definitions = diefields.NewField[*JSONSchemaProps, JSONSchemaDefinitions]("definitions")
+	f.ExternalDocs = diefields.NewStruct[*JSONSchemaProps, *ExternalDocumentationDie, *ExternalDocumentationDieMut]("externalDocs")
+	f.Example = diefields.NewField[*JSONSchemaProps, *JSON]("example")
+	f.Nullable = diefields.NewField[*JSONSchemaProps, bool]("nullable")
+	f.XPreserveUnknownFields = diefields.NewField[*JSONSchemaProps, *bool]("x-kubernetes-preserve-unknown-fields")
+	f.XEmbeddedResource = diefields.NewField[*JSONSchemaProps, bool]("x-kubernetes-embedded-resource")
+	f.XIntOrString = diefields.NewField[*JSONSchemaProps, bool]("x-kubernetes-int-or-string")
+	f.XListMapKeys = diefields.NewValueList[*JSONSchemaProps, string]("x-kubernetes-list-map-keys")
+	f.XListType = diefields.NewField[*JSONSchemaProps, *string]("x-kubernetes-list-type")
+	f.XMapType = diefields.NewField[*JSONSchemaProps, *string]("x-kubernetes-map-type")
+	f.XValidations = diefields.NewListMap[*JSONSchemaProps, ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]("x-kubernetes-validations", func(k string) []any { return []any{k} }, func(e ValidationRule) string { return e.Rule })
 	return
 }}
 
@@ -2300,7 +2318,7 @@ func (d *JSONSchemaPropsDieMut) XValidations() *ValidationRuleListMapMut {
 // SelectableFieldDie is immutable: it reads.
 // [SelectableFieldDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelectableFieldDie struct {
-	diebase.DieBase[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]
+	diebase.DieBase[*SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2308,14 +2326,14 @@ type SelectableFieldDie struct {
 
 // SelectableFieldDieMut is the mutable die of [SelectableField]: see [SelectableFieldDie].
 type SelectableFieldDieMut struct {
-	diebase.DieMutBase[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]
+	diebase.DieMutBase[*SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]
 }
 
-func (*SelectableFieldDie) DieFrom(b diebase.DieBase[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]) *SelectableFieldDie {
+func (*SelectableFieldDie) DieFrom(b diebase.DieBase[*SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]) *SelectableFieldDie {
 	return &SelectableFieldDie{b}
 }
 
-func (*SelectableFieldDieMut) DieFrom(b diebase.DieMutBase[SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]) *SelectableFieldDieMut {
+func (*SelectableFieldDieMut) DieFrom(b diebase.DieMutBase[*SelectableField, *SelectableFieldDie, *SelectableFieldDieMut]) *SelectableFieldDieMut {
 	return &SelectableFieldDieMut{b}
 }
 
@@ -2325,12 +2343,13 @@ var SelectableFieldBlank = diebase.Blank[SelectableField, *SelectableFieldDie, *
 // +k8s:deepcopy-gen=false
 
 type selectableFieldFieldsTable struct {
-	JSONPath diefields.Field[SelectableField, string]
+	JSONPath diefields.Field[*SelectableField, string]
 }
 
-var selectableFieldFields = &diefields.Table[selectableFieldFieldsTable]{Build: func() (f selectableFieldFieldsTable) {
+var selectableFieldFields = &diefields.Table[*selectableFieldFieldsTable]{Build: func() (f *selectableFieldFieldsTable) {
+	f = new(selectableFieldFieldsTable)
 	_ = annotated
-	f.JSONPath = diefields.NewField[SelectableField, string]("jsonPath")
+	f.JSONPath = diefields.NewField[*SelectableField, string]("jsonPath")
 	return
 }}
 
@@ -2366,7 +2385,7 @@ func (d *SelectableFieldDieMut) JSONPath() diefields.ValueMut[string] {
 // ServiceReferenceDie is immutable: it reads.
 // [ServiceReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceReferenceDie struct {
-	diebase.DieBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2374,14 +2393,14 @@ type ServiceReferenceDie struct {
 
 // ServiceReferenceDieMut is the mutable die of [ServiceReference]: see [ServiceReferenceDie].
 type ServiceReferenceDieMut struct {
-	diebase.DieMutBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
 }
 
-func (*ServiceReferenceDie) DieFrom(b diebase.DieBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDie {
+func (*ServiceReferenceDie) DieFrom(b diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDie {
 	return &ServiceReferenceDie{b}
 }
 
-func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDieMut {
+func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDieMut {
 	return &ServiceReferenceDieMut{b}
 }
 
@@ -2391,18 +2410,19 @@ var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie
 // +k8s:deepcopy-gen=false
 
 type serviceReferenceFieldsTable struct {
-	Namespace diefields.Field[ServiceReference, string]
-	Name      diefields.Field[ServiceReference, string]
-	Path      diefields.Field[ServiceReference, *string]
-	Port      diefields.Field[ServiceReference, *int32]
+	Namespace diefields.Field[*ServiceReference, string]
+	Name      diefields.Field[*ServiceReference, string]
+	Path      diefields.Field[*ServiceReference, *string]
+	Port      diefields.Field[*ServiceReference, *int32]
 }
 
-var serviceReferenceFields = &diefields.Table[serviceReferenceFieldsTable]{Build: func() (f serviceReferenceFieldsTable) {
+var serviceReferenceFields = &diefields.Table[*serviceReferenceFieldsTable]{Build: func() (f *serviceReferenceFieldsTable) {
+	f = new(serviceReferenceFieldsTable)
 	_ = annotated
-	f.Namespace = diefields.NewField[ServiceReference, string]("namespace")
-	f.Name = diefields.NewField[ServiceReference, string]("name")
-	f.Path = diefields.NewField[ServiceReference, *string]("path")
-	f.Port = diefields.NewField[ServiceReference, *int32]("port")
+	f.Namespace = diefields.NewField[*ServiceReference, string]("namespace")
+	f.Name = diefields.NewField[*ServiceReference, string]("name")
+	f.Path = diefields.NewField[*ServiceReference, *string]("path")
+	f.Port = diefields.NewField[*ServiceReference, *int32]("port")
 	return
 }}
 
@@ -2462,7 +2482,7 @@ func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
 // ValidationRuleDie is immutable: it reads.
 // [ValidationRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidationRuleDie struct {
-	diebase.DieBase[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]
+	diebase.DieBase[*ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2470,14 +2490,14 @@ type ValidationRuleDie struct {
 
 // ValidationRuleDieMut is the mutable die of [ValidationRule]: see [ValidationRuleDie].
 type ValidationRuleDieMut struct {
-	diebase.DieMutBase[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]
+	diebase.DieMutBase[*ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]
 }
 
-func (*ValidationRuleDie) DieFrom(b diebase.DieBase[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]) *ValidationRuleDie {
+func (*ValidationRuleDie) DieFrom(b diebase.DieBase[*ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]) *ValidationRuleDie {
 	return &ValidationRuleDie{b}
 }
 
-func (*ValidationRuleDieMut) DieFrom(b diebase.DieMutBase[ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]) *ValidationRuleDieMut {
+func (*ValidationRuleDieMut) DieFrom(b diebase.DieMutBase[*ValidationRule, *ValidationRuleDie, *ValidationRuleDieMut]) *ValidationRuleDieMut {
 	return &ValidationRuleDieMut{b}
 }
 
@@ -2487,22 +2507,23 @@ var ValidationRuleBlank = diebase.Blank[ValidationRule, *ValidationRuleDie, *Val
 // +k8s:deepcopy-gen=false
 
 type validationRuleFieldsTable struct {
-	Rule              diefields.Field[ValidationRule, string]
-	Message           diefields.Field[ValidationRule, string]
-	MessageExpression diefields.Field[ValidationRule, string]
-	Reason            diefields.Field[ValidationRule, *FieldValueErrorReason]
-	FieldPath         diefields.Field[ValidationRule, string]
-	OptionalOldSelf   diefields.Field[ValidationRule, *bool]
+	Rule              diefields.Field[*ValidationRule, string]
+	Message           diefields.Field[*ValidationRule, string]
+	MessageExpression diefields.Field[*ValidationRule, string]
+	Reason            diefields.Field[*ValidationRule, *FieldValueErrorReason]
+	FieldPath         diefields.Field[*ValidationRule, string]
+	OptionalOldSelf   diefields.Field[*ValidationRule, *bool]
 }
 
-var validationRuleFields = &diefields.Table[validationRuleFieldsTable]{Build: func() (f validationRuleFieldsTable) {
+var validationRuleFields = &diefields.Table[*validationRuleFieldsTable]{Build: func() (f *validationRuleFieldsTable) {
+	f = new(validationRuleFieldsTable)
 	_ = annotated
-	f.Rule = diefields.NewField[ValidationRule, string]("rule")
-	f.Message = diefields.NewField[ValidationRule, string]("message")
-	f.MessageExpression = diefields.NewField[ValidationRule, string]("messageExpression")
-	f.Reason = diefields.NewField[ValidationRule, *FieldValueErrorReason]("reason")
-	f.FieldPath = diefields.NewField[ValidationRule, string]("fieldPath")
-	f.OptionalOldSelf = diefields.NewField[ValidationRule, *bool]("optionalOldSelf")
+	f.Rule = diefields.NewField[*ValidationRule, string]("rule")
+	f.Message = diefields.NewField[*ValidationRule, string]("message")
+	f.MessageExpression = diefields.NewField[*ValidationRule, string]("messageExpression")
+	f.Reason = diefields.NewField[*ValidationRule, *FieldValueErrorReason]("reason")
+	f.FieldPath = diefields.NewField[*ValidationRule, string]("fieldPath")
+	f.OptionalOldSelf = diefields.NewField[*ValidationRule, *bool]("optionalOldSelf")
 	return
 }}
 
@@ -2780,7 +2801,7 @@ func (d *ValidationRuleDieMut) OptionalOldSelf() diefields.OptionalMut[bool] {
 // WebhookClientConfigDie is immutable: it reads.
 // [WebhookClientConfigDieMut], its mutable die, also writes, as DieStamp passes it.
 type WebhookClientConfigDie struct {
-	diebase.DieBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
+	diebase.DieBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2788,14 +2809,14 @@ type WebhookClientConfigDie struct {
 
 // WebhookClientConfigDieMut is the mutable die of [WebhookClientConfig]: see [WebhookClientConfigDie].
 type WebhookClientConfigDieMut struct {
-	diebase.DieMutBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
+	diebase.DieMutBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
 }
 
-func (*WebhookClientConfigDie) DieFrom(b diebase.DieBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDie {
+func (*WebhookClientConfigDie) DieFrom(b diebase.DieBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDie {
 	return &WebhookClientConfigDie{b}
 }
 
-func (*WebhookClientConfigDieMut) DieFrom(b diebase.DieMutBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDieMut {
+func (*WebhookClientConfigDieMut) DieFrom(b diebase.DieMutBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDieMut {
 	return &WebhookClientConfigDieMut{b}
 }
 
@@ -2805,16 +2826,17 @@ var WebhookClientConfigBlank = diebase.Blank[WebhookClientConfig, *WebhookClient
 // +k8s:deepcopy-gen=false
 
 type webhookClientConfigFieldsTable struct {
-	URL      diefields.Field[WebhookClientConfig, *string]
-	Service  diefields.Struct[WebhookClientConfig, ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
-	CABundle diefields.Field[WebhookClientConfig, []byte]
+	URL      diefields.Field[*WebhookClientConfig, *string]
+	Service  diefields.Struct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	CABundle diefields.Field[*WebhookClientConfig, []byte]
 }
 
-var webhookClientConfigFields = &diefields.Table[webhookClientConfigFieldsTable]{Build: func() (f webhookClientConfigFieldsTable) {
+var webhookClientConfigFields = &diefields.Table[*webhookClientConfigFieldsTable]{Build: func() (f *webhookClientConfigFieldsTable) {
+	f = new(webhookClientConfigFieldsTable)
 	_ = annotated
-	f.URL = diefields.NewField[WebhookClientConfig, *string]("url")
-	f.Service = diefields.NewStruct[WebhookClientConfig, ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
-	f.CABundle = diefields.NewField[WebhookClientConfig, []byte]("caBundle")
+	f.URL = diefields.NewField[*WebhookClientConfig, *string]("url")
+	f.Service = diefields.NewStruct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
+	f.CABundle = diefields.NewField[*WebhookClientConfig, []byte]("caBundle")
 	return
 }}
 
@@ -2912,7 +2934,7 @@ func (d *WebhookClientConfigDieMut) CABundle() diefields.ValueMut[[]byte] {
 // WebhookConversionDie is immutable: it reads.
 // [WebhookConversionDieMut], its mutable die, also writes, as DieStamp passes it.
 type WebhookConversionDie struct {
-	diebase.DieBase[WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]
+	diebase.DieBase[*WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2920,14 +2942,14 @@ type WebhookConversionDie struct {
 
 // WebhookConversionDieMut is the mutable die of [WebhookConversion]: see [WebhookConversionDie].
 type WebhookConversionDieMut struct {
-	diebase.DieMutBase[WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]
+	diebase.DieMutBase[*WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]
 }
 
-func (*WebhookConversionDie) DieFrom(b diebase.DieBase[WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]) *WebhookConversionDie {
+func (*WebhookConversionDie) DieFrom(b diebase.DieBase[*WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]) *WebhookConversionDie {
 	return &WebhookConversionDie{b}
 }
 
-func (*WebhookConversionDieMut) DieFrom(b diebase.DieMutBase[WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]) *WebhookConversionDieMut {
+func (*WebhookConversionDieMut) DieFrom(b diebase.DieMutBase[*WebhookConversion, *WebhookConversionDie, *WebhookConversionDieMut]) *WebhookConversionDieMut {
 	return &WebhookConversionDieMut{b}
 }
 
@@ -2937,14 +2959,15 @@ var WebhookConversionBlank = diebase.Blank[WebhookConversion, *WebhookConversion
 // +k8s:deepcopy-gen=false
 
 type webhookConversionFieldsTable struct {
-	ClientConfig             diefields.Struct[WebhookConversion, WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
-	ConversionReviewVersions diefields.ListField[WebhookConversion, string, diefields.Value[string], diefields.ValueMut[string]]
+	ClientConfig             diefields.Struct[*WebhookConversion, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
+	ConversionReviewVersions diefields.ListField[*WebhookConversion, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var webhookConversionFields = &diefields.Table[webhookConversionFieldsTable]{Build: func() (f webhookConversionFieldsTable) {
+var webhookConversionFields = &diefields.Table[*webhookConversionFieldsTable]{Build: func() (f *webhookConversionFieldsTable) {
+	f = new(webhookConversionFieldsTable)
 	_ = annotated
-	f.ClientConfig = diefields.NewStruct[WebhookConversion, WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
-	f.ConversionReviewVersions = diefields.NewValueList[WebhookConversion, string]("conversionReviewVersions")
+	f.ClientConfig = diefields.NewStruct[*WebhookConversion, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
+	f.ConversionReviewVersions = diefields.NewValueList[*WebhookConversion, string]("conversionReviewVersions")
 	return
 }}
 
@@ -3041,34 +3064,34 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[ConversionRequest](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ConversionRequest](), map[string]string{
 			"Objects": "atomic",
 		})
-		diecodegen.Annotate[ConversionResponse](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ConversionResponse](), map[string]string{
 			"ConvertedObjects": "atomic",
 		})
-		diecodegen.Object[ConversionReview]("apiextensions.k8s.io/v1", "ConversionReview")
-		diecodegen.Object[CustomResourceDefinition]("apiextensions.k8s.io/v1", "CustomResourceDefinition")
-		diecodegen.Annotate[CustomResourceDefinition](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ConversionReview](), "apiextensions.k8s.io/v1", "ConversionReview")
+		diecodegen.Object(reflect.TypeFor[CustomResourceDefinition](), "apiextensions.k8s.io/v1", "CustomResourceDefinition")
+		diecodegen.Annotate(reflect.TypeFor[CustomResourceDefinition](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[CustomResourceDefinitionList]("apiextensions.k8s.io/v1", "CustomResourceDefinitionList")
-		diecodegen.Annotate[CustomResourceDefinitionNames](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CustomResourceDefinitionList](), "apiextensions.k8s.io/v1", "CustomResourceDefinitionList")
+		diecodegen.Annotate(reflect.TypeFor[CustomResourceDefinitionNames](), map[string]string{
 			"ShortNames": "atomic",
 			"Categories": "atomic",
 		})
-		diecodegen.Annotate[CustomResourceDefinitionSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CustomResourceDefinitionSpec](), map[string]string{
 			"Versions": "atomic",
 		})
-		diecodegen.Annotate[CustomResourceDefinitionStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CustomResourceDefinitionStatus](), map[string]string{
 			"Conditions":     "listMap=type",
 			"StoredVersions": "atomic",
 		})
-		diecodegen.Annotate[CustomResourceDefinitionVersion](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CustomResourceDefinitionVersion](), map[string]string{
 			"AdditionalPrinterColumns": "atomic",
 			"SelectableFields":         "atomic",
 		})
-		diecodegen.Annotate[JSONSchemaProps](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[JSONSchemaProps](), map[string]string{
 			"Enum":         "atomic",
 			"Required":     "atomic",
 			"AllOf":        "atomic",
@@ -3077,10 +3100,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"XListMapKeys": "atomic",
 			"XValidations": "listMap=rule",
 		})
-		diecodegen.Annotate[ValidationRule](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ValidationRule](), map[string]string{
 			"Reason": "enum=[\"FieldValueDuplicate\",\"FieldValueForbidden\",\"FieldValueInvalid\",\"FieldValueRequired\"]",
 		})
-		diecodegen.Annotate[WebhookConversion](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[WebhookConversion](), map[string]string{
 			"ConversionReviewVersions": "atomic",
 		})
 	},

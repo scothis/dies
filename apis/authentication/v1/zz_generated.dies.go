@@ -30,6 +30,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -40,7 +41,7 @@ import (
 // BoundObjectReferenceDie is immutable: it reads.
 // [BoundObjectReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type BoundObjectReferenceDie struct {
-	diebase.DieBase[BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]
+	diebase.DieBase[*BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,14 +49,14 @@ type BoundObjectReferenceDie struct {
 
 // BoundObjectReferenceDieMut is the mutable die of [BoundObjectReference]: see [BoundObjectReferenceDie].
 type BoundObjectReferenceDieMut struct {
-	diebase.DieMutBase[BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]
+	diebase.DieMutBase[*BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]
 }
 
-func (*BoundObjectReferenceDie) DieFrom(b diebase.DieBase[BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]) *BoundObjectReferenceDie {
+func (*BoundObjectReferenceDie) DieFrom(b diebase.DieBase[*BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]) *BoundObjectReferenceDie {
 	return &BoundObjectReferenceDie{b}
 }
 
-func (*BoundObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]) *BoundObjectReferenceDieMut {
+func (*BoundObjectReferenceDieMut) DieFrom(b diebase.DieMutBase[*BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]) *BoundObjectReferenceDieMut {
 	return &BoundObjectReferenceDieMut{b}
 }
 
@@ -65,18 +66,19 @@ var BoundObjectReferenceBlank = diebase.Blank[BoundObjectReference, *BoundObject
 // +k8s:deepcopy-gen=false
 
 type boundObjectReferenceFieldsTable struct {
-	Kind       diefields.Field[BoundObjectReference, string]
-	APIVersion diefields.Field[BoundObjectReference, string]
-	Name       diefields.Field[BoundObjectReference, string]
-	UID        diefields.Field[BoundObjectReference, types.UID]
+	Kind       diefields.Field[*BoundObjectReference, string]
+	APIVersion diefields.Field[*BoundObjectReference, string]
+	Name       diefields.Field[*BoundObjectReference, string]
+	UID        diefields.Field[*BoundObjectReference, types.UID]
 }
 
-var boundObjectReferenceFields = &diefields.Table[boundObjectReferenceFieldsTable]{Build: func() (f boundObjectReferenceFieldsTable) {
+var boundObjectReferenceFields = &diefields.Table[*boundObjectReferenceFieldsTable]{Build: func() (f *boundObjectReferenceFieldsTable) {
+	f = new(boundObjectReferenceFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[BoundObjectReference, string]("kind")
-	f.APIVersion = diefields.NewField[BoundObjectReference, string]("apiVersion")
-	f.Name = diefields.NewField[BoundObjectReference, string]("name")
-	f.UID = diefields.NewField[BoundObjectReference, types.UID]("uid")
+	f.Kind = diefields.NewField[*BoundObjectReference, string]("kind")
+	f.APIVersion = diefields.NewField[*BoundObjectReference, string]("apiVersion")
+	f.Name = diefields.NewField[*BoundObjectReference, string]("name")
+	f.UID = diefields.NewField[*BoundObjectReference, types.UID]("uid")
 	return
 }}
 
@@ -132,7 +134,7 @@ func (d *BoundObjectReferenceDieMut) UID() diefields.ValueMut[types.UID] {
 // SelfSubjectReviewDie is immutable: it reads.
 // [SelfSubjectReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewDie struct {
-	diebase.DieObjectBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
+	diebase.DieObjectBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -140,14 +142,14 @@ type SelfSubjectReviewDie struct {
 
 // SelfSubjectReviewDieMut is the mutable die of [SelfSubjectReview]: see [SelfSubjectReviewDie].
 type SelfSubjectReviewDieMut struct {
-	diebase.DieObjectMutBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
+	diebase.DieObjectMutBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
 }
 
-func (*SelfSubjectReviewDie) DieFrom(b diebase.DieBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDie {
+func (*SelfSubjectReviewDie) DieFrom(b diebase.DieBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDie {
 	return &SelfSubjectReviewDie{diebase.AsObject(b)}
 }
 
-func (*SelfSubjectReviewDieMut) DieFrom(b diebase.DieMutBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDieMut {
+func (*SelfSubjectReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDieMut {
 	return &SelfSubjectReviewDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -157,18 +159,19 @@ var SelfSubjectReviewBlank = diebase.BlankOf[SelfSubjectReview, *SelfSubjectRevi
 // +k8s:deepcopy-gen=false
 
 type selfSubjectReviewFieldsTable struct {
-	Kind       diefields.Field[SelfSubjectReview, string]
-	APIVersion diefields.Field[SelfSubjectReview, string]
-	Metadata   diefields.Struct[SelfSubjectReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Status     diefields.Struct[SelfSubjectReview, SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	Kind       diefields.Field[*SelfSubjectReview, string]
+	APIVersion diefields.Field[*SelfSubjectReview, string]
+	Metadata   diefields.Struct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Status     diefields.Struct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
 }
 
-var selfSubjectReviewFields = &diefields.Table[selfSubjectReviewFieldsTable]{Build: func() (f selfSubjectReviewFieldsTable) {
+var selfSubjectReviewFields = &diefields.Table[*selfSubjectReviewFieldsTable]{Build: func() (f *selfSubjectReviewFieldsTable) {
+	f = new(selfSubjectReviewFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[SelfSubjectReview, string]("kind")
-	f.APIVersion = diefields.NewField[SelfSubjectReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[SelfSubjectReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Status = diefields.NewStruct[SelfSubjectReview, SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]("status")
+	f.Kind = diefields.NewField[*SelfSubjectReview, string]("kind")
+	f.APIVersion = diefields.NewField[*SelfSubjectReview, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Status = diefields.NewStruct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]("status")
 	return
 }}
 
@@ -236,7 +239,7 @@ func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
 // SelfSubjectReviewStatusDie is immutable: it reads.
 // [SelfSubjectReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewStatusDie struct {
-	diebase.DieBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -244,14 +247,14 @@ type SelfSubjectReviewStatusDie struct {
 
 // SelfSubjectReviewStatusDieMut is the mutable die of [SelfSubjectReviewStatus]: see [SelfSubjectReviewStatusDie].
 type SelfSubjectReviewStatusDieMut struct {
-	diebase.DieMutBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
 }
 
-func (*SelfSubjectReviewStatusDie) DieFrom(b diebase.DieBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDie {
+func (*SelfSubjectReviewStatusDie) DieFrom(b diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDie {
 	return &SelfSubjectReviewStatusDie{b}
 }
 
-func (*SelfSubjectReviewStatusDieMut) DieFrom(b diebase.DieMutBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDieMut {
+func (*SelfSubjectReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDieMut {
 	return &SelfSubjectReviewStatusDieMut{b}
 }
 
@@ -261,12 +264,13 @@ var SelfSubjectReviewStatusBlank = diebase.Blank[SelfSubjectReviewStatus, *SelfS
 // +k8s:deepcopy-gen=false
 
 type selfSubjectReviewStatusFieldsTable struct {
-	UserInfo diefields.Struct[SelfSubjectReviewStatus, UserInfo, *UserInfoDie, *UserInfoDieMut]
+	UserInfo diefields.Struct[*SelfSubjectReviewStatus, *UserInfoDie, *UserInfoDieMut]
 }
 
-var selfSubjectReviewStatusFields = &diefields.Table[selfSubjectReviewStatusFieldsTable]{Build: func() (f selfSubjectReviewStatusFieldsTable) {
+var selfSubjectReviewStatusFields = &diefields.Table[*selfSubjectReviewStatusFieldsTable]{Build: func() (f *selfSubjectReviewStatusFieldsTable) {
+	f = new(selfSubjectReviewStatusFieldsTable)
 	_ = annotated
-	f.UserInfo = diefields.NewStruct[SelfSubjectReviewStatus, UserInfo, *UserInfoDie, *UserInfoDieMut]("userInfo")
+	f.UserInfo = diefields.NewStruct[*SelfSubjectReviewStatus, *UserInfoDie, *UserInfoDieMut]("userInfo")
 	return
 }}
 
@@ -288,7 +292,7 @@ func (d *SelfSubjectReviewStatusDieMut) UserInfo() *UserInfoDieMut {
 // TokenRequestDie is immutable: it reads.
 // [TokenRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenRequestDie struct {
-	diebase.DieObjectBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
+	diebase.DieObjectBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -296,14 +300,14 @@ type TokenRequestDie struct {
 
 // TokenRequestDieMut is the mutable die of [TokenRequest]: see [TokenRequestDie].
 type TokenRequestDieMut struct {
-	diebase.DieObjectMutBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
+	diebase.DieObjectMutBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
 }
 
-func (*TokenRequestDie) DieFrom(b diebase.DieBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDie {
+func (*TokenRequestDie) DieFrom(b diebase.DieBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDie {
 	return &TokenRequestDie{diebase.AsObject(b)}
 }
 
-func (*TokenRequestDieMut) DieFrom(b diebase.DieMutBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDieMut {
+func (*TokenRequestDieMut) DieFrom(b diebase.DieMutBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDieMut {
 	return &TokenRequestDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -313,20 +317,21 @@ var TokenRequestBlank = diebase.BlankOf[TokenRequest, *TokenRequestDie, *TokenRe
 // +k8s:deepcopy-gen=false
 
 type tokenRequestFieldsTable struct {
-	Kind       diefields.Field[TokenRequest, string]
-	APIVersion diefields.Field[TokenRequest, string]
-	Metadata   diefields.Struct[TokenRequest, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[TokenRequest, TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]
-	Status     diefields.Struct[TokenRequest, TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]
+	Kind       diefields.Field[*TokenRequest, string]
+	APIVersion diefields.Field[*TokenRequest, string]
+	Metadata   diefields.Struct[*TokenRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*TokenRequest, *TokenRequestSpecDie, *TokenRequestSpecDieMut]
+	Status     diefields.Struct[*TokenRequest, *TokenRequestStatusDie, *TokenRequestStatusDieMut]
 }
 
-var tokenRequestFields = &diefields.Table[tokenRequestFieldsTable]{Build: func() (f tokenRequestFieldsTable) {
+var tokenRequestFields = &diefields.Table[*tokenRequestFieldsTable]{Build: func() (f *tokenRequestFieldsTable) {
+	f = new(tokenRequestFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[TokenRequest, string]("kind")
-	f.APIVersion = diefields.NewField[TokenRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[TokenRequest, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[TokenRequest, TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[TokenRequest, TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]("status")
+	f.Kind = diefields.NewField[*TokenRequest, string]("kind")
+	f.APIVersion = diefields.NewField[*TokenRequest, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*TokenRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*TokenRequest, *TokenRequestSpecDie, *TokenRequestSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*TokenRequest, *TokenRequestStatusDie, *TokenRequestStatusDieMut]("status")
 	return
 }}
 
@@ -404,7 +409,7 @@ func (d *TokenRequestDieMut) Status() *TokenRequestStatusDieMut {
 // TokenRequestSpecDie is immutable: it reads.
 // [TokenRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenRequestSpecDie struct {
-	diebase.DieBase[TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]
+	diebase.DieBase[*TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -412,14 +417,14 @@ type TokenRequestSpecDie struct {
 
 // TokenRequestSpecDieMut is the mutable die of [TokenRequestSpec]: see [TokenRequestSpecDie].
 type TokenRequestSpecDieMut struct {
-	diebase.DieMutBase[TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]
+	diebase.DieMutBase[*TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]
 }
 
-func (*TokenRequestSpecDie) DieFrom(b diebase.DieBase[TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]) *TokenRequestSpecDie {
+func (*TokenRequestSpecDie) DieFrom(b diebase.DieBase[*TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]) *TokenRequestSpecDie {
 	return &TokenRequestSpecDie{b}
 }
 
-func (*TokenRequestSpecDieMut) DieFrom(b diebase.DieMutBase[TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]) *TokenRequestSpecDieMut {
+func (*TokenRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*TokenRequestSpec, *TokenRequestSpecDie, *TokenRequestSpecDieMut]) *TokenRequestSpecDieMut {
 	return &TokenRequestSpecDieMut{b}
 }
 
@@ -429,18 +434,19 @@ var TokenRequestSpecBlank = diebase.Blank[TokenRequestSpec, *TokenRequestSpecDie
 // +k8s:deepcopy-gen=false
 
 type tokenRequestSpecFieldsTable struct {
-	Audiences         diefields.ListField[TokenRequestSpec, string, diefields.Value[string], diefields.ValueMut[string]]
-	ExpirationSeconds diefields.Field[TokenRequestSpec, *int64]
-	BoundObjectRef    diefields.Struct[TokenRequestSpec, BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]
-	Attestations      diefields.MapField[TokenRequestSpec, string, AttestationValue]
+	Audiences         diefields.ListField[*TokenRequestSpec, string, diefields.Value[string], diefields.ValueMut[string]]
+	ExpirationSeconds diefields.Field[*TokenRequestSpec, *int64]
+	BoundObjectRef    diefields.Struct[*TokenRequestSpec, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]
+	Attestations      diefields.MapField[*TokenRequestSpec, string, AttestationValue]
 }
 
-var tokenRequestSpecFields = &diefields.Table[tokenRequestSpecFieldsTable]{Build: func() (f tokenRequestSpecFieldsTable) {
+var tokenRequestSpecFields = &diefields.Table[*tokenRequestSpecFieldsTable]{Build: func() (f *tokenRequestSpecFieldsTable) {
+	f = new(tokenRequestSpecFieldsTable)
 	_ = annotated
-	f.Audiences = diefields.NewValueList[TokenRequestSpec, string]("audiences")
-	f.ExpirationSeconds = diefields.NewField[TokenRequestSpec, *int64]("expirationSeconds")
-	f.BoundObjectRef = diefields.NewStruct[TokenRequestSpec, BoundObjectReference, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]("boundObjectRef")
-	f.Attestations = diefields.NewMap[TokenRequestSpec, string, AttestationValue]("attestations")
+	f.Audiences = diefields.NewValueList[*TokenRequestSpec, string]("audiences")
+	f.ExpirationSeconds = diefields.NewField[*TokenRequestSpec, *int64]("expirationSeconds")
+	f.BoundObjectRef = diefields.NewStruct[*TokenRequestSpec, *BoundObjectReferenceDie, *BoundObjectReferenceDieMut]("boundObjectRef")
+	f.Attestations = diefields.NewMap[*TokenRequestSpec, string, AttestationValue]("attestations")
 	return
 }}
 
@@ -522,7 +528,7 @@ func (d *TokenRequestSpecDieMut) Attestations() *diefields.MapMut[string, Attest
 // TokenRequestStatusDie is immutable: it reads.
 // [TokenRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenRequestStatusDie struct {
-	diebase.DieBase[TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]
+	diebase.DieBase[*TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -530,14 +536,14 @@ type TokenRequestStatusDie struct {
 
 // TokenRequestStatusDieMut is the mutable die of [TokenRequestStatus]: see [TokenRequestStatusDie].
 type TokenRequestStatusDieMut struct {
-	diebase.DieMutBase[TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]
+	diebase.DieMutBase[*TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]
 }
 
-func (*TokenRequestStatusDie) DieFrom(b diebase.DieBase[TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]) *TokenRequestStatusDie {
+func (*TokenRequestStatusDie) DieFrom(b diebase.DieBase[*TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]) *TokenRequestStatusDie {
 	return &TokenRequestStatusDie{b}
 }
 
-func (*TokenRequestStatusDieMut) DieFrom(b diebase.DieMutBase[TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]) *TokenRequestStatusDieMut {
+func (*TokenRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*TokenRequestStatus, *TokenRequestStatusDie, *TokenRequestStatusDieMut]) *TokenRequestStatusDieMut {
 	return &TokenRequestStatusDieMut{b}
 }
 
@@ -547,14 +553,15 @@ var TokenRequestStatusBlank = diebase.Blank[TokenRequestStatus, *TokenRequestSta
 // +k8s:deepcopy-gen=false
 
 type tokenRequestStatusFieldsTable struct {
-	Token               diefields.Field[TokenRequestStatus, string]
-	ExpirationTimestamp diefields.Field[TokenRequestStatus, diemetav1.Time]
+	Token               diefields.Field[*TokenRequestStatus, string]
+	ExpirationTimestamp diefields.Field[*TokenRequestStatus, diemetav1.Time]
 }
 
-var tokenRequestStatusFields = &diefields.Table[tokenRequestStatusFieldsTable]{Build: func() (f tokenRequestStatusFieldsTable) {
+var tokenRequestStatusFields = &diefields.Table[*tokenRequestStatusFieldsTable]{Build: func() (f *tokenRequestStatusFieldsTable) {
+	f = new(tokenRequestStatusFieldsTable)
 	_ = annotated
-	f.Token = diefields.NewField[TokenRequestStatus, string]("token")
-	f.ExpirationTimestamp = diefields.NewField[TokenRequestStatus, diemetav1.Time]("expirationTimestamp")
+	f.Token = diefields.NewField[*TokenRequestStatus, string]("token")
+	f.ExpirationTimestamp = diefields.NewField[*TokenRequestStatus, diemetav1.Time]("expirationTimestamp")
 	return
 }}
 
@@ -588,7 +595,7 @@ func (d *TokenRequestStatusDieMut) ExpirationTimestamp() diefields.ValueMut[diem
 // TokenReviewDie is immutable: it reads.
 // [TokenReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenReviewDie struct {
-	diebase.DieObjectBase[TokenReview, *TokenReviewDie, *TokenReviewDieMut]
+	diebase.DieObjectBase[*TokenReview, *TokenReviewDie, *TokenReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -596,14 +603,14 @@ type TokenReviewDie struct {
 
 // TokenReviewDieMut is the mutable die of [TokenReview]: see [TokenReviewDie].
 type TokenReviewDieMut struct {
-	diebase.DieObjectMutBase[TokenReview, *TokenReviewDie, *TokenReviewDieMut]
+	diebase.DieObjectMutBase[*TokenReview, *TokenReviewDie, *TokenReviewDieMut]
 }
 
-func (*TokenReviewDie) DieFrom(b diebase.DieBase[TokenReview, *TokenReviewDie, *TokenReviewDieMut]) *TokenReviewDie {
+func (*TokenReviewDie) DieFrom(b diebase.DieBase[*TokenReview, *TokenReviewDie, *TokenReviewDieMut]) *TokenReviewDie {
 	return &TokenReviewDie{diebase.AsObject(b)}
 }
 
-func (*TokenReviewDieMut) DieFrom(b diebase.DieMutBase[TokenReview, *TokenReviewDie, *TokenReviewDieMut]) *TokenReviewDieMut {
+func (*TokenReviewDieMut) DieFrom(b diebase.DieMutBase[*TokenReview, *TokenReviewDie, *TokenReviewDieMut]) *TokenReviewDieMut {
 	return &TokenReviewDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -613,20 +620,21 @@ var TokenReviewBlank = diebase.BlankOf[TokenReview, *TokenReviewDie, *TokenRevie
 // +k8s:deepcopy-gen=false
 
 type tokenReviewFieldsTable struct {
-	Kind       diefields.Field[TokenReview, string]
-	APIVersion diefields.Field[TokenReview, string]
-	Metadata   diefields.Struct[TokenReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[TokenReview, TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]
-	Status     diefields.Struct[TokenReview, TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]
+	Kind       diefields.Field[*TokenReview, string]
+	APIVersion diefields.Field[*TokenReview, string]
+	Metadata   diefields.Struct[*TokenReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*TokenReview, *TokenReviewSpecDie, *TokenReviewSpecDieMut]
+	Status     diefields.Struct[*TokenReview, *TokenReviewStatusDie, *TokenReviewStatusDieMut]
 }
 
-var tokenReviewFields = &diefields.Table[tokenReviewFieldsTable]{Build: func() (f tokenReviewFieldsTable) {
+var tokenReviewFields = &diefields.Table[*tokenReviewFieldsTable]{Build: func() (f *tokenReviewFieldsTable) {
+	f = new(tokenReviewFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[TokenReview, string]("kind")
-	f.APIVersion = diefields.NewField[TokenReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[TokenReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[TokenReview, TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[TokenReview, TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]("status")
+	f.Kind = diefields.NewField[*TokenReview, string]("kind")
+	f.APIVersion = diefields.NewField[*TokenReview, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*TokenReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*TokenReview, *TokenReviewSpecDie, *TokenReviewSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*TokenReview, *TokenReviewStatusDie, *TokenReviewStatusDieMut]("status")
 	return
 }}
 
@@ -704,7 +712,7 @@ func (d *TokenReviewDieMut) Status() *TokenReviewStatusDieMut {
 // TokenReviewSpecDie is immutable: it reads.
 // [TokenReviewSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenReviewSpecDie struct {
-	diebase.DieBase[TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]
+	diebase.DieBase[*TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -712,14 +720,14 @@ type TokenReviewSpecDie struct {
 
 // TokenReviewSpecDieMut is the mutable die of [TokenReviewSpec]: see [TokenReviewSpecDie].
 type TokenReviewSpecDieMut struct {
-	diebase.DieMutBase[TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]
+	diebase.DieMutBase[*TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]
 }
 
-func (*TokenReviewSpecDie) DieFrom(b diebase.DieBase[TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]) *TokenReviewSpecDie {
+func (*TokenReviewSpecDie) DieFrom(b diebase.DieBase[*TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]) *TokenReviewSpecDie {
 	return &TokenReviewSpecDie{b}
 }
 
-func (*TokenReviewSpecDieMut) DieFrom(b diebase.DieMutBase[TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]) *TokenReviewSpecDieMut {
+func (*TokenReviewSpecDieMut) DieFrom(b diebase.DieMutBase[*TokenReviewSpec, *TokenReviewSpecDie, *TokenReviewSpecDieMut]) *TokenReviewSpecDieMut {
 	return &TokenReviewSpecDieMut{b}
 }
 
@@ -729,14 +737,15 @@ var TokenReviewSpecBlank = diebase.Blank[TokenReviewSpec, *TokenReviewSpecDie, *
 // +k8s:deepcopy-gen=false
 
 type tokenReviewSpecFieldsTable struct {
-	Token     diefields.Field[TokenReviewSpec, string]
-	Audiences diefields.ListField[TokenReviewSpec, string, diefields.Value[string], diefields.ValueMut[string]]
+	Token     diefields.Field[*TokenReviewSpec, string]
+	Audiences diefields.ListField[*TokenReviewSpec, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var tokenReviewSpecFields = &diefields.Table[tokenReviewSpecFieldsTable]{Build: func() (f tokenReviewSpecFieldsTable) {
+var tokenReviewSpecFields = &diefields.Table[*tokenReviewSpecFieldsTable]{Build: func() (f *tokenReviewSpecFieldsTable) {
+	f = new(tokenReviewSpecFieldsTable)
 	_ = annotated
-	f.Token = diefields.NewField[TokenReviewSpec, string]("token")
-	f.Audiences = diefields.NewValueList[TokenReviewSpec, string]("audiences")
+	f.Token = diefields.NewField[*TokenReviewSpec, string]("token")
+	f.Audiences = diefields.NewValueList[*TokenReviewSpec, string]("audiences")
 	return
 }}
 
@@ -776,7 +785,7 @@ func (d *TokenReviewSpecDieMut) Audiences() *diefields.ListMut[string, diefields
 // TokenReviewStatusDie is immutable: it reads.
 // [TokenReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenReviewStatusDie struct {
-	diebase.DieBase[TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]
+	diebase.DieBase[*TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -784,14 +793,14 @@ type TokenReviewStatusDie struct {
 
 // TokenReviewStatusDieMut is the mutable die of [TokenReviewStatus]: see [TokenReviewStatusDie].
 type TokenReviewStatusDieMut struct {
-	diebase.DieMutBase[TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]
+	diebase.DieMutBase[*TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]
 }
 
-func (*TokenReviewStatusDie) DieFrom(b diebase.DieBase[TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]) *TokenReviewStatusDie {
+func (*TokenReviewStatusDie) DieFrom(b diebase.DieBase[*TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]) *TokenReviewStatusDie {
 	return &TokenReviewStatusDie{b}
 }
 
-func (*TokenReviewStatusDieMut) DieFrom(b diebase.DieMutBase[TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]) *TokenReviewStatusDieMut {
+func (*TokenReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*TokenReviewStatus, *TokenReviewStatusDie, *TokenReviewStatusDieMut]) *TokenReviewStatusDieMut {
 	return &TokenReviewStatusDieMut{b}
 }
 
@@ -801,18 +810,19 @@ var TokenReviewStatusBlank = diebase.Blank[TokenReviewStatus, *TokenReviewStatus
 // +k8s:deepcopy-gen=false
 
 type tokenReviewStatusFieldsTable struct {
-	Authenticated diefields.Field[TokenReviewStatus, bool]
-	User          diefields.Struct[TokenReviewStatus, UserInfo, *UserInfoDie, *UserInfoDieMut]
-	Audiences     diefields.ListField[TokenReviewStatus, string, diefields.Value[string], diefields.ValueMut[string]]
-	Error         diefields.Field[TokenReviewStatus, string]
+	Authenticated diefields.Field[*TokenReviewStatus, bool]
+	User          diefields.Struct[*TokenReviewStatus, *UserInfoDie, *UserInfoDieMut]
+	Audiences     diefields.ListField[*TokenReviewStatus, string, diefields.Value[string], diefields.ValueMut[string]]
+	Error         diefields.Field[*TokenReviewStatus, string]
 }
 
-var tokenReviewStatusFields = &diefields.Table[tokenReviewStatusFieldsTable]{Build: func() (f tokenReviewStatusFieldsTable) {
+var tokenReviewStatusFields = &diefields.Table[*tokenReviewStatusFieldsTable]{Build: func() (f *tokenReviewStatusFieldsTable) {
+	f = new(tokenReviewStatusFieldsTable)
 	_ = annotated
-	f.Authenticated = diefields.NewField[TokenReviewStatus, bool]("authenticated")
-	f.User = diefields.NewStruct[TokenReviewStatus, UserInfo, *UserInfoDie, *UserInfoDieMut]("user")
-	f.Audiences = diefields.NewValueList[TokenReviewStatus, string]("audiences")
-	f.Error = diefields.NewField[TokenReviewStatus, string]("error")
+	f.Authenticated = diefields.NewField[*TokenReviewStatus, bool]("authenticated")
+	f.User = diefields.NewStruct[*TokenReviewStatus, *UserInfoDie, *UserInfoDieMut]("user")
+	f.Audiences = diefields.NewValueList[*TokenReviewStatus, string]("audiences")
+	f.Error = diefields.NewField[*TokenReviewStatus, string]("error")
 	return
 }}
 
@@ -881,7 +891,7 @@ func (d *TokenReviewStatusDieMut) Error() diefields.ValueMut[string] {
 // UserInfoDie is immutable: it reads.
 // [UserInfoDieMut], its mutable die, also writes, as DieStamp passes it.
 type UserInfoDie struct {
-	diebase.DieBase[UserInfo, *UserInfoDie, *UserInfoDieMut]
+	diebase.DieBase[*UserInfo, *UserInfoDie, *UserInfoDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -889,14 +899,14 @@ type UserInfoDie struct {
 
 // UserInfoDieMut is the mutable die of [UserInfo]: see [UserInfoDie].
 type UserInfoDieMut struct {
-	diebase.DieMutBase[UserInfo, *UserInfoDie, *UserInfoDieMut]
+	diebase.DieMutBase[*UserInfo, *UserInfoDie, *UserInfoDieMut]
 }
 
-func (*UserInfoDie) DieFrom(b diebase.DieBase[UserInfo, *UserInfoDie, *UserInfoDieMut]) *UserInfoDie {
+func (*UserInfoDie) DieFrom(b diebase.DieBase[*UserInfo, *UserInfoDie, *UserInfoDieMut]) *UserInfoDie {
 	return &UserInfoDie{b}
 }
 
-func (*UserInfoDieMut) DieFrom(b diebase.DieMutBase[UserInfo, *UserInfoDie, *UserInfoDieMut]) *UserInfoDieMut {
+func (*UserInfoDieMut) DieFrom(b diebase.DieMutBase[*UserInfo, *UserInfoDie, *UserInfoDieMut]) *UserInfoDieMut {
 	return &UserInfoDieMut{b}
 }
 
@@ -906,18 +916,19 @@ var UserInfoBlank = diebase.Blank[UserInfo, *UserInfoDie, *UserInfoDieMut]()
 // +k8s:deepcopy-gen=false
 
 type userInfoFieldsTable struct {
-	Username diefields.Field[UserInfo, string]
-	UID      diefields.Field[UserInfo, string]
-	Groups   diefields.ListField[UserInfo, string, diefields.Value[string], diefields.ValueMut[string]]
-	Extra    diefields.MapField[UserInfo, string, ExtraValue]
+	Username diefields.Field[*UserInfo, string]
+	UID      diefields.Field[*UserInfo, string]
+	Groups   diefields.ListField[*UserInfo, string, diefields.Value[string], diefields.ValueMut[string]]
+	Extra    diefields.MapField[*UserInfo, string, ExtraValue]
 }
 
-var userInfoFields = &diefields.Table[userInfoFieldsTable]{Build: func() (f userInfoFieldsTable) {
+var userInfoFields = &diefields.Table[*userInfoFieldsTable]{Build: func() (f *userInfoFieldsTable) {
+	f = new(userInfoFieldsTable)
 	_ = annotated
-	f.Username = diefields.NewField[UserInfo, string]("username")
-	f.UID = diefields.NewField[UserInfo, string]("uid")
-	f.Groups = diefields.NewValueList[UserInfo, string]("groups")
-	f.Extra = diefields.NewMap[UserInfo, string, ExtraValue]("extra")
+	f.Username = diefields.NewField[*UserInfo, string]("username")
+	f.UID = diefields.NewField[*UserInfo, string]("uid")
+	f.Groups = diefields.NewValueList[*UserInfo, string]("groups")
+	f.Extra = diefields.NewMap[*UserInfo, string, ExtraValue]("extra")
 	return
 }}
 
@@ -1018,27 +1029,27 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authentication/v1",
 	},
 	Annotate: func() {
-		diecodegen.Object[SelfSubjectReview]("authentication.k8s.io/v1", "SelfSubjectReview")
-		diecodegen.Annotate[SelfSubjectReview](map[string]string{
+		diecodegen.Object(reflect.TypeFor[SelfSubjectReview](), "authentication.k8s.io/v1", "SelfSubjectReview")
+		diecodegen.Annotate(reflect.TypeFor[SelfSubjectReview](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[TokenRequest]("authentication.k8s.io/v1", "TokenRequest")
-		diecodegen.Annotate[TokenRequestSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[TokenRequest](), "authentication.k8s.io/v1", "TokenRequest")
+		diecodegen.Annotate(reflect.TypeFor[TokenRequestSpec](), map[string]string{
 			"Audiences": "atomic",
 		})
-		diecodegen.Object[TokenReview]("authentication.k8s.io/v1", "TokenReview")
-		diecodegen.Annotate[TokenReview](map[string]string{
+		diecodegen.Object(reflect.TypeFor[TokenReview](), "authentication.k8s.io/v1", "TokenReview")
+		diecodegen.Annotate(reflect.TypeFor[TokenReview](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Annotate[TokenReviewSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[TokenReviewSpec](), map[string]string{
 			"Token":     "required",
 			"Audiences": "atomic",
 		})
-		diecodegen.Annotate[TokenReviewStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[TokenReviewStatus](), map[string]string{
 			"Audiences": "atomic",
 		})
-		diecodegen.Annotate[UserInfo](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[UserInfo](), map[string]string{
 			"Groups": "atomic",
 		})
 	},

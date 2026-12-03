@@ -21,28 +21,12 @@ package dies
 import (
 	"reflect"
 
-	"reconciler.io/dies/v2/die/base"
 	"reconciler.io/dies/v2/die/internal/core"
 )
 
-// WrapDie returns an immutable D die over state.
-func WrapDie[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](h *core.Holder, at core.Path) D {
-	var d D
-	d = d.DieFrom(base.DieBase[T, D, M]{})
-	core.SetState(d, h, at)
-	return d
-}
-
-// WrapDieMut returns a mutable M die over state.
-func WrapDieMut[T any, D base.DieOf[T, D, M], M base.DieMutOf[T, D, M]](h *core.Holder, at core.Path) M {
-	var m M
-	m = m.DieFrom(base.DieMutBase[T, D, M]{})
-	core.SetState(m, h, at)
-	return m
-}
-
 // Wrap returns a die of type D, which may be a die of any type, immutable or
-// mutable, over state.
+// mutable, over state: a zero die, as DieFrom makes of an empty base, whose
+// state is set. D is a pointer, so Wrap is compiled once for every die.
 func Wrap[D any](h *core.Holder, at core.Path) D {
 	d := reflect.New(reflect.TypeFor[D]().Elem()).Interface().(D)
 	core.SetState(d, h, at)

@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -42,7 +43,7 @@ import (
 // PriorityClassDie is immutable: it reads.
 // [PriorityClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type PriorityClassDie struct {
-	diebase.DieObjectBase[PriorityClass, *PriorityClassDie, *PriorityClassDieMut]
+	diebase.DieObjectBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,14 +51,14 @@ type PriorityClassDie struct {
 
 // PriorityClassDieMut is the mutable die of [PriorityClass]: see [PriorityClassDie].
 type PriorityClassDieMut struct {
-	diebase.DieObjectMutBase[PriorityClass, *PriorityClassDie, *PriorityClassDieMut]
+	diebase.DieObjectMutBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]
 }
 
-func (*PriorityClassDie) DieFrom(b diebase.DieBase[PriorityClass, *PriorityClassDie, *PriorityClassDieMut]) *PriorityClassDie {
+func (*PriorityClassDie) DieFrom(b diebase.DieBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]) *PriorityClassDie {
 	return &PriorityClassDie{diebase.AsObject(b)}
 }
 
-func (*PriorityClassDieMut) DieFrom(b diebase.DieMutBase[PriorityClass, *PriorityClassDie, *PriorityClassDieMut]) *PriorityClassDieMut {
+func (*PriorityClassDieMut) DieFrom(b diebase.DieMutBase[*PriorityClass, *PriorityClassDie, *PriorityClassDieMut]) *PriorityClassDieMut {
 	return &PriorityClassDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -67,24 +68,25 @@ var PriorityClassBlank = diebase.BlankOf[PriorityClass, *PriorityClassDie, *Prio
 // +k8s:deepcopy-gen=false
 
 type priorityClassFieldsTable struct {
-	Kind             diefields.Field[PriorityClass, string]
-	APIVersion       diefields.Field[PriorityClass, string]
-	Metadata         diefields.Struct[PriorityClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Value            diefields.Field[PriorityClass, int32]
-	GlobalDefault    diefields.Field[PriorityClass, bool]
-	Description      diefields.Field[PriorityClass, string]
-	PreemptionPolicy diefields.Field[PriorityClass, *diecorev1.PreemptionPolicy]
+	Kind             diefields.Field[*PriorityClass, string]
+	APIVersion       diefields.Field[*PriorityClass, string]
+	Metadata         diefields.Struct[*PriorityClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Value            diefields.Field[*PriorityClass, int32]
+	GlobalDefault    diefields.Field[*PriorityClass, bool]
+	Description      diefields.Field[*PriorityClass, string]
+	PreemptionPolicy diefields.Field[*PriorityClass, *diecorev1.PreemptionPolicy]
 }
 
-var priorityClassFields = &diefields.Table[priorityClassFieldsTable]{Build: func() (f priorityClassFieldsTable) {
+var priorityClassFields = &diefields.Table[*priorityClassFieldsTable]{Build: func() (f *priorityClassFieldsTable) {
+	f = new(priorityClassFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[PriorityClass, string]("kind")
-	f.APIVersion = diefields.NewField[PriorityClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[PriorityClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Value = diefields.NewField[PriorityClass, int32]("value")
-	f.GlobalDefault = diefields.NewField[PriorityClass, bool]("globalDefault")
-	f.Description = diefields.NewField[PriorityClass, string]("description")
-	f.PreemptionPolicy = diefields.NewField[PriorityClass, *diecorev1.PreemptionPolicy]("preemptionPolicy")
+	f.Kind = diefields.NewField[*PriorityClass, string]("kind")
+	f.APIVersion = diefields.NewField[*PriorityClass, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*PriorityClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Value = diefields.NewField[*PriorityClass, int32]("value")
+	f.GlobalDefault = diefields.NewField[*PriorityClass, bool]("globalDefault")
+	f.Description = diefields.NewField[*PriorityClass, string]("description")
+	f.PreemptionPolicy = diefields.NewField[*PriorityClass, *diecorev1.PreemptionPolicy]("preemptionPolicy")
 	return
 }}
 
@@ -260,11 +262,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/scheduling/v1",
 	},
 	Annotate: func() {
-		diecodegen.Object[PriorityClass]("scheduling.k8s.io/v1", "PriorityClass")
-		diecodegen.Annotate[PriorityClass](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PriorityClass](), "scheduling.k8s.io/v1", "PriorityClass")
+		diecodegen.Annotate(reflect.TypeFor[PriorityClass](), map[string]string{
 			"PreemptionPolicy": "enum=[\"Never\",\"PreemptLowerPriority\"]",
 		})
-		diecodegen.Object[PriorityClassList]("scheduling.k8s.io/v1", "PriorityClassList")
+		diecodegen.Object(reflect.TypeFor[PriorityClassList](), "scheduling.k8s.io/v1", "PriorityClassList")
 	},
 })
 

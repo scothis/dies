@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -42,7 +43,7 @@ import (
 // LeaseCandidateDie is immutable: it reads.
 // [LeaseCandidateDieMut], its mutable die, also writes, as DieStamp passes it.
 type LeaseCandidateDie struct {
-	diebase.DieObjectBase[LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]
+	diebase.DieObjectBase[*LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,14 +51,14 @@ type LeaseCandidateDie struct {
 
 // LeaseCandidateDieMut is the mutable die of [LeaseCandidate]: see [LeaseCandidateDie].
 type LeaseCandidateDieMut struct {
-	diebase.DieObjectMutBase[LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]
+	diebase.DieObjectMutBase[*LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]
 }
 
-func (*LeaseCandidateDie) DieFrom(b diebase.DieBase[LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]) *LeaseCandidateDie {
+func (*LeaseCandidateDie) DieFrom(b diebase.DieBase[*LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]) *LeaseCandidateDie {
 	return &LeaseCandidateDie{diebase.AsObject(b)}
 }
 
-func (*LeaseCandidateDieMut) DieFrom(b diebase.DieMutBase[LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]) *LeaseCandidateDieMut {
+func (*LeaseCandidateDieMut) DieFrom(b diebase.DieMutBase[*LeaseCandidate, *LeaseCandidateDie, *LeaseCandidateDieMut]) *LeaseCandidateDieMut {
 	return &LeaseCandidateDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -67,18 +68,19 @@ var LeaseCandidateBlank = diebase.BlankOf[LeaseCandidate, *LeaseCandidateDie, *L
 // +k8s:deepcopy-gen=false
 
 type leaseCandidateFieldsTable struct {
-	Kind       diefields.Field[LeaseCandidate, string]
-	APIVersion diefields.Field[LeaseCandidate, string]
-	Metadata   diefields.Struct[LeaseCandidate, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[LeaseCandidate, LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]
+	Kind       diefields.Field[*LeaseCandidate, string]
+	APIVersion diefields.Field[*LeaseCandidate, string]
+	Metadata   diefields.Struct[*LeaseCandidate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*LeaseCandidate, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]
 }
 
-var leaseCandidateFields = &diefields.Table[leaseCandidateFieldsTable]{Build: func() (f leaseCandidateFieldsTable) {
+var leaseCandidateFields = &diefields.Table[*leaseCandidateFieldsTable]{Build: func() (f *leaseCandidateFieldsTable) {
+	f = new(leaseCandidateFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[LeaseCandidate, string]("kind")
-	f.APIVersion = diefields.NewField[LeaseCandidate, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[LeaseCandidate, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[LeaseCandidate, LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*LeaseCandidate, string]("kind")
+	f.APIVersion = diefields.NewField[*LeaseCandidate, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*LeaseCandidate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*LeaseCandidate, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]("spec")
 	return
 }}
 
@@ -170,7 +172,7 @@ func NewLeaseCandidateListMut(items ...*LeaseCandidateDieMut) *LeaseCandidateLis
 // LeaseCandidateSpecDie is immutable: it reads.
 // [LeaseCandidateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type LeaseCandidateSpecDie struct {
-	diebase.DieBase[LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]
+	diebase.DieBase[*LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -178,14 +180,14 @@ type LeaseCandidateSpecDie struct {
 
 // LeaseCandidateSpecDieMut is the mutable die of [LeaseCandidateSpec]: see [LeaseCandidateSpecDie].
 type LeaseCandidateSpecDieMut struct {
-	diebase.DieMutBase[LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]
+	diebase.DieMutBase[*LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]
 }
 
-func (*LeaseCandidateSpecDie) DieFrom(b diebase.DieBase[LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]) *LeaseCandidateSpecDie {
+func (*LeaseCandidateSpecDie) DieFrom(b diebase.DieBase[*LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]) *LeaseCandidateSpecDie {
 	return &LeaseCandidateSpecDie{b}
 }
 
-func (*LeaseCandidateSpecDieMut) DieFrom(b diebase.DieMutBase[LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]) *LeaseCandidateSpecDieMut {
+func (*LeaseCandidateSpecDieMut) DieFrom(b diebase.DieMutBase[*LeaseCandidateSpec, *LeaseCandidateSpecDie, *LeaseCandidateSpecDieMut]) *LeaseCandidateSpecDieMut {
 	return &LeaseCandidateSpecDieMut{b}
 }
 
@@ -195,22 +197,23 @@ var LeaseCandidateSpecBlank = diebase.Blank[LeaseCandidateSpec, *LeaseCandidateS
 // +k8s:deepcopy-gen=false
 
 type leaseCandidateSpecFieldsTable struct {
-	LeaseName        diefields.Field[LeaseCandidateSpec, string]
-	PingTime         diefields.Field[LeaseCandidateSpec, *diemetav1.MicroTime]
-	RenewTime        diefields.Field[LeaseCandidateSpec, *diemetav1.MicroTime]
-	BinaryVersion    diefields.Field[LeaseCandidateSpec, string]
-	EmulationVersion diefields.Field[LeaseCandidateSpec, string]
-	Strategy         diefields.Field[LeaseCandidateSpec, diecoordinationv1.CoordinatedLeaseStrategy]
+	LeaseName        diefields.Field[*LeaseCandidateSpec, string]
+	PingTime         diefields.Field[*LeaseCandidateSpec, *diemetav1.MicroTime]
+	RenewTime        diefields.Field[*LeaseCandidateSpec, *diemetav1.MicroTime]
+	BinaryVersion    diefields.Field[*LeaseCandidateSpec, string]
+	EmulationVersion diefields.Field[*LeaseCandidateSpec, string]
+	Strategy         diefields.Field[*LeaseCandidateSpec, diecoordinationv1.CoordinatedLeaseStrategy]
 }
 
-var leaseCandidateSpecFields = &diefields.Table[leaseCandidateSpecFieldsTable]{Build: func() (f leaseCandidateSpecFieldsTable) {
+var leaseCandidateSpecFields = &diefields.Table[*leaseCandidateSpecFieldsTable]{Build: func() (f *leaseCandidateSpecFieldsTable) {
+	f = new(leaseCandidateSpecFieldsTable)
 	_ = annotated
-	f.LeaseName = diefields.NewField[LeaseCandidateSpec, string]("leaseName")
-	f.PingTime = diefields.NewField[LeaseCandidateSpec, *diemetav1.MicroTime]("pingTime")
-	f.RenewTime = diefields.NewField[LeaseCandidateSpec, *diemetav1.MicroTime]("renewTime")
-	f.BinaryVersion = diefields.NewField[LeaseCandidateSpec, string]("binaryVersion")
-	f.EmulationVersion = diefields.NewField[LeaseCandidateSpec, string]("emulationVersion")
-	f.Strategy = diefields.NewField[LeaseCandidateSpec, diecoordinationv1.CoordinatedLeaseStrategy]("strategy")
+	f.LeaseName = diefields.NewField[*LeaseCandidateSpec, string]("leaseName")
+	f.PingTime = diefields.NewField[*LeaseCandidateSpec, *diemetav1.MicroTime]("pingTime")
+	f.RenewTime = diefields.NewField[*LeaseCandidateSpec, *diemetav1.MicroTime]("renewTime")
+	f.BinaryVersion = diefields.NewField[*LeaseCandidateSpec, string]("binaryVersion")
+	f.EmulationVersion = diefields.NewField[*LeaseCandidateSpec, string]("emulationVersion")
+	f.Strategy = diefields.NewField[*LeaseCandidateSpec, diecoordinationv1.CoordinatedLeaseStrategy]("strategy")
 	return
 }}
 
@@ -354,12 +357,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/coordination/v1alpha2",
 	},
 	Annotate: func() {
-		diecodegen.Object[LeaseCandidate]("coordination.k8s.io/v1alpha2", "LeaseCandidate")
-		diecodegen.Annotate[LeaseCandidate](map[string]string{
+		diecodegen.Object(reflect.TypeFor[LeaseCandidate](), "coordination.k8s.io/v1alpha2", "LeaseCandidate")
+		diecodegen.Annotate(reflect.TypeFor[LeaseCandidate](), map[string]string{
 			"Spec": "required",
 		})
-		diecodegen.Object[LeaseCandidateList]("coordination.k8s.io/v1alpha2", "LeaseCandidateList")
-		diecodegen.Annotate[LeaseCandidateSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[LeaseCandidateList](), "coordination.k8s.io/v1alpha2", "LeaseCandidateList")
+		diecodegen.Annotate(reflect.TypeFor[LeaseCandidateSpec](), map[string]string{
 			"LeaseName":     "required",
 			"BinaryVersion": "required",
 			"Strategy":      "required",

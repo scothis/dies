@@ -30,7 +30,23 @@ type Located = core.Located
 
 // LocatedAs is a location of a value of type X: a die for X, or a handle to
 // a leaf of type X.
-type LocatedAs[X any] interface {
+//
+// It is an interface type literal, rather than a type of its own, so that
+// the bases, of the pointer type P of a die's value rather than of the value
+// type, have it as interface{ Located; DieValue(P) }: the same type, where P
+// is *X.
+type LocatedAs[X any] = interface {
 	Located
 	DieValue(*X)
+}
+
+// LocatedAsPtr is [LocatedAs] by the pointer type P of the value:
+// LocatedAsPtr[*X] is LocatedAs[X]. Generic code of the pointer type takes
+// it, as the bases and the field tables do, so that Go, which compiles a
+// generic function once for each shape of its type arguments, every pointer
+// type being one shape and every struct its own, compiles it once for every
+// die rather than once for each.
+type LocatedAsPtr[P any] = interface {
+	Located
+	DieValue(P)
 }

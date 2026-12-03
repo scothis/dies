@@ -25,6 +25,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -33,7 +34,7 @@ import (
 // GadgetPartDie is immutable: it reads.
 // [GadgetPartDieMut], its mutable die, also writes, as DieStamp passes it.
 type GadgetPartDie struct {
-	diebase.DieBase[GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
+	diebase.DieBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -41,14 +42,14 @@ type GadgetPartDie struct {
 
 // GadgetPartDieMut is the mutable die of [GadgetPart]: see [GadgetPartDie].
 type GadgetPartDieMut struct {
-	diebase.DieMutBase[GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
+	diebase.DieMutBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
 }
 
-func (*GadgetPartDie) DieFrom(b diebase.DieBase[GadgetPart, *GadgetPartDie, *GadgetPartDieMut]) *GadgetPartDie {
+func (*GadgetPartDie) DieFrom(b diebase.DieBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]) *GadgetPartDie {
 	return &GadgetPartDie{b}
 }
 
-func (*GadgetPartDieMut) DieFrom(b diebase.DieMutBase[GadgetPart, *GadgetPartDie, *GadgetPartDieMut]) *GadgetPartDieMut {
+func (*GadgetPartDieMut) DieFrom(b diebase.DieMutBase[*GadgetPart, *GadgetPartDie, *GadgetPartDieMut]) *GadgetPartDieMut {
 	return &GadgetPartDieMut{b}
 }
 
@@ -58,12 +59,13 @@ var GadgetPartBlank = diebase.Blank[GadgetPart, *GadgetPartDie, *GadgetPartDieMu
 // +k8s:deepcopy-gen=false
 
 type gadgetPartFieldsTable struct {
-	Name diefields.Field[GadgetPart, string]
+	Name diefields.Field[*GadgetPart, string]
 }
 
-var gadgetPartFields = &diefields.Table[gadgetPartFieldsTable]{Build: func() (f gadgetPartFieldsTable) {
+var gadgetPartFields = &diefields.Table[*gadgetPartFieldsTable]{Build: func() (f *gadgetPartFieldsTable) {
+	f = new(gadgetPartFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[GadgetPart, string]("name")
+	f.Name = diefields.NewField[*GadgetPart, string]("name")
 	return
 }}
 
@@ -84,7 +86,7 @@ func (d *GadgetPartDieMut) Name() diefields.ValueMut[string] {
 // GadgetSpecDie is immutable: it reads.
 // [GadgetSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type GadgetSpecDie struct {
-	diebase.DieBase[GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]
+	diebase.DieBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -92,14 +94,14 @@ type GadgetSpecDie struct {
 
 // GadgetSpecDieMut is the mutable die of [GadgetSpec]: see [GadgetSpecDie].
 type GadgetSpecDieMut struct {
-	diebase.DieMutBase[GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]
+	diebase.DieMutBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]
 }
 
-func (*GadgetSpecDie) DieFrom(b diebase.DieBase[GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]) *GadgetSpecDie {
+func (*GadgetSpecDie) DieFrom(b diebase.DieBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]) *GadgetSpecDie {
 	return &GadgetSpecDie{b}
 }
 
-func (*GadgetSpecDieMut) DieFrom(b diebase.DieMutBase[GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]) *GadgetSpecDieMut {
+func (*GadgetSpecDieMut) DieFrom(b diebase.DieMutBase[*GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMut]) *GadgetSpecDieMut {
 	return &GadgetSpecDieMut{b}
 }
 
@@ -109,12 +111,13 @@ var GadgetSpecBlank = diebase.Blank[GadgetSpec, *GadgetSpecDie, *GadgetSpecDieMu
 // +k8s:deepcopy-gen=false
 
 type gadgetSpecFieldsTable struct {
-	Parts diefields.ListField[GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
+	Parts diefields.ListField[*GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]
 }
 
-var gadgetSpecFields = &diefields.Table[gadgetSpecFieldsTable]{Build: func() (f gadgetSpecFieldsTable) {
+var gadgetSpecFields = &diefields.Table[*gadgetSpecFieldsTable]{Build: func() (f *gadgetSpecFieldsTable) {
+	f = new(gadgetSpecFieldsTable)
 	_ = annotated
-	f.Parts = diefields.NewList[GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]("parts")
+	f.Parts = diefields.NewList[*GadgetSpec, GadgetPart, *GadgetPartDie, *GadgetPartDieMut]("parts")
 	return
 }}
 
@@ -139,7 +142,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/gadget/v1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[GadgetSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[GadgetSpec](), map[string]string{
 			"Parts": "atomic",
 		})
 	},

@@ -32,6 +32,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -46,7 +47,7 @@ import (
 // CSIDriverDie is immutable: it reads.
 // [CSIDriverDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSIDriverDie struct {
-	diebase.DieObjectBase[CSIDriver, *CSIDriverDie, *CSIDriverDieMut]
+	diebase.DieObjectBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -54,14 +55,14 @@ type CSIDriverDie struct {
 
 // CSIDriverDieMut is the mutable die of [CSIDriver]: see [CSIDriverDie].
 type CSIDriverDieMut struct {
-	diebase.DieObjectMutBase[CSIDriver, *CSIDriverDie, *CSIDriverDieMut]
+	diebase.DieObjectMutBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]
 }
 
-func (*CSIDriverDie) DieFrom(b diebase.DieBase[CSIDriver, *CSIDriverDie, *CSIDriverDieMut]) *CSIDriverDie {
+func (*CSIDriverDie) DieFrom(b diebase.DieBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]) *CSIDriverDie {
 	return &CSIDriverDie{diebase.AsObject(b)}
 }
 
-func (*CSIDriverDieMut) DieFrom(b diebase.DieMutBase[CSIDriver, *CSIDriverDie, *CSIDriverDieMut]) *CSIDriverDieMut {
+func (*CSIDriverDieMut) DieFrom(b diebase.DieMutBase[*CSIDriver, *CSIDriverDie, *CSIDriverDieMut]) *CSIDriverDieMut {
 	return &CSIDriverDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -71,18 +72,19 @@ var CSIDriverBlank = diebase.BlankOf[CSIDriver, *CSIDriverDie, *CSIDriverDieMut]
 // +k8s:deepcopy-gen=false
 
 type cSIDriverFieldsTable struct {
-	Kind       diefields.Field[CSIDriver, string]
-	APIVersion diefields.Field[CSIDriver, string]
-	Metadata   diefields.Struct[CSIDriver, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[CSIDriver, CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
+	Kind       diefields.Field[*CSIDriver, string]
+	APIVersion diefields.Field[*CSIDriver, string]
+	Metadata   diefields.Struct[*CSIDriver, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*CSIDriver, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
 }
 
-var cSIDriverFields = &diefields.Table[cSIDriverFieldsTable]{Build: func() (f cSIDriverFieldsTable) {
+var cSIDriverFields = &diefields.Table[*cSIDriverFieldsTable]{Build: func() (f *cSIDriverFieldsTable) {
+	f = new(cSIDriverFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[CSIDriver, string]("kind")
-	f.APIVersion = diefields.NewField[CSIDriver, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[CSIDriver, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[CSIDriver, CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*CSIDriver, string]("kind")
+	f.APIVersion = diefields.NewField[*CSIDriver, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*CSIDriver, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*CSIDriver, *CSIDriverSpecDie, *CSIDriverSpecDieMut]("spec")
 	return
 }}
 
@@ -184,7 +186,7 @@ func NewCSIDriverListMut(items ...*CSIDriverDieMut) *CSIDriverListDieMut {
 // CSIDriverSpecDie is immutable: it reads.
 // [CSIDriverSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSIDriverSpecDie struct {
-	diebase.DieBase[CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
+	diebase.DieBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -192,14 +194,14 @@ type CSIDriverSpecDie struct {
 
 // CSIDriverSpecDieMut is the mutable die of [CSIDriverSpec]: see [CSIDriverSpecDie].
 type CSIDriverSpecDieMut struct {
-	diebase.DieMutBase[CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
+	diebase.DieMutBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]
 }
 
-func (*CSIDriverSpecDie) DieFrom(b diebase.DieBase[CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]) *CSIDriverSpecDie {
+func (*CSIDriverSpecDie) DieFrom(b diebase.DieBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]) *CSIDriverSpecDie {
 	return &CSIDriverSpecDie{b}
 }
 
-func (*CSIDriverSpecDieMut) DieFrom(b diebase.DieMutBase[CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]) *CSIDriverSpecDieMut {
+func (*CSIDriverSpecDieMut) DieFrom(b diebase.DieMutBase[*CSIDriverSpec, *CSIDriverSpecDie, *CSIDriverSpecDieMut]) *CSIDriverSpecDieMut {
 	return &CSIDriverSpecDieMut{b}
 }
 
@@ -209,32 +211,33 @@ var CSIDriverSpecBlank = diebase.Blank[CSIDriverSpec, *CSIDriverSpecDie, *CSIDri
 // +k8s:deepcopy-gen=false
 
 type cSIDriverSpecFieldsTable struct {
-	AttachRequired                     diefields.Field[CSIDriverSpec, *bool]
-	PodInfoOnMount                     diefields.Field[CSIDriverSpec, *bool]
-	VolumeLifecycleModes               diefields.ListField[CSIDriverSpec, VolumeLifecycleMode, diefields.Value[VolumeLifecycleMode], diefields.ValueMut[VolumeLifecycleMode]]
-	StorageCapacity                    diefields.Field[CSIDriverSpec, *bool]
-	FSGroupPolicy                      diefields.Field[CSIDriverSpec, *FSGroupPolicy]
-	TokenRequests                      diefields.ListField[CSIDriverSpec, TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
-	RequiresRepublish                  diefields.Field[CSIDriverSpec, *bool]
-	SELinuxMount                       diefields.Field[CSIDriverSpec, *bool]
-	NodeAllocatableUpdatePeriodSeconds diefields.Field[CSIDriverSpec, *int64]
-	ServiceAccountTokenInSecrets       diefields.Field[CSIDriverSpec, *bool]
-	PreventPodSchedulingIfMissing      diefields.Field[CSIDriverSpec, *bool]
+	AttachRequired                     diefields.Field[*CSIDriverSpec, *bool]
+	PodInfoOnMount                     diefields.Field[*CSIDriverSpec, *bool]
+	VolumeLifecycleModes               diefields.ListField[*CSIDriverSpec, VolumeLifecycleMode, diefields.Value[VolumeLifecycleMode], diefields.ValueMut[VolumeLifecycleMode]]
+	StorageCapacity                    diefields.Field[*CSIDriverSpec, *bool]
+	FSGroupPolicy                      diefields.Field[*CSIDriverSpec, *FSGroupPolicy]
+	TokenRequests                      diefields.ListField[*CSIDriverSpec, TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
+	RequiresRepublish                  diefields.Field[*CSIDriverSpec, *bool]
+	SELinuxMount                       diefields.Field[*CSIDriverSpec, *bool]
+	NodeAllocatableUpdatePeriodSeconds diefields.Field[*CSIDriverSpec, *int64]
+	ServiceAccountTokenInSecrets       diefields.Field[*CSIDriverSpec, *bool]
+	PreventPodSchedulingIfMissing      diefields.Field[*CSIDriverSpec, *bool]
 }
 
-var cSIDriverSpecFields = &diefields.Table[cSIDriverSpecFieldsTable]{Build: func() (f cSIDriverSpecFieldsTable) {
+var cSIDriverSpecFields = &diefields.Table[*cSIDriverSpecFieldsTable]{Build: func() (f *cSIDriverSpecFieldsTable) {
+	f = new(cSIDriverSpecFieldsTable)
 	_ = annotated
-	f.AttachRequired = diefields.NewField[CSIDriverSpec, *bool]("attachRequired")
-	f.PodInfoOnMount = diefields.NewField[CSIDriverSpec, *bool]("podInfoOnMount")
-	f.VolumeLifecycleModes = diefields.NewValueList[CSIDriverSpec, VolumeLifecycleMode]("volumeLifecycleModes")
-	f.StorageCapacity = diefields.NewField[CSIDriverSpec, *bool]("storageCapacity")
-	f.FSGroupPolicy = diefields.NewField[CSIDriverSpec, *FSGroupPolicy]("fsGroupPolicy")
-	f.TokenRequests = diefields.NewList[CSIDriverSpec, TokenRequest, *TokenRequestDie, *TokenRequestDieMut]("tokenRequests")
-	f.RequiresRepublish = diefields.NewField[CSIDriverSpec, *bool]("requiresRepublish")
-	f.SELinuxMount = diefields.NewField[CSIDriverSpec, *bool]("seLinuxMount")
-	f.NodeAllocatableUpdatePeriodSeconds = diefields.NewField[CSIDriverSpec, *int64]("nodeAllocatableUpdatePeriodSeconds")
-	f.ServiceAccountTokenInSecrets = diefields.NewField[CSIDriverSpec, *bool]("serviceAccountTokenInSecrets")
-	f.PreventPodSchedulingIfMissing = diefields.NewField[CSIDriverSpec, *bool]("preventPodSchedulingIfMissing")
+	f.AttachRequired = diefields.NewField[*CSIDriverSpec, *bool]("attachRequired")
+	f.PodInfoOnMount = diefields.NewField[*CSIDriverSpec, *bool]("podInfoOnMount")
+	f.VolumeLifecycleModes = diefields.NewValueList[*CSIDriverSpec, VolumeLifecycleMode]("volumeLifecycleModes")
+	f.StorageCapacity = diefields.NewField[*CSIDriverSpec, *bool]("storageCapacity")
+	f.FSGroupPolicy = diefields.NewField[*CSIDriverSpec, *FSGroupPolicy]("fsGroupPolicy")
+	f.TokenRequests = diefields.NewList[*CSIDriverSpec, TokenRequest, *TokenRequestDie, *TokenRequestDieMut]("tokenRequests")
+	f.RequiresRepublish = diefields.NewField[*CSIDriverSpec, *bool]("requiresRepublish")
+	f.SELinuxMount = diefields.NewField[*CSIDriverSpec, *bool]("seLinuxMount")
+	f.NodeAllocatableUpdatePeriodSeconds = diefields.NewField[*CSIDriverSpec, *int64]("nodeAllocatableUpdatePeriodSeconds")
+	f.ServiceAccountTokenInSecrets = diefields.NewField[*CSIDriverSpec, *bool]("serviceAccountTokenInSecrets")
+	f.PreventPodSchedulingIfMissing = diefields.NewField[*CSIDriverSpec, *bool]("preventPodSchedulingIfMissing")
 	return
 }}
 
@@ -662,7 +665,7 @@ func (d *CSIDriverSpecDieMut) PreventPodSchedulingIfMissing() diefields.Optional
 // CSINodeDie is immutable: it reads.
 // [CSINodeDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeDie struct {
-	diebase.DieObjectBase[CSINode, *CSINodeDie, *CSINodeDieMut]
+	diebase.DieObjectBase[*CSINode, *CSINodeDie, *CSINodeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -670,14 +673,14 @@ type CSINodeDie struct {
 
 // CSINodeDieMut is the mutable die of [CSINode]: see [CSINodeDie].
 type CSINodeDieMut struct {
-	diebase.DieObjectMutBase[CSINode, *CSINodeDie, *CSINodeDieMut]
+	diebase.DieObjectMutBase[*CSINode, *CSINodeDie, *CSINodeDieMut]
 }
 
-func (*CSINodeDie) DieFrom(b diebase.DieBase[CSINode, *CSINodeDie, *CSINodeDieMut]) *CSINodeDie {
+func (*CSINodeDie) DieFrom(b diebase.DieBase[*CSINode, *CSINodeDie, *CSINodeDieMut]) *CSINodeDie {
 	return &CSINodeDie{diebase.AsObject(b)}
 }
 
-func (*CSINodeDieMut) DieFrom(b diebase.DieMutBase[CSINode, *CSINodeDie, *CSINodeDieMut]) *CSINodeDieMut {
+func (*CSINodeDieMut) DieFrom(b diebase.DieMutBase[*CSINode, *CSINodeDie, *CSINodeDieMut]) *CSINodeDieMut {
 	return &CSINodeDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -687,20 +690,21 @@ var CSINodeBlank = diebase.BlankOf[CSINode, *CSINodeDie, *CSINodeDieMut](CSINode
 // +k8s:deepcopy-gen=false
 
 type cSINodeFieldsTable struct {
-	Kind       diefields.Field[CSINode, string]
-	APIVersion diefields.Field[CSINode, string]
-	Metadata   diefields.Struct[CSINode, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[CSINode, CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]
-	Status     diefields.Struct[CSINode, CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]
+	Kind       diefields.Field[*CSINode, string]
+	APIVersion diefields.Field[*CSINode, string]
+	Metadata   diefields.Struct[*CSINode, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*CSINode, *CSINodeSpecDie, *CSINodeSpecDieMut]
+	Status     diefields.Struct[*CSINode, *CSINodeStatusDie, *CSINodeStatusDieMut]
 }
 
-var cSINodeFields = &diefields.Table[cSINodeFieldsTable]{Build: func() (f cSINodeFieldsTable) {
+var cSINodeFields = &diefields.Table[*cSINodeFieldsTable]{Build: func() (f *cSINodeFieldsTable) {
+	f = new(cSINodeFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[CSINode, string]("kind")
-	f.APIVersion = diefields.NewField[CSINode, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[CSINode, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[CSINode, CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[CSINode, CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]("status")
+	f.Kind = diefields.NewField[*CSINode, string]("kind")
+	f.APIVersion = diefields.NewField[*CSINode, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*CSINode, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*CSINode, *CSINodeSpecDie, *CSINodeSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*CSINode, *CSINodeStatusDie, *CSINodeStatusDieMut]("status")
 	return
 }}
 
@@ -776,7 +780,7 @@ func (d *CSINodeDieMut) Status() *CSINodeStatusDieMut {
 // CSINodeDriverDie is immutable: it reads.
 // [CSINodeDriverDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeDriverDie struct {
-	diebase.DieBase[CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]
+	diebase.DieBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -784,14 +788,14 @@ type CSINodeDriverDie struct {
 
 // CSINodeDriverDieMut is the mutable die of [CSINodeDriver]: see [CSINodeDriverDie].
 type CSINodeDriverDieMut struct {
-	diebase.DieMutBase[CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]
+	diebase.DieMutBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]
 }
 
-func (*CSINodeDriverDie) DieFrom(b diebase.DieBase[CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]) *CSINodeDriverDie {
+func (*CSINodeDriverDie) DieFrom(b diebase.DieBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]) *CSINodeDriverDie {
 	return &CSINodeDriverDie{b}
 }
 
-func (*CSINodeDriverDieMut) DieFrom(b diebase.DieMutBase[CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]) *CSINodeDriverDieMut {
+func (*CSINodeDriverDieMut) DieFrom(b diebase.DieMutBase[*CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]) *CSINodeDriverDieMut {
 	return &CSINodeDriverDieMut{b}
 }
 
@@ -801,18 +805,19 @@ var CSINodeDriverBlank = diebase.Blank[CSINodeDriver, *CSINodeDriverDie, *CSINod
 // +k8s:deepcopy-gen=false
 
 type cSINodeDriverFieldsTable struct {
-	Name         diefields.Field[CSINodeDriver, string]
-	NodeID       diefields.Field[CSINodeDriver, string]
-	TopologyKeys diefields.ListField[CSINodeDriver, string, diefields.Value[string], diefields.ValueMut[string]]
-	Allocatable  diefields.Struct[CSINodeDriver, VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
+	Name         diefields.Field[*CSINodeDriver, string]
+	NodeID       diefields.Field[*CSINodeDriver, string]
+	TopologyKeys diefields.ListField[*CSINodeDriver, string, diefields.Value[string], diefields.ValueMut[string]]
+	Allocatable  diefields.Struct[*CSINodeDriver, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
 }
 
-var cSINodeDriverFields = &diefields.Table[cSINodeDriverFieldsTable]{Build: func() (f cSINodeDriverFieldsTable) {
+var cSINodeDriverFields = &diefields.Table[*cSINodeDriverFieldsTable]{Build: func() (f *cSINodeDriverFieldsTable) {
+	f = new(cSINodeDriverFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[CSINodeDriver, string]("name")
-	f.NodeID = diefields.NewField[CSINodeDriver, string]("nodeID")
-	f.TopologyKeys = diefields.NewValueList[CSINodeDriver, string]("topologyKeys")
-	f.Allocatable = diefields.NewStruct[CSINodeDriver, VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]("allocatable")
+	f.Name = diefields.NewField[*CSINodeDriver, string]("name")
+	f.NodeID = diefields.NewField[*CSINodeDriver, string]("nodeID")
+	f.TopologyKeys = diefields.NewValueList[*CSINodeDriver, string]("topologyKeys")
+	f.Allocatable = diefields.NewStruct[*CSINodeDriver, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]("allocatable")
 	return
 }}
 
@@ -926,7 +931,7 @@ func NewCSINodeListMut(items ...*CSINodeDieMut) *CSINodeListDieMut {
 // CSINodeSpecDie is immutable: it reads.
 // [CSINodeSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeSpecDie struct {
-	diebase.DieBase[CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]
+	diebase.DieBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -934,14 +939,14 @@ type CSINodeSpecDie struct {
 
 // CSINodeSpecDieMut is the mutable die of [CSINodeSpec]: see [CSINodeSpecDie].
 type CSINodeSpecDieMut struct {
-	diebase.DieMutBase[CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]
+	diebase.DieMutBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]
 }
 
-func (*CSINodeSpecDie) DieFrom(b diebase.DieBase[CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]) *CSINodeSpecDie {
+func (*CSINodeSpecDie) DieFrom(b diebase.DieBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]) *CSINodeSpecDie {
 	return &CSINodeSpecDie{b}
 }
 
-func (*CSINodeSpecDieMut) DieFrom(b diebase.DieMutBase[CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]) *CSINodeSpecDieMut {
+func (*CSINodeSpecDieMut) DieFrom(b diebase.DieMutBase[*CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecDieMut]) *CSINodeSpecDieMut {
 	return &CSINodeSpecDieMut{b}
 }
 
@@ -951,12 +956,13 @@ var CSINodeSpecBlank = diebase.Blank[CSINodeSpec, *CSINodeSpecDie, *CSINodeSpecD
 // +k8s:deepcopy-gen=false
 
 type cSINodeSpecFieldsTable struct {
-	Drivers diefields.ListMapField[CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut, string]
+	Drivers diefields.ListMapField[*CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut, string]
 }
 
-var cSINodeSpecFields = &diefields.Table[cSINodeSpecFieldsTable]{Build: func() (f cSINodeSpecFieldsTable) {
+var cSINodeSpecFields = &diefields.Table[*cSINodeSpecFieldsTable]{Build: func() (f *cSINodeSpecFieldsTable) {
+	f = new(cSINodeSpecFieldsTable)
 	_ = annotated
-	f.Drivers = diefields.NewListMap[CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]("drivers", func(k string) []any { return []any{k} }, func(e CSINodeDriver) string { return e.Name })
+	f.Drivers = diefields.NewListMap[*CSINodeSpec, CSINodeDriver, *CSINodeDriverDie, *CSINodeDriverDieMut]("drivers", func(k string) []any { return []any{k} }, func(e CSINodeDriver) string { return e.Name })
 	return
 }}
 
@@ -980,7 +986,7 @@ func (d *CSINodeSpecDieMut) Drivers() *CSINodeDriverListMapMut {
 // CSINodeStatusDie is immutable: it reads.
 // [CSINodeStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSINodeStatusDie struct {
-	diebase.DieBase[CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]
+	diebase.DieBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -988,14 +994,14 @@ type CSINodeStatusDie struct {
 
 // CSINodeStatusDieMut is the mutable die of [CSINodeStatus]: see [CSINodeStatusDie].
 type CSINodeStatusDieMut struct {
-	diebase.DieMutBase[CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]
+	diebase.DieMutBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]
 }
 
-func (*CSINodeStatusDie) DieFrom(b diebase.DieBase[CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]) *CSINodeStatusDie {
+func (*CSINodeStatusDie) DieFrom(b diebase.DieBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]) *CSINodeStatusDie {
 	return &CSINodeStatusDie{b}
 }
 
-func (*CSINodeStatusDieMut) DieFrom(b diebase.DieMutBase[CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]) *CSINodeStatusDieMut {
+func (*CSINodeStatusDieMut) DieFrom(b diebase.DieMutBase[*CSINodeStatus, *CSINodeStatusDie, *CSINodeStatusDieMut]) *CSINodeStatusDieMut {
 	return &CSINodeStatusDieMut{b}
 }
 
@@ -1005,12 +1011,13 @@ var CSINodeStatusBlank = diebase.Blank[CSINodeStatus, *CSINodeStatusDie, *CSINod
 // +k8s:deepcopy-gen=false
 
 type cSINodeStatusFieldsTable struct {
-	StorageHealth diefields.ListMapField[CSINodeStatus, StorageHealth, *StorageHealthDie, *StorageHealthDieMut, string]
+	StorageHealth diefields.ListMapField[*CSINodeStatus, StorageHealth, *StorageHealthDie, *StorageHealthDieMut, string]
 }
 
-var cSINodeStatusFields = &diefields.Table[cSINodeStatusFieldsTable]{Build: func() (f cSINodeStatusFieldsTable) {
+var cSINodeStatusFields = &diefields.Table[*cSINodeStatusFieldsTable]{Build: func() (f *cSINodeStatusFieldsTable) {
+	f = new(cSINodeStatusFieldsTable)
 	_ = annotated
-	f.StorageHealth = diefields.NewListMap[CSINodeStatus, StorageHealth, *StorageHealthDie, *StorageHealthDieMut]("storageHealth", func(k string) []any { return []any{k} }, func(e StorageHealth) string { return e.Name })
+	f.StorageHealth = diefields.NewListMap[*CSINodeStatus, StorageHealth, *StorageHealthDie, *StorageHealthDieMut]("storageHealth", func(k string) []any { return []any{k} }, func(e StorageHealth) string { return e.Name })
 	return
 }}
 
@@ -1055,7 +1062,7 @@ func (d *CSINodeStatusDieMut) StorageHealth() *StorageHealthListMapMut {
 // CSIStorageCapacityDie is immutable: it reads.
 // [CSIStorageCapacityDieMut], its mutable die, also writes, as DieStamp passes it.
 type CSIStorageCapacityDie struct {
-	diebase.DieObjectBase[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
+	diebase.DieObjectBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1063,14 +1070,14 @@ type CSIStorageCapacityDie struct {
 
 // CSIStorageCapacityDieMut is the mutable die of [CSIStorageCapacity]: see [CSIStorageCapacityDie].
 type CSIStorageCapacityDieMut struct {
-	diebase.DieObjectMutBase[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
+	diebase.DieObjectMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]
 }
 
-func (*CSIStorageCapacityDie) DieFrom(b diebase.DieBase[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDie {
+func (*CSIStorageCapacityDie) DieFrom(b diebase.DieBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDie {
 	return &CSIStorageCapacityDie{diebase.AsObject(b)}
 }
 
-func (*CSIStorageCapacityDieMut) DieFrom(b diebase.DieMutBase[CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDieMut {
+func (*CSIStorageCapacityDieMut) DieFrom(b diebase.DieMutBase[*CSIStorageCapacity, *CSIStorageCapacityDie, *CSIStorageCapacityDieMut]) *CSIStorageCapacityDieMut {
 	return &CSIStorageCapacityDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1080,24 +1087,25 @@ var CSIStorageCapacityBlank = diebase.BlankOf[CSIStorageCapacity, *CSIStorageCap
 // +k8s:deepcopy-gen=false
 
 type cSIStorageCapacityFieldsTable struct {
-	Kind              diefields.Field[CSIStorageCapacity, string]
-	APIVersion        diefields.Field[CSIStorageCapacity, string]
-	Metadata          diefields.Struct[CSIStorageCapacity, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	NodeTopology      diefields.Struct[CSIStorageCapacity, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	StorageClassName  diefields.Field[CSIStorageCapacity, string]
-	Capacity          diefields.Field[CSIStorageCapacity, *resource.Quantity]
-	MaximumVolumeSize diefields.Field[CSIStorageCapacity, *resource.Quantity]
+	Kind              diefields.Field[*CSIStorageCapacity, string]
+	APIVersion        diefields.Field[*CSIStorageCapacity, string]
+	Metadata          diefields.Struct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	NodeTopology      diefields.Struct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	StorageClassName  diefields.Field[*CSIStorageCapacity, string]
+	Capacity          diefields.Field[*CSIStorageCapacity, *resource.Quantity]
+	MaximumVolumeSize diefields.Field[*CSIStorageCapacity, *resource.Quantity]
 }
 
-var cSIStorageCapacityFields = &diefields.Table[cSIStorageCapacityFieldsTable]{Build: func() (f cSIStorageCapacityFieldsTable) {
+var cSIStorageCapacityFields = &diefields.Table[*cSIStorageCapacityFieldsTable]{Build: func() (f *cSIStorageCapacityFieldsTable) {
+	f = new(cSIStorageCapacityFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[CSIStorageCapacity, string]("kind")
-	f.APIVersion = diefields.NewField[CSIStorageCapacity, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[CSIStorageCapacity, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.NodeTopology = diefields.NewStruct[CSIStorageCapacity, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("nodeTopology")
-	f.StorageClassName = diefields.NewField[CSIStorageCapacity, string]("storageClassName")
-	f.Capacity = diefields.NewField[CSIStorageCapacity, *resource.Quantity]("capacity")
-	f.MaximumVolumeSize = diefields.NewField[CSIStorageCapacity, *resource.Quantity]("maximumVolumeSize")
+	f.Kind = diefields.NewField[*CSIStorageCapacity, string]("kind")
+	f.APIVersion = diefields.NewField[*CSIStorageCapacity, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.NodeTopology = diefields.NewStruct[*CSIStorageCapacity, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("nodeTopology")
+	f.StorageClassName = diefields.NewField[*CSIStorageCapacity, string]("storageClassName")
+	f.Capacity = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("capacity")
+	f.MaximumVolumeSize = diefields.NewField[*CSIStorageCapacity, *resource.Quantity]("maximumVolumeSize")
 	return
 }}
 
@@ -1285,7 +1293,7 @@ func NewCSIStorageCapacityListMut(items ...*CSIStorageCapacityDieMut) *CSIStorag
 // StorageClassDie is immutable: it reads.
 // [StorageClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageClassDie struct {
-	diebase.DieObjectBase[StorageClass, *StorageClassDie, *StorageClassDieMut]
+	diebase.DieObjectBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1293,14 +1301,14 @@ type StorageClassDie struct {
 
 // StorageClassDieMut is the mutable die of [StorageClass]: see [StorageClassDie].
 type StorageClassDieMut struct {
-	diebase.DieObjectMutBase[StorageClass, *StorageClassDie, *StorageClassDieMut]
+	diebase.DieObjectMutBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]
 }
 
-func (*StorageClassDie) DieFrom(b diebase.DieBase[StorageClass, *StorageClassDie, *StorageClassDieMut]) *StorageClassDie {
+func (*StorageClassDie) DieFrom(b diebase.DieBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]) *StorageClassDie {
 	return &StorageClassDie{diebase.AsObject(b)}
 }
 
-func (*StorageClassDieMut) DieFrom(b diebase.DieMutBase[StorageClass, *StorageClassDie, *StorageClassDieMut]) *StorageClassDieMut {
+func (*StorageClassDieMut) DieFrom(b diebase.DieMutBase[*StorageClass, *StorageClassDie, *StorageClassDieMut]) *StorageClassDieMut {
 	return &StorageClassDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1310,30 +1318,31 @@ var StorageClassBlank = diebase.BlankOf[StorageClass, *StorageClassDie, *Storage
 // +k8s:deepcopy-gen=false
 
 type storageClassFieldsTable struct {
-	Kind                 diefields.Field[StorageClass, string]
-	APIVersion           diefields.Field[StorageClass, string]
-	Metadata             diefields.Struct[StorageClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Provisioner          diefields.Field[StorageClass, string]
-	Parameters           diefields.MapField[StorageClass, string, string]
-	ReclaimPolicy        diefields.Field[StorageClass, *diecorev1.PersistentVolumeReclaimPolicy]
-	MountOptions         diefields.ListField[StorageClass, string, diefields.Value[string], diefields.ValueMut[string]]
-	AllowVolumeExpansion diefields.Field[StorageClass, *bool]
-	VolumeBindingMode    diefields.Field[StorageClass, *VolumeBindingMode]
-	AllowedTopologies    diefields.ListField[StorageClass, diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie, *diecorev1.TopologySelectorTermDieMut]
+	Kind                 diefields.Field[*StorageClass, string]
+	APIVersion           diefields.Field[*StorageClass, string]
+	Metadata             diefields.Struct[*StorageClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Provisioner          diefields.Field[*StorageClass, string]
+	Parameters           diefields.MapField[*StorageClass, string, string]
+	ReclaimPolicy        diefields.Field[*StorageClass, *diecorev1.PersistentVolumeReclaimPolicy]
+	MountOptions         diefields.ListField[*StorageClass, string, diefields.Value[string], diefields.ValueMut[string]]
+	AllowVolumeExpansion diefields.Field[*StorageClass, *bool]
+	VolumeBindingMode    diefields.Field[*StorageClass, *VolumeBindingMode]
+	AllowedTopologies    diefields.ListField[*StorageClass, diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie, *diecorev1.TopologySelectorTermDieMut]
 }
 
-var storageClassFields = &diefields.Table[storageClassFieldsTable]{Build: func() (f storageClassFieldsTable) {
+var storageClassFields = &diefields.Table[*storageClassFieldsTable]{Build: func() (f *storageClassFieldsTable) {
+	f = new(storageClassFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[StorageClass, string]("kind")
-	f.APIVersion = diefields.NewField[StorageClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[StorageClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Provisioner = diefields.NewField[StorageClass, string]("provisioner")
-	f.Parameters = diefields.NewMap[StorageClass, string, string]("parameters")
-	f.ReclaimPolicy = diefields.NewField[StorageClass, *diecorev1.PersistentVolumeReclaimPolicy]("reclaimPolicy")
-	f.MountOptions = diefields.NewValueList[StorageClass, string]("mountOptions")
-	f.AllowVolumeExpansion = diefields.NewField[StorageClass, *bool]("allowVolumeExpansion")
-	f.VolumeBindingMode = diefields.NewField[StorageClass, *VolumeBindingMode]("volumeBindingMode")
-	f.AllowedTopologies = diefields.NewList[StorageClass, diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie, *diecorev1.TopologySelectorTermDieMut]("allowedTopologies")
+	f.Kind = diefields.NewField[*StorageClass, string]("kind")
+	f.APIVersion = diefields.NewField[*StorageClass, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*StorageClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Provisioner = diefields.NewField[*StorageClass, string]("provisioner")
+	f.Parameters = diefields.NewMap[*StorageClass, string, string]("parameters")
+	f.ReclaimPolicy = diefields.NewField[*StorageClass, *diecorev1.PersistentVolumeReclaimPolicy]("reclaimPolicy")
+	f.MountOptions = diefields.NewValueList[*StorageClass, string]("mountOptions")
+	f.AllowVolumeExpansion = diefields.NewField[*StorageClass, *bool]("allowVolumeExpansion")
+	f.VolumeBindingMode = diefields.NewField[*StorageClass, *VolumeBindingMode]("volumeBindingMode")
+	f.AllowedTopologies = diefields.NewList[*StorageClass, diecorev1.TopologySelectorTerm, *diecorev1.TopologySelectorTermDie, *diecorev1.TopologySelectorTermDieMut]("allowedTopologies")
 	return
 }}
 
@@ -1501,7 +1510,7 @@ func NewStorageClassListMut(items ...*StorageClassDieMut) *StorageClassListDieMu
 // StorageHealthDie is immutable: it reads.
 // [StorageHealthDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageHealthDie struct {
-	diebase.DieBase[StorageHealth, *StorageHealthDie, *StorageHealthDieMut]
+	diebase.DieBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1509,14 +1518,14 @@ type StorageHealthDie struct {
 
 // StorageHealthDieMut is the mutable die of [StorageHealth]: see [StorageHealthDie].
 type StorageHealthDieMut struct {
-	diebase.DieMutBase[StorageHealth, *StorageHealthDie, *StorageHealthDieMut]
+	diebase.DieMutBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]
 }
 
-func (*StorageHealthDie) DieFrom(b diebase.DieBase[StorageHealth, *StorageHealthDie, *StorageHealthDieMut]) *StorageHealthDie {
+func (*StorageHealthDie) DieFrom(b diebase.DieBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]) *StorageHealthDie {
 	return &StorageHealthDie{b}
 }
 
-func (*StorageHealthDieMut) DieFrom(b diebase.DieMutBase[StorageHealth, *StorageHealthDie, *StorageHealthDieMut]) *StorageHealthDieMut {
+func (*StorageHealthDieMut) DieFrom(b diebase.DieMutBase[*StorageHealth, *StorageHealthDie, *StorageHealthDieMut]) *StorageHealthDieMut {
 	return &StorageHealthDieMut{b}
 }
 
@@ -1526,14 +1535,15 @@ var StorageHealthBlank = diebase.Blank[StorageHealth, *StorageHealthDie, *Storag
 // +k8s:deepcopy-gen=false
 
 type storageHealthFieldsTable struct {
-	Name             diefields.Field[StorageHealth, string]
-	HealthConditions diefields.ListField[StorageHealth, StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
+	Name             diefields.Field[*StorageHealth, string]
+	HealthConditions diefields.ListField[*StorageHealth, StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
 }
 
-var storageHealthFields = &diefields.Table[storageHealthFieldsTable]{Build: func() (f storageHealthFieldsTable) {
+var storageHealthFields = &diefields.Table[*storageHealthFieldsTable]{Build: func() (f *storageHealthFieldsTable) {
+	f = new(storageHealthFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[StorageHealth, string]("name")
-	f.HealthConditions = diefields.NewList[StorageHealth, StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]("healthConditions")
+	f.Name = diefields.NewField[*StorageHealth, string]("name")
+	f.HealthConditions = diefields.NewList[*StorageHealth, StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]("healthConditions")
 	return
 }}
 
@@ -1568,7 +1578,7 @@ func (d *StorageHealthDieMut) HealthConditions() *diefields.ListMut[StorageHealt
 // StorageHealthConditionDie is immutable: it reads.
 // [StorageHealthConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageHealthConditionDie struct {
-	diebase.DieBase[StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
+	diebase.DieBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1576,14 +1586,14 @@ type StorageHealthConditionDie struct {
 
 // StorageHealthConditionDieMut is the mutable die of [StorageHealthCondition]: see [StorageHealthConditionDie].
 type StorageHealthConditionDieMut struct {
-	diebase.DieMutBase[StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
+	diebase.DieMutBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]
 }
 
-func (*StorageHealthConditionDie) DieFrom(b diebase.DieBase[StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]) *StorageHealthConditionDie {
+func (*StorageHealthConditionDie) DieFrom(b diebase.DieBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]) *StorageHealthConditionDie {
 	return &StorageHealthConditionDie{b}
 }
 
-func (*StorageHealthConditionDieMut) DieFrom(b diebase.DieMutBase[StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]) *StorageHealthConditionDieMut {
+func (*StorageHealthConditionDieMut) DieFrom(b diebase.DieMutBase[*StorageHealthCondition, *StorageHealthConditionDie, *StorageHealthConditionDieMut]) *StorageHealthConditionDieMut {
 	return &StorageHealthConditionDieMut{b}
 }
 
@@ -1593,22 +1603,23 @@ var StorageHealthConditionBlank = diebase.Blank[StorageHealthCondition, *Storage
 // +k8s:deepcopy-gen=false
 
 type storageHealthConditionFieldsTable struct {
-	Status             diefields.Field[StorageHealthCondition, StorageHealthStatusType]
-	Reason             diefields.Field[StorageHealthCondition, string]
-	Message            diefields.Field[StorageHealthCondition, string]
-	AccessMode         diefields.Field[StorageHealthCondition, *diecorev1.PersistentVolumeAccessMode]
-	VolumeMode         diefields.Field[StorageHealthCondition, *diecorev1.PersistentVolumeMode]
-	LastTransitionTime diefields.Field[StorageHealthCondition, diemetav1.Time]
+	Status             diefields.Field[*StorageHealthCondition, StorageHealthStatusType]
+	Reason             diefields.Field[*StorageHealthCondition, string]
+	Message            diefields.Field[*StorageHealthCondition, string]
+	AccessMode         diefields.Field[*StorageHealthCondition, *diecorev1.PersistentVolumeAccessMode]
+	VolumeMode         diefields.Field[*StorageHealthCondition, *diecorev1.PersistentVolumeMode]
+	LastTransitionTime diefields.Field[*StorageHealthCondition, diemetav1.Time]
 }
 
-var storageHealthConditionFields = &diefields.Table[storageHealthConditionFieldsTable]{Build: func() (f storageHealthConditionFieldsTable) {
+var storageHealthConditionFields = &diefields.Table[*storageHealthConditionFieldsTable]{Build: func() (f *storageHealthConditionFieldsTable) {
+	f = new(storageHealthConditionFieldsTable)
 	_ = annotated
-	f.Status = diefields.NewField[StorageHealthCondition, StorageHealthStatusType]("status")
-	f.Reason = diefields.NewField[StorageHealthCondition, string]("reason")
-	f.Message = diefields.NewField[StorageHealthCondition, string]("message")
-	f.AccessMode = diefields.NewField[StorageHealthCondition, *diecorev1.PersistentVolumeAccessMode]("accessMode")
-	f.VolumeMode = diefields.NewField[StorageHealthCondition, *diecorev1.PersistentVolumeMode]("volumeMode")
-	f.LastTransitionTime = diefields.NewField[StorageHealthCondition, diemetav1.Time]("lastTransitionTime")
+	f.Status = diefields.NewField[*StorageHealthCondition, StorageHealthStatusType]("status")
+	f.Reason = diefields.NewField[*StorageHealthCondition, string]("reason")
+	f.Message = diefields.NewField[*StorageHealthCondition, string]("message")
+	f.AccessMode = diefields.NewField[*StorageHealthCondition, *diecorev1.PersistentVolumeAccessMode]("accessMode")
+	f.VolumeMode = diefields.NewField[*StorageHealthCondition, *diecorev1.PersistentVolumeMode]("volumeMode")
+	f.LastTransitionTime = diefields.NewField[*StorageHealthCondition, diemetav1.Time]("lastTransitionTime")
 	return
 }}
 
@@ -1686,7 +1697,7 @@ func (d *StorageHealthConditionDieMut) LastTransitionTime() diefields.ValueMut[d
 // TokenRequestDie is immutable: it reads.
 // [TokenRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type TokenRequestDie struct {
-	diebase.DieBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
+	diebase.DieBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1694,14 +1705,14 @@ type TokenRequestDie struct {
 
 // TokenRequestDieMut is the mutable die of [TokenRequest]: see [TokenRequestDie].
 type TokenRequestDieMut struct {
-	diebase.DieMutBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
+	diebase.DieMutBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]
 }
 
-func (*TokenRequestDie) DieFrom(b diebase.DieBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDie {
+func (*TokenRequestDie) DieFrom(b diebase.DieBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDie {
 	return &TokenRequestDie{b}
 }
 
-func (*TokenRequestDieMut) DieFrom(b diebase.DieMutBase[TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDieMut {
+func (*TokenRequestDieMut) DieFrom(b diebase.DieMutBase[*TokenRequest, *TokenRequestDie, *TokenRequestDieMut]) *TokenRequestDieMut {
 	return &TokenRequestDieMut{b}
 }
 
@@ -1711,14 +1722,15 @@ var TokenRequestBlank = diebase.Blank[TokenRequest, *TokenRequestDie, *TokenRequ
 // +k8s:deepcopy-gen=false
 
 type tokenRequestFieldsTable struct {
-	Audience          diefields.Field[TokenRequest, string]
-	ExpirationSeconds diefields.Field[TokenRequest, *int64]
+	Audience          diefields.Field[*TokenRequest, string]
+	ExpirationSeconds diefields.Field[*TokenRequest, *int64]
 }
 
-var tokenRequestFields = &diefields.Table[tokenRequestFieldsTable]{Build: func() (f tokenRequestFieldsTable) {
+var tokenRequestFields = &diefields.Table[*tokenRequestFieldsTable]{Build: func() (f *tokenRequestFieldsTable) {
+	f = new(tokenRequestFieldsTable)
 	_ = annotated
-	f.Audience = diefields.NewField[TokenRequest, string]("audience")
-	f.ExpirationSeconds = diefields.NewField[TokenRequest, *int64]("expirationSeconds")
+	f.Audience = diefields.NewField[*TokenRequest, string]("audience")
+	f.ExpirationSeconds = diefields.NewField[*TokenRequest, *int64]("expirationSeconds")
 	return
 }}
 
@@ -1757,7 +1769,7 @@ func (d *TokenRequestDieMut) ExpirationSeconds() diefields.OptionalMut[int64] {
 // VolumeAttachmentDie is immutable: it reads.
 // [VolumeAttachmentDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentDie struct {
-	diebase.DieObjectBase[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
+	diebase.DieObjectBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1765,14 +1777,14 @@ type VolumeAttachmentDie struct {
 
 // VolumeAttachmentDieMut is the mutable die of [VolumeAttachment]: see [VolumeAttachmentDie].
 type VolumeAttachmentDieMut struct {
-	diebase.DieObjectMutBase[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
+	diebase.DieObjectMutBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]
 }
 
-func (*VolumeAttachmentDie) DieFrom(b diebase.DieBase[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDie {
+func (*VolumeAttachmentDie) DieFrom(b diebase.DieBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDie {
 	return &VolumeAttachmentDie{diebase.AsObject(b)}
 }
 
-func (*VolumeAttachmentDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDieMut {
+func (*VolumeAttachmentDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachment, *VolumeAttachmentDie, *VolumeAttachmentDieMut]) *VolumeAttachmentDieMut {
 	return &VolumeAttachmentDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1782,20 +1794,21 @@ var VolumeAttachmentBlank = diebase.BlankOf[VolumeAttachment, *VolumeAttachmentD
 // +k8s:deepcopy-gen=false
 
 type volumeAttachmentFieldsTable struct {
-	Kind       diefields.Field[VolumeAttachment, string]
-	APIVersion diefields.Field[VolumeAttachment, string]
-	Metadata   diefields.Struct[VolumeAttachment, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[VolumeAttachment, VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
-	Status     diefields.Struct[VolumeAttachment, VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+	Kind       diefields.Field[*VolumeAttachment, string]
+	APIVersion diefields.Field[*VolumeAttachment, string]
+	Metadata   diefields.Struct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
+	Status     diefields.Struct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
 }
 
-var volumeAttachmentFields = &diefields.Table[volumeAttachmentFieldsTable]{Build: func() (f volumeAttachmentFieldsTable) {
+var volumeAttachmentFields = &diefields.Table[*volumeAttachmentFieldsTable]{Build: func() (f *volumeAttachmentFieldsTable) {
+	f = new(volumeAttachmentFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[VolumeAttachment, string]("kind")
-	f.APIVersion = diefields.NewField[VolumeAttachment, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[VolumeAttachment, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[VolumeAttachment, VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[VolumeAttachment, VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]("status")
+	f.Kind = diefields.NewField[*VolumeAttachment, string]("kind")
+	f.APIVersion = diefields.NewField[*VolumeAttachment, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*VolumeAttachment, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*VolumeAttachment, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]("status")
 	return
 }}
 
@@ -1904,7 +1917,7 @@ func NewVolumeAttachmentListMut(items ...*VolumeAttachmentDieMut) *VolumeAttachm
 // VolumeAttachmentSourceDie is immutable: it reads.
 // [VolumeAttachmentSourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentSourceDie struct {
-	diebase.DieBase[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
+	diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1912,14 +1925,14 @@ type VolumeAttachmentSourceDie struct {
 
 // VolumeAttachmentSourceDieMut is the mutable die of [VolumeAttachmentSource]: see [VolumeAttachmentSourceDie].
 type VolumeAttachmentSourceDieMut struct {
-	diebase.DieMutBase[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
+	diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
 }
 
-func (*VolumeAttachmentSourceDie) DieFrom(b diebase.DieBase[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDie {
+func (*VolumeAttachmentSourceDie) DieFrom(b diebase.DieBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDie {
 	return &VolumeAttachmentSourceDie{b}
 }
 
-func (*VolumeAttachmentSourceDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDieMut {
+func (*VolumeAttachmentSourceDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]) *VolumeAttachmentSourceDieMut {
 	return &VolumeAttachmentSourceDieMut{b}
 }
 
@@ -1929,14 +1942,15 @@ var VolumeAttachmentSourceBlank = diebase.Blank[VolumeAttachmentSource, *VolumeA
 // +k8s:deepcopy-gen=false
 
 type volumeAttachmentSourceFieldsTable struct {
-	PersistentVolumeName diefields.Field[VolumeAttachmentSource, *string]
-	InlineVolumeSpec     diefields.Struct[VolumeAttachmentSource, diecorev1.PersistentVolumeSpec, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]
+	PersistentVolumeName diefields.Field[*VolumeAttachmentSource, *string]
+	InlineVolumeSpec     diefields.Struct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]
 }
 
-var volumeAttachmentSourceFields = &diefields.Table[volumeAttachmentSourceFieldsTable]{Build: func() (f volumeAttachmentSourceFieldsTable) {
+var volumeAttachmentSourceFields = &diefields.Table[*volumeAttachmentSourceFieldsTable]{Build: func() (f *volumeAttachmentSourceFieldsTable) {
+	f = new(volumeAttachmentSourceFieldsTable)
 	_ = annotated
-	f.PersistentVolumeName = diefields.NewField[VolumeAttachmentSource, *string]("persistentVolumeName")
-	f.InlineVolumeSpec = diefields.NewStruct[VolumeAttachmentSource, diecorev1.PersistentVolumeSpec, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]("inlineVolumeSpec")
+	f.PersistentVolumeName = diefields.NewField[*VolumeAttachmentSource, *string]("persistentVolumeName")
+	f.InlineVolumeSpec = diefields.NewStruct[*VolumeAttachmentSource, *diecorev1.PersistentVolumeSpecDie, *diecorev1.PersistentVolumeSpecDieMut]("inlineVolumeSpec")
 	return
 }}
 
@@ -1978,7 +1992,7 @@ func (d *VolumeAttachmentSourceDieMut) InlineVolumeSpec() *diecorev1.PersistentV
 // VolumeAttachmentSpecDie is immutable: it reads.
 // [VolumeAttachmentSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentSpecDie struct {
-	diebase.DieBase[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
+	diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1986,14 +2000,14 @@ type VolumeAttachmentSpecDie struct {
 
 // VolumeAttachmentSpecDieMut is the mutable die of [VolumeAttachmentSpec]: see [VolumeAttachmentSpecDie].
 type VolumeAttachmentSpecDieMut struct {
-	diebase.DieMutBase[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
+	diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]
 }
 
-func (*VolumeAttachmentSpecDie) DieFrom(b diebase.DieBase[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDie {
+func (*VolumeAttachmentSpecDie) DieFrom(b diebase.DieBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDie {
 	return &VolumeAttachmentSpecDie{b}
 }
 
-func (*VolumeAttachmentSpecDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDieMut {
+func (*VolumeAttachmentSpecDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentSpec, *VolumeAttachmentSpecDie, *VolumeAttachmentSpecDieMut]) *VolumeAttachmentSpecDieMut {
 	return &VolumeAttachmentSpecDieMut{b}
 }
 
@@ -2003,16 +2017,17 @@ var VolumeAttachmentSpecBlank = diebase.Blank[VolumeAttachmentSpec, *VolumeAttac
 // +k8s:deepcopy-gen=false
 
 type volumeAttachmentSpecFieldsTable struct {
-	Attacher diefields.Field[VolumeAttachmentSpec, string]
-	Source   diefields.Struct[VolumeAttachmentSpec, VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
-	NodeName diefields.Field[VolumeAttachmentSpec, string]
+	Attacher diefields.Field[*VolumeAttachmentSpec, string]
+	Source   diefields.Struct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]
+	NodeName diefields.Field[*VolumeAttachmentSpec, string]
 }
 
-var volumeAttachmentSpecFields = &diefields.Table[volumeAttachmentSpecFieldsTable]{Build: func() (f volumeAttachmentSpecFieldsTable) {
+var volumeAttachmentSpecFields = &diefields.Table[*volumeAttachmentSpecFieldsTable]{Build: func() (f *volumeAttachmentSpecFieldsTable) {
+	f = new(volumeAttachmentSpecFieldsTable)
 	_ = annotated
-	f.Attacher = diefields.NewField[VolumeAttachmentSpec, string]("attacher")
-	f.Source = diefields.NewStruct[VolumeAttachmentSpec, VolumeAttachmentSource, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]("source")
-	f.NodeName = diefields.NewField[VolumeAttachmentSpec, string]("nodeName")
+	f.Attacher = diefields.NewField[*VolumeAttachmentSpec, string]("attacher")
+	f.Source = diefields.NewStruct[*VolumeAttachmentSpec, *VolumeAttachmentSourceDie, *VolumeAttachmentSourceDieMut]("source")
+	f.NodeName = diefields.NewField[*VolumeAttachmentSpec, string]("nodeName")
 	return
 }}
 
@@ -2056,7 +2071,7 @@ func (d *VolumeAttachmentSpecDieMut) NodeName() diefields.ValueMut[string] {
 // VolumeAttachmentStatusDie is immutable: it reads.
 // [VolumeAttachmentStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttachmentStatusDie struct {
-	diebase.DieBase[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+	diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2064,14 +2079,14 @@ type VolumeAttachmentStatusDie struct {
 
 // VolumeAttachmentStatusDieMut is the mutable die of [VolumeAttachmentStatus]: see [VolumeAttachmentStatusDie].
 type VolumeAttachmentStatusDieMut struct {
-	diebase.DieMutBase[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
+	diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]
 }
 
-func (*VolumeAttachmentStatusDie) DieFrom(b diebase.DieBase[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDie {
+func (*VolumeAttachmentStatusDie) DieFrom(b diebase.DieBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDie {
 	return &VolumeAttachmentStatusDie{b}
 }
 
-func (*VolumeAttachmentStatusDieMut) DieFrom(b diebase.DieMutBase[VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDieMut {
+func (*VolumeAttachmentStatusDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttachmentStatus, *VolumeAttachmentStatusDie, *VolumeAttachmentStatusDieMut]) *VolumeAttachmentStatusDieMut {
 	return &VolumeAttachmentStatusDieMut{b}
 }
 
@@ -2081,18 +2096,19 @@ var VolumeAttachmentStatusBlank = diebase.Blank[VolumeAttachmentStatus, *VolumeA
 // +k8s:deepcopy-gen=false
 
 type volumeAttachmentStatusFieldsTable struct {
-	Attached           diefields.Field[VolumeAttachmentStatus, bool]
-	AttachmentMetadata diefields.MapField[VolumeAttachmentStatus, string, string]
-	AttachError        diefields.Struct[VolumeAttachmentStatus, VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
-	DetachError        diefields.Struct[VolumeAttachmentStatus, VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
+	Attached           diefields.Field[*VolumeAttachmentStatus, bool]
+	AttachmentMetadata diefields.MapField[*VolumeAttachmentStatus, string, string]
+	AttachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
+	DetachError        diefields.Struct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]
 }
 
-var volumeAttachmentStatusFields = &diefields.Table[volumeAttachmentStatusFieldsTable]{Build: func() (f volumeAttachmentStatusFieldsTable) {
+var volumeAttachmentStatusFields = &diefields.Table[*volumeAttachmentStatusFieldsTable]{Build: func() (f *volumeAttachmentStatusFieldsTable) {
+	f = new(volumeAttachmentStatusFieldsTable)
 	_ = annotated
-	f.Attached = diefields.NewField[VolumeAttachmentStatus, bool]("attached")
-	f.AttachmentMetadata = diefields.NewMap[VolumeAttachmentStatus, string, string]("attachmentMetadata")
-	f.AttachError = diefields.NewStruct[VolumeAttachmentStatus, VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]("attachError")
-	f.DetachError = diefields.NewStruct[VolumeAttachmentStatus, VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]("detachError")
+	f.Attached = diefields.NewField[*VolumeAttachmentStatus, bool]("attached")
+	f.AttachmentMetadata = diefields.NewMap[*VolumeAttachmentStatus, string, string]("attachmentMetadata")
+	f.AttachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("attachError")
+	f.DetachError = diefields.NewStruct[*VolumeAttachmentStatus, *VolumeErrorDie, *VolumeErrorDieMut]("detachError")
 	return
 }}
 
@@ -2166,7 +2182,7 @@ func (d *VolumeAttachmentStatusDieMut) DetachError() *VolumeErrorDieMut {
 // VolumeAttributesClassDie is immutable: it reads.
 // [VolumeAttributesClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeAttributesClassDie struct {
-	diebase.DieObjectBase[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
+	diebase.DieObjectBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2174,14 +2190,14 @@ type VolumeAttributesClassDie struct {
 
 // VolumeAttributesClassDieMut is the mutable die of [VolumeAttributesClass]: see [VolumeAttributesClassDie].
 type VolumeAttributesClassDieMut struct {
-	diebase.DieObjectMutBase[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
+	diebase.DieObjectMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]
 }
 
-func (*VolumeAttributesClassDie) DieFrom(b diebase.DieBase[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDie {
+func (*VolumeAttributesClassDie) DieFrom(b diebase.DieBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDie {
 	return &VolumeAttributesClassDie{diebase.AsObject(b)}
 }
 
-func (*VolumeAttributesClassDieMut) DieFrom(b diebase.DieMutBase[VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDieMut {
+func (*VolumeAttributesClassDieMut) DieFrom(b diebase.DieMutBase[*VolumeAttributesClass, *VolumeAttributesClassDie, *VolumeAttributesClassDieMut]) *VolumeAttributesClassDieMut {
 	return &VolumeAttributesClassDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -2191,20 +2207,21 @@ var VolumeAttributesClassBlank = diebase.BlankOf[VolumeAttributesClass, *VolumeA
 // +k8s:deepcopy-gen=false
 
 type volumeAttributesClassFieldsTable struct {
-	Kind       diefields.Field[VolumeAttributesClass, string]
-	APIVersion diefields.Field[VolumeAttributesClass, string]
-	Metadata   diefields.Struct[VolumeAttributesClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	DriverName diefields.Field[VolumeAttributesClass, string]
-	Parameters diefields.MapField[VolumeAttributesClass, string, string]
+	Kind       diefields.Field[*VolumeAttributesClass, string]
+	APIVersion diefields.Field[*VolumeAttributesClass, string]
+	Metadata   diefields.Struct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	DriverName diefields.Field[*VolumeAttributesClass, string]
+	Parameters diefields.MapField[*VolumeAttributesClass, string, string]
 }
 
-var volumeAttributesClassFields = &diefields.Table[volumeAttributesClassFieldsTable]{Build: func() (f volumeAttributesClassFieldsTable) {
+var volumeAttributesClassFields = &diefields.Table[*volumeAttributesClassFieldsTable]{Build: func() (f *volumeAttributesClassFieldsTable) {
+	f = new(volumeAttributesClassFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[VolumeAttributesClass, string]("kind")
-	f.APIVersion = diefields.NewField[VolumeAttributesClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[VolumeAttributesClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.DriverName = diefields.NewField[VolumeAttributesClass, string]("driverName")
-	f.Parameters = diefields.NewMap[VolumeAttributesClass, string, string]("parameters")
+	f.Kind = diefields.NewField[*VolumeAttributesClass, string]("kind")
+	f.APIVersion = diefields.NewField[*VolumeAttributesClass, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*VolumeAttributesClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.DriverName = diefields.NewField[*VolumeAttributesClass, string]("driverName")
+	f.Parameters = diefields.NewMap[*VolumeAttributesClass, string, string]("parameters")
 	return
 }}
 
@@ -2330,7 +2347,7 @@ func NewVolumeAttributesClassListMut(items ...*VolumeAttributesClassDieMut) *Vol
 // VolumeErrorDie is immutable: it reads.
 // [VolumeErrorDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeErrorDie struct {
-	diebase.DieBase[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
+	diebase.DieBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2338,14 +2355,14 @@ type VolumeErrorDie struct {
 
 // VolumeErrorDieMut is the mutable die of [VolumeError]: see [VolumeErrorDie].
 type VolumeErrorDieMut struct {
-	diebase.DieMutBase[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
+	diebase.DieMutBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]
 }
 
-func (*VolumeErrorDie) DieFrom(b diebase.DieBase[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDie {
+func (*VolumeErrorDie) DieFrom(b diebase.DieBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDie {
 	return &VolumeErrorDie{b}
 }
 
-func (*VolumeErrorDieMut) DieFrom(b diebase.DieMutBase[VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDieMut {
+func (*VolumeErrorDieMut) DieFrom(b diebase.DieMutBase[*VolumeError, *VolumeErrorDie, *VolumeErrorDieMut]) *VolumeErrorDieMut {
 	return &VolumeErrorDieMut{b}
 }
 
@@ -2355,16 +2372,17 @@ var VolumeErrorBlank = diebase.Blank[VolumeError, *VolumeErrorDie, *VolumeErrorD
 // +k8s:deepcopy-gen=false
 
 type volumeErrorFieldsTable struct {
-	Time      diefields.Field[VolumeError, diemetav1.Time]
-	Message   diefields.Field[VolumeError, string]
-	ErrorCode diefields.Field[VolumeError, *int32]
+	Time      diefields.Field[*VolumeError, diemetav1.Time]
+	Message   diefields.Field[*VolumeError, string]
+	ErrorCode diefields.Field[*VolumeError, *int32]
 }
 
-var volumeErrorFields = &diefields.Table[volumeErrorFieldsTable]{Build: func() (f volumeErrorFieldsTable) {
+var volumeErrorFields = &diefields.Table[*volumeErrorFieldsTable]{Build: func() (f *volumeErrorFieldsTable) {
+	f = new(volumeErrorFieldsTable)
 	_ = annotated
-	f.Time = diefields.NewField[VolumeError, diemetav1.Time]("time")
-	f.Message = diefields.NewField[VolumeError, string]("message")
-	f.ErrorCode = diefields.NewField[VolumeError, *int32]("errorCode")
+	f.Time = diefields.NewField[*VolumeError, diemetav1.Time]("time")
+	f.Message = diefields.NewField[*VolumeError, string]("message")
+	f.ErrorCode = diefields.NewField[*VolumeError, *int32]("errorCode")
 	return
 }}
 
@@ -2414,7 +2432,7 @@ func (d *VolumeErrorDieMut) ErrorCode() diefields.OptionalMut[int32] {
 // VolumeNodeResourcesDie is immutable: it reads.
 // [VolumeNodeResourcesDieMut], its mutable die, also writes, as DieStamp passes it.
 type VolumeNodeResourcesDie struct {
-	diebase.DieBase[VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
+	diebase.DieBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2422,14 +2440,14 @@ type VolumeNodeResourcesDie struct {
 
 // VolumeNodeResourcesDieMut is the mutable die of [VolumeNodeResources]: see [VolumeNodeResourcesDie].
 type VolumeNodeResourcesDieMut struct {
-	diebase.DieMutBase[VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
+	diebase.DieMutBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]
 }
 
-func (*VolumeNodeResourcesDie) DieFrom(b diebase.DieBase[VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]) *VolumeNodeResourcesDie {
+func (*VolumeNodeResourcesDie) DieFrom(b diebase.DieBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]) *VolumeNodeResourcesDie {
 	return &VolumeNodeResourcesDie{b}
 }
 
-func (*VolumeNodeResourcesDieMut) DieFrom(b diebase.DieMutBase[VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]) *VolumeNodeResourcesDieMut {
+func (*VolumeNodeResourcesDieMut) DieFrom(b diebase.DieMutBase[*VolumeNodeResources, *VolumeNodeResourcesDie, *VolumeNodeResourcesDieMut]) *VolumeNodeResourcesDieMut {
 	return &VolumeNodeResourcesDieMut{b}
 }
 
@@ -2439,12 +2457,13 @@ var VolumeNodeResourcesBlank = diebase.Blank[VolumeNodeResources, *VolumeNodeRes
 // +k8s:deepcopy-gen=false
 
 type volumeNodeResourcesFieldsTable struct {
-	Count diefields.Field[VolumeNodeResources, *int32]
+	Count diefields.Field[*VolumeNodeResources, *int32]
 }
 
-var volumeNodeResourcesFields = &diefields.Table[volumeNodeResourcesFieldsTable]{Build: func() (f volumeNodeResourcesFieldsTable) {
+var volumeNodeResourcesFields = &diefields.Table[*volumeNodeResourcesFieldsTable]{Build: func() (f *volumeNodeResourcesFieldsTable) {
+	f = new(volumeNodeResourcesFieldsTable)
 	_ = annotated
-	f.Count = diefields.NewField[VolumeNodeResources, *int32]("count")
+	f.Count = diefields.NewField[*VolumeNodeResources, *int32]("count")
 	return
 }}
 
@@ -2559,33 +2578,33 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/storage/v1",
 	},
 	Annotate: func() {
-		diecodegen.Object[CSIDriver]("storage.k8s.io/v1", "CSIDriver")
-		diecodegen.Object[CSIDriverList]("storage.k8s.io/v1", "CSIDriverList")
-		diecodegen.Annotate[CSIDriverSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CSIDriver](), "storage.k8s.io/v1", "CSIDriver")
+		diecodegen.Object(reflect.TypeFor[CSIDriverList](), "storage.k8s.io/v1", "CSIDriverList")
+		diecodegen.Annotate(reflect.TypeFor[CSIDriverSpec](), map[string]string{
 			"VolumeLifecycleModes": "atomic;unique;alpha.immutable",
 			"TokenRequests":        "atomic",
 		})
-		diecodegen.Object[CSINode]("storage.k8s.io/v1", "CSINode")
-		diecodegen.Annotate[CSINode](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CSINode](), "storage.k8s.io/v1", "CSINode")
+		diecodegen.Annotate(reflect.TypeFor[CSINode](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Annotate[CSINodeDriver](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CSINodeDriver](), map[string]string{
 			"TopologyKeys": "atomic",
 		})
-		diecodegen.Object[CSINodeList]("storage.k8s.io/v1", "CSINodeList")
-		diecodegen.Annotate[CSINodeSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CSINodeList](), "storage.k8s.io/v1", "CSINodeList")
+		diecodegen.Annotate(reflect.TypeFor[CSINodeSpec](), map[string]string{
 			"Drivers": "listMap=name",
 		})
-		diecodegen.Annotate[CSINodeStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CSINodeStatus](), map[string]string{
 			"StorageHealth": "listMap=name",
 		})
-		diecodegen.Object[CSIStorageCapacity]("storage.k8s.io/v1", "CSIStorageCapacity")
-		diecodegen.Annotate[CSIStorageCapacity](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CSIStorageCapacity](), "storage.k8s.io/v1", "CSIStorageCapacity")
+		diecodegen.Annotate(reflect.TypeFor[CSIStorageCapacity](), map[string]string{
 			"NodeTopology": "atomic",
 		})
-		diecodegen.Object[CSIStorageCapacityList]("storage.k8s.io/v1", "CSIStorageCapacityList")
-		diecodegen.Object[StorageClass]("storage.k8s.io/v1", "StorageClass")
-		diecodegen.Annotate[StorageClass](map[string]string{
+		diecodegen.Object(reflect.TypeFor[CSIStorageCapacityList](), "storage.k8s.io/v1", "CSIStorageCapacityList")
+		diecodegen.Object(reflect.TypeFor[StorageClass](), "storage.k8s.io/v1", "StorageClass")
+		diecodegen.Annotate(reflect.TypeFor[StorageClass](), map[string]string{
 			"Provisioner":       "required;beta.immutable;beta.required",
 			"Parameters":        "beta.immutable",
 			"ReclaimPolicy":     "enum=[\"Delete\",\"Recycle\",\"Retain\"];beta.immutable",
@@ -2593,32 +2612,32 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"VolumeBindingMode": "enum=[\"Immediate\",\"WaitForFirstConsumer\"];beta.immutable",
 			"AllowedTopologies": "atomic",
 		})
-		diecodegen.Object[StorageClassList]("storage.k8s.io/v1", "StorageClassList")
-		diecodegen.Annotate[StorageHealth](map[string]string{
+		diecodegen.Object(reflect.TypeFor[StorageClassList](), "storage.k8s.io/v1", "StorageClassList")
+		diecodegen.Annotate(reflect.TypeFor[StorageHealth](), map[string]string{
 			"Name":             "required",
 			"HealthConditions": "atomic",
 		})
-		diecodegen.Annotate[StorageHealthCondition](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[StorageHealthCondition](), map[string]string{
 			"Status":     "required;enum=[\"StorageDegraded\",\"StorageUnreachable\"]",
 			"Reason":     "required",
 			"AccessMode": "enum=[\"ReadOnlyMany\",\"ReadWriteMany\",\"ReadWriteOnce\",\"ReadWriteOncePod\"]",
 			"VolumeMode": "enum=[\"Block\",\"Filesystem\"]",
 		})
-		diecodegen.Object[VolumeAttachment]("storage.k8s.io/v1", "VolumeAttachment")
-		diecodegen.Annotate[VolumeAttachment](map[string]string{
+		diecodegen.Object(reflect.TypeFor[VolumeAttachment](), "storage.k8s.io/v1", "VolumeAttachment")
+		diecodegen.Annotate(reflect.TypeFor[VolumeAttachment](), map[string]string{
 			"Spec":   "required;beta.immutable",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[VolumeAttachmentList]("storage.k8s.io/v1", "VolumeAttachmentList")
-		diecodegen.Annotate[VolumeAttachmentSource](map[string]string{
+		diecodegen.Object(reflect.TypeFor[VolumeAttachmentList](), "storage.k8s.io/v1", "VolumeAttachmentList")
+		diecodegen.Annotate(reflect.TypeFor[VolumeAttachmentSource](), map[string]string{
 			"PersistentVolumeName": "oneOf=source",
 			"InlineVolumeSpec":     "oneOf=source",
 		})
-		diecodegen.Annotate[VolumeAttachmentSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[VolumeAttachmentSpec](), map[string]string{
 			"Attacher": "required;beta.format=\"k8s-long-name-caseless\";beta.maxLength=63;beta.required",
 		})
-		diecodegen.Object[VolumeAttributesClass]("storage.k8s.io/v1", "VolumeAttributesClass")
-		diecodegen.Object[VolumeAttributesClassList]("storage.k8s.io/v1", "VolumeAttributesClassList")
+		diecodegen.Object(reflect.TypeFor[VolumeAttributesClass](), "storage.k8s.io/v1", "VolumeAttributesClass")
+		diecodegen.Object(reflect.TypeFor[VolumeAttributesClassList](), "storage.k8s.io/v1", "VolumeAttributesClassList")
 	},
 })
 

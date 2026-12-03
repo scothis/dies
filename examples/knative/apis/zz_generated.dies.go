@@ -27,6 +27,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -38,7 +39,7 @@ import (
 // ConditionDie is immutable: it reads.
 // [ConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionDie struct {
-	diebase.DieBase[Condition, *ConditionDie, *ConditionDieMut]
+	diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -46,14 +47,14 @@ type ConditionDie struct {
 
 // ConditionDieMut is the mutable die of [Condition]: see [ConditionDie].
 type ConditionDieMut struct {
-	diebase.DieMutBase[Condition, *ConditionDie, *ConditionDieMut]
+	diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]
 }
 
-func (*ConditionDie) DieFrom(b diebase.DieBase[Condition, *ConditionDie, *ConditionDieMut]) *ConditionDie {
+func (*ConditionDie) DieFrom(b diebase.DieBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDie {
 	return &ConditionDie{b}
 }
 
-func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[Condition, *ConditionDie, *ConditionDieMut]) *ConditionDieMut {
+func (*ConditionDieMut) DieFrom(b diebase.DieMutBase[*Condition, *ConditionDie, *ConditionDieMut]) *ConditionDieMut {
 	return &ConditionDieMut{b}
 }
 
@@ -63,22 +64,23 @@ var ConditionBlank = diebase.Blank[Condition, *ConditionDie, *ConditionDieMut]()
 // +k8s:deepcopy-gen=false
 
 type conditionFieldsTable struct {
-	Type               diefields.Field[Condition, ConditionType]
-	Status             diefields.Field[Condition, diecorev1.ConditionStatus]
-	Severity           diefields.Field[Condition, ConditionSeverity]
-	LastTransitionTime diefields.Field[Condition, diemetav1.Time]
-	Reason             diefields.Field[Condition, string]
-	Message            diefields.Field[Condition, string]
+	Type               diefields.Field[*Condition, ConditionType]
+	Status             diefields.Field[*Condition, diecorev1.ConditionStatus]
+	Severity           diefields.Field[*Condition, ConditionSeverity]
+	LastTransitionTime diefields.Field[*Condition, diemetav1.Time]
+	Reason             diefields.Field[*Condition, string]
+	Message            diefields.Field[*Condition, string]
 }
 
-var conditionFields = &diefields.Table[conditionFieldsTable]{Build: func() (f conditionFieldsTable) {
+var conditionFields = &diefields.Table[*conditionFieldsTable]{Build: func() (f *conditionFieldsTable) {
+	f = new(conditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[Condition, ConditionType]("type")
-	f.Status = diefields.NewField[Condition, diecorev1.ConditionStatus]("status")
-	f.Severity = diefields.NewField[Condition, ConditionSeverity]("severity")
-	f.LastTransitionTime = diefields.NewField[Condition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[Condition, string]("reason")
-	f.Message = diefields.NewField[Condition, string]("message")
+	f.Type = diefields.NewField[*Condition, ConditionType]("type")
+	f.Status = diefields.NewField[*Condition, diecorev1.ConditionStatus]("status")
+	f.Severity = diefields.NewField[*Condition, ConditionSeverity]("severity")
+	f.LastTransitionTime = diefields.NewField[*Condition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*Condition, string]("reason")
+	f.Message = diefields.NewField[*Condition, string]("message")
 	return
 }}
 
@@ -159,7 +161,7 @@ func (d *ConditionDieMut) Message() diefields.ValueMut[string] {
 // ConditionSetDie is immutable: it reads.
 // [ConditionSetDieMut], its mutable die, also writes, as DieStamp passes it.
 type ConditionSetDie struct {
-	diebase.DieBase[ConditionSet, *ConditionSetDie, *ConditionSetDieMut]
+	diebase.DieBase[*ConditionSet, *ConditionSetDie, *ConditionSetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -167,14 +169,14 @@ type ConditionSetDie struct {
 
 // ConditionSetDieMut is the mutable die of [ConditionSet]: see [ConditionSetDie].
 type ConditionSetDieMut struct {
-	diebase.DieMutBase[ConditionSet, *ConditionSetDie, *ConditionSetDieMut]
+	diebase.DieMutBase[*ConditionSet, *ConditionSetDie, *ConditionSetDieMut]
 }
 
-func (*ConditionSetDie) DieFrom(b diebase.DieBase[ConditionSet, *ConditionSetDie, *ConditionSetDieMut]) *ConditionSetDie {
+func (*ConditionSetDie) DieFrom(b diebase.DieBase[*ConditionSet, *ConditionSetDie, *ConditionSetDieMut]) *ConditionSetDie {
 	return &ConditionSetDie{b}
 }
 
-func (*ConditionSetDieMut) DieFrom(b diebase.DieMutBase[ConditionSet, *ConditionSetDie, *ConditionSetDieMut]) *ConditionSetDieMut {
+func (*ConditionSetDieMut) DieFrom(b diebase.DieMutBase[*ConditionSet, *ConditionSetDie, *ConditionSetDieMut]) *ConditionSetDieMut {
 	return &ConditionSetDieMut{b}
 }
 
@@ -186,7 +188,8 @@ var ConditionSetBlank = diebase.Blank[ConditionSet, *ConditionSetDie, *Condition
 type conditionSetFieldsTable struct {
 }
 
-var conditionSetFields = &diefields.Table[conditionSetFieldsTable]{Build: func() (f conditionSetFieldsTable) {
+var conditionSetFields = &diefields.Table[*conditionSetFieldsTable]{Build: func() (f *conditionSetFieldsTable) {
+	f = new(conditionSetFieldsTable)
 	_ = annotated
 	return
 }}
@@ -202,7 +205,7 @@ var conditionSetFields = &diefields.Table[conditionSetFieldsTable]{Build: func()
 // FieldErrorDie is immutable: it reads.
 // [FieldErrorDieMut], its mutable die, also writes, as DieStamp passes it.
 type FieldErrorDie struct {
-	diebase.DieBase[FieldError, *FieldErrorDie, *FieldErrorDieMut]
+	diebase.DieBase[*FieldError, *FieldErrorDie, *FieldErrorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -210,14 +213,14 @@ type FieldErrorDie struct {
 
 // FieldErrorDieMut is the mutable die of [FieldError]: see [FieldErrorDie].
 type FieldErrorDieMut struct {
-	diebase.DieMutBase[FieldError, *FieldErrorDie, *FieldErrorDieMut]
+	diebase.DieMutBase[*FieldError, *FieldErrorDie, *FieldErrorDieMut]
 }
 
-func (*FieldErrorDie) DieFrom(b diebase.DieBase[FieldError, *FieldErrorDie, *FieldErrorDieMut]) *FieldErrorDie {
+func (*FieldErrorDie) DieFrom(b diebase.DieBase[*FieldError, *FieldErrorDie, *FieldErrorDieMut]) *FieldErrorDie {
 	return &FieldErrorDie{b}
 }
 
-func (*FieldErrorDieMut) DieFrom(b diebase.DieMutBase[FieldError, *FieldErrorDie, *FieldErrorDieMut]) *FieldErrorDieMut {
+func (*FieldErrorDieMut) DieFrom(b diebase.DieMutBase[*FieldError, *FieldErrorDie, *FieldErrorDieMut]) *FieldErrorDieMut {
 	return &FieldErrorDieMut{b}
 }
 
@@ -227,18 +230,19 @@ var FieldErrorBlank = diebase.Blank[FieldError, *FieldErrorDie, *FieldErrorDieMu
 // +k8s:deepcopy-gen=false
 
 type fieldErrorFieldsTable struct {
-	Message diefields.Field[FieldError, string]
-	Paths   diefields.ListField[FieldError, string, diefields.Value[string], diefields.ValueMut[string]]
-	Level   diefields.Field[FieldError, DiagnosticLevel]
-	Details diefields.Field[FieldError, string]
+	Message diefields.Field[*FieldError, string]
+	Paths   diefields.ListField[*FieldError, string, diefields.Value[string], diefields.ValueMut[string]]
+	Level   diefields.Field[*FieldError, DiagnosticLevel]
+	Details diefields.Field[*FieldError, string]
 }
 
-var fieldErrorFields = &diefields.Table[fieldErrorFieldsTable]{Build: func() (f fieldErrorFieldsTable) {
+var fieldErrorFields = &diefields.Table[*fieldErrorFieldsTable]{Build: func() (f *fieldErrorFieldsTable) {
+	f = new(fieldErrorFieldsTable)
 	_ = annotated
-	f.Message = diefields.NewField[FieldError, string]("Message")
-	f.Paths = diefields.NewValueList[FieldError, string]("Paths")
-	f.Level = diefields.NewField[FieldError, DiagnosticLevel]("Level")
-	f.Details = diefields.NewField[FieldError, string]("Details")
+	f.Message = diefields.NewField[*FieldError, string]("Message")
+	f.Paths = diefields.NewValueList[*FieldError, string]("Paths")
+	f.Level = diefields.NewField[*FieldError, DiagnosticLevel]("Level")
+	f.Details = diefields.NewField[*FieldError, string]("Details")
 	return
 }}
 
@@ -297,7 +301,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/knative/apis",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[Condition](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Condition](), map[string]string{
 			"Type":   "required",
 			"Status": "required",
 		})

@@ -27,52 +27,67 @@ import (
 	"reconciler.io/dies/v2/die/internal/dies"
 )
 
-// Typed field references. A generator would emit one per field; they are
-// checked against the schema when created, so a mismatch fails at init.
+// Typed field references, which generated dies declare in their field
+// tables, one for each field; each is checked against the schema as the
+// table is built, so a mismatch fails at the table's first use.
+//
+// They, and the functions generated accessors call with them, are of P, the
+// pointer type of the die's value, *T, rather than of T, and of the dies of
+// a field's struct rather than of the struct: Go compiles a generic type's
+// methods, and a generic function, once for each shape of its type
+// arguments, and every pointer type has the same shape, while every struct
+// has its own. Of pointers, they are compiled once for every die, rather
+// than once for each.
 
-// Field is a leaf field of T with value type V.
-type Field[T, V any] struct{ fd *core.FieldDesc }
+// Field is a leaf field of the value P points to, with value type V.
+type Field[P, V any] struct{ fd *core.FieldDesc }
 
-func NewField[T, V any](wire string) Field[T, V] {
-	return Field[T, V]{fd: lookup[T](wire, reflect.TypeFor[V]())}
+// NewField declares a leaf field of the value P points to.
+func NewField[P, V any](wire string) Field[P, V] {
+	return Field[P, V]{fd: lookup(elem[P](), wire, reflect.TypeFor[V]())}
 }
 
-// Struct is a struct field of T, held by value or pointer, whose dies are CD
-// and CDM.
-type Struct[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]] struct {
+// Struct is a struct field of the value P points to, held by value or
+// pointer, whose dies are CD and CDM.
+type Struct[P, CD, CDM any] struct {
 	fd *core.FieldDesc
-	// inline is the step of a struct T inlines, rather than a field
+	// inline is the step of a struct P's value inlines, rather than a field
 	inline *core.Step
 }
 
-// NewInlineStruct is the struct T inlines, as an embedded struct without a
-// json name, whose fields are T's on the wire: its die is at T's location,
-// of its fields, and its whole value is them, so that a write of it whole
-// writes only them, not T's own.
-func NewInlineStruct[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]]() Struct[T, C, CD, CDM] {
-	s := core.InlineStep(reflect.TypeFor[T](), reflect.TypeFor[C]())
-	return Struct[T, C, CD, CDM]{inline: &s}
+// NewInlineStruct is the struct the value P points to inlines, as an
+// embedded struct without a json name, whose fields are the value's on the
+// wire: its die is at the value's location, of its fields, and its whole
+// value is them, so that a write of it whole writes only them, not the
+// value's own.
+func NewInlineStruct[P, CD, CDM any]() Struct[P, CD, CDM] {
+	s := core.InlineStep(elem[P](), dieValueType[CD]())
+	return Struct[P, CD, CDM]{inline: &s}
 }
 
 // step returns the step of a struct field.
-func (f Struct[T, C, CD, CDM]) step() core.Step {
+func (f Struct[P, CD, CDM]) step() core.Step {
 	if f.inline != nil {
 		return *f.inline
 	}
 	return core.FieldStep(f.fd.Wire)
 }
 
-func NewStruct[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]](wire string) Struct[T, C, CD, CDM] {
-	fd := lookup[T](wire, nil)
-	if core.Deref(fd.Typ) != reflect.TypeFor[C]() {
-		panic(core.Errorf("die: field %q of %s is %s, not %s", wire, reflect.TypeFor[T](), fd.Typ, reflect.TypeFor[C]()))
+// NewStruct declares a struct field of the value P points to, whose dies are
+// CD and CDM.
+func NewStruct[P, CD, CDM any](wire string) Struct[P, CD, CDM] {
+	t, c := elem[P](), dieValueType[CD]()
+	fd := lookup(t, wire, nil)
+	if core.Deref(fd.Typ) != c {
+		panic(core.Errorf("die: field %q of %s is %s, not %s", wire, t, fd.Typ, c))
 	}
-	fd.Dies = childDies[C, CD, CDM]
-	return Struct[T, C, CD, CDM]{fd: fd}
+	fd.Dies = childDies[CD, CDM]
+	return Struct[P, CD, CDM]{fd: fd}
 }
 
-// ListMapField is a list-map field of T with elements C keyed by K.
-type ListMapField[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM], K any] struct {
+// ListMapField is a list-map field of the value P points to, with elements
+// C keyed by K.
+type ListMapField[P, C, CD, CDM, K any] struct {
 	fd    *core.FieldDesc
 	key   func(K) []any
 	keyOf func(C) K
@@ -80,43 +95,54 @@ type ListMapField[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, 
 
 // NewListMap declares a list-map field. key returns the key values in the
 // order of the field's listMap keys; keyOf returns an element's key.
-func NewListMap[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM], K any](wire string, key func(K) []any, keyOf func(C) K) ListMapField[T, C, CD, CDM, K] {
+func NewListMap[P, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM], K any](wire string, key func(K) []any, keyOf func(C) K) ListMapField[P, C, CD, CDM, K] {
 	// the list may be a named type, such as ValidationRules []ValidationRule
-	fd := lookup[T](wire, nil)
+	t := elem[P]()
+	fd := lookup(t, wire, nil)
 	if fd.Typ.Kind() != reflect.Slice || fd.Typ.Elem() != reflect.TypeFor[C]() {
-		panic(core.Errorf("die: field %q of %s is %s, not a list of %s", wire, reflect.TypeFor[T](), fd.Typ, reflect.TypeFor[C]()))
+		panic(core.Errorf("die: field %q of %s is %s, not a list of %s", wire, t, fd.Typ, reflect.TypeFor[C]()))
 	}
 	if fd.Kind != core.KindListMap {
-		panic(core.Errorf("die: field %q of %s is not a list map", wire, reflect.TypeFor[T]()))
+		panic(core.Errorf("die: field %q of %s is not a list map", wire, t))
 	}
-	fd.Dies = childDies[C, CD, CDM]
-	return ListMapField[T, C, CD, CDM, K]{fd: fd, key: key, keyOf: keyOf}
+	fd.Dies = childDies[CD, CDM]
+	return ListMapField[P, C, CD, CDM, K]{fd: fd, key: key, keyOf: keyOf}
 }
 
-// MapField is a granular map field of T with string-kinded keys K and values V.
-type MapField[T any, K ~string, V any] struct{ fd *core.FieldDesc }
+// MapField is a granular map field of the value P points to, with
+// string-kinded keys K and values V.
+type MapField[P any, K ~string, V any] struct{ fd *core.FieldDesc }
 
-func NewMap[T any, K ~string, V any](wire string) MapField[T, K, V] {
-	fd := lookup[T](wire, nil)
+// NewMap declares a granular map field of the value P points to.
+func NewMap[P any, K ~string, V any](wire string) MapField[P, K, V] {
+	t := elem[P]()
+	fd := lookup(t, wire, nil)
 	if fd.Kind != core.KindMap || fd.Typ.Key() != reflect.TypeFor[K]() || fd.Typ.Elem() != reflect.TypeFor[V]() {
-		panic(core.Errorf("die: field %q of %s is %s, not a map of %s", wire, reflect.TypeFor[T](), fd.Typ, reflect.TypeFor[V]()))
+		panic(core.Errorf("die: field %q of %s is %s, not a map of %s", wire, t, fd.Typ, reflect.TypeFor[V]()))
 	}
-	return MapField[T, K, V]{fd: fd}
+	return MapField[P, K, V]{fd: fd}
+}
+
+// elem returns the type P points to.
+func elem[P any]() reflect.Type { return reflect.TypeFor[P]().Elem() }
+
+// dieValueType returns the value type of a die type.
+func dieValueType[D any]() reflect.Type {
+	return core.ValueTypeOf(reflect.New(reflect.TypeFor[D]().Elem()).Interface())
 }
 
 // childDies makes the die of a field's struct, or of its list's element, as
 // its accessor would, for code that walks dies by their fields, such as
 // validation.
-func childDies[C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]](h *core.Holder, at core.Path, mutable bool) any {
+func childDies[CD, CDM any](h *core.Holder, at core.Path, mutable bool) any {
 	if mutable {
-		return dies.WrapDieMut[C, CD](h, at)
+		return dies.Wrap[CDM](h, at)
 	}
-	return dies.WrapDie[C, CD](h, at)
+	return dies.Wrap[CD](h, at)
 }
 
-// lookup finds a field for a field table, recording that T's die manages it.
-func lookup[T any](wire string, want reflect.Type) *core.FieldDesc {
-	t := reflect.TypeFor[T]()
+// lookup finds a field for a field table, recording that t's die manages it.
+func lookup(t reflect.Type, wire string, want reflect.Type) *core.FieldDesc {
 	fd := core.Describe(t).Field(wire)
 	if want != nil && fd.Typ != want {
 		panic(core.Errorf("die: field %q of %s is %s, not %s", wire, t, fd.Typ, want))
@@ -127,42 +153,42 @@ func lookup[T any](wire string, want reflect.Type) *core.FieldDesc {
 
 // Child returns the immutable die for a struct field of an immutable die,
 // attached to it.
-func Child[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]](d base.LocatedAs[T], f Struct[T, C, CD, CDM]) CD {
+func Child[P, CD, CDM any](d base.LocatedAsPtr[P], f Struct[P, CD, CDM]) CD {
 	h, at := dies.MustStateOf(d)
-	return dies.WrapDie[C, CD](h, core.ChildPath(at, f.step()))
+	return dies.Wrap[CD](h, core.ChildPath(at, f.step()))
 }
 
 // ChildMut returns the mutable die for a struct field of a mutable die,
 // attached to it.
-func ChildMut[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM]](d base.LocatedAs[T], f Struct[T, C, CD, CDM]) CDM {
+func ChildMut[P, CD, CDM any](d base.LocatedAsPtr[P], f Struct[P, CD, CDM]) CDM {
 	h, at := dies.MustStateOf(d)
-	return dies.WrapDieMut[C, CD](h, core.ChildPath(at, f.step()))
+	return dies.Wrap[CDM](h, core.ChildPath(at, f.step()))
 }
 
 // ListMapOf returns the collection for a list-map field of an immutable die,
 // attached to it.
-func ListMapOf[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM], K any](d base.LocatedAs[T], f ListMapField[T, C, CD, CDM, K]) *ListMap[C, CD, K] {
+func ListMapOf[P, C, CD, CDM, K any](d base.LocatedAsPtr[P], f ListMapField[P, C, CD, CDM, K]) *ListMap[C, CD, K] {
 	h, at := dies.MustStateOf(d)
-	return &ListMap[C, CD, K]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire)), keys: f.fd.Keys, key: f.key, keyOf: f.keyOf, wrap: dies.WrapDie[C, CD, CDM]}
+	return &ListMap[C, CD, K]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire)), keys: f.fd.Keys, key: f.key, keyOf: f.keyOf, wrap: dies.Wrap[CD]}
 }
 
 // ListMapMutOf returns the collection for a list-map field of a mutable die,
 // attached to it.
-func ListMapMutOf[T, C any, CD base.DieOf[C, CD, CDM], CDM base.DieMutOf[C, CD, CDM], K any](d base.LocatedAs[T], f ListMapField[T, C, CD, CDM, K]) *ListMapMut[C, CD, CDM, K] {
+func ListMapMutOf[P, C, CD, CDM, K any](d base.LocatedAsPtr[P], f ListMapField[P, C, CD, CDM, K]) *ListMapMut[C, CD, CDM, K] {
 	h, at := dies.MustStateOf(d)
-	return &ListMapMut[C, CD, CDM, K]{ListMap: ListMap[C, CDM, K]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire)), keys: f.fd.Keys, key: f.key, keyOf: f.keyOf, wrap: dies.WrapDieMut[C, CD, CDM]}, readOnly: dies.WrapDie[C, CD, CDM]}
+	return &ListMapMut[C, CD, CDM, K]{ListMap: ListMap[C, CDM, K]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire)), keys: f.fd.Keys, key: f.key, keyOf: f.keyOf, wrap: dies.Wrap[CDM]}, readOnly: dies.Wrap[CD]}
 }
 
 // MapOf returns the collection for a map field of an immutable die, attached
 // to it.
-func MapOf[T any, K ~string, V any](d base.LocatedAs[T], f MapField[T, K, V]) *Map[K, V] {
+func MapOf[P any, K ~string, V any](d base.LocatedAsPtr[P], f MapField[P, K, V]) *Map[K, V] {
 	h, at := dies.MustStateOf(d)
 	return &Map[K, V]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire))}
 }
 
 // MapMutOf returns the collection for a map field of a mutable die, attached
 // to it.
-func MapMutOf[T any, K ~string, V any](d base.LocatedAs[T], f MapField[T, K, V]) *MapMut[K, V] {
+func MapMutOf[P any, K ~string, V any](d base.LocatedAsPtr[P], f MapField[P, K, V]) *MapMut[K, V] {
 	h, at := dies.MustStateOf(d)
 	return &MapMut[K, V]{Map[K, V]{h: h, at: core.ChildPath(at, core.FieldStep(f.fd.Wire))}}
 }

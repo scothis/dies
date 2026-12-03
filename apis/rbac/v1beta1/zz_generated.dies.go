@@ -30,6 +30,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -40,7 +41,7 @@ import (
 // AggregationRuleDie is immutable: it reads.
 // [AggregationRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type AggregationRuleDie struct {
-	diebase.DieBase[AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]
+	diebase.DieBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -48,14 +49,14 @@ type AggregationRuleDie struct {
 
 // AggregationRuleDieMut is the mutable die of [AggregationRule]: see [AggregationRuleDie].
 type AggregationRuleDieMut struct {
-	diebase.DieMutBase[AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]
+	diebase.DieMutBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]
 }
 
-func (*AggregationRuleDie) DieFrom(b diebase.DieBase[AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]) *AggregationRuleDie {
+func (*AggregationRuleDie) DieFrom(b diebase.DieBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]) *AggregationRuleDie {
 	return &AggregationRuleDie{b}
 }
 
-func (*AggregationRuleDieMut) DieFrom(b diebase.DieMutBase[AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]) *AggregationRuleDieMut {
+func (*AggregationRuleDieMut) DieFrom(b diebase.DieMutBase[*AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]) *AggregationRuleDieMut {
 	return &AggregationRuleDieMut{b}
 }
 
@@ -65,12 +66,13 @@ var AggregationRuleBlank = diebase.Blank[AggregationRule, *AggregationRuleDie, *
 // +k8s:deepcopy-gen=false
 
 type aggregationRuleFieldsTable struct {
-	ClusterRoleSelectors diefields.ListField[AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	ClusterRoleSelectors diefields.ListField[*AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
 }
 
-var aggregationRuleFields = &diefields.Table[aggregationRuleFieldsTable]{Build: func() (f aggregationRuleFieldsTable) {
+var aggregationRuleFields = &diefields.Table[*aggregationRuleFieldsTable]{Build: func() (f *aggregationRuleFieldsTable) {
+	f = new(aggregationRuleFieldsTable)
 	_ = annotated
-	f.ClusterRoleSelectors = diefields.NewList[AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("clusterRoleSelectors")
+	f.ClusterRoleSelectors = diefields.NewList[*AggregationRule, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("clusterRoleSelectors")
 	return
 }}
 
@@ -95,7 +97,7 @@ func (d *AggregationRuleDieMut) ClusterRoleSelectors() *diefields.ListMut[diemet
 // ClusterRoleDie is immutable: it reads.
 // [ClusterRoleDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterRoleDie struct {
-	diebase.DieObjectBase[ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]
+	diebase.DieObjectBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -103,14 +105,14 @@ type ClusterRoleDie struct {
 
 // ClusterRoleDieMut is the mutable die of [ClusterRole]: see [ClusterRoleDie].
 type ClusterRoleDieMut struct {
-	diebase.DieObjectMutBase[ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]
+	diebase.DieObjectMutBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]
 }
 
-func (*ClusterRoleDie) DieFrom(b diebase.DieBase[ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]) *ClusterRoleDie {
+func (*ClusterRoleDie) DieFrom(b diebase.DieBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]) *ClusterRoleDie {
 	return &ClusterRoleDie{diebase.AsObject(b)}
 }
 
-func (*ClusterRoleDieMut) DieFrom(b diebase.DieMutBase[ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]) *ClusterRoleDieMut {
+func (*ClusterRoleDieMut) DieFrom(b diebase.DieMutBase[*ClusterRole, *ClusterRoleDie, *ClusterRoleDieMut]) *ClusterRoleDieMut {
 	return &ClusterRoleDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -120,20 +122,21 @@ var ClusterRoleBlank = diebase.BlankOf[ClusterRole, *ClusterRoleDie, *ClusterRol
 // +k8s:deepcopy-gen=false
 
 type clusterRoleFieldsTable struct {
-	Kind            diefields.Field[ClusterRole, string]
-	APIVersion      diefields.Field[ClusterRole, string]
-	Metadata        diefields.Struct[ClusterRole, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Rules           diefields.ListField[ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
-	AggregationRule diefields.Struct[ClusterRole, AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]
+	Kind            diefields.Field[*ClusterRole, string]
+	APIVersion      diefields.Field[*ClusterRole, string]
+	Metadata        diefields.Struct[*ClusterRole, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Rules           diefields.ListField[*ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
+	AggregationRule diefields.Struct[*ClusterRole, *AggregationRuleDie, *AggregationRuleDieMut]
 }
 
-var clusterRoleFields = &diefields.Table[clusterRoleFieldsTable]{Build: func() (f clusterRoleFieldsTable) {
+var clusterRoleFields = &diefields.Table[*clusterRoleFieldsTable]{Build: func() (f *clusterRoleFieldsTable) {
+	f = new(clusterRoleFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ClusterRole, string]("kind")
-	f.APIVersion = diefields.NewField[ClusterRole, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ClusterRole, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Rules = diefields.NewList[ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
-	f.AggregationRule = diefields.NewStruct[ClusterRole, AggregationRule, *AggregationRuleDie, *AggregationRuleDieMut]("aggregationRule")
+	f.Kind = diefields.NewField[*ClusterRole, string]("kind")
+	f.APIVersion = diefields.NewField[*ClusterRole, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ClusterRole, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Rules = diefields.NewList[*ClusterRole, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
+	f.AggregationRule = diefields.NewStruct[*ClusterRole, *AggregationRuleDie, *AggregationRuleDieMut]("aggregationRule")
 	return
 }}
 
@@ -215,7 +218,7 @@ func (d *ClusterRoleDieMut) AggregationRule() *AggregationRuleDieMut {
 // ClusterRoleBindingDie is immutable: it reads.
 // [ClusterRoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type ClusterRoleBindingDie struct {
-	diebase.DieObjectBase[ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]
+	diebase.DieObjectBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -223,14 +226,14 @@ type ClusterRoleBindingDie struct {
 
 // ClusterRoleBindingDieMut is the mutable die of [ClusterRoleBinding]: see [ClusterRoleBindingDie].
 type ClusterRoleBindingDieMut struct {
-	diebase.DieObjectMutBase[ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]
+	diebase.DieObjectMutBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]
 }
 
-func (*ClusterRoleBindingDie) DieFrom(b diebase.DieBase[ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]) *ClusterRoleBindingDie {
+func (*ClusterRoleBindingDie) DieFrom(b diebase.DieBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]) *ClusterRoleBindingDie {
 	return &ClusterRoleBindingDie{diebase.AsObject(b)}
 }
 
-func (*ClusterRoleBindingDieMut) DieFrom(b diebase.DieMutBase[ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]) *ClusterRoleBindingDieMut {
+func (*ClusterRoleBindingDieMut) DieFrom(b diebase.DieMutBase[*ClusterRoleBinding, *ClusterRoleBindingDie, *ClusterRoleBindingDieMut]) *ClusterRoleBindingDieMut {
 	return &ClusterRoleBindingDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -240,20 +243,21 @@ var ClusterRoleBindingBlank = diebase.BlankOf[ClusterRoleBinding, *ClusterRoleBi
 // +k8s:deepcopy-gen=false
 
 type clusterRoleBindingFieldsTable struct {
-	Kind       diefields.Field[ClusterRoleBinding, string]
-	APIVersion diefields.Field[ClusterRoleBinding, string]
-	Metadata   diefields.Struct[ClusterRoleBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Subjects   diefields.ListField[ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]
-	RoleRef    diefields.Struct[ClusterRoleBinding, RoleRef, *RoleRefDie, *RoleRefDieMut]
+	Kind       diefields.Field[*ClusterRoleBinding, string]
+	APIVersion diefields.Field[*ClusterRoleBinding, string]
+	Metadata   diefields.Struct[*ClusterRoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Subjects   diefields.ListField[*ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]
+	RoleRef    diefields.Struct[*ClusterRoleBinding, *RoleRefDie, *RoleRefDieMut]
 }
 
-var clusterRoleBindingFields = &diefields.Table[clusterRoleBindingFieldsTable]{Build: func() (f clusterRoleBindingFieldsTable) {
+var clusterRoleBindingFields = &diefields.Table[*clusterRoleBindingFieldsTable]{Build: func() (f *clusterRoleBindingFieldsTable) {
+	f = new(clusterRoleBindingFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ClusterRoleBinding, string]("kind")
-	f.APIVersion = diefields.NewField[ClusterRoleBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ClusterRoleBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Subjects = diefields.NewList[ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.RoleRef = diefields.NewStruct[ClusterRoleBinding, RoleRef, *RoleRefDie, *RoleRefDieMut]("roleRef")
+	f.Kind = diefields.NewField[*ClusterRoleBinding, string]("kind")
+	f.APIVersion = diefields.NewField[*ClusterRoleBinding, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ClusterRoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Subjects = diefields.NewList[*ClusterRoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
+	f.RoleRef = diefields.NewStruct[*ClusterRoleBinding, *RoleRefDie, *RoleRefDieMut]("roleRef")
 	return
 }}
 
@@ -380,7 +384,7 @@ func NewClusterRoleListMut(items ...*ClusterRoleDieMut) *ClusterRoleListDieMut {
 // PolicyRuleDie is immutable: it reads.
 // [PolicyRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type PolicyRuleDie struct {
-	diebase.DieBase[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
+	diebase.DieBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -388,14 +392,14 @@ type PolicyRuleDie struct {
 
 // PolicyRuleDieMut is the mutable die of [PolicyRule]: see [PolicyRuleDie].
 type PolicyRuleDieMut struct {
-	diebase.DieMutBase[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
+	diebase.DieMutBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
 }
 
-func (*PolicyRuleDie) DieFrom(b diebase.DieBase[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]) *PolicyRuleDie {
+func (*PolicyRuleDie) DieFrom(b diebase.DieBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]) *PolicyRuleDie {
 	return &PolicyRuleDie{b}
 }
 
-func (*PolicyRuleDieMut) DieFrom(b diebase.DieMutBase[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]) *PolicyRuleDieMut {
+func (*PolicyRuleDieMut) DieFrom(b diebase.DieMutBase[*PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]) *PolicyRuleDieMut {
 	return &PolicyRuleDieMut{b}
 }
 
@@ -405,20 +409,21 @@ var PolicyRuleBlank = diebase.Blank[PolicyRule, *PolicyRuleDie, *PolicyRuleDieMu
 // +k8s:deepcopy-gen=false
 
 type policyRuleFieldsTable struct {
-	Verbs           diefields.ListField[PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIGroups       diefields.ListField[PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources       diefields.ListField[PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	ResourceNames   diefields.ListField[PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
-	NonResourceURLs diefields.ListField[PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	Verbs           diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	APIGroups       diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	Resources       diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	ResourceNames   diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
+	NonResourceURLs diefields.ListField[*PolicyRule, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var policyRuleFields = &diefields.Table[policyRuleFieldsTable]{Build: func() (f policyRuleFieldsTable) {
+var policyRuleFields = &diefields.Table[*policyRuleFieldsTable]{Build: func() (f *policyRuleFieldsTable) {
+	f = new(policyRuleFieldsTable)
 	_ = annotated
-	f.Verbs = diefields.NewValueList[PolicyRule, string]("verbs")
-	f.APIGroups = diefields.NewValueList[PolicyRule, string]("apiGroups")
-	f.Resources = diefields.NewValueList[PolicyRule, string]("resources")
-	f.ResourceNames = diefields.NewValueList[PolicyRule, string]("resourceNames")
-	f.NonResourceURLs = diefields.NewValueList[PolicyRule, string]("nonResourceURLs")
+	f.Verbs = diefields.NewValueList[*PolicyRule, string]("verbs")
+	f.APIGroups = diefields.NewValueList[*PolicyRule, string]("apiGroups")
+	f.Resources = diefields.NewValueList[*PolicyRule, string]("resources")
+	f.ResourceNames = diefields.NewValueList[*PolicyRule, string]("resourceNames")
+	f.NonResourceURLs = diefields.NewValueList[*PolicyRule, string]("nonResourceURLs")
 	return
 }}
 
@@ -489,7 +494,7 @@ func (d *PolicyRuleDieMut) NonResourceURLs() *diefields.ListMut[string, diefield
 // RoleDie is immutable: it reads.
 // [RoleDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleDie struct {
-	diebase.DieObjectBase[Role, *RoleDie, *RoleDieMut]
+	diebase.DieObjectBase[*Role, *RoleDie, *RoleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -497,14 +502,14 @@ type RoleDie struct {
 
 // RoleDieMut is the mutable die of [Role]: see [RoleDie].
 type RoleDieMut struct {
-	diebase.DieObjectMutBase[Role, *RoleDie, *RoleDieMut]
+	diebase.DieObjectMutBase[*Role, *RoleDie, *RoleDieMut]
 }
 
-func (*RoleDie) DieFrom(b diebase.DieBase[Role, *RoleDie, *RoleDieMut]) *RoleDie {
+func (*RoleDie) DieFrom(b diebase.DieBase[*Role, *RoleDie, *RoleDieMut]) *RoleDie {
 	return &RoleDie{diebase.AsObject(b)}
 }
 
-func (*RoleDieMut) DieFrom(b diebase.DieMutBase[Role, *RoleDie, *RoleDieMut]) *RoleDieMut {
+func (*RoleDieMut) DieFrom(b diebase.DieMutBase[*Role, *RoleDie, *RoleDieMut]) *RoleDieMut {
 	return &RoleDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -514,18 +519,19 @@ var RoleBlank = diebase.BlankOf[Role, *RoleDie, *RoleDieMut](Role{TypeMeta: meta
 // +k8s:deepcopy-gen=false
 
 type roleFieldsTable struct {
-	Kind       diefields.Field[Role, string]
-	APIVersion diefields.Field[Role, string]
-	Metadata   diefields.Struct[Role, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Rules      diefields.ListField[Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
+	Kind       diefields.Field[*Role, string]
+	APIVersion diefields.Field[*Role, string]
+	Metadata   diefields.Struct[*Role, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Rules      diefields.ListField[*Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]
 }
 
-var roleFields = &diefields.Table[roleFieldsTable]{Build: func() (f roleFieldsTable) {
+var roleFields = &diefields.Table[*roleFieldsTable]{Build: func() (f *roleFieldsTable) {
+	f = new(roleFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Role, string]("kind")
-	f.APIVersion = diefields.NewField[Role, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[Role, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Rules = diefields.NewList[Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
+	f.Kind = diefields.NewField[*Role, string]("kind")
+	f.APIVersion = diefields.NewField[*Role, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*Role, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Rules = diefields.NewList[*Role, PolicyRule, *PolicyRuleDie, *PolicyRuleDieMut]("rules")
 	return
 }}
 
@@ -592,7 +598,7 @@ func (d *RoleDieMut) Rules() *diefields.ListMut[PolicyRule, *PolicyRuleDie, *Pol
 // RoleBindingDie is immutable: it reads.
 // [RoleBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleBindingDie struct {
-	diebase.DieObjectBase[RoleBinding, *RoleBindingDie, *RoleBindingDieMut]
+	diebase.DieObjectBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -600,14 +606,14 @@ type RoleBindingDie struct {
 
 // RoleBindingDieMut is the mutable die of [RoleBinding]: see [RoleBindingDie].
 type RoleBindingDieMut struct {
-	diebase.DieObjectMutBase[RoleBinding, *RoleBindingDie, *RoleBindingDieMut]
+	diebase.DieObjectMutBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]
 }
 
-func (*RoleBindingDie) DieFrom(b diebase.DieBase[RoleBinding, *RoleBindingDie, *RoleBindingDieMut]) *RoleBindingDie {
+func (*RoleBindingDie) DieFrom(b diebase.DieBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]) *RoleBindingDie {
 	return &RoleBindingDie{diebase.AsObject(b)}
 }
 
-func (*RoleBindingDieMut) DieFrom(b diebase.DieMutBase[RoleBinding, *RoleBindingDie, *RoleBindingDieMut]) *RoleBindingDieMut {
+func (*RoleBindingDieMut) DieFrom(b diebase.DieMutBase[*RoleBinding, *RoleBindingDie, *RoleBindingDieMut]) *RoleBindingDieMut {
 	return &RoleBindingDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -617,20 +623,21 @@ var RoleBindingBlank = diebase.BlankOf[RoleBinding, *RoleBindingDie, *RoleBindin
 // +k8s:deepcopy-gen=false
 
 type roleBindingFieldsTable struct {
-	Kind       diefields.Field[RoleBinding, string]
-	APIVersion diefields.Field[RoleBinding, string]
-	Metadata   diefields.Struct[RoleBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Subjects   diefields.ListField[RoleBinding, Subject, *SubjectDie, *SubjectDieMut]
-	RoleRef    diefields.Struct[RoleBinding, RoleRef, *RoleRefDie, *RoleRefDieMut]
+	Kind       diefields.Field[*RoleBinding, string]
+	APIVersion diefields.Field[*RoleBinding, string]
+	Metadata   diefields.Struct[*RoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Subjects   diefields.ListField[*RoleBinding, Subject, *SubjectDie, *SubjectDieMut]
+	RoleRef    diefields.Struct[*RoleBinding, *RoleRefDie, *RoleRefDieMut]
 }
 
-var roleBindingFields = &diefields.Table[roleBindingFieldsTable]{Build: func() (f roleBindingFieldsTable) {
+var roleBindingFields = &diefields.Table[*roleBindingFieldsTable]{Build: func() (f *roleBindingFieldsTable) {
+	f = new(roleBindingFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[RoleBinding, string]("kind")
-	f.APIVersion = diefields.NewField[RoleBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[RoleBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Subjects = diefields.NewList[RoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
-	f.RoleRef = diefields.NewStruct[RoleBinding, RoleRef, *RoleRefDie, *RoleRefDieMut]("roleRef")
+	f.Kind = diefields.NewField[*RoleBinding, string]("kind")
+	f.APIVersion = diefields.NewField[*RoleBinding, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*RoleBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Subjects = diefields.NewList[*RoleBinding, Subject, *SubjectDie, *SubjectDieMut]("subjects")
+	f.RoleRef = diefields.NewStruct[*RoleBinding, *RoleRefDie, *RoleRefDieMut]("roleRef")
 	return
 }}
 
@@ -756,7 +763,7 @@ func NewRoleListMut(items ...*RoleDieMut) *RoleListDieMut {
 // RoleRefDie is immutable: it reads.
 // [RoleRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type RoleRefDie struct {
-	diebase.DieBase[RoleRef, *RoleRefDie, *RoleRefDieMut]
+	diebase.DieBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -764,14 +771,14 @@ type RoleRefDie struct {
 
 // RoleRefDieMut is the mutable die of [RoleRef]: see [RoleRefDie].
 type RoleRefDieMut struct {
-	diebase.DieMutBase[RoleRef, *RoleRefDie, *RoleRefDieMut]
+	diebase.DieMutBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]
 }
 
-func (*RoleRefDie) DieFrom(b diebase.DieBase[RoleRef, *RoleRefDie, *RoleRefDieMut]) *RoleRefDie {
+func (*RoleRefDie) DieFrom(b diebase.DieBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]) *RoleRefDie {
 	return &RoleRefDie{b}
 }
 
-func (*RoleRefDieMut) DieFrom(b diebase.DieMutBase[RoleRef, *RoleRefDie, *RoleRefDieMut]) *RoleRefDieMut {
+func (*RoleRefDieMut) DieFrom(b diebase.DieMutBase[*RoleRef, *RoleRefDie, *RoleRefDieMut]) *RoleRefDieMut {
 	return &RoleRefDieMut{b}
 }
 
@@ -781,16 +788,17 @@ var RoleRefBlank = diebase.Blank[RoleRef, *RoleRefDie, *RoleRefDieMut]()
 // +k8s:deepcopy-gen=false
 
 type roleRefFieldsTable struct {
-	APIGroup diefields.Field[RoleRef, string]
-	Kind     diefields.Field[RoleRef, string]
-	Name     diefields.Field[RoleRef, string]
+	APIGroup diefields.Field[*RoleRef, string]
+	Kind     diefields.Field[*RoleRef, string]
+	Name     diefields.Field[*RoleRef, string]
 }
 
-var roleRefFields = &diefields.Table[roleRefFieldsTable]{Build: func() (f roleRefFieldsTable) {
+var roleRefFields = &diefields.Table[*roleRefFieldsTable]{Build: func() (f *roleRefFieldsTable) {
+	f = new(roleRefFieldsTable)
 	_ = annotated
-	f.APIGroup = diefields.NewField[RoleRef, string]("apiGroup")
-	f.Kind = diefields.NewField[RoleRef, string]("kind")
-	f.Name = diefields.NewField[RoleRef, string]("name")
+	f.APIGroup = diefields.NewField[*RoleRef, string]("apiGroup")
+	f.Kind = diefields.NewField[*RoleRef, string]("kind")
+	f.Name = diefields.NewField[*RoleRef, string]("name")
 	return
 }}
 
@@ -833,7 +841,7 @@ func (d *RoleRefDieMut) Name() diefields.ValueMut[string] {
 // SubjectDie is immutable: it reads.
 // [SubjectDieMut], its mutable die, also writes, as DieStamp passes it.
 type SubjectDie struct {
-	diebase.DieBase[Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -841,14 +849,14 @@ type SubjectDie struct {
 
 // SubjectDieMut is the mutable die of [Subject]: see [SubjectDie].
 type SubjectDieMut struct {
-	diebase.DieMutBase[Subject, *SubjectDie, *SubjectDieMut]
+	diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]
 }
 
-func (*SubjectDie) DieFrom(b diebase.DieBase[Subject, *SubjectDie, *SubjectDieMut]) *SubjectDie {
+func (*SubjectDie) DieFrom(b diebase.DieBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDie {
 	return &SubjectDie{b}
 }
 
-func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[Subject, *SubjectDie, *SubjectDieMut]) *SubjectDieMut {
+func (*SubjectDieMut) DieFrom(b diebase.DieMutBase[*Subject, *SubjectDie, *SubjectDieMut]) *SubjectDieMut {
 	return &SubjectDieMut{b}
 }
 
@@ -858,18 +866,19 @@ var SubjectBlank = diebase.Blank[Subject, *SubjectDie, *SubjectDieMut]()
 // +k8s:deepcopy-gen=false
 
 type subjectFieldsTable struct {
-	Kind      diefields.Field[Subject, string]
-	APIGroup  diefields.Field[Subject, string]
-	Name      diefields.Field[Subject, string]
-	Namespace diefields.Field[Subject, string]
+	Kind      diefields.Field[*Subject, string]
+	APIGroup  diefields.Field[*Subject, string]
+	Name      diefields.Field[*Subject, string]
+	Namespace diefields.Field[*Subject, string]
 }
 
-var subjectFields = &diefields.Table[subjectFieldsTable]{Build: func() (f subjectFieldsTable) {
+var subjectFields = &diefields.Table[*subjectFieldsTable]{Build: func() (f *subjectFieldsTable) {
+	f = new(subjectFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Subject, string]("kind")
-	f.APIGroup = diefields.NewField[Subject, string]("apiGroup")
-	f.Name = diefields.NewField[Subject, string]("name")
-	f.Namespace = diefields.NewField[Subject, string]("namespace")
+	f.Kind = diefields.NewField[*Subject, string]("kind")
+	f.APIGroup = diefields.NewField[*Subject, string]("apiGroup")
+	f.Name = diefields.NewField[*Subject, string]("name")
+	f.Namespace = diefields.NewField[*Subject, string]("namespace")
 	return
 }}
 
@@ -990,43 +999,43 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/rbac/v1beta1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[AggregationRule](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[AggregationRule](), map[string]string{
 			"ClusterRoleSelectors": "atomic",
 		})
-		diecodegen.Object[ClusterRole]("rbac.authorization.k8s.io/v1beta1", "ClusterRole")
-		diecodegen.Annotate[ClusterRole](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ClusterRole](), "rbac.authorization.k8s.io/v1beta1", "ClusterRole")
+		diecodegen.Annotate(reflect.TypeFor[ClusterRole](), map[string]string{
 			"Rules": "atomic",
 		})
-		diecodegen.Object[ClusterRoleBinding]("rbac.authorization.k8s.io/v1beta1", "ClusterRoleBinding")
-		diecodegen.Annotate[ClusterRoleBinding](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ClusterRoleBinding](), "rbac.authorization.k8s.io/v1beta1", "ClusterRoleBinding")
+		diecodegen.Annotate(reflect.TypeFor[ClusterRoleBinding](), map[string]string{
 			"Subjects": "atomic",
 			"RoleRef":  "required;alpha.immutable",
 		})
-		diecodegen.Object[ClusterRoleBindingList]("rbac.authorization.k8s.io/v1beta1", "ClusterRoleBindingList")
-		diecodegen.Object[ClusterRoleList]("rbac.authorization.k8s.io/v1beta1", "ClusterRoleList")
-		diecodegen.Annotate[PolicyRule](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ClusterRoleBindingList](), "rbac.authorization.k8s.io/v1beta1", "ClusterRoleBindingList")
+		diecodegen.Object(reflect.TypeFor[ClusterRoleList](), "rbac.authorization.k8s.io/v1beta1", "ClusterRoleList")
+		diecodegen.Annotate(reflect.TypeFor[PolicyRule](), map[string]string{
 			"Verbs":           "atomic;required;beta.required",
 			"APIGroups":       "atomic",
 			"Resources":       "atomic",
 			"ResourceNames":   "atomic",
 			"NonResourceURLs": "atomic",
 		})
-		diecodegen.Object[Role]("rbac.authorization.k8s.io/v1beta1", "Role")
-		diecodegen.Annotate[Role](map[string]string{
+		diecodegen.Object(reflect.TypeFor[Role](), "rbac.authorization.k8s.io/v1beta1", "Role")
+		diecodegen.Annotate(reflect.TypeFor[Role](), map[string]string{
 			"Rules": "atomic",
 		})
-		diecodegen.Object[RoleBinding]("rbac.authorization.k8s.io/v1beta1", "RoleBinding")
-		diecodegen.Annotate[RoleBinding](map[string]string{
+		diecodegen.Object(reflect.TypeFor[RoleBinding](), "rbac.authorization.k8s.io/v1beta1", "RoleBinding")
+		diecodegen.Annotate(reflect.TypeFor[RoleBinding](), map[string]string{
 			"Subjects": "atomic",
 			"RoleRef":  "required;alpha.immutable",
 		})
-		diecodegen.Object[RoleBindingList]("rbac.authorization.k8s.io/v1beta1", "RoleBindingList")
-		diecodegen.Object[RoleList]("rbac.authorization.k8s.io/v1beta1", "RoleList")
-		diecodegen.Annotate[RoleRef](map[string]string{
+		diecodegen.Object(reflect.TypeFor[RoleBindingList](), "rbac.authorization.k8s.io/v1beta1", "RoleBindingList")
+		diecodegen.Object(reflect.TypeFor[RoleList](), "rbac.authorization.k8s.io/v1beta1", "RoleList")
+		diecodegen.Annotate(reflect.TypeFor[RoleRef](), map[string]string{
 			"Kind": "required",
 			"Name": "required;beta.required",
 		})
-		diecodegen.Annotate[Subject](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Subject](), map[string]string{
 			"Kind": "required",
 			"Name": "required;beta.required",
 		})

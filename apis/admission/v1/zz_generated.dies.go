@@ -31,6 +31,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -41,7 +42,7 @@ import (
 // AdmissionRequestDie is immutable: it reads.
 // [AdmissionRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type AdmissionRequestDie struct {
-	diebase.DieBase[AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]
+	diebase.DieBase[*AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,14 +50,14 @@ type AdmissionRequestDie struct {
 
 // AdmissionRequestDieMut is the mutable die of [AdmissionRequest]: see [AdmissionRequestDie].
 type AdmissionRequestDieMut struct {
-	diebase.DieMutBase[AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]
+	diebase.DieMutBase[*AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]
 }
 
-func (*AdmissionRequestDie) DieFrom(b diebase.DieBase[AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]) *AdmissionRequestDie {
+func (*AdmissionRequestDie) DieFrom(b diebase.DieBase[*AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]) *AdmissionRequestDie {
 	return &AdmissionRequestDie{b}
 }
 
-func (*AdmissionRequestDieMut) DieFrom(b diebase.DieMutBase[AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]) *AdmissionRequestDieMut {
+func (*AdmissionRequestDieMut) DieFrom(b diebase.DieMutBase[*AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]) *AdmissionRequestDieMut {
 	return &AdmissionRequestDieMut{b}
 }
 
@@ -66,40 +67,41 @@ var AdmissionRequestBlank = diebase.Blank[AdmissionRequest, *AdmissionRequestDie
 // +k8s:deepcopy-gen=false
 
 type admissionRequestFieldsTable struct {
-	UID                diefields.Field[AdmissionRequest, types.UID]
-	Kind               diefields.Struct[AdmissionRequest, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	Resource           diefields.Struct[AdmissionRequest, diemetav1.GroupVersionResource, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]
-	SubResource        diefields.Field[AdmissionRequest, string]
-	RequestKind        diefields.Struct[AdmissionRequest, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
-	RequestResource    diefields.Struct[AdmissionRequest, diemetav1.GroupVersionResource, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]
-	RequestSubResource diefields.Field[AdmissionRequest, string]
-	Name               diefields.Field[AdmissionRequest, string]
-	Namespace          diefields.Field[AdmissionRequest, string]
-	Operation          diefields.Field[AdmissionRequest, Operation]
-	UserInfo           diefields.Struct[AdmissionRequest, dieauthenticationv1.UserInfo, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]
-	Object             diefields.Field[AdmissionRequest, runtime.RawExtension]
-	OldObject          diefields.Field[AdmissionRequest, runtime.RawExtension]
-	DryRun             diefields.Field[AdmissionRequest, *bool]
-	Options            diefields.Field[AdmissionRequest, runtime.RawExtension]
+	UID                diefields.Field[*AdmissionRequest, types.UID]
+	Kind               diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
+	Resource           diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]
+	SubResource        diefields.Field[*AdmissionRequest, string]
+	RequestKind        diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]
+	RequestResource    diefields.Struct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]
+	RequestSubResource diefields.Field[*AdmissionRequest, string]
+	Name               diefields.Field[*AdmissionRequest, string]
+	Namespace          diefields.Field[*AdmissionRequest, string]
+	Operation          diefields.Field[*AdmissionRequest, Operation]
+	UserInfo           diefields.Struct[*AdmissionRequest, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]
+	Object             diefields.Field[*AdmissionRequest, runtime.RawExtension]
+	OldObject          diefields.Field[*AdmissionRequest, runtime.RawExtension]
+	DryRun             diefields.Field[*AdmissionRequest, *bool]
+	Options            diefields.Field[*AdmissionRequest, runtime.RawExtension]
 }
 
-var admissionRequestFields = &diefields.Table[admissionRequestFieldsTable]{Build: func() (f admissionRequestFieldsTable) {
+var admissionRequestFields = &diefields.Table[*admissionRequestFieldsTable]{Build: func() (f *admissionRequestFieldsTable) {
+	f = new(admissionRequestFieldsTable)
 	_ = annotated
-	f.UID = diefields.NewField[AdmissionRequest, types.UID]("uid")
-	f.Kind = diefields.NewStruct[AdmissionRequest, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("kind")
-	f.Resource = diefields.NewStruct[AdmissionRequest, diemetav1.GroupVersionResource, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]("resource")
-	f.SubResource = diefields.NewField[AdmissionRequest, string]("subResource")
-	f.RequestKind = diefields.NewStruct[AdmissionRequest, diemetav1.GroupVersionKind, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("requestKind")
-	f.RequestResource = diefields.NewStruct[AdmissionRequest, diemetav1.GroupVersionResource, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]("requestResource")
-	f.RequestSubResource = diefields.NewField[AdmissionRequest, string]("requestSubResource")
-	f.Name = diefields.NewField[AdmissionRequest, string]("name")
-	f.Namespace = diefields.NewField[AdmissionRequest, string]("namespace")
-	f.Operation = diefields.NewField[AdmissionRequest, Operation]("operation")
-	f.UserInfo = diefields.NewStruct[AdmissionRequest, dieauthenticationv1.UserInfo, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]("userInfo")
-	f.Object = diefields.NewField[AdmissionRequest, runtime.RawExtension]("object")
-	f.OldObject = diefields.NewField[AdmissionRequest, runtime.RawExtension]("oldObject")
-	f.DryRun = diefields.NewField[AdmissionRequest, *bool]("dryRun")
-	f.Options = diefields.NewField[AdmissionRequest, runtime.RawExtension]("options")
+	f.UID = diefields.NewField[*AdmissionRequest, types.UID]("uid")
+	f.Kind = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("kind")
+	f.Resource = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]("resource")
+	f.SubResource = diefields.NewField[*AdmissionRequest, string]("subResource")
+	f.RequestKind = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionKindDie, *diemetav1.GroupVersionKindDieMut]("requestKind")
+	f.RequestResource = diefields.NewStruct[*AdmissionRequest, *diemetav1.GroupVersionResourceDie, *diemetav1.GroupVersionResourceDieMut]("requestResource")
+	f.RequestSubResource = diefields.NewField[*AdmissionRequest, string]("requestSubResource")
+	f.Name = diefields.NewField[*AdmissionRequest, string]("name")
+	f.Namespace = diefields.NewField[*AdmissionRequest, string]("namespace")
+	f.Operation = diefields.NewField[*AdmissionRequest, Operation]("operation")
+	f.UserInfo = diefields.NewStruct[*AdmissionRequest, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]("userInfo")
+	f.Object = diefields.NewField[*AdmissionRequest, runtime.RawExtension]("object")
+	f.OldObject = diefields.NewField[*AdmissionRequest, runtime.RawExtension]("oldObject")
+	f.DryRun = diefields.NewField[*AdmissionRequest, *bool]("dryRun")
+	f.Options = diefields.NewField[*AdmissionRequest, runtime.RawExtension]("options")
 	return
 }}
 
@@ -321,7 +323,7 @@ func (d *AdmissionRequestDieMut) Options() diefields.ValueMut[runtime.RawExtensi
 // AdmissionResponseDie is immutable: it reads.
 // [AdmissionResponseDieMut], its mutable die, also writes, as DieStamp passes it.
 type AdmissionResponseDie struct {
-	diebase.DieBase[AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]
+	diebase.DieBase[*AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -329,14 +331,14 @@ type AdmissionResponseDie struct {
 
 // AdmissionResponseDieMut is the mutable die of [AdmissionResponse]: see [AdmissionResponseDie].
 type AdmissionResponseDieMut struct {
-	diebase.DieMutBase[AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]
+	diebase.DieMutBase[*AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]
 }
 
-func (*AdmissionResponseDie) DieFrom(b diebase.DieBase[AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]) *AdmissionResponseDie {
+func (*AdmissionResponseDie) DieFrom(b diebase.DieBase[*AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]) *AdmissionResponseDie {
 	return &AdmissionResponseDie{b}
 }
 
-func (*AdmissionResponseDieMut) DieFrom(b diebase.DieMutBase[AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]) *AdmissionResponseDieMut {
+func (*AdmissionResponseDieMut) DieFrom(b diebase.DieMutBase[*AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]) *AdmissionResponseDieMut {
 	return &AdmissionResponseDieMut{b}
 }
 
@@ -346,24 +348,25 @@ var AdmissionResponseBlank = diebase.Blank[AdmissionResponse, *AdmissionResponse
 // +k8s:deepcopy-gen=false
 
 type admissionResponseFieldsTable struct {
-	UID              diefields.Field[AdmissionResponse, types.UID]
-	Allowed          diefields.Field[AdmissionResponse, bool]
-	Result           diefields.Struct[AdmissionResponse, diemetav1.Status, *diemetav1.StatusDie, *diemetav1.StatusDieMut]
-	Patch            diefields.Field[AdmissionResponse, []byte]
-	PatchType        diefields.Field[AdmissionResponse, *PatchType]
-	AuditAnnotations diefields.MapField[AdmissionResponse, string, string]
-	Warnings         diefields.ListField[AdmissionResponse, string, diefields.Value[string], diefields.ValueMut[string]]
+	UID              diefields.Field[*AdmissionResponse, types.UID]
+	Allowed          diefields.Field[*AdmissionResponse, bool]
+	Result           diefields.Struct[*AdmissionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]
+	Patch            diefields.Field[*AdmissionResponse, []byte]
+	PatchType        diefields.Field[*AdmissionResponse, *PatchType]
+	AuditAnnotations diefields.MapField[*AdmissionResponse, string, string]
+	Warnings         diefields.ListField[*AdmissionResponse, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var admissionResponseFields = &diefields.Table[admissionResponseFieldsTable]{Build: func() (f admissionResponseFieldsTable) {
+var admissionResponseFields = &diefields.Table[*admissionResponseFieldsTable]{Build: func() (f *admissionResponseFieldsTable) {
+	f = new(admissionResponseFieldsTable)
 	_ = annotated
-	f.UID = diefields.NewField[AdmissionResponse, types.UID]("uid")
-	f.Allowed = diefields.NewField[AdmissionResponse, bool]("allowed")
-	f.Result = diefields.NewStruct[AdmissionResponse, diemetav1.Status, *diemetav1.StatusDie, *diemetav1.StatusDieMut]("status")
-	f.Patch = diefields.NewField[AdmissionResponse, []byte]("patch")
-	f.PatchType = diefields.NewField[AdmissionResponse, *PatchType]("patchType")
-	f.AuditAnnotations = diefields.NewMap[AdmissionResponse, string, string]("auditAnnotations")
-	f.Warnings = diefields.NewValueList[AdmissionResponse, string]("warnings")
+	f.UID = diefields.NewField[*AdmissionResponse, types.UID]("uid")
+	f.Allowed = diefields.NewField[*AdmissionResponse, bool]("allowed")
+	f.Result = diefields.NewStruct[*AdmissionResponse, *diemetav1.StatusDie, *diemetav1.StatusDieMut]("status")
+	f.Patch = diefields.NewField[*AdmissionResponse, []byte]("patch")
+	f.PatchType = diefields.NewField[*AdmissionResponse, *PatchType]("patchType")
+	f.AuditAnnotations = diefields.NewMap[*AdmissionResponse, string, string]("auditAnnotations")
+	f.Warnings = diefields.NewValueList[*AdmissionResponse, string]("warnings")
 	return
 }}
 
@@ -461,7 +464,7 @@ func (d *AdmissionResponseDieMut) Warnings() *diefields.ListMut[string, diefield
 // AdmissionReviewDie is immutable: it reads.
 // [AdmissionReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type AdmissionReviewDie struct {
-	diebase.DieTypedBase[AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]
+	diebase.DieTypedBase[*AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -469,14 +472,14 @@ type AdmissionReviewDie struct {
 
 // AdmissionReviewDieMut is the mutable die of [AdmissionReview]: see [AdmissionReviewDie].
 type AdmissionReviewDieMut struct {
-	diebase.DieTypedMutBase[AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]
+	diebase.DieTypedMutBase[*AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]
 }
 
-func (*AdmissionReviewDie) DieFrom(b diebase.DieBase[AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]) *AdmissionReviewDie {
+func (*AdmissionReviewDie) DieFrom(b diebase.DieBase[*AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]) *AdmissionReviewDie {
 	return &AdmissionReviewDie{diebase.AsTyped(b)}
 }
 
-func (*AdmissionReviewDieMut) DieFrom(b diebase.DieMutBase[AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]) *AdmissionReviewDieMut {
+func (*AdmissionReviewDieMut) DieFrom(b diebase.DieMutBase[*AdmissionReview, *AdmissionReviewDie, *AdmissionReviewDieMut]) *AdmissionReviewDieMut {
 	return &AdmissionReviewDieMut{diebase.AsTypedMut(b)}
 }
 
@@ -486,18 +489,19 @@ var AdmissionReviewBlank = diebase.BlankOf[AdmissionReview, *AdmissionReviewDie,
 // +k8s:deepcopy-gen=false
 
 type admissionReviewFieldsTable struct {
-	Kind       diefields.Field[AdmissionReview, string]
-	APIVersion diefields.Field[AdmissionReview, string]
-	Request    diefields.Struct[AdmissionReview, AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]
-	Response   diefields.Struct[AdmissionReview, AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]
+	Kind       diefields.Field[*AdmissionReview, string]
+	APIVersion diefields.Field[*AdmissionReview, string]
+	Request    diefields.Struct[*AdmissionReview, *AdmissionRequestDie, *AdmissionRequestDieMut]
+	Response   diefields.Struct[*AdmissionReview, *AdmissionResponseDie, *AdmissionResponseDieMut]
 }
 
-var admissionReviewFields = &diefields.Table[admissionReviewFieldsTable]{Build: func() (f admissionReviewFieldsTable) {
+var admissionReviewFields = &diefields.Table[*admissionReviewFieldsTable]{Build: func() (f *admissionReviewFieldsTable) {
+	f = new(admissionReviewFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[AdmissionReview, string]("kind")
-	f.APIVersion = diefields.NewField[AdmissionReview, string]("apiVersion")
-	f.Request = diefields.NewStruct[AdmissionReview, AdmissionRequest, *AdmissionRequestDie, *AdmissionRequestDieMut]("request")
-	f.Response = diefields.NewStruct[AdmissionReview, AdmissionResponse, *AdmissionResponseDie, *AdmissionResponseDieMut]("response")
+	f.Kind = diefields.NewField[*AdmissionReview, string]("kind")
+	f.APIVersion = diefields.NewField[*AdmissionReview, string]("apiVersion")
+	f.Request = diefields.NewStruct[*AdmissionReview, *AdmissionRequestDie, *AdmissionRequestDieMut]("request")
+	f.Response = diefields.NewStruct[*AdmissionReview, *AdmissionResponseDie, *AdmissionResponseDieMut]("response")
 	return
 }}
 
@@ -593,10 +597,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/admission/v1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[AdmissionResponse](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[AdmissionResponse](), map[string]string{
 			"Warnings": "atomic",
 		})
-		diecodegen.Object[AdmissionReview]("admission.k8s.io/v1", "AdmissionReview")
+		diecodegen.Object(reflect.TypeFor[AdmissionReview](), "admission.k8s.io/v1", "AdmissionReview")
 	},
 })
 

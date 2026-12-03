@@ -43,7 +43,7 @@ type leaf struct {
 
 func (l leaf) path() base.Path { return core.JoinPath(l.at, l.rel) }
 
-func leafOf[T, V any](d base.LocatedAs[T], f Field[T, V]) leaf {
+func leafOf[P, V any](d base.LocatedAsPtr[P], f Field[P, V]) leaf {
 	h, at := dies.MustStateOf(d)
 	return leaf{h: h, at: at, rel: base.Path{core.FieldStep(f.fd.Wire)}}
 }
@@ -126,12 +126,12 @@ func leafAt[V any](d base.Die, p base.Path) (leaf, error) {
 }
 
 // ValueOf returns the handle for a leaf field of an immutable die.
-func ValueOf[T, V any](d base.LocatedAs[T], f Field[T, V]) Value[V] {
+func ValueOf[P, V any](d base.LocatedAsPtr[P], f Field[P, V]) Value[V] {
 	return Value[V]{leafOf(d, f)}
 }
 
 // ValueMutOf returns the handle for a leaf field of a mutable die.
-func ValueMutOf[T, V any](d base.LocatedAs[T], f Field[T, V]) ValueMut[V] {
+func ValueMutOf[P, V any](d base.LocatedAsPtr[P], f Field[P, V]) ValueMut[V] {
 	return ValueMut[V]{Value[V]{leafOf(d, f)}}
 }
 
@@ -198,12 +198,12 @@ func (v OptionalMut[V]) DieReadOnly() Optional[V] { return v.Optional }
 func (Optional[V]) DieValue(**V) {}
 
 // OptionalOf returns the handle for a pointer leaf field of an immutable die.
-func OptionalOf[T, V any](d base.LocatedAs[T], f Field[T, *V]) Optional[V] {
+func OptionalOf[P, V any](d base.LocatedAsPtr[P], f Field[P, *V]) Optional[V] {
 	return Optional[V]{leafOf(d, f)}
 }
 
 // OptionalMutOf returns the handle for a pointer leaf field of a mutable die.
-func OptionalMutOf[T, V any](d base.LocatedAs[T], f Field[T, *V]) OptionalMut[V] {
+func OptionalMutOf[P, V any](d base.LocatedAsPtr[P], f Field[P, *V]) OptionalMut[V] {
 	return OptionalMut[V]{Optional[V]{leafOf(d, f)}}
 }
 

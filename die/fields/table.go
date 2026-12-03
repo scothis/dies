@@ -20,10 +20,12 @@ import (
 	"sync"
 )
 
-// Table is a die's field table, built by [Table.Build] on first use.
-// Generated dies declare each as a package variable whose [Table.Build]
-// captures nothing, which the linker lays out statically, so a die package
-// does no work at init.
+// Table is a die's field table, built by [Table.Build] on first use. F is a
+// pointer to the table, so that Table's methods, of a pointer, are compiled
+// once for every die, rather than once for each table's struct. Generated
+// dies declare each as a package variable whose [Table.Build] captures
+// nothing, which the linker lays out statically, so a die package does no
+// work at init.
 type Table[F any] struct {
 	Build func() F
 	once  sync.Once
@@ -31,9 +33,9 @@ type Table[F any] struct {
 }
 
 // Get returns the table, building it the first time.
-func (t *Table[F]) Get() *F {
+func (t *Table[F]) Get() F {
 	t.once.Do(t.build)
-	return &t.f
+	return t.f
 }
 
 func (t *Table[F]) build() { t.f = t.Build() }

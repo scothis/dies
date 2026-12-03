@@ -30,6 +30,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -41,7 +42,7 @@ import (
 // APIServiceDie is immutable: it reads.
 // [APIServiceDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceDie struct {
-	diebase.DieObjectBase[APIService, *APIServiceDie, *APIServiceDieMut]
+	diebase.DieObjectBase[*APIService, *APIServiceDie, *APIServiceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,14 +50,14 @@ type APIServiceDie struct {
 
 // APIServiceDieMut is the mutable die of [APIService]: see [APIServiceDie].
 type APIServiceDieMut struct {
-	diebase.DieObjectMutBase[APIService, *APIServiceDie, *APIServiceDieMut]
+	diebase.DieObjectMutBase[*APIService, *APIServiceDie, *APIServiceDieMut]
 }
 
-func (*APIServiceDie) DieFrom(b diebase.DieBase[APIService, *APIServiceDie, *APIServiceDieMut]) *APIServiceDie {
+func (*APIServiceDie) DieFrom(b diebase.DieBase[*APIService, *APIServiceDie, *APIServiceDieMut]) *APIServiceDie {
 	return &APIServiceDie{diebase.AsObject(b)}
 }
 
-func (*APIServiceDieMut) DieFrom(b diebase.DieMutBase[APIService, *APIServiceDie, *APIServiceDieMut]) *APIServiceDieMut {
+func (*APIServiceDieMut) DieFrom(b diebase.DieMutBase[*APIService, *APIServiceDie, *APIServiceDieMut]) *APIServiceDieMut {
 	return &APIServiceDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -66,20 +67,21 @@ var APIServiceBlank = diebase.BlankOf[APIService, *APIServiceDie, *APIServiceDie
 // +k8s:deepcopy-gen=false
 
 type aPIServiceFieldsTable struct {
-	Kind       diefields.Field[APIService, string]
-	APIVersion diefields.Field[APIService, string]
-	Metadata   diefields.Struct[APIService, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[APIService, APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]
-	Status     diefields.Struct[APIService, APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]
+	Kind       diefields.Field[*APIService, string]
+	APIVersion diefields.Field[*APIService, string]
+	Metadata   diefields.Struct[*APIService, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*APIService, *APIServiceSpecDie, *APIServiceSpecDieMut]
+	Status     diefields.Struct[*APIService, *APIServiceStatusDie, *APIServiceStatusDieMut]
 }
 
-var aPIServiceFields = &diefields.Table[aPIServiceFieldsTable]{Build: func() (f aPIServiceFieldsTable) {
+var aPIServiceFields = &diefields.Table[*aPIServiceFieldsTable]{Build: func() (f *aPIServiceFieldsTable) {
+	f = new(aPIServiceFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[APIService, string]("kind")
-	f.APIVersion = diefields.NewField[APIService, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[APIService, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[APIService, APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[APIService, APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]("status")
+	f.Kind = diefields.NewField[*APIService, string]("kind")
+	f.APIVersion = diefields.NewField[*APIService, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*APIService, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*APIService, *APIServiceSpecDie, *APIServiceSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*APIService, *APIServiceStatusDie, *APIServiceStatusDieMut]("status")
 	return
 }}
 
@@ -157,7 +159,7 @@ func (d *APIServiceDieMut) Status() *APIServiceStatusDieMut {
 // APIServiceConditionDie is immutable: it reads.
 // [APIServiceConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceConditionDie struct {
-	diebase.DieBase[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]
+	diebase.DieBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -165,14 +167,14 @@ type APIServiceConditionDie struct {
 
 // APIServiceConditionDieMut is the mutable die of [APIServiceCondition]: see [APIServiceConditionDie].
 type APIServiceConditionDieMut struct {
-	diebase.DieMutBase[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]
+	diebase.DieMutBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]
 }
 
-func (*APIServiceConditionDie) DieFrom(b diebase.DieBase[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]) *APIServiceConditionDie {
+func (*APIServiceConditionDie) DieFrom(b diebase.DieBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]) *APIServiceConditionDie {
 	return &APIServiceConditionDie{b}
 }
 
-func (*APIServiceConditionDieMut) DieFrom(b diebase.DieMutBase[APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]) *APIServiceConditionDieMut {
+func (*APIServiceConditionDieMut) DieFrom(b diebase.DieMutBase[*APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]) *APIServiceConditionDieMut {
 	return &APIServiceConditionDieMut{b}
 }
 
@@ -182,20 +184,21 @@ var APIServiceConditionBlank = diebase.Blank[APIServiceCondition, *APIServiceCon
 // +k8s:deepcopy-gen=false
 
 type aPIServiceConditionFieldsTable struct {
-	Type               diefields.Field[APIServiceCondition, APIServiceConditionType]
-	Status             diefields.Field[APIServiceCondition, ConditionStatus]
-	LastTransitionTime diefields.Field[APIServiceCondition, diemetav1.Time]
-	Reason             diefields.Field[APIServiceCondition, string]
-	Message            diefields.Field[APIServiceCondition, string]
+	Type               diefields.Field[*APIServiceCondition, APIServiceConditionType]
+	Status             diefields.Field[*APIServiceCondition, ConditionStatus]
+	LastTransitionTime diefields.Field[*APIServiceCondition, diemetav1.Time]
+	Reason             diefields.Field[*APIServiceCondition, string]
+	Message            diefields.Field[*APIServiceCondition, string]
 }
 
-var aPIServiceConditionFields = &diefields.Table[aPIServiceConditionFieldsTable]{Build: func() (f aPIServiceConditionFieldsTable) {
+var aPIServiceConditionFields = &diefields.Table[*aPIServiceConditionFieldsTable]{Build: func() (f *aPIServiceConditionFieldsTable) {
+	f = new(aPIServiceConditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[APIServiceCondition, APIServiceConditionType]("type")
-	f.Status = diefields.NewField[APIServiceCondition, ConditionStatus]("status")
-	f.LastTransitionTime = diefields.NewField[APIServiceCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[APIServiceCondition, string]("reason")
-	f.Message = diefields.NewField[APIServiceCondition, string]("message")
+	f.Type = diefields.NewField[*APIServiceCondition, APIServiceConditionType]("type")
+	f.Status = diefields.NewField[*APIServiceCondition, ConditionStatus]("status")
+	f.LastTransitionTime = diefields.NewField[*APIServiceCondition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*APIServiceCondition, string]("reason")
+	f.Message = diefields.NewField[*APIServiceCondition, string]("message")
 	return
 }}
 
@@ -282,7 +285,7 @@ func NewAPIServiceListMut(items ...*APIServiceDieMut) *APIServiceListDieMut {
 // APIServiceSpecDie is immutable: it reads.
 // [APIServiceSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceSpecDie struct {
-	diebase.DieBase[APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]
+	diebase.DieBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -290,14 +293,14 @@ type APIServiceSpecDie struct {
 
 // APIServiceSpecDieMut is the mutable die of [APIServiceSpec]: see [APIServiceSpecDie].
 type APIServiceSpecDieMut struct {
-	diebase.DieMutBase[APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]
+	diebase.DieMutBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]
 }
 
-func (*APIServiceSpecDie) DieFrom(b diebase.DieBase[APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]) *APIServiceSpecDie {
+func (*APIServiceSpecDie) DieFrom(b diebase.DieBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]) *APIServiceSpecDie {
 	return &APIServiceSpecDie{b}
 }
 
-func (*APIServiceSpecDieMut) DieFrom(b diebase.DieMutBase[APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]) *APIServiceSpecDieMut {
+func (*APIServiceSpecDieMut) DieFrom(b diebase.DieMutBase[*APIServiceSpec, *APIServiceSpecDie, *APIServiceSpecDieMut]) *APIServiceSpecDieMut {
 	return &APIServiceSpecDieMut{b}
 }
 
@@ -307,24 +310,25 @@ var APIServiceSpecBlank = diebase.Blank[APIServiceSpec, *APIServiceSpecDie, *API
 // +k8s:deepcopy-gen=false
 
 type aPIServiceSpecFieldsTable struct {
-	Service               diefields.Struct[APIServiceSpec, ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
-	Group                 diefields.Field[APIServiceSpec, string]
-	Version               diefields.Field[APIServiceSpec, string]
-	InsecureSkipTLSVerify diefields.Field[APIServiceSpec, bool]
-	CABundle              diefields.Field[APIServiceSpec, []byte]
-	GroupPriorityMinimum  diefields.Field[APIServiceSpec, int32]
-	VersionPriority       diefields.Field[APIServiceSpec, int32]
+	Service               diefields.Struct[*APIServiceSpec, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	Group                 diefields.Field[*APIServiceSpec, string]
+	Version               diefields.Field[*APIServiceSpec, string]
+	InsecureSkipTLSVerify diefields.Field[*APIServiceSpec, bool]
+	CABundle              diefields.Field[*APIServiceSpec, []byte]
+	GroupPriorityMinimum  diefields.Field[*APIServiceSpec, int32]
+	VersionPriority       diefields.Field[*APIServiceSpec, int32]
 }
 
-var aPIServiceSpecFields = &diefields.Table[aPIServiceSpecFieldsTable]{Build: func() (f aPIServiceSpecFieldsTable) {
+var aPIServiceSpecFields = &diefields.Table[*aPIServiceSpecFieldsTable]{Build: func() (f *aPIServiceSpecFieldsTable) {
+	f = new(aPIServiceSpecFieldsTable)
 	_ = annotated
-	f.Service = diefields.NewStruct[APIServiceSpec, ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
-	f.Group = diefields.NewField[APIServiceSpec, string]("group")
-	f.Version = diefields.NewField[APIServiceSpec, string]("version")
-	f.InsecureSkipTLSVerify = diefields.NewField[APIServiceSpec, bool]("insecureSkipTLSVerify")
-	f.CABundle = diefields.NewField[APIServiceSpec, []byte]("caBundle")
-	f.GroupPriorityMinimum = diefields.NewField[APIServiceSpec, int32]("groupPriorityMinimum")
-	f.VersionPriority = diefields.NewField[APIServiceSpec, int32]("versionPriority")
+	f.Service = diefields.NewStruct[*APIServiceSpec, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
+	f.Group = diefields.NewField[*APIServiceSpec, string]("group")
+	f.Version = diefields.NewField[*APIServiceSpec, string]("version")
+	f.InsecureSkipTLSVerify = diefields.NewField[*APIServiceSpec, bool]("insecureSkipTLSVerify")
+	f.CABundle = diefields.NewField[*APIServiceSpec, []byte]("caBundle")
+	f.GroupPriorityMinimum = diefields.NewField[*APIServiceSpec, int32]("groupPriorityMinimum")
+	f.VersionPriority = diefields.NewField[*APIServiceSpec, int32]("versionPriority")
 	return
 }}
 
@@ -444,7 +448,7 @@ func (d *APIServiceSpecDieMut) VersionPriority() diefields.ValueMut[int32] {
 // APIServiceStatusDie is immutable: it reads.
 // [APIServiceStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type APIServiceStatusDie struct {
-	diebase.DieBase[APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]
+	diebase.DieBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -452,14 +456,14 @@ type APIServiceStatusDie struct {
 
 // APIServiceStatusDieMut is the mutable die of [APIServiceStatus]: see [APIServiceStatusDie].
 type APIServiceStatusDieMut struct {
-	diebase.DieMutBase[APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]
+	diebase.DieMutBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]
 }
 
-func (*APIServiceStatusDie) DieFrom(b diebase.DieBase[APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]) *APIServiceStatusDie {
+func (*APIServiceStatusDie) DieFrom(b diebase.DieBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]) *APIServiceStatusDie {
 	return &APIServiceStatusDie{b}
 }
 
-func (*APIServiceStatusDieMut) DieFrom(b diebase.DieMutBase[APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]) *APIServiceStatusDieMut {
+func (*APIServiceStatusDieMut) DieFrom(b diebase.DieMutBase[*APIServiceStatus, *APIServiceStatusDie, *APIServiceStatusDieMut]) *APIServiceStatusDieMut {
 	return &APIServiceStatusDieMut{b}
 }
 
@@ -469,12 +473,13 @@ var APIServiceStatusBlank = diebase.Blank[APIServiceStatus, *APIServiceStatusDie
 // +k8s:deepcopy-gen=false
 
 type aPIServiceStatusFieldsTable struct {
-	Conditions diefields.ListMapField[APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType]
+	Conditions diefields.ListMapField[*APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut, APIServiceConditionType]
 }
 
-var aPIServiceStatusFields = &diefields.Table[aPIServiceStatusFieldsTable]{Build: func() (f aPIServiceStatusFieldsTable) {
+var aPIServiceStatusFields = &diefields.Table[*aPIServiceStatusFieldsTable]{Build: func() (f *aPIServiceStatusFieldsTable) {
+	f = new(aPIServiceStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]("conditions", func(k APIServiceConditionType) []any { return []any{k} }, func(e APIServiceCondition) APIServiceConditionType { return e.Type })
+	f.Conditions = diefields.NewListMap[*APIServiceStatus, APIServiceCondition, *APIServiceConditionDie, *APIServiceConditionDieMut]("conditions", func(k APIServiceConditionType) []any { return []any{k} }, func(e APIServiceCondition) APIServiceConditionType { return e.Type })
 	return
 }}
 
@@ -496,7 +501,7 @@ func (d *APIServiceStatusDieMut) Conditions() *APIServiceConditionListMapMut {
 // ServiceReferenceDie is immutable: it reads.
 // [ServiceReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceReferenceDie struct {
-	diebase.DieBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -504,14 +509,14 @@ type ServiceReferenceDie struct {
 
 // ServiceReferenceDieMut is the mutable die of [ServiceReference]: see [ServiceReferenceDie].
 type ServiceReferenceDieMut struct {
-	diebase.DieMutBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
 }
 
-func (*ServiceReferenceDie) DieFrom(b diebase.DieBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDie {
+func (*ServiceReferenceDie) DieFrom(b diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDie {
 	return &ServiceReferenceDie{b}
 }
 
-func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDieMut {
+func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDieMut {
 	return &ServiceReferenceDieMut{b}
 }
 
@@ -521,16 +526,17 @@ var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie
 // +k8s:deepcopy-gen=false
 
 type serviceReferenceFieldsTable struct {
-	Namespace diefields.Field[ServiceReference, string]
-	Name      diefields.Field[ServiceReference, string]
-	Port      diefields.Field[ServiceReference, *int32]
+	Namespace diefields.Field[*ServiceReference, string]
+	Name      diefields.Field[*ServiceReference, string]
+	Port      diefields.Field[*ServiceReference, *int32]
 }
 
-var serviceReferenceFields = &diefields.Table[serviceReferenceFieldsTable]{Build: func() (f serviceReferenceFieldsTable) {
+var serviceReferenceFields = &diefields.Table[*serviceReferenceFieldsTable]{Build: func() (f *serviceReferenceFieldsTable) {
+	f = new(serviceReferenceFieldsTable)
 	_ = annotated
-	f.Namespace = diefields.NewField[ServiceReference, string]("namespace")
-	f.Name = diefields.NewField[ServiceReference, string]("name")
-	f.Port = diefields.NewField[ServiceReference, *int32]("port")
+	f.Namespace = diefields.NewField[*ServiceReference, string]("namespace")
+	f.Name = diefields.NewField[*ServiceReference, string]("name")
+	f.Port = diefields.NewField[*ServiceReference, *int32]("port")
 	return
 }}
 
@@ -622,15 +628,15 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/kube-aggregator/pkg/apis/apiregistration/v1",
 	},
 	Annotate: func() {
-		diecodegen.Object[APIService]("apiregistration.k8s.io/v1", "APIService")
-		diecodegen.Annotate[APIService](map[string]string{
+		diecodegen.Object(reflect.TypeFor[APIService](), "apiregistration.k8s.io/v1", "APIService")
+		diecodegen.Annotate(reflect.TypeFor[APIService](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[APIServiceList]("apiregistration.k8s.io/v1", "APIServiceList")
-		diecodegen.Annotate[APIServiceSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[APIServiceList](), "apiregistration.k8s.io/v1", "APIServiceList")
+		diecodegen.Annotate(reflect.TypeFor[APIServiceSpec](), map[string]string{
 			"CABundle": "atomic",
 		})
-		diecodegen.Annotate[APIServiceStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[APIServiceStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
 	},

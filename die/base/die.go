@@ -64,7 +64,7 @@ type DieOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	dieOf[T]
 	ImmutableDie
 	// DieFrom wraps state in a new die. It is called on a nil receiver.
-	DieFrom(DieBase[T, D, M]) D
+	DieFrom(DieBase[*T, D, M]) D
 
 	DieStamp(fns ...func(m M)) D
 	DieStampE(fns ...func(m M) error) (D, error)
@@ -82,7 +82,7 @@ type DieMutOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] interface {
 	MutableDie
 	json.Unmarshaler
 	// DieFrom wraps state in a new die. It is called on a nil receiver.
-	DieFrom(DieMutBase[T, D, M]) M
+	DieFrom(DieMutBase[*T, D, M]) M
 
 	DieClear() error
 	DieFeed(r *T) error
@@ -135,59 +135,95 @@ func IsMutable(d any) bool {
 }
 
 // state is the state of a die, immutable or mutable, with the methods both
-// have, which read. [DieBase] and [DieMutBase] embed it, rather than one the
-// other, so that each has only its own methods: [DieBase.DieMutable] only on
-// an immutable die, and [DieMutBase.DieImmutable] only on a mutable one.
-type state[T any] struct {
+// have that don't need the die's value type. [DieBase] and [DieMutBase] embed
+// it, rather than one the other, so that each has only its own methods:
+// [DieBase.DieMutable] only on an immutable die, and [DieMutBase.DieImmutable]
+// only on a mutable one.
+//
+// It isn't generic, so that its methods are compiled once for every die. The
+// methods both bases have that need the type, which reads do, are each
+// base's own, one line over the state's functions of the type: a method of a
+// generic state would be compiled into a function for each die type, besides
+// the bases' wrappers of it, which Go compiles either way.
+type state struct {
 	h  *core.Holder
 	at Path
 }
 
+// The bases are of P, the pointer type of the die's value, *T, rather than
+// of T: Go compiles a generic type's methods once for each shape of its type
+// arguments, and every pointer type has the same shape, while every struct
+// has its own. Of P, D and M, all pointers, the methods of the bases, and of
+// the typed and object bases, are compiled once for every die, rather than
+// once for each. dieP and dieMutP are what the bases need of D and M, by P;
+// [DieOf] and [DieMutOf], by T, have it all.
+type (
+	dieP[P any, D dieP[P, D, M], M dieMutP[P, D, M]] interface {
+		ImmutableDie
+		DieFrom(DieBase[P, D, M]) D
+	}
+	dieMutP[P any, D dieP[P, D, M], M dieMutP[P, D, M]] interface {
+		MutableDie
+		json.Unmarshaler
+		DieFrom(DieMutBase[P, D, M]) M
+		DieImmutable() D
+		DieStampAtomic(fns ...func(m M) error) (M, error)
+	}
+)
+
+// elem returns the type P points to: the die's value type.
+func elem[P any]() reflect.Type { return reflect.TypeFor[P]().Elem() }
+
 // DieBase holds the state of an immutable die and provides its methods,
-// which read. Immutable dies embed it by value.
-type DieBase[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] struct {
-	state[T]
+// which read. Immutable dies embed it by value. P is the pointer type of the
+// die's value: an immutable DeploymentDie embeds
+// DieBase[*Deployment, *DeploymentDie, *DeploymentDieMut].
+type DieBase[P any, D dieP[P, D, M], M dieMutP[P, D, M]] struct {
+	state
 }
 
 // DieMutBase holds the state of a mutable die and provides its methods. Its
 // writes change the die in place, and return only an error. Mutable dies
-// embed it by value.
+// embed it by value, of the pointer type of their value, as [DieBase] is.
 //
 // The zero value is a mutable, empty die, so a die allocated by a decoder can
 // be unmarshaled into.
-type DieMutBase[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]] struct {
-	state[T]
+type DieMutBase[P any, D dieP[P, D, M], M dieMutP[P, D, M]] struct {
+	state
 }
 
-func wrap[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]](h *core.Holder, at Path) D {
+func wrap[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path) D {
 	if len(at) == 0 {
-		h.SetRoot(func(h *core.Holder) any { return wrap[T, D, M](h, nil) })
+		h.SetRoot(func(h *core.Holder) any { return wrap[P, D, M](h, nil) })
 	}
 	var d D
-	return d.DieFrom(DieBase[T, D, M]{state[T]{h: h, at: at}})
+	return d.DieFrom(DieBase[P, D, M]{state{h: h, at: at}})
 }
 
-func wrapMut[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]](h *core.Holder, at Path) M {
+func wrapMut[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path) M {
 	if len(at) == 0 {
-		h.SetRoot(func(h *core.Holder) any { return wrapMut[T, D, M](h, nil) })
+		h.SetRoot(func(h *core.Holder) any { return wrapMut[P, D, M](h, nil) })
 	}
 	var m M
-	return m.DieFrom(DieMutBase[T, D, M]{state[T]{h: h, at: at}})
+	return m.DieFrom(DieMutBase[P, D, M]{state{h: h, at: at}})
 }
 
 // BlankOf returns an immutable die of a value, such as an object with only
 // its type metadata, for a blank.
 func BlankOf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]](v T) D {
-	return wrap[T, D, M](&core.Holder{Base: reflect.ValueOf(v)}, nil)
+	return wrap[*T, D, M](&core.Holder{Base: reflect.ValueOf(v)}, nil)
 }
 
 // Blank returns an immutable, empty die.
 func Blank[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]]() D {
-	return wrap[T, D, M](&core.Holder{Base: reflect.Zero(reflect.TypeFor[T]())}, nil)
+	return wrap[*T, D, M](&core.Holder{Base: reflect.Zero(reflect.TypeFor[T]())}, nil)
 }
 
 // DieValue marks a die as a location of a T, for [LocatedAs]. It does nothing.
-func (*state[T]) DieValue(*T) {}
+func (*DieBase[P, D, M]) DieValue(P) {}
+
+// DieValue is [DieBase.DieValue], of a mutable die.
+func (*DieMutBase[P, D, M]) DieValue(P) {}
 
 // dieState is how the packages of handles, jigs and unstructured dies reach
 // a die's state, through the functions installed below.
@@ -198,21 +234,23 @@ type dieState interface {
 	dieValueType() reflect.Type
 }
 
-func (b *state[T]) dieAt() Path { return b.at }
+func (b *state) dieAt() Path { return b.at }
 
-func (b *state[T]) setDieState(h *core.Holder, at Path) { b.h, b.at = h, at }
+func (b *state) setDieState(h *core.Holder, at Path) { b.h, b.at = h, at }
 
-func (b *state[T]) dieValueType() reflect.Type { return reflect.TypeFor[T]() }
+func (*DieBase[P, D, M]) dieValueType() reflect.Type { return elem[P]() }
 
-func (*DieBase[T, D, M]) dieImmutableMarker() {}
+func (*DieMutBase[P, D, M]) dieValueType() reflect.Type { return elem[P]() }
 
-func (*DieMutBase[T, D, M]) dieMutableMarker() {}
+func (*DieBase[P, D, M]) dieImmutableMarker() {}
+
+func (*DieMutBase[P, D, M]) dieMutableMarker() {}
 
 // immutableCopier is the form of [DieMutBase.DieImmutable] that doesn't name
 // the die's types.
 type immutableCopier interface{ dieImmutableAny() ImmutableDie }
 
-func (b *DieMutBase[T, D, M]) dieImmutableAny() ImmutableDie { return b.DieImmutable() }
+func (b *DieMutBase[P, D, M]) dieImmutableAny() ImmutableDie { return b.DieImmutable() }
 
 // ImmutableOf returns an immutable copy of a mutable die, as its DieImmutable
 // does, for code that doesn't name the die's types, such as a client that
@@ -223,7 +261,7 @@ func ImmutableOf(m MutableDie) ImmutableDie { return m.(immutableCopier).dieImmu
 // die's types.
 type mutableCopier interface{ dieMutableAny() MutableDie }
 
-func (b *DieBase[T, D, M]) dieMutableAny() MutableDie { return b.DieMutable() }
+func (b *DieBase[P, D, M]) dieMutableAny() MutableDie { return b.DieMutable() }
 
 // MutableOf returns a mutable copy of an immutable die, as its DieMutable
 // does, for code that doesn't name the die's types.
@@ -235,9 +273,9 @@ type immutableDecoder interface {
 	dieUnmarshalAny(data []byte) (ImmutableDie, error)
 }
 
-func (*DieBase[T, D, M]) dieUnmarshalAny(data []byte) (ImmutableDie, error) {
+func (*DieBase[P, D, M]) dieUnmarshalAny(data []byte) (ImmutableDie, error) {
 	var m M
-	m = m.DieFrom(DieMutBase[T, D, M]{})
+	m = m.DieFrom(DieMutBase[P, D, M]{})
 	if err := m.UnmarshalJSON(data); err != nil {
 		return nil, err
 	}
@@ -276,20 +314,32 @@ func init() {
 	core.IsMutable = IsMutable
 }
 
-// hold returns the die's holder. A zero die's is made on first use, mutable,
-// for a decoder; an immutable die never writes to it.
-func (b *state[T]) hold() *core.Holder {
+// holdOf returns the die's holder, of a die of a value of type t. A zero
+// die's is made on first use, mutable, for a decoder; an immutable die never
+// writes to it.
+func (b *state) holdOf(t reflect.Type) *core.Holder {
 	if b.h == nil {
-		b.h = refs.NewHolder(reflect.TypeFor[T]())
+		b.h = refs.NewHolder(t)
 	}
 	return b.h
 }
 
+// refOf returns the die's state, of a die of a value of type t, for the
+// functions behind its methods.
+func (b *state) refOf(t reflect.Type) refs.Ref { return refs.Ref{H: b.holdOf(t), At: b.at, T: t} }
+
+// hold returns the die's holder: see [state.holdOf].
+func (b *DieBase[P, D, M]) hold() *core.Holder { return b.holdOf(elem[P]()) }
+
+func (b *DieMutBase[P, D, M]) hold() *core.Holder { return b.holdOf(elem[P]()) }
+
 // ref returns the die's state for the functions behind its methods.
-func (b *state[T]) ref() refs.Ref { return refs.Ref{H: b.hold(), At: b.at, T: reflect.TypeFor[T]()} }
+func (b *DieBase[P, D, M]) ref() refs.Ref { return b.refOf(elem[P]()) }
+
+func (b *DieMutBase[P, D, M]) ref() refs.Ref { return b.refOf(elem[P]()) }
 
 // DiePath returns the location of this die within its root.
-func (b *state[T]) DiePath() Path { return b.at }
+func (b *state) DiePath() Path { return b.at }
 
 // DieRoot returns the root die this die is within, sharing its state. A root
 // returns itself. Its type is the root's die type, such as *DeploymentDie
@@ -297,17 +347,17 @@ func (b *state[T]) DiePath() Path { return b.at }
 // mutable one, whose writes are writes to this die's tree. Assert it as a
 // type, or as metav1.Object for an object's identity whatever its type:
 // d.DieRoot().(metav1.Object).GetNamespace().
-func (b *DieBase[T, D, M]) DieRoot() Die {
+func (b *DieBase[P, D, M]) DieRoot() Die {
 	if len(b.at) == 0 {
-		return wrap[T, D, M](b.hold(), nil)
+		return wrap[P, D, M](b.hold(), nil)
 	}
 	return RootOf(b.hold())
 }
 
 // DieRoot returns the root die this die is within: see [DieBase.DieRoot].
-func (b *DieMutBase[T, D, M]) DieRoot() Die {
+func (b *DieMutBase[P, D, M]) DieRoot() Die {
 	if len(b.at) == 0 {
-		return wrapMut[T, D, M](b.hold(), nil)
+		return wrapMut[P, D, M](b.hold(), nil)
 	}
 	return RootOf(b.hold())
 }
@@ -319,23 +369,36 @@ func RootOf(h *core.Holder) Die {
 }
 
 // DieRootType returns the type of the root value this die is within.
-func (b *state[T]) DieRootType() reflect.Type { return b.hold().Base.Type() }
+func (b *DieBase[P, D, M]) DieRootType() reflect.Type { return b.hold().Base.Type() }
+
+// DieRootType is [DieBase.DieRootType], of a mutable die.
+func (b *DieMutBase[P, D, M]) DieRootType() reflect.Type { return b.hold().Base.Type() }
 
 // DieHas reports whether the value is present. A root is always present.
-func (b *state[T]) DieHas() bool { return core.Must(b.ref().Has()) }
+func (b *DieBase[P, D, M]) DieHas() bool { return core.Must(b.ref().Has()) }
+
+// DieHas is [DieBase.DieHas], of a mutable die.
+func (b *DieMutBase[P, D, M]) DieHas() bool { return core.Must(b.ref().Has()) }
 
 // DieRelease returns a pointer to a copy of the current value.
-func (b *state[T]) DieRelease() *T {
-	v := core.Must(b.ref().Value())
-	r := v.Interface().(T)
-	return &r
+func (b *DieBase[P, D, M]) DieRelease() P { return release[P](b.ref()) }
+
+// DieRelease is [DieBase.DieRelease], of a mutable die.
+func (b *DieMutBase[P, D, M]) DieRelease() P { return release[P](b.ref()) }
+
+// release returns a pointer to a copy of a die's current value.
+func release[P any](r refs.Ref) P {
+	v := core.Must(r.Value())
+	p := reflect.New(elem[P]())
+	p.Elem().Set(v)
+	return p.Interface().(P)
 }
 
 // DieStamp passes a mutable copy of the die to each fn, and returns an
 // immutable die of the result. The copy of a root has its intent; the copy
 // of a die within another, or presented by a jig, is a new root holding its
 // current value, as [DieBase.DeepCopy] makes it.
-func (b *DieBase[T, D, M]) DieStamp(fns ...func(m M)) D {
+func (b *DieBase[P, D, M]) DieStamp(fns ...func(m M)) D {
 	return core.Must(b.DieStampE(withE(fns)...))
 }
 
@@ -347,19 +410,19 @@ func (b *DieBase[T, D, M]) DieStamp(fns ...func(m M)) D {
 //	current, err := DeploymentBlank.DieStampE(func(d *DeploymentDieMut) error {
 //		return c.Get(ctx, key, d)
 //	})
-func (b *DieBase[T, D, M]) DieStampE(fns ...func(m M) error) (D, error) {
+func (b *DieBase[P, D, M]) DieStampE(fns ...func(m M) error) (D, error) {
 	h, err := b.ref().CopyOf(true)
 	if err != nil {
 		var zero D
 		return zero, err
 	}
-	m := wrapMut[T, D, M](h, nil)
+	m := wrapMut[P, D, M](h, nil)
 	err = runWith(m, fns)
 	out, kerr := with(h, m)
 	if err == nil {
 		err = kerr
 	}
-	return wrap[T, D, M](out, nil), err
+	return wrap[P, D, M](out, nil), err
 }
 
 // DieStampAtomic is [DieBase.DieStampE] with each fn as one mutation, and
@@ -367,10 +430,10 @@ func (b *DieBase[T, D, M]) DieStampE(fns ...func(m M) error) (D, error) {
 // mutable die: the observers of the copy are notified after each fn
 // returns. If a fn, or an observer, fails, it returns this die, unchanged,
 // with the error.
-func (b *DieBase[T, D, M]) DieStampAtomic(fns ...func(m M) error) (D, error) {
+func (b *DieBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (D, error) {
 	out, err := b.DieMutable().DieStampAtomic(fns...)
 	if err != nil {
-		return wrap[T, D, M](b.hold(), b.at), err
+		return wrap[P, D, M](b.hold(), b.at), err
 	}
 	return out.DieImmutable(), nil
 }
@@ -407,24 +470,24 @@ func held(d any, was *core.Holder) *core.Holder {
 // intent; of a die within another, or presented by a jig, a new root holding
 // its current value, as [DieBase.DeepCopy] makes it. Writes to the copy never
 // reach the die.
-func (b *DieBase[T, D, M]) DieMutable() M {
-	return wrapMut[T, D, M](core.Must(b.ref().CopyOf(true)), nil)
+func (b *DieBase[P, D, M]) DieMutable() M {
+	return wrapMut[P, D, M](core.Must(b.ref().CopyOf(true)), nil)
 }
 
 // DeepCopy returns an independent copy. The base and overlay are shared, as
 // neither is ever mutated, so this is cheap. A child die, or a die presented
 // by another, such as a jig or a list item, is copied as a new root holding
 // its current value, without intent: the copy is unlinked from its source.
-func (b *DieBase[T, D, M]) DeepCopy() D {
-	return wrap[T, D, M](core.Must(b.ref().CopyOf(false)), nil)
+func (b *DieBase[P, D, M]) DeepCopy() D {
+	return wrap[P, D, M](core.Must(b.ref().CopyOf(false)), nil)
 }
 
 // DieTare returns the die with its intent folded into its base: its current
 // value becomes the value later writes are measured from, as taring a scale
 // makes what is on it the new zero. Tare after a successful write, or before
 // changes that should be intent of their own.
-func (b *DieBase[T, D, M]) DieTare() D {
-	return wrap[T, D, M](core.Must(b.ref().Tare()), nil)
+func (b *DieBase[P, D, M]) DieTare() D {
+	return wrap[P, D, M](core.Must(b.ref().Tare()), nil)
 }
 
 // DieIntent describes the recorded intent, one operation per line. A jig
@@ -432,7 +495,10 @@ func (b *DieBase[T, D, M]) DieTare() D {
 // theirs, through its bindings, operation for operation where a location is
 // bound as is, and as a set of the whole value where it is bound through a
 // transform or an aggregate.
-func (b *state[T]) DieIntent() string { return intent(b.ref()) }
+func (b *DieBase[P, D, M]) DieIntent() string { return intent(b.ref()) }
+
+// DieIntent is [DieBase.DieIntent], of a mutable die.
+func (b *DieMutBase[P, D, M]) DieIntent() string { return intent(b.ref()) }
 
 func describeIntent(n *core.Onode, p Path, lines *[]string) {
 	if n == nil {
@@ -460,18 +526,21 @@ func describeIntent(n *core.Onode, p Path, lines *[]string) {
 // value, as encoded, fields its type doesn't have included, and the same
 // intent. Values that encode alike, such as times that differ only within a
 // second, are equal.
-func (b *DieBase[T, D, M]) Equal(o D) bool { return core.Must(equal(b.ref(), o)) }
+func (b *DieBase[P, D, M]) Equal(o D) bool { return core.Must(equal(b.ref(), o)) }
 
 // MarshalJSON encodes the current value as its presence says: values that
 // were decoded as they were on the wire, fields its type doesn't have
 // included, and written values as Go has them, nil and omitempty zero values
 // omitted.
-func (b *state[T]) MarshalJSON() ([]byte, error) { return b.ref().MarshalJSON() }
+func (b *DieBase[P, D, M]) MarshalJSON() ([]byte, error) { return b.ref().MarshalJSON() }
+
+// MarshalJSON is [DieBase.MarshalJSON], of a mutable die.
+func (b *DieMutBase[P, D, M]) MarshalJSON() ([]byte, error) { return b.ref().MarshalJSON() }
 
 // UnmarshalJSON fails with ErrImmutable: an immutable die can't be decoded
 // into. Decode into its mutable die, such as within [DieBase.DieStampE].
-func (b *DieBase[T, D, M]) UnmarshalJSON([]byte) error {
-	return core.Errorf("die: decoding into an immutable %s die: %w", reflect.TypeFor[T](), core.ErrImmutable)
+func (b *DieBase[P, D, M]) UnmarshalJSON([]byte) error {
+	return core.Errorf("die: decoding into an immutable %s die: %w", elem[P](), core.ErrImmutable)
 }
 
 // The methods of mutable dies: those that write, which change the die in
@@ -483,13 +552,13 @@ func (b *DieBase[T, D, M]) UnmarshalJSON([]byte) error {
 // mutable die embeds its base first, so that the die's whole-die methods
 // return it, as its field writes do; or, of a die laid out otherwise, a new
 // die of the same state.
-func (b *DieMutBase[T, D, M]) self() M {
-	if baseFirst[T, D, M]() {
+func (b *DieMutBase[P, D, M]) self() M {
+	if baseFirst[P, D, M]() {
 		var m M
 		*(*unsafe.Pointer)(unsafe.Pointer(&m)) = unsafe.Pointer(b)
 		return m
 	}
-	return wrapMut[T, D, M](b.hold(), b.at)
+	return wrapMut[P, D, M](b.hold(), b.at)
 }
 
 // baseFirsts caches, by mutable die type, whether the die embeds its base
@@ -497,12 +566,12 @@ func (b *DieMutBase[T, D, M]) self() M {
 // of this module do, so that a pointer to its base is a pointer to it.
 var baseFirsts sync.Map
 
-func baseFirst[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]]() bool {
+func baseFirst[P any, D dieP[P, D, M], M dieMutP[P, D, M]]() bool {
 	t := reflect.TypeFor[M]()
 	if v, ok := baseFirsts.Load(t); ok {
 		return v.(bool)
 	}
-	want := reflect.TypeFor[DieMutBase[T, D, M]]()
+	want := reflect.TypeFor[DieMutBase[P, D, M]]()
 	ok := false
 	if t.Kind() == reflect.Pointer {
 		for s := t.Elem(); s.Kind() == reflect.Struct && s.NumField() > 0; {
@@ -523,16 +592,17 @@ func baseFirst[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]]() bool {
 
 // DieClear records that the value is absent: null in patches, or a removed
 // element. On a root it resets to the zero value.
-func (b *DieMutBase[T, D, M]) DieClear() error { return b.ref().Clear() }
+func (b *DieMutBase[P, D, M]) DieClear() error { return b.ref().Clear() }
 
 // DieFeed replaces the value, with a copy of what r points to, or the zero
 // value for nil. On a root die the value becomes the new base and the intent
 // is discarded. On a child die the value is set as intent.
-func (b *DieMutBase[T, D, M]) DieFeed(r *T) error {
-	if r == nil {
-		return b.ref().Feed(reflect.Zero(reflect.TypeFor[T]()))
+func (b *DieMutBase[P, D, M]) DieFeed(r P) error {
+	v := reflect.ValueOf(r)
+	if v.IsNil() {
+		return b.ref().Feed(reflect.Zero(elem[P]()))
 	}
-	return b.ref().Feed(reflect.ValueOf(r).Elem())
+	return b.ref().Feed(v.Elem())
 }
 
 // DieRebase replaces a root die's value with a copy of what r points to,
@@ -543,11 +613,12 @@ func (b *DieMutBase[T, D, M]) DieFeed(r *T) error {
 //
 //	latest, err := deployments.Get(ctx, client.KeyOf(d)) // of another client, say
 //	err = d.DieRebase(latest.DieRelease())
-func (b *DieMutBase[T, D, M]) DieRebase(r *T) error {
-	if r == nil {
-		return b.ref().Rebase(reflect.Zero(reflect.TypeFor[T]()))
+func (b *DieMutBase[P, D, M]) DieRebase(r P) error {
+	v := reflect.ValueOf(r)
+	if v.IsNil() {
+		return b.ref().Rebase(reflect.Zero(elem[P]()))
 	}
-	return b.ref().Rebase(reflect.ValueOf(r).Elem())
+	return b.ref().Rebase(v.Elem())
 }
 
 // DieReplace replaces the value with a copy of src's, of a die or handle of
@@ -558,20 +629,20 @@ func (b *DieMutBase[T, D, M]) DieRebase(r *T) error {
 // copy, so later writes to src aren't seen here.
 //
 //	current.AggregationRule().DieReplace(desired.AggregationRule())
-func (b *DieMutBase[T, D, M]) DieReplace(src LocatedAs[T]) error {
+func (b *DieMutBase[P, D, M]) DieReplace(src LocatedAsPtr[P]) error {
 	return core.ReplaceAt(b.hold(), b.at, nil, src)
 }
 
 // DieStamp passes the die itself to each fn, so their writes change it, and
 // returns it.
-func (b *DieMutBase[T, D, M]) DieStamp(fns ...func(m M)) M {
+func (b *DieMutBase[P, D, M]) DieStamp(fns ...func(m M)) M {
 	return core.Must(b.DieStampE(withE(fns)...))
 }
 
 // DieStampE is [DieMutBase.DieStamp] for functions that can fail: it passes the
 // die to each fn until one returns an error, and returns that error with the
 // die, as the functions left it.
-func (b *DieMutBase[T, D, M]) DieStampE(fns ...func(m M) error) (M, error) {
+func (b *DieMutBase[P, D, M]) DieStampE(fns ...func(m M) error) (M, error) {
 	r := b.ref()
 	m := b.self()
 	err := runWith(m, fns)
@@ -595,7 +666,7 @@ func (b *DieMutBase[T, D, M]) DieStampE(fns ...func(m M) error) (M, error) {
 // returns, and if it fails rolls back only its own changes. A jig, whose
 // writes go to its source, can't be rolled back: stamp its source atomically
 // instead.
-func (b *DieMutBase[T, D, M]) DieStampAtomic(fns ...func(m M) error) (M, error) {
+func (b *DieMutBase[P, D, M]) DieStampAtomic(fns ...func(m M) error) (M, error) {
 	r := b.ref()
 	if r.H.View != nil {
 		panic(core.Errorf("die: DieStampAtomic is not supported on a jig; use it on the jig's source"))
@@ -622,8 +693,8 @@ func (b *DieMutBase[T, D, M]) DieStampAtomic(fns ...func(m M) error) (M, error) 
 // intent; of a die within another, or presented by a jig, a new root holding
 // its current value, as [DieMutBase.DeepCopy] makes it. Later writes to the
 // die never reach the copy.
-func (b *DieMutBase[T, D, M]) DieImmutable() D {
-	return wrap[T, D, M](core.Must(b.ref().CopyOf(false)), nil)
+func (b *DieMutBase[P, D, M]) DieImmutable() D {
+	return wrap[P, D, M](core.Must(b.ref().CopyOf(false)), nil)
 }
 
 // DieReadOnly returns an immutable die of the same location, sharing this
@@ -633,29 +704,29 @@ func (b *DieMutBase[T, D, M]) DieImmutable() D {
 // for the immutable die serve the mutable die too:
 //
 //	func (d *ConditionDieMut) IsTrue() bool { return d.DieReadOnly().IsTrue() }
-func (b *DieMutBase[T, D, M]) DieReadOnly() D {
-	return wrap[T, D, M](b.hold(), b.at)
+func (b *DieMutBase[P, D, M]) DieReadOnly() D {
+	return wrap[P, D, M](b.hold(), b.at)
 }
 
 // DeepCopy returns an independent, mutable copy: see [DieBase.DeepCopy].
-func (b *DieMutBase[T, D, M]) DeepCopy() M {
-	return wrapMut[T, D, M](core.Must(b.ref().CopyOf(true)), nil)
+func (b *DieMutBase[P, D, M]) DeepCopy() M {
+	return wrapMut[P, D, M](core.Must(b.ref().CopyOf(true)), nil)
 }
 
 // DieTare folds the intent into the base, in place: see [DieBase.DieTare].
-func (b *DieMutBase[T, D, M]) DieTare() {
+func (b *DieMutBase[P, D, M]) DieTare() {
 	r := b.ref()
 	core.Check(r.Replace(r.Tare()))
 }
 
 // Equal reports whether two dies have the same [Content], as
 // [DieBase.Equal] does.
-func (b *DieMutBase[T, D, M]) Equal(o M) bool { return core.Must(equal(b.ref(), o)) }
+func (b *DieMutBase[P, D, M]) Equal(o M) bool { return core.Must(equal(b.ref(), o)) }
 
 // UnmarshalJSON replaces the value, discarding the intent, so the die is
 // what was decoded, as a die read from a server is what the server has.
 // Feed the die, or stamp it, after decoding to write intent over it.
-func (b *DieMutBase[T, D, M]) UnmarshalJSON(data []byte) error { return b.ref().Unmarshal(data) }
+func (b *DieMutBase[P, D, M]) UnmarshalJSON(data []byte) error { return b.ref().Unmarshal(data) }
 
 // Error is a die's error. Writes return one, for content a die can't hold,
 // such as a list map with two elements of the same key, as do functions that

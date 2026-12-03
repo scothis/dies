@@ -29,6 +29,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -37,7 +38,7 @@ import (
 // GearDie is immutable: it reads.
 // [GearDieMut], its mutable die, also writes, as DieStamp passes it.
 type GearDie struct {
-	diebase.DieBase[Gear, *GearDie, *GearDieMut]
+	diebase.DieBase[*Gear, *GearDie, *GearDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -45,12 +46,12 @@ type GearDie struct {
 
 // GearDieMut is the mutable die of [Gear]: see [GearDie].
 type GearDieMut struct {
-	diebase.DieMutBase[Gear, *GearDie, *GearDieMut]
+	diebase.DieMutBase[*Gear, *GearDie, *GearDieMut]
 }
 
-func (*GearDie) DieFrom(b diebase.DieBase[Gear, *GearDie, *GearDieMut]) *GearDie { return &GearDie{b} }
+func (*GearDie) DieFrom(b diebase.DieBase[*Gear, *GearDie, *GearDieMut]) *GearDie { return &GearDie{b} }
 
-func (*GearDieMut) DieFrom(b diebase.DieMutBase[Gear, *GearDie, *GearDieMut]) *GearDieMut {
+func (*GearDieMut) DieFrom(b diebase.DieMutBase[*Gear, *GearDie, *GearDieMut]) *GearDieMut {
 	return &GearDieMut{b}
 }
 
@@ -60,16 +61,17 @@ var GearBlank = diebase.Blank[Gear, *GearDie, *GearDieMut]()
 // +k8s:deepcopy-gen=false
 
 type gearFieldsTable struct {
-	Name     diefields.Field[Gear, string]
-	Teeth    diefields.Field[Gear, int32]
-	Material diefields.Field[Gear, string]
+	Name     diefields.Field[*Gear, string]
+	Teeth    diefields.Field[*Gear, int32]
+	Material diefields.Field[*Gear, string]
 }
 
-var gearFields = &diefields.Table[gearFieldsTable]{Build: func() (f gearFieldsTable) {
+var gearFields = &diefields.Table[*gearFieldsTable]{Build: func() (f *gearFieldsTable) {
+	f = new(gearFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[Gear, string]("name")
-	f.Teeth = diefields.NewField[Gear, int32]("teeth")
-	f.Material = diefields.NewField[Gear, string]("material")
+	f.Name = diefields.NewField[*Gear, string]("name")
+	f.Teeth = diefields.NewField[*Gear, int32]("teeth")
+	f.Material = diefields.NewField[*Gear, string]("material")
 	return
 }}
 
@@ -103,7 +105,7 @@ func (d *GearDieMut) Material() diefields.ValueMut[string] {
 // SprocketDie is immutable: it reads.
 // [SprocketDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketDie struct {
-	diebase.DieObjectBase[Sprocket, *SprocketDie, *SprocketDieMut]
+	diebase.DieObjectBase[*Sprocket, *SprocketDie, *SprocketDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -111,14 +113,14 @@ type SprocketDie struct {
 
 // SprocketDieMut is the mutable die of [Sprocket]: see [SprocketDie].
 type SprocketDieMut struct {
-	diebase.DieObjectMutBase[Sprocket, *SprocketDie, *SprocketDieMut]
+	diebase.DieObjectMutBase[*Sprocket, *SprocketDie, *SprocketDieMut]
 }
 
-func (*SprocketDie) DieFrom(b diebase.DieBase[Sprocket, *SprocketDie, *SprocketDieMut]) *SprocketDie {
+func (*SprocketDie) DieFrom(b diebase.DieBase[*Sprocket, *SprocketDie, *SprocketDieMut]) *SprocketDie {
 	return &SprocketDie{diebase.AsObject(b)}
 }
 
-func (*SprocketDieMut) DieFrom(b diebase.DieMutBase[Sprocket, *SprocketDie, *SprocketDieMut]) *SprocketDieMut {
+func (*SprocketDieMut) DieFrom(b diebase.DieMutBase[*Sprocket, *SprocketDie, *SprocketDieMut]) *SprocketDieMut {
 	return &SprocketDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -128,20 +130,21 @@ var SprocketBlank = diebase.BlankOf[Sprocket, *SprocketDie, *SprocketDieMut](Spr
 // +k8s:deepcopy-gen=false
 
 type sprocketFieldsTable struct {
-	Kind       diefields.Field[Sprocket, string]
-	APIVersion diefields.Field[Sprocket, string]
-	Metadata   diefields.Struct[Sprocket, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[Sprocket, SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]
-	Status     diefields.Struct[Sprocket, SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]
+	Kind       diefields.Field[*Sprocket, string]
+	APIVersion diefields.Field[*Sprocket, string]
+	Metadata   diefields.Struct[*Sprocket, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*Sprocket, *SprocketSpecDie, *SprocketSpecDieMut]
+	Status     diefields.Struct[*Sprocket, *SprocketStatusDie, *SprocketStatusDieMut]
 }
 
-var sprocketFields = &diefields.Table[sprocketFieldsTable]{Build: func() (f sprocketFieldsTable) {
+var sprocketFields = &diefields.Table[*sprocketFieldsTable]{Build: func() (f *sprocketFieldsTable) {
+	f = new(sprocketFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Sprocket, string]("kind")
-	f.APIVersion = diefields.NewField[Sprocket, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[Sprocket, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[Sprocket, SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[Sprocket, SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]("status")
+	f.Kind = diefields.NewField[*Sprocket, string]("kind")
+	f.APIVersion = diefields.NewField[*Sprocket, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*Sprocket, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*Sprocket, *SprocketSpecDie, *SprocketSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*Sprocket, *SprocketStatusDie, *SprocketStatusDieMut]("status")
 	return
 }}
 
@@ -207,7 +210,7 @@ func (d *SprocketDieMut) Status() *SprocketStatusDieMut {
 // SprocketImageDie is immutable: it reads.
 // [SprocketImageDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketImageDie struct {
-	diebase.DieBase[SprocketImage, *SprocketImageDie, *SprocketImageDieMut]
+	diebase.DieBase[*SprocketImage, *SprocketImageDie, *SprocketImageDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -215,14 +218,14 @@ type SprocketImageDie struct {
 
 // SprocketImageDieMut is the mutable die of [SprocketImage]: see [SprocketImageDie].
 type SprocketImageDieMut struct {
-	diebase.DieMutBase[SprocketImage, *SprocketImageDie, *SprocketImageDieMut]
+	diebase.DieMutBase[*SprocketImage, *SprocketImageDie, *SprocketImageDieMut]
 }
 
-func (*SprocketImageDie) DieFrom(b diebase.DieBase[SprocketImage, *SprocketImageDie, *SprocketImageDieMut]) *SprocketImageDie {
+func (*SprocketImageDie) DieFrom(b diebase.DieBase[*SprocketImage, *SprocketImageDie, *SprocketImageDieMut]) *SprocketImageDie {
 	return &SprocketImageDie{b}
 }
 
-func (*SprocketImageDieMut) DieFrom(b diebase.DieMutBase[SprocketImage, *SprocketImageDie, *SprocketImageDieMut]) *SprocketImageDieMut {
+func (*SprocketImageDieMut) DieFrom(b diebase.DieMutBase[*SprocketImage, *SprocketImageDie, *SprocketImageDieMut]) *SprocketImageDieMut {
 	return &SprocketImageDieMut{b}
 }
 
@@ -232,14 +235,15 @@ var SprocketImageBlank = diebase.Blank[SprocketImage, *SprocketImageDie, *Sprock
 // +k8s:deepcopy-gen=false
 
 type sprocketImageFieldsTable struct {
-	Repository diefields.Field[SprocketImage, string]
-	Tag        diefields.Field[SprocketImage, string]
+	Repository diefields.Field[*SprocketImage, string]
+	Tag        diefields.Field[*SprocketImage, string]
 }
 
-var sprocketImageFields = &diefields.Table[sprocketImageFieldsTable]{Build: func() (f sprocketImageFieldsTable) {
+var sprocketImageFields = &diefields.Table[*sprocketImageFieldsTable]{Build: func() (f *sprocketImageFieldsTable) {
+	f = new(sprocketImageFieldsTable)
 	_ = annotated
-	f.Repository = diefields.NewField[SprocketImage, string]("repository")
-	f.Tag = diefields.NewField[SprocketImage, string]("tag")
+	f.Repository = diefields.NewField[*SprocketImage, string]("repository")
+	f.Tag = diefields.NewField[*SprocketImage, string]("tag")
 	return
 }}
 
@@ -265,7 +269,7 @@ func (d *SprocketImageDieMut) Tag() diefields.ValueMut[string] {
 // SprocketSpecDie is immutable: it reads.
 // [SprocketSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketSpecDie struct {
-	diebase.DieBase[SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]
+	diebase.DieBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -273,14 +277,14 @@ type SprocketSpecDie struct {
 
 // SprocketSpecDieMut is the mutable die of [SprocketSpec]: see [SprocketSpecDie].
 type SprocketSpecDieMut struct {
-	diebase.DieMutBase[SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]
+	diebase.DieMutBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]
 }
 
-func (*SprocketSpecDie) DieFrom(b diebase.DieBase[SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]) *SprocketSpecDie {
+func (*SprocketSpecDie) DieFrom(b diebase.DieBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]) *SprocketSpecDie {
 	return &SprocketSpecDie{b}
 }
 
-func (*SprocketSpecDieMut) DieFrom(b diebase.DieMutBase[SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]) *SprocketSpecDieMut {
+func (*SprocketSpecDieMut) DieFrom(b diebase.DieMutBase[*SprocketSpec, *SprocketSpecDie, *SprocketSpecDieMut]) *SprocketSpecDieMut {
 	return &SprocketSpecDieMut{b}
 }
 
@@ -290,18 +294,19 @@ var SprocketSpecBlank = diebase.Blank[SprocketSpec, *SprocketSpecDie, *SprocketS
 // +k8s:deepcopy-gen=false
 
 type sprocketSpecFieldsTable struct {
-	Teeth  diefields.Field[SprocketSpec, int32]
-	Image  diefields.Struct[SprocketSpec, SprocketImage, *SprocketImageDie, *SprocketImageDieMut]
-	Paused diefields.Field[SprocketSpec, bool]
-	Gears  diefields.ListMapField[SprocketSpec, Gear, *GearDie, *GearDieMut, string]
+	Teeth  diefields.Field[*SprocketSpec, int32]
+	Image  diefields.Struct[*SprocketSpec, *SprocketImageDie, *SprocketImageDieMut]
+	Paused diefields.Field[*SprocketSpec, bool]
+	Gears  diefields.ListMapField[*SprocketSpec, Gear, *GearDie, *GearDieMut, string]
 }
 
-var sprocketSpecFields = &diefields.Table[sprocketSpecFieldsTable]{Build: func() (f sprocketSpecFieldsTable) {
+var sprocketSpecFields = &diefields.Table[*sprocketSpecFieldsTable]{Build: func() (f *sprocketSpecFieldsTable) {
+	f = new(sprocketSpecFieldsTable)
 	_ = annotated
-	f.Teeth = diefields.NewField[SprocketSpec, int32]("teeth")
-	f.Image = diefields.NewStruct[SprocketSpec, SprocketImage, *SprocketImageDie, *SprocketImageDieMut]("image")
-	f.Paused = diefields.NewField[SprocketSpec, bool]("paused")
-	f.Gears = diefields.NewListMap[SprocketSpec, Gear, *GearDie, *GearDieMut]("gears", func(k string) []any { return []any{k} }, func(e Gear) string { return e.Name })
+	f.Teeth = diefields.NewField[*SprocketSpec, int32]("teeth")
+	f.Image = diefields.NewStruct[*SprocketSpec, *SprocketImageDie, *SprocketImageDieMut]("image")
+	f.Paused = diefields.NewField[*SprocketSpec, bool]("paused")
+	f.Gears = diefields.NewListMap[*SprocketSpec, Gear, *GearDie, *GearDieMut]("gears", func(k string) []any { return []any{k} }, func(e Gear) string { return e.Name })
 	return
 }}
 
@@ -351,7 +356,7 @@ func (d *SprocketSpecDieMut) Gears() *GearListMapMut {
 // SprocketStatusDie is immutable: it reads.
 // [SprocketStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SprocketStatusDie struct {
-	diebase.DieBase[SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]
+	diebase.DieBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -359,14 +364,14 @@ type SprocketStatusDie struct {
 
 // SprocketStatusDieMut is the mutable die of [SprocketStatus]: see [SprocketStatusDie].
 type SprocketStatusDieMut struct {
-	diebase.DieMutBase[SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]
+	diebase.DieMutBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]
 }
 
-func (*SprocketStatusDie) DieFrom(b diebase.DieBase[SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]) *SprocketStatusDie {
+func (*SprocketStatusDie) DieFrom(b diebase.DieBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]) *SprocketStatusDie {
 	return &SprocketStatusDie{b}
 }
 
-func (*SprocketStatusDieMut) DieFrom(b diebase.DieMutBase[SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]) *SprocketStatusDieMut {
+func (*SprocketStatusDieMut) DieFrom(b diebase.DieMutBase[*SprocketStatus, *SprocketStatusDie, *SprocketStatusDieMut]) *SprocketStatusDieMut {
 	return &SprocketStatusDieMut{b}
 }
 
@@ -376,12 +381,13 @@ var SprocketStatusBlank = diebase.Blank[SprocketStatus, *SprocketStatusDie, *Spr
 // +k8s:deepcopy-gen=false
 
 type sprocketStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[SprocketStatus, int64]
+	ObservedGeneration diefields.Field[*SprocketStatus, int64]
 }
 
-var sprocketStatusFields = &diefields.Table[sprocketStatusFieldsTable]{Build: func() (f sprocketStatusFieldsTable) {
+var sprocketStatusFields = &diefields.Table[*sprocketStatusFieldsTable]{Build: func() (f *sprocketStatusFieldsTable) {
+	f = new(sprocketStatusFieldsTable)
 	_ = annotated
-	f.ObservedGeneration = diefields.NewField[SprocketStatus, int64]("observedGeneration")
+	f.ObservedGeneration = diefields.NewField[*SprocketStatus, int64]("observedGeneration")
 	return
 }}
 
@@ -443,14 +449,14 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/sprocket/v2",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[Gear](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Gear](), map[string]string{
 			"Name": "required",
 		})
-		diecodegen.Object[Sprocket]("example.dev/v2", "Sprocket")
-		diecodegen.Annotate[Sprocket](map[string]string{
+		diecodegen.Object(reflect.TypeFor[Sprocket](), "example.dev/v2", "Sprocket")
+		diecodegen.Annotate(reflect.TypeFor[Sprocket](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Annotate[SprocketSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[SprocketSpec](), map[string]string{
 			"Gears": "listMap=name",
 		})
 	},

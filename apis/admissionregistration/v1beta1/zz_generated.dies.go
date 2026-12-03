@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -41,7 +42,7 @@ import (
 // ApplyConfigurationDie is immutable: it reads.
 // [ApplyConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type ApplyConfigurationDie struct {
-	diebase.DieBase[ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]
+	diebase.DieBase[*ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,14 +50,14 @@ type ApplyConfigurationDie struct {
 
 // ApplyConfigurationDieMut is the mutable die of [ApplyConfiguration]: see [ApplyConfigurationDie].
 type ApplyConfigurationDieMut struct {
-	diebase.DieMutBase[ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]
+	diebase.DieMutBase[*ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]
 }
 
-func (*ApplyConfigurationDie) DieFrom(b diebase.DieBase[ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]) *ApplyConfigurationDie {
+func (*ApplyConfigurationDie) DieFrom(b diebase.DieBase[*ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]) *ApplyConfigurationDie {
 	return &ApplyConfigurationDie{b}
 }
 
-func (*ApplyConfigurationDieMut) DieFrom(b diebase.DieMutBase[ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]) *ApplyConfigurationDieMut {
+func (*ApplyConfigurationDieMut) DieFrom(b diebase.DieMutBase[*ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]) *ApplyConfigurationDieMut {
 	return &ApplyConfigurationDieMut{b}
 }
 
@@ -66,12 +67,13 @@ var ApplyConfigurationBlank = diebase.Blank[ApplyConfiguration, *ApplyConfigurat
 // +k8s:deepcopy-gen=false
 
 type applyConfigurationFieldsTable struct {
-	Expression diefields.Field[ApplyConfiguration, string]
+	Expression diefields.Field[*ApplyConfiguration, string]
 }
 
-var applyConfigurationFields = &diefields.Table[applyConfigurationFieldsTable]{Build: func() (f applyConfigurationFieldsTable) {
+var applyConfigurationFields = &diefields.Table[*applyConfigurationFieldsTable]{Build: func() (f *applyConfigurationFieldsTable) {
+	f = new(applyConfigurationFieldsTable)
 	_ = annotated
-	f.Expression = diefields.NewField[ApplyConfiguration, string]("expression")
+	f.Expression = diefields.NewField[*ApplyConfiguration, string]("expression")
 	return
 }}
 
@@ -171,7 +173,7 @@ func (d *ApplyConfigurationDieMut) Expression() diefields.ValueMut[string] {
 // AuditAnnotationDie is immutable: it reads.
 // [AuditAnnotationDieMut], its mutable die, also writes, as DieStamp passes it.
 type AuditAnnotationDie struct {
-	diebase.DieBase[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]
+	diebase.DieBase[*AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -179,14 +181,14 @@ type AuditAnnotationDie struct {
 
 // AuditAnnotationDieMut is the mutable die of [AuditAnnotation]: see [AuditAnnotationDie].
 type AuditAnnotationDieMut struct {
-	diebase.DieMutBase[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]
+	diebase.DieMutBase[*AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]
 }
 
-func (*AuditAnnotationDie) DieFrom(b diebase.DieBase[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]) *AuditAnnotationDie {
+func (*AuditAnnotationDie) DieFrom(b diebase.DieBase[*AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]) *AuditAnnotationDie {
 	return &AuditAnnotationDie{b}
 }
 
-func (*AuditAnnotationDieMut) DieFrom(b diebase.DieMutBase[AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]) *AuditAnnotationDieMut {
+func (*AuditAnnotationDieMut) DieFrom(b diebase.DieMutBase[*AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]) *AuditAnnotationDieMut {
 	return &AuditAnnotationDieMut{b}
 }
 
@@ -196,14 +198,15 @@ var AuditAnnotationBlank = diebase.Blank[AuditAnnotation, *AuditAnnotationDie, *
 // +k8s:deepcopy-gen=false
 
 type auditAnnotationFieldsTable struct {
-	Key             diefields.Field[AuditAnnotation, string]
-	ValueExpression diefields.Field[AuditAnnotation, string]
+	Key             diefields.Field[*AuditAnnotation, string]
+	ValueExpression diefields.Field[*AuditAnnotation, string]
 }
 
-var auditAnnotationFields = &diefields.Table[auditAnnotationFieldsTable]{Build: func() (f auditAnnotationFieldsTable) {
+var auditAnnotationFields = &diefields.Table[*auditAnnotationFieldsTable]{Build: func() (f *auditAnnotationFieldsTable) {
+	f = new(auditAnnotationFieldsTable)
 	_ = annotated
-	f.Key = diefields.NewField[AuditAnnotation, string]("key")
-	f.ValueExpression = diefields.NewField[AuditAnnotation, string]("valueExpression")
+	f.Key = diefields.NewField[*AuditAnnotation, string]("key")
+	f.ValueExpression = diefields.NewField[*AuditAnnotation, string]("valueExpression")
 	return
 }}
 
@@ -291,7 +294,7 @@ func (d *AuditAnnotationDieMut) ValueExpression() diefields.ValueMut[string] {
 // ExpressionWarningDie is immutable: it reads.
 // [ExpressionWarningDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExpressionWarningDie struct {
-	diebase.DieBase[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]
+	diebase.DieBase[*ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -299,14 +302,14 @@ type ExpressionWarningDie struct {
 
 // ExpressionWarningDieMut is the mutable die of [ExpressionWarning]: see [ExpressionWarningDie].
 type ExpressionWarningDieMut struct {
-	diebase.DieMutBase[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]
+	diebase.DieMutBase[*ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]
 }
 
-func (*ExpressionWarningDie) DieFrom(b diebase.DieBase[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]) *ExpressionWarningDie {
+func (*ExpressionWarningDie) DieFrom(b diebase.DieBase[*ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]) *ExpressionWarningDie {
 	return &ExpressionWarningDie{b}
 }
 
-func (*ExpressionWarningDieMut) DieFrom(b diebase.DieMutBase[ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]) *ExpressionWarningDieMut {
+func (*ExpressionWarningDieMut) DieFrom(b diebase.DieMutBase[*ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]) *ExpressionWarningDieMut {
 	return &ExpressionWarningDieMut{b}
 }
 
@@ -316,14 +319,15 @@ var ExpressionWarningBlank = diebase.Blank[ExpressionWarning, *ExpressionWarning
 // +k8s:deepcopy-gen=false
 
 type expressionWarningFieldsTable struct {
-	FieldRef diefields.Field[ExpressionWarning, string]
-	Warning  diefields.Field[ExpressionWarning, string]
+	FieldRef diefields.Field[*ExpressionWarning, string]
+	Warning  diefields.Field[*ExpressionWarning, string]
 }
 
-var expressionWarningFields = &diefields.Table[expressionWarningFieldsTable]{Build: func() (f expressionWarningFieldsTable) {
+var expressionWarningFields = &diefields.Table[*expressionWarningFieldsTable]{Build: func() (f *expressionWarningFieldsTable) {
+	f = new(expressionWarningFieldsTable)
 	_ = annotated
-	f.FieldRef = diefields.NewField[ExpressionWarning, string]("fieldRef")
-	f.Warning = diefields.NewField[ExpressionWarning, string]("warning")
+	f.FieldRef = diefields.NewField[*ExpressionWarning, string]("fieldRef")
+	f.Warning = diefields.NewField[*ExpressionWarning, string]("warning")
 	return
 }}
 
@@ -363,7 +367,7 @@ func (d *ExpressionWarningDieMut) Warning() diefields.ValueMut[string] {
 // JSONPatchDie is immutable: it reads.
 // [JSONPatchDieMut], its mutable die, also writes, as DieStamp passes it.
 type JSONPatchDie struct {
-	diebase.DieBase[JSONPatch, *JSONPatchDie, *JSONPatchDieMut]
+	diebase.DieBase[*JSONPatch, *JSONPatchDie, *JSONPatchDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -371,14 +375,14 @@ type JSONPatchDie struct {
 
 // JSONPatchDieMut is the mutable die of [JSONPatch]: see [JSONPatchDie].
 type JSONPatchDieMut struct {
-	diebase.DieMutBase[JSONPatch, *JSONPatchDie, *JSONPatchDieMut]
+	diebase.DieMutBase[*JSONPatch, *JSONPatchDie, *JSONPatchDieMut]
 }
 
-func (*JSONPatchDie) DieFrom(b diebase.DieBase[JSONPatch, *JSONPatchDie, *JSONPatchDieMut]) *JSONPatchDie {
+func (*JSONPatchDie) DieFrom(b diebase.DieBase[*JSONPatch, *JSONPatchDie, *JSONPatchDieMut]) *JSONPatchDie {
 	return &JSONPatchDie{b}
 }
 
-func (*JSONPatchDieMut) DieFrom(b diebase.DieMutBase[JSONPatch, *JSONPatchDie, *JSONPatchDieMut]) *JSONPatchDieMut {
+func (*JSONPatchDieMut) DieFrom(b diebase.DieMutBase[*JSONPatch, *JSONPatchDie, *JSONPatchDieMut]) *JSONPatchDieMut {
 	return &JSONPatchDieMut{b}
 }
 
@@ -388,12 +392,13 @@ var JSONPatchBlank = diebase.Blank[JSONPatch, *JSONPatchDie, *JSONPatchDieMut]()
 // +k8s:deepcopy-gen=false
 
 type jSONPatchFieldsTable struct {
-	Expression diefields.Field[JSONPatch, string]
+	Expression diefields.Field[*JSONPatch, string]
 }
 
-var jSONPatchFields = &diefields.Table[jSONPatchFieldsTable]{Build: func() (f jSONPatchFieldsTable) {
+var jSONPatchFields = &diefields.Table[*jSONPatchFieldsTable]{Build: func() (f *jSONPatchFieldsTable) {
+	f = new(jSONPatchFieldsTable)
 	_ = annotated
-	f.Expression = diefields.NewField[JSONPatch, string]("expression")
+	f.Expression = diefields.NewField[*JSONPatch, string]("expression")
 	return
 }}
 
@@ -541,7 +546,7 @@ func (d *JSONPatchDieMut) Expression() diefields.ValueMut[string] {
 // MatchConditionDie is immutable: it reads.
 // [MatchConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type MatchConditionDie struct {
-	diebase.DieBase[MatchCondition, *MatchConditionDie, *MatchConditionDieMut]
+	diebase.DieBase[*MatchCondition, *MatchConditionDie, *MatchConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -549,14 +554,14 @@ type MatchConditionDie struct {
 
 // MatchConditionDieMut is the mutable die of [MatchCondition]: see [MatchConditionDie].
 type MatchConditionDieMut struct {
-	diebase.DieMutBase[MatchCondition, *MatchConditionDie, *MatchConditionDieMut]
+	diebase.DieMutBase[*MatchCondition, *MatchConditionDie, *MatchConditionDieMut]
 }
 
-func (*MatchConditionDie) DieFrom(b diebase.DieBase[MatchCondition, *MatchConditionDie, *MatchConditionDieMut]) *MatchConditionDie {
+func (*MatchConditionDie) DieFrom(b diebase.DieBase[*MatchCondition, *MatchConditionDie, *MatchConditionDieMut]) *MatchConditionDie {
 	return &MatchConditionDie{b}
 }
 
-func (*MatchConditionDieMut) DieFrom(b diebase.DieMutBase[MatchCondition, *MatchConditionDie, *MatchConditionDieMut]) *MatchConditionDieMut {
+func (*MatchConditionDieMut) DieFrom(b diebase.DieMutBase[*MatchCondition, *MatchConditionDie, *MatchConditionDieMut]) *MatchConditionDieMut {
 	return &MatchConditionDieMut{b}
 }
 
@@ -566,14 +571,15 @@ var MatchConditionBlank = diebase.Blank[MatchCondition, *MatchConditionDie, *Mat
 // +k8s:deepcopy-gen=false
 
 type matchConditionFieldsTable struct {
-	Name       diefields.Field[MatchCondition, string]
-	Expression diefields.Field[MatchCondition, string]
+	Name       diefields.Field[*MatchCondition, string]
+	Expression diefields.Field[*MatchCondition, string]
 }
 
-var matchConditionFields = &diefields.Table[matchConditionFieldsTable]{Build: func() (f matchConditionFieldsTable) {
+var matchConditionFields = &diefields.Table[*matchConditionFieldsTable]{Build: func() (f *matchConditionFieldsTable) {
+	f = new(matchConditionFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[MatchCondition, string]("name")
-	f.Expression = diefields.NewField[MatchCondition, string]("expression")
+	f.Name = diefields.NewField[*MatchCondition, string]("name")
+	f.Expression = diefields.NewField[*MatchCondition, string]("expression")
 	return
 }}
 
@@ -655,7 +661,7 @@ func (d *MatchConditionDieMut) Expression() diefields.ValueMut[string] {
 // MatchResourcesDie is immutable: it reads.
 // [MatchResourcesDieMut], its mutable die, also writes, as DieStamp passes it.
 type MatchResourcesDie struct {
-	diebase.DieBase[MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
+	diebase.DieBase[*MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -663,14 +669,14 @@ type MatchResourcesDie struct {
 
 // MatchResourcesDieMut is the mutable die of [MatchResources]: see [MatchResourcesDie].
 type MatchResourcesDieMut struct {
-	diebase.DieMutBase[MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
+	diebase.DieMutBase[*MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
 }
 
-func (*MatchResourcesDie) DieFrom(b diebase.DieBase[MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]) *MatchResourcesDie {
+func (*MatchResourcesDie) DieFrom(b diebase.DieBase[*MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]) *MatchResourcesDie {
 	return &MatchResourcesDie{b}
 }
 
-func (*MatchResourcesDieMut) DieFrom(b diebase.DieMutBase[MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]) *MatchResourcesDieMut {
+func (*MatchResourcesDieMut) DieFrom(b diebase.DieMutBase[*MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]) *MatchResourcesDieMut {
 	return &MatchResourcesDieMut{b}
 }
 
@@ -680,20 +686,21 @@ var MatchResourcesBlank = diebase.Blank[MatchResources, *MatchResourcesDie, *Mat
 // +k8s:deepcopy-gen=false
 
 type matchResourcesFieldsTable struct {
-	NamespaceSelector    diefields.Struct[MatchResources, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ObjectSelector       diefields.Struct[MatchResources, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ResourceRules        diefields.ListField[MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
-	ExcludeResourceRules diefields.ListField[MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
-	MatchPolicy          diefields.Field[MatchResources, *MatchPolicyType]
+	NamespaceSelector    diefields.Struct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	ObjectSelector       diefields.Struct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	ResourceRules        diefields.ListField[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
+	ExcludeResourceRules diefields.ListField[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
+	MatchPolicy          diefields.Field[*MatchResources, *MatchPolicyType]
 }
 
-var matchResourcesFields = &diefields.Table[matchResourcesFieldsTable]{Build: func() (f matchResourcesFieldsTable) {
+var matchResourcesFields = &diefields.Table[*matchResourcesFieldsTable]{Build: func() (f *matchResourcesFieldsTable) {
+	f = new(matchResourcesFieldsTable)
 	_ = annotated
-	f.NamespaceSelector = diefields.NewStruct[MatchResources, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
-	f.ObjectSelector = diefields.NewStruct[MatchResources, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
-	f.ResourceRules = diefields.NewList[MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]("resourceRules")
-	f.ExcludeResourceRules = diefields.NewList[MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]("excludeResourceRules")
-	f.MatchPolicy = diefields.NewField[MatchResources, *MatchPolicyType]("matchPolicy")
+	f.NamespaceSelector = diefields.NewStruct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
+	f.ObjectSelector = diefields.NewStruct[*MatchResources, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
+	f.ResourceRules = diefields.NewList[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]("resourceRules")
+	f.ExcludeResourceRules = diefields.NewList[*MatchResources, NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]("excludeResourceRules")
+	f.MatchPolicy = diefields.NewField[*MatchResources, *MatchPolicyType]("matchPolicy")
 	return
 }}
 
@@ -893,7 +900,7 @@ func (d *MatchResourcesDieMut) MatchPolicy() diefields.OptionalMut[MatchPolicyTy
 // MutatingAdmissionPolicyDie is immutable: it reads.
 // [MutatingAdmissionPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingAdmissionPolicyDie struct {
-	diebase.DieObjectBase[MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]
+	diebase.DieObjectBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -901,14 +908,14 @@ type MutatingAdmissionPolicyDie struct {
 
 // MutatingAdmissionPolicyDieMut is the mutable die of [MutatingAdmissionPolicy]: see [MutatingAdmissionPolicyDie].
 type MutatingAdmissionPolicyDieMut struct {
-	diebase.DieObjectMutBase[MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]
+	diebase.DieObjectMutBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]
 }
 
-func (*MutatingAdmissionPolicyDie) DieFrom(b diebase.DieBase[MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]) *MutatingAdmissionPolicyDie {
+func (*MutatingAdmissionPolicyDie) DieFrom(b diebase.DieBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]) *MutatingAdmissionPolicyDie {
 	return &MutatingAdmissionPolicyDie{diebase.AsObject(b)}
 }
 
-func (*MutatingAdmissionPolicyDieMut) DieFrom(b diebase.DieMutBase[MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]) *MutatingAdmissionPolicyDieMut {
+func (*MutatingAdmissionPolicyDieMut) DieFrom(b diebase.DieMutBase[*MutatingAdmissionPolicy, *MutatingAdmissionPolicyDie, *MutatingAdmissionPolicyDieMut]) *MutatingAdmissionPolicyDieMut {
 	return &MutatingAdmissionPolicyDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -918,18 +925,19 @@ var MutatingAdmissionPolicyBlank = diebase.BlankOf[MutatingAdmissionPolicy, *Mut
 // +k8s:deepcopy-gen=false
 
 type mutatingAdmissionPolicyFieldsTable struct {
-	Kind       diefields.Field[MutatingAdmissionPolicy, string]
-	APIVersion diefields.Field[MutatingAdmissionPolicy, string]
-	Metadata   diefields.Struct[MutatingAdmissionPolicy, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[MutatingAdmissionPolicy, MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]
+	Kind       diefields.Field[*MutatingAdmissionPolicy, string]
+	APIVersion diefields.Field[*MutatingAdmissionPolicy, string]
+	Metadata   diefields.Struct[*MutatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*MutatingAdmissionPolicy, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]
 }
 
-var mutatingAdmissionPolicyFields = &diefields.Table[mutatingAdmissionPolicyFieldsTable]{Build: func() (f mutatingAdmissionPolicyFieldsTable) {
+var mutatingAdmissionPolicyFields = &diefields.Table[*mutatingAdmissionPolicyFieldsTable]{Build: func() (f *mutatingAdmissionPolicyFieldsTable) {
+	f = new(mutatingAdmissionPolicyFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[MutatingAdmissionPolicy, string]("kind")
-	f.APIVersion = diefields.NewField[MutatingAdmissionPolicy, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[MutatingAdmissionPolicy, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[MutatingAdmissionPolicy, MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]("spec")
+	f.Kind = diefields.NewField[*MutatingAdmissionPolicy, string]("kind")
+	f.APIVersion = diefields.NewField[*MutatingAdmissionPolicy, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*MutatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*MutatingAdmissionPolicy, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]("spec")
 	return
 }}
 
@@ -1005,7 +1013,7 @@ func (d *MutatingAdmissionPolicyDieMut) Spec() *MutatingAdmissionPolicySpecDieMu
 // MutatingAdmissionPolicyBindingDie is immutable: it reads.
 // [MutatingAdmissionPolicyBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingAdmissionPolicyBindingDie struct {
-	diebase.DieObjectBase[MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]
+	diebase.DieObjectBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1013,14 +1021,14 @@ type MutatingAdmissionPolicyBindingDie struct {
 
 // MutatingAdmissionPolicyBindingDieMut is the mutable die of [MutatingAdmissionPolicyBinding]: see [MutatingAdmissionPolicyBindingDie].
 type MutatingAdmissionPolicyBindingDieMut struct {
-	diebase.DieObjectMutBase[MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]
+	diebase.DieObjectMutBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]
 }
 
-func (*MutatingAdmissionPolicyBindingDie) DieFrom(b diebase.DieBase[MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]) *MutatingAdmissionPolicyBindingDie {
+func (*MutatingAdmissionPolicyBindingDie) DieFrom(b diebase.DieBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]) *MutatingAdmissionPolicyBindingDie {
 	return &MutatingAdmissionPolicyBindingDie{diebase.AsObject(b)}
 }
 
-func (*MutatingAdmissionPolicyBindingDieMut) DieFrom(b diebase.DieMutBase[MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]) *MutatingAdmissionPolicyBindingDieMut {
+func (*MutatingAdmissionPolicyBindingDieMut) DieFrom(b diebase.DieMutBase[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingDie, *MutatingAdmissionPolicyBindingDieMut]) *MutatingAdmissionPolicyBindingDieMut {
 	return &MutatingAdmissionPolicyBindingDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1030,18 +1038,19 @@ var MutatingAdmissionPolicyBindingBlank = diebase.BlankOf[MutatingAdmissionPolic
 // +k8s:deepcopy-gen=false
 
 type mutatingAdmissionPolicyBindingFieldsTable struct {
-	Kind       diefields.Field[MutatingAdmissionPolicyBinding, string]
-	APIVersion diefields.Field[MutatingAdmissionPolicyBinding, string]
-	Metadata   diefields.Struct[MutatingAdmissionPolicyBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[MutatingAdmissionPolicyBinding, MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]
+	Kind       diefields.Field[*MutatingAdmissionPolicyBinding, string]
+	APIVersion diefields.Field[*MutatingAdmissionPolicyBinding, string]
+	Metadata   diefields.Struct[*MutatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]
 }
 
-var mutatingAdmissionPolicyBindingFields = &diefields.Table[mutatingAdmissionPolicyBindingFieldsTable]{Build: func() (f mutatingAdmissionPolicyBindingFieldsTable) {
+var mutatingAdmissionPolicyBindingFields = &diefields.Table[*mutatingAdmissionPolicyBindingFieldsTable]{Build: func() (f *mutatingAdmissionPolicyBindingFieldsTable) {
+	f = new(mutatingAdmissionPolicyBindingFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[MutatingAdmissionPolicyBinding, string]("kind")
-	f.APIVersion = diefields.NewField[MutatingAdmissionPolicyBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[MutatingAdmissionPolicyBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[MutatingAdmissionPolicyBinding, MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*MutatingAdmissionPolicyBinding, string]("kind")
+	f.APIVersion = diefields.NewField[*MutatingAdmissionPolicyBinding, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*MutatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*MutatingAdmissionPolicyBinding, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]("spec")
 	return
 }}
 
@@ -1129,7 +1138,7 @@ func NewMutatingAdmissionPolicyBindingListMut(items ...*MutatingAdmissionPolicyB
 // MutatingAdmissionPolicyBindingSpecDie is immutable: it reads.
 // [MutatingAdmissionPolicyBindingSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingAdmissionPolicyBindingSpecDie struct {
-	diebase.DieBase[MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]
+	diebase.DieBase[*MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1137,14 +1146,14 @@ type MutatingAdmissionPolicyBindingSpecDie struct {
 
 // MutatingAdmissionPolicyBindingSpecDieMut is the mutable die of [MutatingAdmissionPolicyBindingSpec]: see [MutatingAdmissionPolicyBindingSpecDie].
 type MutatingAdmissionPolicyBindingSpecDieMut struct {
-	diebase.DieMutBase[MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]
+	diebase.DieMutBase[*MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]
 }
 
-func (*MutatingAdmissionPolicyBindingSpecDie) DieFrom(b diebase.DieBase[MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]) *MutatingAdmissionPolicyBindingSpecDie {
+func (*MutatingAdmissionPolicyBindingSpecDie) DieFrom(b diebase.DieBase[*MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]) *MutatingAdmissionPolicyBindingSpecDie {
 	return &MutatingAdmissionPolicyBindingSpecDie{b}
 }
 
-func (*MutatingAdmissionPolicyBindingSpecDieMut) DieFrom(b diebase.DieMutBase[MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]) *MutatingAdmissionPolicyBindingSpecDieMut {
+func (*MutatingAdmissionPolicyBindingSpecDieMut) DieFrom(b diebase.DieMutBase[*MutatingAdmissionPolicyBindingSpec, *MutatingAdmissionPolicyBindingSpecDie, *MutatingAdmissionPolicyBindingSpecDieMut]) *MutatingAdmissionPolicyBindingSpecDieMut {
 	return &MutatingAdmissionPolicyBindingSpecDieMut{b}
 }
 
@@ -1154,16 +1163,17 @@ var MutatingAdmissionPolicyBindingSpecBlank = diebase.Blank[MutatingAdmissionPol
 // +k8s:deepcopy-gen=false
 
 type mutatingAdmissionPolicyBindingSpecFieldsTable struct {
-	PolicyName     diefields.Field[MutatingAdmissionPolicyBindingSpec, string]
-	ParamRef       diefields.Struct[MutatingAdmissionPolicyBindingSpec, ParamRef, *ParamRefDie, *ParamRefDieMut]
-	MatchResources diefields.Struct[MutatingAdmissionPolicyBindingSpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
+	PolicyName     diefields.Field[*MutatingAdmissionPolicyBindingSpec, string]
+	ParamRef       diefields.Struct[*MutatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]
+	MatchResources diefields.Struct[*MutatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]
 }
 
-var mutatingAdmissionPolicyBindingSpecFields = &diefields.Table[mutatingAdmissionPolicyBindingSpecFieldsTable]{Build: func() (f mutatingAdmissionPolicyBindingSpecFieldsTable) {
+var mutatingAdmissionPolicyBindingSpecFields = &diefields.Table[*mutatingAdmissionPolicyBindingSpecFieldsTable]{Build: func() (f *mutatingAdmissionPolicyBindingSpecFieldsTable) {
+	f = new(mutatingAdmissionPolicyBindingSpecFieldsTable)
 	_ = annotated
-	f.PolicyName = diefields.NewField[MutatingAdmissionPolicyBindingSpec, string]("policyName")
-	f.ParamRef = diefields.NewStruct[MutatingAdmissionPolicyBindingSpec, ParamRef, *ParamRefDie, *ParamRefDieMut]("paramRef")
-	f.MatchResources = diefields.NewStruct[MutatingAdmissionPolicyBindingSpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]("matchResources")
+	f.PolicyName = diefields.NewField[*MutatingAdmissionPolicyBindingSpec, string]("policyName")
+	f.ParamRef = diefields.NewStruct[*MutatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]("paramRef")
+	f.MatchResources = diefields.NewStruct[*MutatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchResources")
 	return
 }}
 
@@ -1253,7 +1263,7 @@ func NewMutatingAdmissionPolicyListMut(items ...*MutatingAdmissionPolicyDieMut) 
 // MutatingAdmissionPolicySpecDie is immutable: it reads.
 // [MutatingAdmissionPolicySpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingAdmissionPolicySpecDie struct {
-	diebase.DieBase[MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]
+	diebase.DieBase[*MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1261,14 +1271,14 @@ type MutatingAdmissionPolicySpecDie struct {
 
 // MutatingAdmissionPolicySpecDieMut is the mutable die of [MutatingAdmissionPolicySpec]: see [MutatingAdmissionPolicySpecDie].
 type MutatingAdmissionPolicySpecDieMut struct {
-	diebase.DieMutBase[MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]
+	diebase.DieMutBase[*MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]
 }
 
-func (*MutatingAdmissionPolicySpecDie) DieFrom(b diebase.DieBase[MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]) *MutatingAdmissionPolicySpecDie {
+func (*MutatingAdmissionPolicySpecDie) DieFrom(b diebase.DieBase[*MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]) *MutatingAdmissionPolicySpecDie {
 	return &MutatingAdmissionPolicySpecDie{b}
 }
 
-func (*MutatingAdmissionPolicySpecDieMut) DieFrom(b diebase.DieMutBase[MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]) *MutatingAdmissionPolicySpecDieMut {
+func (*MutatingAdmissionPolicySpecDieMut) DieFrom(b diebase.DieMutBase[*MutatingAdmissionPolicySpec, *MutatingAdmissionPolicySpecDie, *MutatingAdmissionPolicySpecDieMut]) *MutatingAdmissionPolicySpecDieMut {
 	return &MutatingAdmissionPolicySpecDieMut{b}
 }
 
@@ -1278,24 +1288,25 @@ var MutatingAdmissionPolicySpecBlank = diebase.Blank[MutatingAdmissionPolicySpec
 // +k8s:deepcopy-gen=false
 
 type mutatingAdmissionPolicySpecFieldsTable struct {
-	ParamKind          diefields.Struct[MutatingAdmissionPolicySpec, ParamKind, *ParamKindDie, *ParamKindDieMut]
-	MatchConstraints   diefields.Struct[MutatingAdmissionPolicySpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
-	Variables          diefields.ListField[MutatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]
-	Mutations          diefields.ListField[MutatingAdmissionPolicySpec, Mutation, *MutationDie, *MutationDieMut]
-	FailurePolicy      diefields.Field[MutatingAdmissionPolicySpec, *FailurePolicyType]
-	MatchConditions    diefields.ListMapField[MutatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
-	ReinvocationPolicy diefields.Field[MutatingAdmissionPolicySpec, dieadmissionregistrationv1.ReinvocationPolicyType]
+	ParamKind          diefields.Struct[*MutatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]
+	MatchConstraints   diefields.Struct[*MutatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]
+	Variables          diefields.ListField[*MutatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]
+	Mutations          diefields.ListField[*MutatingAdmissionPolicySpec, Mutation, *MutationDie, *MutationDieMut]
+	FailurePolicy      diefields.Field[*MutatingAdmissionPolicySpec, *FailurePolicyType]
+	MatchConditions    diefields.ListMapField[*MutatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
+	ReinvocationPolicy diefields.Field[*MutatingAdmissionPolicySpec, dieadmissionregistrationv1.ReinvocationPolicyType]
 }
 
-var mutatingAdmissionPolicySpecFields = &diefields.Table[mutatingAdmissionPolicySpecFieldsTable]{Build: func() (f mutatingAdmissionPolicySpecFieldsTable) {
+var mutatingAdmissionPolicySpecFields = &diefields.Table[*mutatingAdmissionPolicySpecFieldsTable]{Build: func() (f *mutatingAdmissionPolicySpecFieldsTable) {
+	f = new(mutatingAdmissionPolicySpecFieldsTable)
 	_ = annotated
-	f.ParamKind = diefields.NewStruct[MutatingAdmissionPolicySpec, ParamKind, *ParamKindDie, *ParamKindDieMut]("paramKind")
-	f.MatchConstraints = diefields.NewStruct[MutatingAdmissionPolicySpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]("matchConstraints")
-	f.Variables = diefields.NewList[MutatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]("variables")
-	f.Mutations = diefields.NewList[MutatingAdmissionPolicySpec, Mutation, *MutationDie, *MutationDieMut]("mutations")
-	f.FailurePolicy = diefields.NewField[MutatingAdmissionPolicySpec, *FailurePolicyType]("failurePolicy")
-	f.MatchConditions = diefields.NewListMap[MutatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
-	f.ReinvocationPolicy = diefields.NewField[MutatingAdmissionPolicySpec, dieadmissionregistrationv1.ReinvocationPolicyType]("reinvocationPolicy")
+	f.ParamKind = diefields.NewStruct[*MutatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]("paramKind")
+	f.MatchConstraints = diefields.NewStruct[*MutatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchConstraints")
+	f.Variables = diefields.NewList[*MutatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]("variables")
+	f.Mutations = diefields.NewList[*MutatingAdmissionPolicySpec, Mutation, *MutationDie, *MutationDieMut]("mutations")
+	f.FailurePolicy = diefields.NewField[*MutatingAdmissionPolicySpec, *FailurePolicyType]("failurePolicy")
+	f.MatchConditions = diefields.NewListMap[*MutatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
+	f.ReinvocationPolicy = diefields.NewField[*MutatingAdmissionPolicySpec, dieadmissionregistrationv1.ReinvocationPolicyType]("reinvocationPolicy")
 	return
 }}
 
@@ -1479,7 +1490,7 @@ func (d *MutatingAdmissionPolicySpecDieMut) ReinvocationPolicy() diefields.Value
 // MutatingWebhookDie is immutable: it reads.
 // [MutatingWebhookDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingWebhookDie struct {
-	diebase.DieBase[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]
+	diebase.DieBase[*MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1487,14 +1498,14 @@ type MutatingWebhookDie struct {
 
 // MutatingWebhookDieMut is the mutable die of [MutatingWebhook]: see [MutatingWebhookDie].
 type MutatingWebhookDieMut struct {
-	diebase.DieMutBase[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]
+	diebase.DieMutBase[*MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]
 }
 
-func (*MutatingWebhookDie) DieFrom(b diebase.DieBase[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]) *MutatingWebhookDie {
+func (*MutatingWebhookDie) DieFrom(b diebase.DieBase[*MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]) *MutatingWebhookDie {
 	return &MutatingWebhookDie{b}
 }
 
-func (*MutatingWebhookDieMut) DieFrom(b diebase.DieMutBase[MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]) *MutatingWebhookDieMut {
+func (*MutatingWebhookDieMut) DieFrom(b diebase.DieMutBase[*MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]) *MutatingWebhookDieMut {
 	return &MutatingWebhookDieMut{b}
 }
 
@@ -1504,34 +1515,35 @@ var MutatingWebhookBlank = diebase.Blank[MutatingWebhook, *MutatingWebhookDie, *
 // +k8s:deepcopy-gen=false
 
 type mutatingWebhookFieldsTable struct {
-	Name                    diefields.Field[MutatingWebhook, string]
-	ClientConfig            diefields.Struct[MutatingWebhook, WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
-	Rules                   diefields.ListField[MutatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]
-	FailurePolicy           diefields.Field[MutatingWebhook, *FailurePolicyType]
-	MatchPolicy             diefields.Field[MutatingWebhook, *MatchPolicyType]
-	NamespaceSelector       diefields.Struct[MutatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ObjectSelector          diefields.Struct[MutatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	SideEffects             diefields.Field[MutatingWebhook, *SideEffectClass]
-	TimeoutSeconds          diefields.Field[MutatingWebhook, *int32]
-	AdmissionReviewVersions diefields.ListField[MutatingWebhook, string, diefields.Value[string], diefields.ValueMut[string]]
-	ReinvocationPolicy      diefields.Field[MutatingWebhook, *dieadmissionregistrationv1.ReinvocationPolicyType]
-	MatchConditions         diefields.ListMapField[MutatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
+	Name                    diefields.Field[*MutatingWebhook, string]
+	ClientConfig            diefields.Struct[*MutatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
+	Rules                   diefields.ListField[*MutatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]
+	FailurePolicy           diefields.Field[*MutatingWebhook, *FailurePolicyType]
+	MatchPolicy             diefields.Field[*MutatingWebhook, *MatchPolicyType]
+	NamespaceSelector       diefields.Struct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	ObjectSelector          diefields.Struct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	SideEffects             diefields.Field[*MutatingWebhook, *SideEffectClass]
+	TimeoutSeconds          diefields.Field[*MutatingWebhook, *int32]
+	AdmissionReviewVersions diefields.ListField[*MutatingWebhook, string, diefields.Value[string], diefields.ValueMut[string]]
+	ReinvocationPolicy      diefields.Field[*MutatingWebhook, *dieadmissionregistrationv1.ReinvocationPolicyType]
+	MatchConditions         diefields.ListMapField[*MutatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
 }
 
-var mutatingWebhookFields = &diefields.Table[mutatingWebhookFieldsTable]{Build: func() (f mutatingWebhookFieldsTable) {
+var mutatingWebhookFields = &diefields.Table[*mutatingWebhookFieldsTable]{Build: func() (f *mutatingWebhookFieldsTable) {
+	f = new(mutatingWebhookFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[MutatingWebhook, string]("name")
-	f.ClientConfig = diefields.NewStruct[MutatingWebhook, WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
-	f.Rules = diefields.NewList[MutatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]("rules")
-	f.FailurePolicy = diefields.NewField[MutatingWebhook, *FailurePolicyType]("failurePolicy")
-	f.MatchPolicy = diefields.NewField[MutatingWebhook, *MatchPolicyType]("matchPolicy")
-	f.NamespaceSelector = diefields.NewStruct[MutatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
-	f.ObjectSelector = diefields.NewStruct[MutatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
-	f.SideEffects = diefields.NewField[MutatingWebhook, *SideEffectClass]("sideEffects")
-	f.TimeoutSeconds = diefields.NewField[MutatingWebhook, *int32]("timeoutSeconds")
-	f.AdmissionReviewVersions = diefields.NewValueList[MutatingWebhook, string]("admissionReviewVersions")
-	f.ReinvocationPolicy = diefields.NewField[MutatingWebhook, *dieadmissionregistrationv1.ReinvocationPolicyType]("reinvocationPolicy")
-	f.MatchConditions = diefields.NewListMap[MutatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
+	f.Name = diefields.NewField[*MutatingWebhook, string]("name")
+	f.ClientConfig = diefields.NewStruct[*MutatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
+	f.Rules = diefields.NewList[*MutatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]("rules")
+	f.FailurePolicy = diefields.NewField[*MutatingWebhook, *FailurePolicyType]("failurePolicy")
+	f.MatchPolicy = diefields.NewField[*MutatingWebhook, *MatchPolicyType]("matchPolicy")
+	f.NamespaceSelector = diefields.NewStruct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
+	f.ObjectSelector = diefields.NewStruct[*MutatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
+	f.SideEffects = diefields.NewField[*MutatingWebhook, *SideEffectClass]("sideEffects")
+	f.TimeoutSeconds = diefields.NewField[*MutatingWebhook, *int32]("timeoutSeconds")
+	f.AdmissionReviewVersions = diefields.NewValueList[*MutatingWebhook, string]("admissionReviewVersions")
+	f.ReinvocationPolicy = diefields.NewField[*MutatingWebhook, *dieadmissionregistrationv1.ReinvocationPolicyType]("reinvocationPolicy")
+	f.MatchConditions = diefields.NewListMap[*MutatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
 	return
 }}
 
@@ -1900,7 +1912,7 @@ func (d *MutatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
 // MutatingWebhookConfigurationDie is immutable: it reads.
 // [MutatingWebhookConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutatingWebhookConfigurationDie struct {
-	diebase.DieObjectBase[MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]
+	diebase.DieObjectBase[*MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1908,14 +1920,14 @@ type MutatingWebhookConfigurationDie struct {
 
 // MutatingWebhookConfigurationDieMut is the mutable die of [MutatingWebhookConfiguration]: see [MutatingWebhookConfigurationDie].
 type MutatingWebhookConfigurationDieMut struct {
-	diebase.DieObjectMutBase[MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]
+	diebase.DieObjectMutBase[*MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]
 }
 
-func (*MutatingWebhookConfigurationDie) DieFrom(b diebase.DieBase[MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]) *MutatingWebhookConfigurationDie {
+func (*MutatingWebhookConfigurationDie) DieFrom(b diebase.DieBase[*MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]) *MutatingWebhookConfigurationDie {
 	return &MutatingWebhookConfigurationDie{diebase.AsObject(b)}
 }
 
-func (*MutatingWebhookConfigurationDieMut) DieFrom(b diebase.DieMutBase[MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]) *MutatingWebhookConfigurationDieMut {
+func (*MutatingWebhookConfigurationDieMut) DieFrom(b diebase.DieMutBase[*MutatingWebhookConfiguration, *MutatingWebhookConfigurationDie, *MutatingWebhookConfigurationDieMut]) *MutatingWebhookConfigurationDieMut {
 	return &MutatingWebhookConfigurationDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1925,18 +1937,19 @@ var MutatingWebhookConfigurationBlank = diebase.BlankOf[MutatingWebhookConfigura
 // +k8s:deepcopy-gen=false
 
 type mutatingWebhookConfigurationFieldsTable struct {
-	Kind       diefields.Field[MutatingWebhookConfiguration, string]
-	APIVersion diefields.Field[MutatingWebhookConfiguration, string]
-	Metadata   diefields.Struct[MutatingWebhookConfiguration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Webhooks   diefields.ListMapField[MutatingWebhookConfiguration, MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut, string]
+	Kind       diefields.Field[*MutatingWebhookConfiguration, string]
+	APIVersion diefields.Field[*MutatingWebhookConfiguration, string]
+	Metadata   diefields.Struct[*MutatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Webhooks   diefields.ListMapField[*MutatingWebhookConfiguration, MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut, string]
 }
 
-var mutatingWebhookConfigurationFields = &diefields.Table[mutatingWebhookConfigurationFieldsTable]{Build: func() (f mutatingWebhookConfigurationFieldsTable) {
+var mutatingWebhookConfigurationFields = &diefields.Table[*mutatingWebhookConfigurationFieldsTable]{Build: func() (f *mutatingWebhookConfigurationFieldsTable) {
+	f = new(mutatingWebhookConfigurationFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[MutatingWebhookConfiguration, string]("kind")
-	f.APIVersion = diefields.NewField[MutatingWebhookConfiguration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[MutatingWebhookConfiguration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Webhooks = diefields.NewListMap[MutatingWebhookConfiguration, MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]("webhooks", func(k string) []any { return []any{k} }, func(e MutatingWebhook) string { return e.Name })
+	f.Kind = diefields.NewField[*MutatingWebhookConfiguration, string]("kind")
+	f.APIVersion = diefields.NewField[*MutatingWebhookConfiguration, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*MutatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Webhooks = diefields.NewListMap[*MutatingWebhookConfiguration, MutatingWebhook, *MutatingWebhookDie, *MutatingWebhookDieMut]("webhooks", func(k string) []any { return []any{k} }, func(e MutatingWebhook) string { return e.Name })
 	return
 }}
 
@@ -2024,7 +2037,7 @@ func NewMutatingWebhookConfigurationListMut(items ...*MutatingWebhookConfigurati
 // MutationDie is immutable: it reads.
 // [MutationDieMut], its mutable die, also writes, as DieStamp passes it.
 type MutationDie struct {
-	diebase.DieBase[Mutation, *MutationDie, *MutationDieMut]
+	diebase.DieBase[*Mutation, *MutationDie, *MutationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2032,14 +2045,14 @@ type MutationDie struct {
 
 // MutationDieMut is the mutable die of [Mutation]: see [MutationDie].
 type MutationDieMut struct {
-	diebase.DieMutBase[Mutation, *MutationDie, *MutationDieMut]
+	diebase.DieMutBase[*Mutation, *MutationDie, *MutationDieMut]
 }
 
-func (*MutationDie) DieFrom(b diebase.DieBase[Mutation, *MutationDie, *MutationDieMut]) *MutationDie {
+func (*MutationDie) DieFrom(b diebase.DieBase[*Mutation, *MutationDie, *MutationDieMut]) *MutationDie {
 	return &MutationDie{b}
 }
 
-func (*MutationDieMut) DieFrom(b diebase.DieMutBase[Mutation, *MutationDie, *MutationDieMut]) *MutationDieMut {
+func (*MutationDieMut) DieFrom(b diebase.DieMutBase[*Mutation, *MutationDie, *MutationDieMut]) *MutationDieMut {
 	return &MutationDieMut{b}
 }
 
@@ -2049,16 +2062,17 @@ var MutationBlank = diebase.Blank[Mutation, *MutationDie, *MutationDieMut]()
 // +k8s:deepcopy-gen=false
 
 type mutationFieldsTable struct {
-	PatchType          diefields.Field[Mutation, PatchType]
-	ApplyConfiguration diefields.Struct[Mutation, ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]
-	JSONPatch          diefields.Struct[Mutation, JSONPatch, *JSONPatchDie, *JSONPatchDieMut]
+	PatchType          diefields.Field[*Mutation, PatchType]
+	ApplyConfiguration diefields.Struct[*Mutation, *ApplyConfigurationDie, *ApplyConfigurationDieMut]
+	JSONPatch          diefields.Struct[*Mutation, *JSONPatchDie, *JSONPatchDieMut]
 }
 
-var mutationFields = &diefields.Table[mutationFieldsTable]{Build: func() (f mutationFieldsTable) {
+var mutationFields = &diefields.Table[*mutationFieldsTable]{Build: func() (f *mutationFieldsTable) {
+	f = new(mutationFieldsTable)
 	_ = annotated
-	f.PatchType = diefields.NewField[Mutation, PatchType]("patchType")
-	f.ApplyConfiguration = diefields.NewStruct[Mutation, ApplyConfiguration, *ApplyConfigurationDie, *ApplyConfigurationDieMut]("applyConfiguration")
-	f.JSONPatch = diefields.NewStruct[Mutation, JSONPatch, *JSONPatchDie, *JSONPatchDieMut]("jsonPatch")
+	f.PatchType = diefields.NewField[*Mutation, PatchType]("patchType")
+	f.ApplyConfiguration = diefields.NewStruct[*Mutation, *ApplyConfigurationDie, *ApplyConfigurationDieMut]("applyConfiguration")
+	f.JSONPatch = diefields.NewStruct[*Mutation, *JSONPatchDie, *JSONPatchDieMut]("jsonPatch")
 	return
 }}
 
@@ -2112,7 +2126,7 @@ func (d *MutationDieMut) JSONPatch() *JSONPatchDieMut {
 // NamedRuleWithOperationsDie is immutable: it reads.
 // [NamedRuleWithOperationsDieMut], its mutable die, also writes, as DieStamp passes it.
 type NamedRuleWithOperationsDie struct {
-	diebase.DieBase[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
+	diebase.DieBase[*NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2120,14 +2134,14 @@ type NamedRuleWithOperationsDie struct {
 
 // NamedRuleWithOperationsDieMut is the mutable die of [NamedRuleWithOperations]: see [NamedRuleWithOperationsDie].
 type NamedRuleWithOperationsDieMut struct {
-	diebase.DieMutBase[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
+	diebase.DieMutBase[*NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]
 }
 
-func (*NamedRuleWithOperationsDie) DieFrom(b diebase.DieBase[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]) *NamedRuleWithOperationsDie {
+func (*NamedRuleWithOperationsDie) DieFrom(b diebase.DieBase[*NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]) *NamedRuleWithOperationsDie {
 	return &NamedRuleWithOperationsDie{b}
 }
 
-func (*NamedRuleWithOperationsDieMut) DieFrom(b diebase.DieMutBase[NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]) *NamedRuleWithOperationsDieMut {
+func (*NamedRuleWithOperationsDieMut) DieFrom(b diebase.DieMutBase[*NamedRuleWithOperations, *NamedRuleWithOperationsDie, *NamedRuleWithOperationsDieMut]) *NamedRuleWithOperationsDieMut {
 	return &NamedRuleWithOperationsDieMut{b}
 }
 
@@ -2137,24 +2151,25 @@ var NamedRuleWithOperationsBlank = diebase.Blank[NamedRuleWithOperations, *Named
 // +k8s:deepcopy-gen=false
 
 type namedRuleWithOperationsFieldsTable struct {
-	ResourceNames      diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Operations         diefields.ListField[NamedRuleWithOperations, dieadmissionregistrationv1.OperationType, diefields.Value[dieadmissionregistrationv1.OperationType], diefields.ValueMut[dieadmissionregistrationv1.OperationType]]
-	APIGroups          diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	APIVersions        diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Resources          diefields.ListField[NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
-	Scope              diefields.Field[NamedRuleWithOperations, *dieadmissionregistrationv1.ScopeType]
-	RuleWithOperations diefields.Struct[NamedRuleWithOperations, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]
+	ResourceNames      diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	Operations         diefields.ListField[*NamedRuleWithOperations, dieadmissionregistrationv1.OperationType, diefields.Value[dieadmissionregistrationv1.OperationType], diefields.ValueMut[dieadmissionregistrationv1.OperationType]]
+	APIGroups          diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	APIVersions        diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	Resources          diefields.ListField[*NamedRuleWithOperations, string, diefields.Value[string], diefields.ValueMut[string]]
+	Scope              diefields.Field[*NamedRuleWithOperations, *dieadmissionregistrationv1.ScopeType]
+	RuleWithOperations diefields.Struct[*NamedRuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]
 }
 
-var namedRuleWithOperationsFields = &diefields.Table[namedRuleWithOperationsFieldsTable]{Build: func() (f namedRuleWithOperationsFieldsTable) {
+var namedRuleWithOperationsFields = &diefields.Table[*namedRuleWithOperationsFieldsTable]{Build: func() (f *namedRuleWithOperationsFieldsTable) {
+	f = new(namedRuleWithOperationsFieldsTable)
 	_ = annotated
-	f.ResourceNames = diefields.NewValueList[NamedRuleWithOperations, string]("resourceNames")
-	f.Operations = diefields.NewValueList[NamedRuleWithOperations, dieadmissionregistrationv1.OperationType]("operations")
-	f.APIGroups = diefields.NewValueList[NamedRuleWithOperations, string]("apiGroups")
-	f.APIVersions = diefields.NewValueList[NamedRuleWithOperations, string]("apiVersions")
-	f.Resources = diefields.NewValueList[NamedRuleWithOperations, string]("resources")
-	f.Scope = diefields.NewField[NamedRuleWithOperations, *dieadmissionregistrationv1.ScopeType]("scope")
-	f.RuleWithOperations = diefields.NewInlineStruct[NamedRuleWithOperations, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]()
+	f.ResourceNames = diefields.NewValueList[*NamedRuleWithOperations, string]("resourceNames")
+	f.Operations = diefields.NewValueList[*NamedRuleWithOperations, dieadmissionregistrationv1.OperationType]("operations")
+	f.APIGroups = diefields.NewValueList[*NamedRuleWithOperations, string]("apiGroups")
+	f.APIVersions = diefields.NewValueList[*NamedRuleWithOperations, string]("apiVersions")
+	f.Resources = diefields.NewValueList[*NamedRuleWithOperations, string]("resources")
+	f.Scope = diefields.NewField[*NamedRuleWithOperations, *dieadmissionregistrationv1.ScopeType]("scope")
+	f.RuleWithOperations = diefields.NewInlineStruct[*NamedRuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]()
 	return
 }}
 
@@ -2294,7 +2309,7 @@ func (d *NamedRuleWithOperationsDieMut) RuleWithOperations() *dieadmissionregist
 // ParamKindDie is immutable: it reads.
 // [ParamKindDieMut], its mutable die, also writes, as DieStamp passes it.
 type ParamKindDie struct {
-	diebase.DieBase[ParamKind, *ParamKindDie, *ParamKindDieMut]
+	diebase.DieBase[*ParamKind, *ParamKindDie, *ParamKindDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2302,14 +2317,14 @@ type ParamKindDie struct {
 
 // ParamKindDieMut is the mutable die of [ParamKind]: see [ParamKindDie].
 type ParamKindDieMut struct {
-	diebase.DieMutBase[ParamKind, *ParamKindDie, *ParamKindDieMut]
+	diebase.DieMutBase[*ParamKind, *ParamKindDie, *ParamKindDieMut]
 }
 
-func (*ParamKindDie) DieFrom(b diebase.DieBase[ParamKind, *ParamKindDie, *ParamKindDieMut]) *ParamKindDie {
+func (*ParamKindDie) DieFrom(b diebase.DieBase[*ParamKind, *ParamKindDie, *ParamKindDieMut]) *ParamKindDie {
 	return &ParamKindDie{b}
 }
 
-func (*ParamKindDieMut) DieFrom(b diebase.DieMutBase[ParamKind, *ParamKindDie, *ParamKindDieMut]) *ParamKindDieMut {
+func (*ParamKindDieMut) DieFrom(b diebase.DieMutBase[*ParamKind, *ParamKindDie, *ParamKindDieMut]) *ParamKindDieMut {
 	return &ParamKindDieMut{b}
 }
 
@@ -2319,14 +2334,15 @@ var ParamKindBlank = diebase.Blank[ParamKind, *ParamKindDie, *ParamKindDieMut]()
 // +k8s:deepcopy-gen=false
 
 type paramKindFieldsTable struct {
-	APIVersion diefields.Field[ParamKind, string]
-	Kind       diefields.Field[ParamKind, string]
+	APIVersion diefields.Field[*ParamKind, string]
+	Kind       diefields.Field[*ParamKind, string]
 }
 
-var paramKindFields = &diefields.Table[paramKindFieldsTable]{Build: func() (f paramKindFieldsTable) {
+var paramKindFields = &diefields.Table[*paramKindFieldsTable]{Build: func() (f *paramKindFieldsTable) {
+	f = new(paramKindFieldsTable)
 	_ = annotated
-	f.APIVersion = diefields.NewField[ParamKind, string]("apiVersion")
-	f.Kind = diefields.NewField[ParamKind, string]("kind")
+	f.APIVersion = diefields.NewField[*ParamKind, string]("apiVersion")
+	f.Kind = diefields.NewField[*ParamKind, string]("kind")
 	return
 }}
 
@@ -2365,7 +2381,7 @@ func (d *ParamKindDieMut) Kind() diefields.ValueMut[string] {
 // ParamRefDie is immutable: it reads.
 // [ParamRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type ParamRefDie struct {
-	diebase.DieBase[ParamRef, *ParamRefDie, *ParamRefDieMut]
+	diebase.DieBase[*ParamRef, *ParamRefDie, *ParamRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2373,14 +2389,14 @@ type ParamRefDie struct {
 
 // ParamRefDieMut is the mutable die of [ParamRef]: see [ParamRefDie].
 type ParamRefDieMut struct {
-	diebase.DieMutBase[ParamRef, *ParamRefDie, *ParamRefDieMut]
+	diebase.DieMutBase[*ParamRef, *ParamRefDie, *ParamRefDieMut]
 }
 
-func (*ParamRefDie) DieFrom(b diebase.DieBase[ParamRef, *ParamRefDie, *ParamRefDieMut]) *ParamRefDie {
+func (*ParamRefDie) DieFrom(b diebase.DieBase[*ParamRef, *ParamRefDie, *ParamRefDieMut]) *ParamRefDie {
 	return &ParamRefDie{b}
 }
 
-func (*ParamRefDieMut) DieFrom(b diebase.DieMutBase[ParamRef, *ParamRefDie, *ParamRefDieMut]) *ParamRefDieMut {
+func (*ParamRefDieMut) DieFrom(b diebase.DieMutBase[*ParamRef, *ParamRefDie, *ParamRefDieMut]) *ParamRefDieMut {
 	return &ParamRefDieMut{b}
 }
 
@@ -2390,18 +2406,19 @@ var ParamRefBlank = diebase.Blank[ParamRef, *ParamRefDie, *ParamRefDieMut]()
 // +k8s:deepcopy-gen=false
 
 type paramRefFieldsTable struct {
-	Name                    diefields.Field[ParamRef, string]
-	Namespace               diefields.Field[ParamRef, string]
-	Selector                diefields.Struct[ParamRef, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ParameterNotFoundAction diefields.Field[ParamRef, *ParameterNotFoundActionType]
+	Name                    diefields.Field[*ParamRef, string]
+	Namespace               diefields.Field[*ParamRef, string]
+	Selector                diefields.Struct[*ParamRef, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	ParameterNotFoundAction diefields.Field[*ParamRef, *ParameterNotFoundActionType]
 }
 
-var paramRefFields = &diefields.Table[paramRefFieldsTable]{Build: func() (f paramRefFieldsTable) {
+var paramRefFields = &diefields.Table[*paramRefFieldsTable]{Build: func() (f *paramRefFieldsTable) {
+	f = new(paramRefFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ParamRef, string]("name")
-	f.Namespace = diefields.NewField[ParamRef, string]("namespace")
-	f.Selector = diefields.NewStruct[ParamRef, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
-	f.ParameterNotFoundAction = diefields.NewField[ParamRef, *ParameterNotFoundActionType]("parameterNotFoundAction")
+	f.Name = diefields.NewField[*ParamRef, string]("name")
+	f.Namespace = diefields.NewField[*ParamRef, string]("namespace")
+	f.Selector = diefields.NewStruct[*ParamRef, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.ParameterNotFoundAction = diefields.NewField[*ParamRef, *ParameterNotFoundActionType]("parameterNotFoundAction")
 	return
 }}
 
@@ -2525,7 +2542,7 @@ func (d *ParamRefDieMut) ParameterNotFoundAction() diefields.OptionalMut[Paramet
 // ServiceReferenceDie is immutable: it reads.
 // [ServiceReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServiceReferenceDie struct {
-	diebase.DieBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2533,14 +2550,14 @@ type ServiceReferenceDie struct {
 
 // ServiceReferenceDieMut is the mutable die of [ServiceReference]: see [ServiceReferenceDie].
 type ServiceReferenceDieMut struct {
-	diebase.DieMutBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
 }
 
-func (*ServiceReferenceDie) DieFrom(b diebase.DieBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDie {
+func (*ServiceReferenceDie) DieFrom(b diebase.DieBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDie {
 	return &ServiceReferenceDie{b}
 }
 
-func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDieMut {
+func (*ServiceReferenceDieMut) DieFrom(b diebase.DieMutBase[*ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]) *ServiceReferenceDieMut {
 	return &ServiceReferenceDieMut{b}
 }
 
@@ -2550,18 +2567,19 @@ var ServiceReferenceBlank = diebase.Blank[ServiceReference, *ServiceReferenceDie
 // +k8s:deepcopy-gen=false
 
 type serviceReferenceFieldsTable struct {
-	Namespace diefields.Field[ServiceReference, string]
-	Name      diefields.Field[ServiceReference, string]
-	Path      diefields.Field[ServiceReference, *string]
-	Port      diefields.Field[ServiceReference, *int32]
+	Namespace diefields.Field[*ServiceReference, string]
+	Name      diefields.Field[*ServiceReference, string]
+	Path      diefields.Field[*ServiceReference, *string]
+	Port      diefields.Field[*ServiceReference, *int32]
 }
 
-var serviceReferenceFields = &diefields.Table[serviceReferenceFieldsTable]{Build: func() (f serviceReferenceFieldsTable) {
+var serviceReferenceFields = &diefields.Table[*serviceReferenceFieldsTable]{Build: func() (f *serviceReferenceFieldsTable) {
+	f = new(serviceReferenceFieldsTable)
 	_ = annotated
-	f.Namespace = diefields.NewField[ServiceReference, string]("namespace")
-	f.Name = diefields.NewField[ServiceReference, string]("name")
-	f.Path = diefields.NewField[ServiceReference, *string]("path")
-	f.Port = diefields.NewField[ServiceReference, *int32]("port")
+	f.Namespace = diefields.NewField[*ServiceReference, string]("namespace")
+	f.Name = diefields.NewField[*ServiceReference, string]("name")
+	f.Path = diefields.NewField[*ServiceReference, *string]("path")
+	f.Port = diefields.NewField[*ServiceReference, *int32]("port")
 	return
 }}
 
@@ -2624,7 +2642,7 @@ func (d *ServiceReferenceDieMut) Port() diefields.OptionalMut[int32] {
 // TypeCheckingDie is immutable: it reads.
 // [TypeCheckingDieMut], its mutable die, also writes, as DieStamp passes it.
 type TypeCheckingDie struct {
-	diebase.DieBase[TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]
+	diebase.DieBase[*TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2632,14 +2650,14 @@ type TypeCheckingDie struct {
 
 // TypeCheckingDieMut is the mutable die of [TypeChecking]: see [TypeCheckingDie].
 type TypeCheckingDieMut struct {
-	diebase.DieMutBase[TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]
+	diebase.DieMutBase[*TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]
 }
 
-func (*TypeCheckingDie) DieFrom(b diebase.DieBase[TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]) *TypeCheckingDie {
+func (*TypeCheckingDie) DieFrom(b diebase.DieBase[*TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]) *TypeCheckingDie {
 	return &TypeCheckingDie{b}
 }
 
-func (*TypeCheckingDieMut) DieFrom(b diebase.DieMutBase[TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]) *TypeCheckingDieMut {
+func (*TypeCheckingDieMut) DieFrom(b diebase.DieMutBase[*TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]) *TypeCheckingDieMut {
 	return &TypeCheckingDieMut{b}
 }
 
@@ -2649,12 +2667,13 @@ var TypeCheckingBlank = diebase.Blank[TypeChecking, *TypeCheckingDie, *TypeCheck
 // +k8s:deepcopy-gen=false
 
 type typeCheckingFieldsTable struct {
-	ExpressionWarnings diefields.ListField[TypeChecking, ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]
+	ExpressionWarnings diefields.ListField[*TypeChecking, ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]
 }
 
-var typeCheckingFields = &diefields.Table[typeCheckingFieldsTable]{Build: func() (f typeCheckingFieldsTable) {
+var typeCheckingFields = &diefields.Table[*typeCheckingFieldsTable]{Build: func() (f *typeCheckingFieldsTable) {
+	f = new(typeCheckingFieldsTable)
 	_ = annotated
-	f.ExpressionWarnings = diefields.NewList[TypeChecking, ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]("expressionWarnings")
+	f.ExpressionWarnings = diefields.NewList[*TypeChecking, ExpressionWarning, *ExpressionWarningDie, *ExpressionWarningDieMut]("expressionWarnings")
 	return
 }}
 
@@ -2676,7 +2695,7 @@ func (d *TypeCheckingDieMut) ExpressionWarnings() *diefields.ListMut[ExpressionW
 // ValidatingAdmissionPolicyDie is immutable: it reads.
 // [ValidatingAdmissionPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingAdmissionPolicyDie struct {
-	diebase.DieObjectBase[ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]
+	diebase.DieObjectBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2684,14 +2703,14 @@ type ValidatingAdmissionPolicyDie struct {
 
 // ValidatingAdmissionPolicyDieMut is the mutable die of [ValidatingAdmissionPolicy]: see [ValidatingAdmissionPolicyDie].
 type ValidatingAdmissionPolicyDieMut struct {
-	diebase.DieObjectMutBase[ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]
+	diebase.DieObjectMutBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]
 }
 
-func (*ValidatingAdmissionPolicyDie) DieFrom(b diebase.DieBase[ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]) *ValidatingAdmissionPolicyDie {
+func (*ValidatingAdmissionPolicyDie) DieFrom(b diebase.DieBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]) *ValidatingAdmissionPolicyDie {
 	return &ValidatingAdmissionPolicyDie{diebase.AsObject(b)}
 }
 
-func (*ValidatingAdmissionPolicyDieMut) DieFrom(b diebase.DieMutBase[ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]) *ValidatingAdmissionPolicyDieMut {
+func (*ValidatingAdmissionPolicyDieMut) DieFrom(b diebase.DieMutBase[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyDie, *ValidatingAdmissionPolicyDieMut]) *ValidatingAdmissionPolicyDieMut {
 	return &ValidatingAdmissionPolicyDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -2701,20 +2720,21 @@ var ValidatingAdmissionPolicyBlank = diebase.BlankOf[ValidatingAdmissionPolicy, 
 // +k8s:deepcopy-gen=false
 
 type validatingAdmissionPolicyFieldsTable struct {
-	Kind       diefields.Field[ValidatingAdmissionPolicy, string]
-	APIVersion diefields.Field[ValidatingAdmissionPolicy, string]
-	Metadata   diefields.Struct[ValidatingAdmissionPolicy, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[ValidatingAdmissionPolicy, ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]
-	Status     diefields.Struct[ValidatingAdmissionPolicy, ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]
+	Kind       diefields.Field[*ValidatingAdmissionPolicy, string]
+	APIVersion diefields.Field[*ValidatingAdmissionPolicy, string]
+	Metadata   diefields.Struct[*ValidatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]
+	Status     diefields.Struct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]
 }
 
-var validatingAdmissionPolicyFields = &diefields.Table[validatingAdmissionPolicyFieldsTable]{Build: func() (f validatingAdmissionPolicyFieldsTable) {
+var validatingAdmissionPolicyFields = &diefields.Table[*validatingAdmissionPolicyFieldsTable]{Build: func() (f *validatingAdmissionPolicyFieldsTable) {
+	f = new(validatingAdmissionPolicyFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ValidatingAdmissionPolicy, string]("kind")
-	f.APIVersion = diefields.NewField[ValidatingAdmissionPolicy, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ValidatingAdmissionPolicy, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ValidatingAdmissionPolicy, ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]("spec")
-	f.Status = diefields.NewStruct[ValidatingAdmissionPolicy, ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]("status")
+	f.Kind = diefields.NewField[*ValidatingAdmissionPolicy, string]("kind")
+	f.APIVersion = diefields.NewField[*ValidatingAdmissionPolicy, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ValidatingAdmissionPolicy, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*ValidatingAdmissionPolicy, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]("status")
 	return
 }}
 
@@ -2806,7 +2826,7 @@ func (d *ValidatingAdmissionPolicyDieMut) Status() *ValidatingAdmissionPolicySta
 // ValidatingAdmissionPolicyBindingDie is immutable: it reads.
 // [ValidatingAdmissionPolicyBindingDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingAdmissionPolicyBindingDie struct {
-	diebase.DieObjectBase[ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]
+	diebase.DieObjectBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2814,14 +2834,14 @@ type ValidatingAdmissionPolicyBindingDie struct {
 
 // ValidatingAdmissionPolicyBindingDieMut is the mutable die of [ValidatingAdmissionPolicyBinding]: see [ValidatingAdmissionPolicyBindingDie].
 type ValidatingAdmissionPolicyBindingDieMut struct {
-	diebase.DieObjectMutBase[ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]
+	diebase.DieObjectMutBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]
 }
 
-func (*ValidatingAdmissionPolicyBindingDie) DieFrom(b diebase.DieBase[ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]) *ValidatingAdmissionPolicyBindingDie {
+func (*ValidatingAdmissionPolicyBindingDie) DieFrom(b diebase.DieBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]) *ValidatingAdmissionPolicyBindingDie {
 	return &ValidatingAdmissionPolicyBindingDie{diebase.AsObject(b)}
 }
 
-func (*ValidatingAdmissionPolicyBindingDieMut) DieFrom(b diebase.DieMutBase[ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]) *ValidatingAdmissionPolicyBindingDieMut {
+func (*ValidatingAdmissionPolicyBindingDieMut) DieFrom(b diebase.DieMutBase[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingDie, *ValidatingAdmissionPolicyBindingDieMut]) *ValidatingAdmissionPolicyBindingDieMut {
 	return &ValidatingAdmissionPolicyBindingDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -2831,18 +2851,19 @@ var ValidatingAdmissionPolicyBindingBlank = diebase.BlankOf[ValidatingAdmissionP
 // +k8s:deepcopy-gen=false
 
 type validatingAdmissionPolicyBindingFieldsTable struct {
-	Kind       diefields.Field[ValidatingAdmissionPolicyBinding, string]
-	APIVersion diefields.Field[ValidatingAdmissionPolicyBinding, string]
-	Metadata   diefields.Struct[ValidatingAdmissionPolicyBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[ValidatingAdmissionPolicyBinding, ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]
+	Kind       diefields.Field[*ValidatingAdmissionPolicyBinding, string]
+	APIVersion diefields.Field[*ValidatingAdmissionPolicyBinding, string]
+	Metadata   diefields.Struct[*ValidatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]
 }
 
-var validatingAdmissionPolicyBindingFields = &diefields.Table[validatingAdmissionPolicyBindingFieldsTable]{Build: func() (f validatingAdmissionPolicyBindingFieldsTable) {
+var validatingAdmissionPolicyBindingFields = &diefields.Table[*validatingAdmissionPolicyBindingFieldsTable]{Build: func() (f *validatingAdmissionPolicyBindingFieldsTable) {
+	f = new(validatingAdmissionPolicyBindingFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ValidatingAdmissionPolicyBinding, string]("kind")
-	f.APIVersion = diefields.NewField[ValidatingAdmissionPolicyBinding, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ValidatingAdmissionPolicyBinding, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ValidatingAdmissionPolicyBinding, ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*ValidatingAdmissionPolicyBinding, string]("kind")
+	f.APIVersion = diefields.NewField[*ValidatingAdmissionPolicyBinding, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ValidatingAdmissionPolicyBinding, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ValidatingAdmissionPolicyBinding, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]("spec")
 	return
 }}
 
@@ -2930,7 +2951,7 @@ func NewValidatingAdmissionPolicyBindingListMut(items ...*ValidatingAdmissionPol
 // ValidatingAdmissionPolicyBindingSpecDie is immutable: it reads.
 // [ValidatingAdmissionPolicyBindingSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingAdmissionPolicyBindingSpecDie struct {
-	diebase.DieBase[ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]
+	diebase.DieBase[*ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2938,14 +2959,14 @@ type ValidatingAdmissionPolicyBindingSpecDie struct {
 
 // ValidatingAdmissionPolicyBindingSpecDieMut is the mutable die of [ValidatingAdmissionPolicyBindingSpec]: see [ValidatingAdmissionPolicyBindingSpecDie].
 type ValidatingAdmissionPolicyBindingSpecDieMut struct {
-	diebase.DieMutBase[ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]
+	diebase.DieMutBase[*ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]
 }
 
-func (*ValidatingAdmissionPolicyBindingSpecDie) DieFrom(b diebase.DieBase[ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]) *ValidatingAdmissionPolicyBindingSpecDie {
+func (*ValidatingAdmissionPolicyBindingSpecDie) DieFrom(b diebase.DieBase[*ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]) *ValidatingAdmissionPolicyBindingSpecDie {
 	return &ValidatingAdmissionPolicyBindingSpecDie{b}
 }
 
-func (*ValidatingAdmissionPolicyBindingSpecDieMut) DieFrom(b diebase.DieMutBase[ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]) *ValidatingAdmissionPolicyBindingSpecDieMut {
+func (*ValidatingAdmissionPolicyBindingSpecDieMut) DieFrom(b diebase.DieMutBase[*ValidatingAdmissionPolicyBindingSpec, *ValidatingAdmissionPolicyBindingSpecDie, *ValidatingAdmissionPolicyBindingSpecDieMut]) *ValidatingAdmissionPolicyBindingSpecDieMut {
 	return &ValidatingAdmissionPolicyBindingSpecDieMut{b}
 }
 
@@ -2955,18 +2976,19 @@ var ValidatingAdmissionPolicyBindingSpecBlank = diebase.Blank[ValidatingAdmissio
 // +k8s:deepcopy-gen=false
 
 type validatingAdmissionPolicyBindingSpecFieldsTable struct {
-	PolicyName        diefields.Field[ValidatingAdmissionPolicyBindingSpec, string]
-	ParamRef          diefields.Struct[ValidatingAdmissionPolicyBindingSpec, ParamRef, *ParamRefDie, *ParamRefDieMut]
-	MatchResources    diefields.Struct[ValidatingAdmissionPolicyBindingSpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
-	ValidationActions diefields.ListField[ValidatingAdmissionPolicyBindingSpec, ValidationAction, diefields.Value[ValidationAction], diefields.ValueMut[ValidationAction]]
+	PolicyName        diefields.Field[*ValidatingAdmissionPolicyBindingSpec, string]
+	ParamRef          diefields.Struct[*ValidatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]
+	MatchResources    diefields.Struct[*ValidatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]
+	ValidationActions diefields.ListField[*ValidatingAdmissionPolicyBindingSpec, ValidationAction, diefields.Value[ValidationAction], diefields.ValueMut[ValidationAction]]
 }
 
-var validatingAdmissionPolicyBindingSpecFields = &diefields.Table[validatingAdmissionPolicyBindingSpecFieldsTable]{Build: func() (f validatingAdmissionPolicyBindingSpecFieldsTable) {
+var validatingAdmissionPolicyBindingSpecFields = &diefields.Table[*validatingAdmissionPolicyBindingSpecFieldsTable]{Build: func() (f *validatingAdmissionPolicyBindingSpecFieldsTable) {
+	f = new(validatingAdmissionPolicyBindingSpecFieldsTable)
 	_ = annotated
-	f.PolicyName = diefields.NewField[ValidatingAdmissionPolicyBindingSpec, string]("policyName")
-	f.ParamRef = diefields.NewStruct[ValidatingAdmissionPolicyBindingSpec, ParamRef, *ParamRefDie, *ParamRefDieMut]("paramRef")
-	f.MatchResources = diefields.NewStruct[ValidatingAdmissionPolicyBindingSpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]("matchResources")
-	f.ValidationActions = diefields.NewValueList[ValidatingAdmissionPolicyBindingSpec, ValidationAction]("validationActions")
+	f.PolicyName = diefields.NewField[*ValidatingAdmissionPolicyBindingSpec, string]("policyName")
+	f.ParamRef = diefields.NewStruct[*ValidatingAdmissionPolicyBindingSpec, *ParamRefDie, *ParamRefDieMut]("paramRef")
+	f.MatchResources = diefields.NewStruct[*ValidatingAdmissionPolicyBindingSpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchResources")
+	f.ValidationActions = diefields.NewValueList[*ValidatingAdmissionPolicyBindingSpec, ValidationAction]("validationActions")
 	return
 }}
 
@@ -3134,7 +3156,7 @@ func NewValidatingAdmissionPolicyListMut(items ...*ValidatingAdmissionPolicyDieM
 // ValidatingAdmissionPolicySpecDie is immutable: it reads.
 // [ValidatingAdmissionPolicySpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingAdmissionPolicySpecDie struct {
-	diebase.DieBase[ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]
+	diebase.DieBase[*ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3142,14 +3164,14 @@ type ValidatingAdmissionPolicySpecDie struct {
 
 // ValidatingAdmissionPolicySpecDieMut is the mutable die of [ValidatingAdmissionPolicySpec]: see [ValidatingAdmissionPolicySpecDie].
 type ValidatingAdmissionPolicySpecDieMut struct {
-	diebase.DieMutBase[ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]
+	diebase.DieMutBase[*ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]
 }
 
-func (*ValidatingAdmissionPolicySpecDie) DieFrom(b diebase.DieBase[ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]) *ValidatingAdmissionPolicySpecDie {
+func (*ValidatingAdmissionPolicySpecDie) DieFrom(b diebase.DieBase[*ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]) *ValidatingAdmissionPolicySpecDie {
 	return &ValidatingAdmissionPolicySpecDie{b}
 }
 
-func (*ValidatingAdmissionPolicySpecDieMut) DieFrom(b diebase.DieMutBase[ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]) *ValidatingAdmissionPolicySpecDieMut {
+func (*ValidatingAdmissionPolicySpecDieMut) DieFrom(b diebase.DieMutBase[*ValidatingAdmissionPolicySpec, *ValidatingAdmissionPolicySpecDie, *ValidatingAdmissionPolicySpecDieMut]) *ValidatingAdmissionPolicySpecDieMut {
 	return &ValidatingAdmissionPolicySpecDieMut{b}
 }
 
@@ -3159,24 +3181,25 @@ var ValidatingAdmissionPolicySpecBlank = diebase.Blank[ValidatingAdmissionPolicy
 // +k8s:deepcopy-gen=false
 
 type validatingAdmissionPolicySpecFieldsTable struct {
-	ParamKind        diefields.Struct[ValidatingAdmissionPolicySpec, ParamKind, *ParamKindDie, *ParamKindDieMut]
-	MatchConstraints diefields.Struct[ValidatingAdmissionPolicySpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]
-	Validations      diefields.ListField[ValidatingAdmissionPolicySpec, Validation, *ValidationDie, *ValidationDieMut]
-	FailurePolicy    diefields.Field[ValidatingAdmissionPolicySpec, *FailurePolicyType]
-	AuditAnnotations diefields.ListField[ValidatingAdmissionPolicySpec, AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]
-	MatchConditions  diefields.ListMapField[ValidatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
-	Variables        diefields.ListMapField[ValidatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut, string]
+	ParamKind        diefields.Struct[*ValidatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]
+	MatchConstraints diefields.Struct[*ValidatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]
+	Validations      diefields.ListField[*ValidatingAdmissionPolicySpec, Validation, *ValidationDie, *ValidationDieMut]
+	FailurePolicy    diefields.Field[*ValidatingAdmissionPolicySpec, *FailurePolicyType]
+	AuditAnnotations diefields.ListField[*ValidatingAdmissionPolicySpec, AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]
+	MatchConditions  diefields.ListMapField[*ValidatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
+	Variables        diefields.ListMapField[*ValidatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut, string]
 }
 
-var validatingAdmissionPolicySpecFields = &diefields.Table[validatingAdmissionPolicySpecFieldsTable]{Build: func() (f validatingAdmissionPolicySpecFieldsTable) {
+var validatingAdmissionPolicySpecFields = &diefields.Table[*validatingAdmissionPolicySpecFieldsTable]{Build: func() (f *validatingAdmissionPolicySpecFieldsTable) {
+	f = new(validatingAdmissionPolicySpecFieldsTable)
 	_ = annotated
-	f.ParamKind = diefields.NewStruct[ValidatingAdmissionPolicySpec, ParamKind, *ParamKindDie, *ParamKindDieMut]("paramKind")
-	f.MatchConstraints = diefields.NewStruct[ValidatingAdmissionPolicySpec, MatchResources, *MatchResourcesDie, *MatchResourcesDieMut]("matchConstraints")
-	f.Validations = diefields.NewList[ValidatingAdmissionPolicySpec, Validation, *ValidationDie, *ValidationDieMut]("validations")
-	f.FailurePolicy = diefields.NewField[ValidatingAdmissionPolicySpec, *FailurePolicyType]("failurePolicy")
-	f.AuditAnnotations = diefields.NewList[ValidatingAdmissionPolicySpec, AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]("auditAnnotations")
-	f.MatchConditions = diefields.NewListMap[ValidatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
-	f.Variables = diefields.NewListMap[ValidatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]("variables", func(k string) []any { return []any{k} }, func(e Variable) string { return e.Name })
+	f.ParamKind = diefields.NewStruct[*ValidatingAdmissionPolicySpec, *ParamKindDie, *ParamKindDieMut]("paramKind")
+	f.MatchConstraints = diefields.NewStruct[*ValidatingAdmissionPolicySpec, *MatchResourcesDie, *MatchResourcesDieMut]("matchConstraints")
+	f.Validations = diefields.NewList[*ValidatingAdmissionPolicySpec, Validation, *ValidationDie, *ValidationDieMut]("validations")
+	f.FailurePolicy = diefields.NewField[*ValidatingAdmissionPolicySpec, *FailurePolicyType]("failurePolicy")
+	f.AuditAnnotations = diefields.NewList[*ValidatingAdmissionPolicySpec, AuditAnnotation, *AuditAnnotationDie, *AuditAnnotationDieMut]("auditAnnotations")
+	f.MatchConditions = diefields.NewListMap[*ValidatingAdmissionPolicySpec, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
+	f.Variables = diefields.NewListMap[*ValidatingAdmissionPolicySpec, Variable, *VariableDie, *VariableDieMut]("variables", func(k string) []any { return []any{k} }, func(e Variable) string { return e.Name })
 	return
 }}
 
@@ -3344,7 +3367,7 @@ func (d *ValidatingAdmissionPolicySpecDieMut) Variables() *VariableListMapMut {
 // ValidatingAdmissionPolicyStatusDie is immutable: it reads.
 // [ValidatingAdmissionPolicyStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingAdmissionPolicyStatusDie struct {
-	diebase.DieBase[ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]
+	diebase.DieBase[*ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3352,14 +3375,14 @@ type ValidatingAdmissionPolicyStatusDie struct {
 
 // ValidatingAdmissionPolicyStatusDieMut is the mutable die of [ValidatingAdmissionPolicyStatus]: see [ValidatingAdmissionPolicyStatusDie].
 type ValidatingAdmissionPolicyStatusDieMut struct {
-	diebase.DieMutBase[ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]
+	diebase.DieMutBase[*ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]
 }
 
-func (*ValidatingAdmissionPolicyStatusDie) DieFrom(b diebase.DieBase[ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]) *ValidatingAdmissionPolicyStatusDie {
+func (*ValidatingAdmissionPolicyStatusDie) DieFrom(b diebase.DieBase[*ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]) *ValidatingAdmissionPolicyStatusDie {
 	return &ValidatingAdmissionPolicyStatusDie{b}
 }
 
-func (*ValidatingAdmissionPolicyStatusDieMut) DieFrom(b diebase.DieMutBase[ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]) *ValidatingAdmissionPolicyStatusDieMut {
+func (*ValidatingAdmissionPolicyStatusDieMut) DieFrom(b diebase.DieMutBase[*ValidatingAdmissionPolicyStatus, *ValidatingAdmissionPolicyStatusDie, *ValidatingAdmissionPolicyStatusDieMut]) *ValidatingAdmissionPolicyStatusDieMut {
 	return &ValidatingAdmissionPolicyStatusDieMut{b}
 }
 
@@ -3369,16 +3392,17 @@ var ValidatingAdmissionPolicyStatusBlank = diebase.Blank[ValidatingAdmissionPoli
 // +k8s:deepcopy-gen=false
 
 type validatingAdmissionPolicyStatusFieldsTable struct {
-	ObservedGeneration diefields.Field[ValidatingAdmissionPolicyStatus, int64]
-	TypeChecking       diefields.Struct[ValidatingAdmissionPolicyStatus, TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]
-	Conditions         diefields.ListMapField[ValidatingAdmissionPolicyStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	ObservedGeneration diefields.Field[*ValidatingAdmissionPolicyStatus, int64]
+	TypeChecking       diefields.Struct[*ValidatingAdmissionPolicyStatus, *TypeCheckingDie, *TypeCheckingDieMut]
+	Conditions         diefields.ListMapField[*ValidatingAdmissionPolicyStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
 }
 
-var validatingAdmissionPolicyStatusFields = &diefields.Table[validatingAdmissionPolicyStatusFieldsTable]{Build: func() (f validatingAdmissionPolicyStatusFieldsTable) {
+var validatingAdmissionPolicyStatusFields = &diefields.Table[*validatingAdmissionPolicyStatusFieldsTable]{Build: func() (f *validatingAdmissionPolicyStatusFieldsTable) {
+	f = new(validatingAdmissionPolicyStatusFieldsTable)
 	_ = annotated
-	f.ObservedGeneration = diefields.NewField[ValidatingAdmissionPolicyStatus, int64]("observedGeneration")
-	f.TypeChecking = diefields.NewStruct[ValidatingAdmissionPolicyStatus, TypeChecking, *TypeCheckingDie, *TypeCheckingDieMut]("typeChecking")
-	f.Conditions = diefields.NewListMap[ValidatingAdmissionPolicyStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.ObservedGeneration = diefields.NewField[*ValidatingAdmissionPolicyStatus, int64]("observedGeneration")
+	f.TypeChecking = diefields.NewStruct[*ValidatingAdmissionPolicyStatus, *TypeCheckingDie, *TypeCheckingDieMut]("typeChecking")
+	f.Conditions = diefields.NewListMap[*ValidatingAdmissionPolicyStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
 	return
 }}
 
@@ -3422,7 +3446,7 @@ func (d *ValidatingAdmissionPolicyStatusDieMut) Conditions() *diemetav1.Conditio
 // ValidatingWebhookDie is immutable: it reads.
 // [ValidatingWebhookDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingWebhookDie struct {
-	diebase.DieBase[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]
+	diebase.DieBase[*ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3430,14 +3454,14 @@ type ValidatingWebhookDie struct {
 
 // ValidatingWebhookDieMut is the mutable die of [ValidatingWebhook]: see [ValidatingWebhookDie].
 type ValidatingWebhookDieMut struct {
-	diebase.DieMutBase[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]
+	diebase.DieMutBase[*ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]
 }
 
-func (*ValidatingWebhookDie) DieFrom(b diebase.DieBase[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]) *ValidatingWebhookDie {
+func (*ValidatingWebhookDie) DieFrom(b diebase.DieBase[*ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]) *ValidatingWebhookDie {
 	return &ValidatingWebhookDie{b}
 }
 
-func (*ValidatingWebhookDieMut) DieFrom(b diebase.DieMutBase[ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]) *ValidatingWebhookDieMut {
+func (*ValidatingWebhookDieMut) DieFrom(b diebase.DieMutBase[*ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]) *ValidatingWebhookDieMut {
 	return &ValidatingWebhookDieMut{b}
 }
 
@@ -3447,32 +3471,33 @@ var ValidatingWebhookBlank = diebase.Blank[ValidatingWebhook, *ValidatingWebhook
 // +k8s:deepcopy-gen=false
 
 type validatingWebhookFieldsTable struct {
-	Name                    diefields.Field[ValidatingWebhook, string]
-	ClientConfig            diefields.Struct[ValidatingWebhook, WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
-	Rules                   diefields.ListField[ValidatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]
-	FailurePolicy           diefields.Field[ValidatingWebhook, *FailurePolicyType]
-	MatchPolicy             diefields.Field[ValidatingWebhook, *MatchPolicyType]
-	NamespaceSelector       diefields.Struct[ValidatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	ObjectSelector          diefields.Struct[ValidatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
-	SideEffects             diefields.Field[ValidatingWebhook, *SideEffectClass]
-	TimeoutSeconds          diefields.Field[ValidatingWebhook, *int32]
-	AdmissionReviewVersions diefields.ListField[ValidatingWebhook, string, diefields.Value[string], diefields.ValueMut[string]]
-	MatchConditions         diefields.ListMapField[ValidatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
+	Name                    diefields.Field[*ValidatingWebhook, string]
+	ClientConfig            diefields.Struct[*ValidatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
+	Rules                   diefields.ListField[*ValidatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]
+	FailurePolicy           diefields.Field[*ValidatingWebhook, *FailurePolicyType]
+	MatchPolicy             diefields.Field[*ValidatingWebhook, *MatchPolicyType]
+	NamespaceSelector       diefields.Struct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	ObjectSelector          diefields.Struct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	SideEffects             diefields.Field[*ValidatingWebhook, *SideEffectClass]
+	TimeoutSeconds          diefields.Field[*ValidatingWebhook, *int32]
+	AdmissionReviewVersions diefields.ListField[*ValidatingWebhook, string, diefields.Value[string], diefields.ValueMut[string]]
+	MatchConditions         diefields.ListMapField[*ValidatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut, string]
 }
 
-var validatingWebhookFields = &diefields.Table[validatingWebhookFieldsTable]{Build: func() (f validatingWebhookFieldsTable) {
+var validatingWebhookFields = &diefields.Table[*validatingWebhookFieldsTable]{Build: func() (f *validatingWebhookFieldsTable) {
+	f = new(validatingWebhookFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ValidatingWebhook, string]("name")
-	f.ClientConfig = diefields.NewStruct[ValidatingWebhook, WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
-	f.Rules = diefields.NewList[ValidatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]("rules")
-	f.FailurePolicy = diefields.NewField[ValidatingWebhook, *FailurePolicyType]("failurePolicy")
-	f.MatchPolicy = diefields.NewField[ValidatingWebhook, *MatchPolicyType]("matchPolicy")
-	f.NamespaceSelector = diefields.NewStruct[ValidatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
-	f.ObjectSelector = diefields.NewStruct[ValidatingWebhook, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
-	f.SideEffects = diefields.NewField[ValidatingWebhook, *SideEffectClass]("sideEffects")
-	f.TimeoutSeconds = diefields.NewField[ValidatingWebhook, *int32]("timeoutSeconds")
-	f.AdmissionReviewVersions = diefields.NewValueList[ValidatingWebhook, string]("admissionReviewVersions")
-	f.MatchConditions = diefields.NewListMap[ValidatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
+	f.Name = diefields.NewField[*ValidatingWebhook, string]("name")
+	f.ClientConfig = diefields.NewStruct[*ValidatingWebhook, *WebhookClientConfigDie, *WebhookClientConfigDieMut]("clientConfig")
+	f.Rules = diefields.NewList[*ValidatingWebhook, dieadmissionregistrationv1.RuleWithOperations, *dieadmissionregistrationv1.RuleWithOperationsDie, *dieadmissionregistrationv1.RuleWithOperationsDieMut]("rules")
+	f.FailurePolicy = diefields.NewField[*ValidatingWebhook, *FailurePolicyType]("failurePolicy")
+	f.MatchPolicy = diefields.NewField[*ValidatingWebhook, *MatchPolicyType]("matchPolicy")
+	f.NamespaceSelector = diefields.NewStruct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("namespaceSelector")
+	f.ObjectSelector = diefields.NewStruct[*ValidatingWebhook, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("objectSelector")
+	f.SideEffects = diefields.NewField[*ValidatingWebhook, *SideEffectClass]("sideEffects")
+	f.TimeoutSeconds = diefields.NewField[*ValidatingWebhook, *int32]("timeoutSeconds")
+	f.AdmissionReviewVersions = diefields.NewValueList[*ValidatingWebhook, string]("admissionReviewVersions")
+	f.MatchConditions = diefields.NewListMap[*ValidatingWebhook, MatchCondition, *MatchConditionDie, *MatchConditionDieMut]("matchConditions", func(k string) []any { return []any{k} }, func(e MatchCondition) string { return e.Name })
 	return
 }}
 
@@ -3803,7 +3828,7 @@ func (d *ValidatingWebhookDieMut) MatchConditions() *MatchConditionListMapMut {
 // ValidatingWebhookConfigurationDie is immutable: it reads.
 // [ValidatingWebhookConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidatingWebhookConfigurationDie struct {
-	diebase.DieObjectBase[ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]
+	diebase.DieObjectBase[*ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3811,14 +3836,14 @@ type ValidatingWebhookConfigurationDie struct {
 
 // ValidatingWebhookConfigurationDieMut is the mutable die of [ValidatingWebhookConfiguration]: see [ValidatingWebhookConfigurationDie].
 type ValidatingWebhookConfigurationDieMut struct {
-	diebase.DieObjectMutBase[ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]
+	diebase.DieObjectMutBase[*ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]
 }
 
-func (*ValidatingWebhookConfigurationDie) DieFrom(b diebase.DieBase[ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]) *ValidatingWebhookConfigurationDie {
+func (*ValidatingWebhookConfigurationDie) DieFrom(b diebase.DieBase[*ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]) *ValidatingWebhookConfigurationDie {
 	return &ValidatingWebhookConfigurationDie{diebase.AsObject(b)}
 }
 
-func (*ValidatingWebhookConfigurationDieMut) DieFrom(b diebase.DieMutBase[ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]) *ValidatingWebhookConfigurationDieMut {
+func (*ValidatingWebhookConfigurationDieMut) DieFrom(b diebase.DieMutBase[*ValidatingWebhookConfiguration, *ValidatingWebhookConfigurationDie, *ValidatingWebhookConfigurationDieMut]) *ValidatingWebhookConfigurationDieMut {
 	return &ValidatingWebhookConfigurationDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -3828,18 +3853,19 @@ var ValidatingWebhookConfigurationBlank = diebase.BlankOf[ValidatingWebhookConfi
 // +k8s:deepcopy-gen=false
 
 type validatingWebhookConfigurationFieldsTable struct {
-	Kind       diefields.Field[ValidatingWebhookConfiguration, string]
-	APIVersion diefields.Field[ValidatingWebhookConfiguration, string]
-	Metadata   diefields.Struct[ValidatingWebhookConfiguration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Webhooks   diefields.ListMapField[ValidatingWebhookConfiguration, ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut, string]
+	Kind       diefields.Field[*ValidatingWebhookConfiguration, string]
+	APIVersion diefields.Field[*ValidatingWebhookConfiguration, string]
+	Metadata   diefields.Struct[*ValidatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Webhooks   diefields.ListMapField[*ValidatingWebhookConfiguration, ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut, string]
 }
 
-var validatingWebhookConfigurationFields = &diefields.Table[validatingWebhookConfigurationFieldsTable]{Build: func() (f validatingWebhookConfigurationFieldsTable) {
+var validatingWebhookConfigurationFields = &diefields.Table[*validatingWebhookConfigurationFieldsTable]{Build: func() (f *validatingWebhookConfigurationFieldsTable) {
+	f = new(validatingWebhookConfigurationFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ValidatingWebhookConfiguration, string]("kind")
-	f.APIVersion = diefields.NewField[ValidatingWebhookConfiguration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ValidatingWebhookConfiguration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Webhooks = diefields.NewListMap[ValidatingWebhookConfiguration, ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]("webhooks", func(k string) []any { return []any{k} }, func(e ValidatingWebhook) string { return e.Name })
+	f.Kind = diefields.NewField[*ValidatingWebhookConfiguration, string]("kind")
+	f.APIVersion = diefields.NewField[*ValidatingWebhookConfiguration, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ValidatingWebhookConfiguration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Webhooks = diefields.NewListMap[*ValidatingWebhookConfiguration, ValidatingWebhook, *ValidatingWebhookDie, *ValidatingWebhookDieMut]("webhooks", func(k string) []any { return []any{k} }, func(e ValidatingWebhook) string { return e.Name })
 	return
 }}
 
@@ -3927,7 +3953,7 @@ func NewValidatingWebhookConfigurationListMut(items ...*ValidatingWebhookConfigu
 // ValidationDie is immutable: it reads.
 // [ValidationDieMut], its mutable die, also writes, as DieStamp passes it.
 type ValidationDie struct {
-	diebase.DieBase[Validation, *ValidationDie, *ValidationDieMut]
+	diebase.DieBase[*Validation, *ValidationDie, *ValidationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3935,14 +3961,14 @@ type ValidationDie struct {
 
 // ValidationDieMut is the mutable die of [Validation]: see [ValidationDie].
 type ValidationDieMut struct {
-	diebase.DieMutBase[Validation, *ValidationDie, *ValidationDieMut]
+	diebase.DieMutBase[*Validation, *ValidationDie, *ValidationDieMut]
 }
 
-func (*ValidationDie) DieFrom(b diebase.DieBase[Validation, *ValidationDie, *ValidationDieMut]) *ValidationDie {
+func (*ValidationDie) DieFrom(b diebase.DieBase[*Validation, *ValidationDie, *ValidationDieMut]) *ValidationDie {
 	return &ValidationDie{b}
 }
 
-func (*ValidationDieMut) DieFrom(b diebase.DieMutBase[Validation, *ValidationDie, *ValidationDieMut]) *ValidationDieMut {
+func (*ValidationDieMut) DieFrom(b diebase.DieMutBase[*Validation, *ValidationDie, *ValidationDieMut]) *ValidationDieMut {
 	return &ValidationDieMut{b}
 }
 
@@ -3952,18 +3978,19 @@ var ValidationBlank = diebase.Blank[Validation, *ValidationDie, *ValidationDieMu
 // +k8s:deepcopy-gen=false
 
 type validationFieldsTable struct {
-	Expression        diefields.Field[Validation, string]
-	Message           diefields.Field[Validation, string]
-	Reason            diefields.Field[Validation, *diemetav1.StatusReason]
-	MessageExpression diefields.Field[Validation, string]
+	Expression        diefields.Field[*Validation, string]
+	Message           diefields.Field[*Validation, string]
+	Reason            diefields.Field[*Validation, *diemetav1.StatusReason]
+	MessageExpression diefields.Field[*Validation, string]
 }
 
-var validationFields = &diefields.Table[validationFieldsTable]{Build: func() (f validationFieldsTable) {
+var validationFields = &diefields.Table[*validationFieldsTable]{Build: func() (f *validationFieldsTable) {
+	f = new(validationFieldsTable)
 	_ = annotated
-	f.Expression = diefields.NewField[Validation, string]("expression")
-	f.Message = diefields.NewField[Validation, string]("message")
-	f.Reason = diefields.NewField[Validation, *diemetav1.StatusReason]("reason")
-	f.MessageExpression = diefields.NewField[Validation, string]("messageExpression")
+	f.Expression = diefields.NewField[*Validation, string]("expression")
+	f.Message = diefields.NewField[*Validation, string]("message")
+	f.Reason = diefields.NewField[*Validation, *diemetav1.StatusReason]("reason")
+	f.MessageExpression = diefields.NewField[*Validation, string]("messageExpression")
 	return
 }}
 
@@ -4139,7 +4166,7 @@ func (d *ValidationDieMut) MessageExpression() diefields.ValueMut[string] {
 // VariableDie is immutable: it reads.
 // [VariableDieMut], its mutable die, also writes, as DieStamp passes it.
 type VariableDie struct {
-	diebase.DieBase[Variable, *VariableDie, *VariableDieMut]
+	diebase.DieBase[*Variable, *VariableDie, *VariableDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4147,14 +4174,14 @@ type VariableDie struct {
 
 // VariableDieMut is the mutable die of [Variable]: see [VariableDie].
 type VariableDieMut struct {
-	diebase.DieMutBase[Variable, *VariableDie, *VariableDieMut]
+	diebase.DieMutBase[*Variable, *VariableDie, *VariableDieMut]
 }
 
-func (*VariableDie) DieFrom(b diebase.DieBase[Variable, *VariableDie, *VariableDieMut]) *VariableDie {
+func (*VariableDie) DieFrom(b diebase.DieBase[*Variable, *VariableDie, *VariableDieMut]) *VariableDie {
 	return &VariableDie{b}
 }
 
-func (*VariableDieMut) DieFrom(b diebase.DieMutBase[Variable, *VariableDie, *VariableDieMut]) *VariableDieMut {
+func (*VariableDieMut) DieFrom(b diebase.DieMutBase[*Variable, *VariableDie, *VariableDieMut]) *VariableDieMut {
 	return &VariableDieMut{b}
 }
 
@@ -4164,14 +4191,15 @@ var VariableBlank = diebase.Blank[Variable, *VariableDie, *VariableDieMut]()
 // +k8s:deepcopy-gen=false
 
 type variableFieldsTable struct {
-	Name       diefields.Field[Variable, string]
-	Expression diefields.Field[Variable, string]
+	Name       diefields.Field[*Variable, string]
+	Expression diefields.Field[*Variable, string]
 }
 
-var variableFields = &diefields.Table[variableFieldsTable]{Build: func() (f variableFieldsTable) {
+var variableFields = &diefields.Table[*variableFieldsTable]{Build: func() (f *variableFieldsTable) {
+	f = new(variableFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[Variable, string]("name")
-	f.Expression = diefields.NewField[Variable, string]("expression")
+	f.Name = diefields.NewField[*Variable, string]("name")
+	f.Expression = diefields.NewField[*Variable, string]("expression")
 	return
 }}
 
@@ -4210,7 +4238,7 @@ func (d *VariableDieMut) Expression() diefields.ValueMut[string] {
 // WebhookClientConfigDie is immutable: it reads.
 // [WebhookClientConfigDieMut], its mutable die, also writes, as DieStamp passes it.
 type WebhookClientConfigDie struct {
-	diebase.DieBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
+	diebase.DieBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4218,14 +4246,14 @@ type WebhookClientConfigDie struct {
 
 // WebhookClientConfigDieMut is the mutable die of [WebhookClientConfig]: see [WebhookClientConfigDie].
 type WebhookClientConfigDieMut struct {
-	diebase.DieMutBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
+	diebase.DieMutBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]
 }
 
-func (*WebhookClientConfigDie) DieFrom(b diebase.DieBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDie {
+func (*WebhookClientConfigDie) DieFrom(b diebase.DieBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDie {
 	return &WebhookClientConfigDie{b}
 }
 
-func (*WebhookClientConfigDieMut) DieFrom(b diebase.DieMutBase[WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDieMut {
+func (*WebhookClientConfigDieMut) DieFrom(b diebase.DieMutBase[*WebhookClientConfig, *WebhookClientConfigDie, *WebhookClientConfigDieMut]) *WebhookClientConfigDieMut {
 	return &WebhookClientConfigDieMut{b}
 }
 
@@ -4235,16 +4263,17 @@ var WebhookClientConfigBlank = diebase.Blank[WebhookClientConfig, *WebhookClient
 // +k8s:deepcopy-gen=false
 
 type webhookClientConfigFieldsTable struct {
-	URL      diefields.Field[WebhookClientConfig, *string]
-	Service  diefields.Struct[WebhookClientConfig, ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]
-	CABundle diefields.Field[WebhookClientConfig, []byte]
+	URL      diefields.Field[*WebhookClientConfig, *string]
+	Service  diefields.Struct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]
+	CABundle diefields.Field[*WebhookClientConfig, []byte]
 }
 
-var webhookClientConfigFields = &diefields.Table[webhookClientConfigFieldsTable]{Build: func() (f webhookClientConfigFieldsTable) {
+var webhookClientConfigFields = &diefields.Table[*webhookClientConfigFieldsTable]{Build: func() (f *webhookClientConfigFieldsTable) {
+	f = new(webhookClientConfigFieldsTable)
 	_ = annotated
-	f.URL = diefields.NewField[WebhookClientConfig, *string]("url")
-	f.Service = diefields.NewStruct[WebhookClientConfig, ServiceReference, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
-	f.CABundle = diefields.NewField[WebhookClientConfig, []byte]("caBundle")
+	f.URL = diefields.NewField[*WebhookClientConfig, *string]("url")
+	f.Service = diefields.NewStruct[*WebhookClientConfig, *ServiceReferenceDie, *ServiceReferenceDieMut]("service")
+	f.CABundle = diefields.NewField[*WebhookClientConfig, []byte]("caBundle")
 	return
 }}
 
@@ -4441,21 +4470,21 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/admissionregistration/v1beta1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[MatchResources](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[MatchResources](), map[string]string{
 			"NamespaceSelector":    "atomic",
 			"ObjectSelector":       "atomic",
 			"ResourceRules":        "atomic",
 			"ExcludeResourceRules": "atomic",
 		})
-		diecodegen.Object[MutatingAdmissionPolicy]("admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicy")
-		diecodegen.Object[MutatingAdmissionPolicyBinding]("admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicyBinding")
-		diecodegen.Object[MutatingAdmissionPolicyBindingList]("admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicyBindingList")
-		diecodegen.Annotate[MutatingAdmissionPolicyBindingSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[MutatingAdmissionPolicy](), "admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicy")
+		diecodegen.Object(reflect.TypeFor[MutatingAdmissionPolicyBinding](), "admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicyBinding")
+		diecodegen.Object(reflect.TypeFor[MutatingAdmissionPolicyBindingList](), "admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicyBindingList")
+		diecodegen.Annotate(reflect.TypeFor[MutatingAdmissionPolicyBindingSpec](), map[string]string{
 			"ParamRef":       "atomic",
 			"MatchResources": "atomic",
 		})
-		diecodegen.Object[MutatingAdmissionPolicyList]("admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicyList")
-		diecodegen.Annotate[MutatingAdmissionPolicySpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[MutatingAdmissionPolicyList](), "admissionregistration.k8s.io/v1beta1", "MutatingAdmissionPolicyList")
+		diecodegen.Annotate(reflect.TypeFor[MutatingAdmissionPolicySpec](), map[string]string{
 			"ParamKind":          "atomic",
 			"MatchConstraints":   "atomic",
 			"Variables":          "atomic",
@@ -4463,7 +4492,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"MatchConditions":    "listMap=name",
 			"ReinvocationPolicy": "enum=[\"IfNeeded\",\"Never\"]",
 		})
-		diecodegen.Annotate[MutatingWebhook](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[MutatingWebhook](), map[string]string{
 			"Rules":                   "atomic",
 			"NamespaceSelector":       "atomic",
 			"ObjectSelector":          "atomic",
@@ -4471,40 +4500,40 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ReinvocationPolicy":      "enum=[\"IfNeeded\",\"Never\"]",
 			"MatchConditions":         "listMap=name",
 		})
-		diecodegen.Object[MutatingWebhookConfiguration]("admissionregistration.k8s.io/v1beta1", "MutatingWebhookConfiguration")
-		diecodegen.Annotate[MutatingWebhookConfiguration](map[string]string{
+		diecodegen.Object(reflect.TypeFor[MutatingWebhookConfiguration](), "admissionregistration.k8s.io/v1beta1", "MutatingWebhookConfiguration")
+		diecodegen.Annotate(reflect.TypeFor[MutatingWebhookConfiguration](), map[string]string{
 			"Webhooks": "listMap=name",
 		})
-		diecodegen.Object[MutatingWebhookConfigurationList]("admissionregistration.k8s.io/v1beta1", "MutatingWebhookConfigurationList")
-		diecodegen.Annotate[Mutation](map[string]string{
+		diecodegen.Object(reflect.TypeFor[MutatingWebhookConfigurationList](), "admissionregistration.k8s.io/v1beta1", "MutatingWebhookConfigurationList")
+		diecodegen.Annotate(reflect.TypeFor[Mutation](), map[string]string{
 			"PatchType": "enum=[\"ApplyConfiguration\",\"JSONPatch\"]",
 		})
-		diecodegen.Annotate[NamedRuleWithOperations](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[NamedRuleWithOperations](), map[string]string{
 			"ResourceNames": "atomic",
 		})
-		diecodegen.Annotate[ParamRef](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ParamRef](), map[string]string{
 			"Selector": "atomic",
 		})
-		diecodegen.Annotate[TypeChecking](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[TypeChecking](), map[string]string{
 			"ExpressionWarnings": "atomic",
 		})
-		diecodegen.Object[ValidatingAdmissionPolicy]("admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicy")
-		diecodegen.Annotate[ValidatingAdmissionPolicy](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicy](), "admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicy")
+		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicy](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[ValidatingAdmissionPolicyBinding]("admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyBinding")
-		diecodegen.Annotate[ValidatingAdmissionPolicyBinding](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicyBinding](), "admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyBinding")
+		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicyBinding](), map[string]string{
 			"Spec": "required",
 		})
-		diecodegen.Object[ValidatingAdmissionPolicyBindingList]("admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyBindingList")
-		diecodegen.Annotate[ValidatingAdmissionPolicyBindingSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicyBindingList](), "admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyBindingList")
+		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicyBindingSpec](), map[string]string{
 			"PolicyName":        "required;beta.required",
 			"ParamRef":          "atomic",
 			"MatchResources":    "atomic",
 			"ValidationActions": "atomic;required;unique;each.enum=[\"Audit\",\"Deny\",\"Warn\"];beta.required",
 		})
-		diecodegen.Object[ValidatingAdmissionPolicyList]("admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyList")
-		diecodegen.Annotate[ValidatingAdmissionPolicySpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ValidatingAdmissionPolicyList](), "admissionregistration.k8s.io/v1beta1", "ValidatingAdmissionPolicyList")
+		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicySpec](), map[string]string{
 			"ParamKind":        "atomic",
 			"MatchConstraints": "atomic",
 			"Validations":      "atomic",
@@ -4512,10 +4541,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"MatchConditions":  "listMap=name",
 			"Variables":        "listMap=name",
 		})
-		diecodegen.Annotate[ValidatingAdmissionPolicyStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ValidatingAdmissionPolicyStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
-		diecodegen.Annotate[ValidatingWebhook](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ValidatingWebhook](), map[string]string{
 			"Rules":                   "atomic",
 			"NamespaceSelector":       "atomic",
 			"ObjectSelector":          "atomic",
@@ -4523,11 +4552,11 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"AdmissionReviewVersions": "atomic",
 			"MatchConditions":         "listMap=name",
 		})
-		diecodegen.Object[ValidatingWebhookConfiguration]("admissionregistration.k8s.io/v1beta1", "ValidatingWebhookConfiguration")
-		diecodegen.Annotate[ValidatingWebhookConfiguration](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ValidatingWebhookConfiguration](), "admissionregistration.k8s.io/v1beta1", "ValidatingWebhookConfiguration")
+		diecodegen.Annotate(reflect.TypeFor[ValidatingWebhookConfiguration](), map[string]string{
 			"Webhooks": "listMap=name",
 		})
-		diecodegen.Object[ValidatingWebhookConfigurationList]("admissionregistration.k8s.io/v1beta1", "ValidatingWebhookConfigurationList")
+		diecodegen.Object(reflect.TypeFor[ValidatingWebhookConfigurationList](), "admissionregistration.k8s.io/v1beta1", "ValidatingWebhookConfigurationList")
 	},
 })
 

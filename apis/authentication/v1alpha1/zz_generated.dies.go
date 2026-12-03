@@ -30,6 +30,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -42,7 +43,7 @@ import (
 // SelfSubjectReviewDie is immutable: it reads.
 // [SelfSubjectReviewDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewDie struct {
-	diebase.DieObjectBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
+	diebase.DieObjectBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -50,14 +51,14 @@ type SelfSubjectReviewDie struct {
 
 // SelfSubjectReviewDieMut is the mutable die of [SelfSubjectReview]: see [SelfSubjectReviewDie].
 type SelfSubjectReviewDieMut struct {
-	diebase.DieObjectMutBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
+	diebase.DieObjectMutBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]
 }
 
-func (*SelfSubjectReviewDie) DieFrom(b diebase.DieBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDie {
+func (*SelfSubjectReviewDie) DieFrom(b diebase.DieBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDie {
 	return &SelfSubjectReviewDie{diebase.AsObject(b)}
 }
 
-func (*SelfSubjectReviewDieMut) DieFrom(b diebase.DieMutBase[SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDieMut {
+func (*SelfSubjectReviewDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectReview, *SelfSubjectReviewDie, *SelfSubjectReviewDieMut]) *SelfSubjectReviewDieMut {
 	return &SelfSubjectReviewDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -67,18 +68,19 @@ var SelfSubjectReviewBlank = diebase.BlankOf[SelfSubjectReview, *SelfSubjectRevi
 // +k8s:deepcopy-gen=false
 
 type selfSubjectReviewFieldsTable struct {
-	Kind       diefields.Field[SelfSubjectReview, string]
-	APIVersion diefields.Field[SelfSubjectReview, string]
-	Metadata   diefields.Struct[SelfSubjectReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Status     diefields.Struct[SelfSubjectReview, SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	Kind       diefields.Field[*SelfSubjectReview, string]
+	APIVersion diefields.Field[*SelfSubjectReview, string]
+	Metadata   diefields.Struct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Status     diefields.Struct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
 }
 
-var selfSubjectReviewFields = &diefields.Table[selfSubjectReviewFieldsTable]{Build: func() (f selfSubjectReviewFieldsTable) {
+var selfSubjectReviewFields = &diefields.Table[*selfSubjectReviewFieldsTable]{Build: func() (f *selfSubjectReviewFieldsTable) {
+	f = new(selfSubjectReviewFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[SelfSubjectReview, string]("kind")
-	f.APIVersion = diefields.NewField[SelfSubjectReview, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[SelfSubjectReview, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Status = diefields.NewStruct[SelfSubjectReview, SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]("status")
+	f.Kind = diefields.NewField[*SelfSubjectReview, string]("kind")
+	f.APIVersion = diefields.NewField[*SelfSubjectReview, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*SelfSubjectReview, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Status = diefields.NewStruct[*SelfSubjectReview, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]("status")
 	return
 }}
 
@@ -146,7 +148,7 @@ func (d *SelfSubjectReviewDieMut) Status() *SelfSubjectReviewStatusDieMut {
 // SelfSubjectReviewStatusDie is immutable: it reads.
 // [SelfSubjectReviewStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type SelfSubjectReviewStatusDie struct {
-	diebase.DieBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -154,14 +156,14 @@ type SelfSubjectReviewStatusDie struct {
 
 // SelfSubjectReviewStatusDieMut is the mutable die of [SelfSubjectReviewStatus]: see [SelfSubjectReviewStatusDie].
 type SelfSubjectReviewStatusDieMut struct {
-	diebase.DieMutBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
+	diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]
 }
 
-func (*SelfSubjectReviewStatusDie) DieFrom(b diebase.DieBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDie {
+func (*SelfSubjectReviewStatusDie) DieFrom(b diebase.DieBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDie {
 	return &SelfSubjectReviewStatusDie{b}
 }
 
-func (*SelfSubjectReviewStatusDieMut) DieFrom(b diebase.DieMutBase[SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDieMut {
+func (*SelfSubjectReviewStatusDieMut) DieFrom(b diebase.DieMutBase[*SelfSubjectReviewStatus, *SelfSubjectReviewStatusDie, *SelfSubjectReviewStatusDieMut]) *SelfSubjectReviewStatusDieMut {
 	return &SelfSubjectReviewStatusDieMut{b}
 }
 
@@ -171,12 +173,13 @@ var SelfSubjectReviewStatusBlank = diebase.Blank[SelfSubjectReviewStatus, *SelfS
 // +k8s:deepcopy-gen=false
 
 type selfSubjectReviewStatusFieldsTable struct {
-	UserInfo diefields.Struct[SelfSubjectReviewStatus, dieauthenticationv1.UserInfo, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]
+	UserInfo diefields.Struct[*SelfSubjectReviewStatus, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]
 }
 
-var selfSubjectReviewStatusFields = &diefields.Table[selfSubjectReviewStatusFieldsTable]{Build: func() (f selfSubjectReviewStatusFieldsTable) {
+var selfSubjectReviewStatusFields = &diefields.Table[*selfSubjectReviewStatusFieldsTable]{Build: func() (f *selfSubjectReviewStatusFieldsTable) {
+	f = new(selfSubjectReviewStatusFieldsTable)
 	_ = annotated
-	f.UserInfo = diefields.NewStruct[SelfSubjectReviewStatus, dieauthenticationv1.UserInfo, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]("userInfo")
+	f.UserInfo = diefields.NewStruct[*SelfSubjectReviewStatus, *dieauthenticationv1.UserInfoDie, *dieauthenticationv1.UserInfoDieMut]("userInfo")
 	return
 }}
 
@@ -235,8 +238,8 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/authentication/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Object[SelfSubjectReview]("authentication.k8s.io/v1alpha1", "SelfSubjectReview")
-		diecodegen.Annotate[SelfSubjectReview](map[string]string{
+		diecodegen.Object(reflect.TypeFor[SelfSubjectReview](), "authentication.k8s.io/v1alpha1", "SelfSubjectReview")
+		diecodegen.Annotate(reflect.TypeFor[SelfSubjectReview](), map[string]string{
 			"Status": "subresource=status",
 		})
 	},

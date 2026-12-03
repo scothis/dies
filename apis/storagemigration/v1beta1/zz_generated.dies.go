@@ -30,6 +30,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -41,7 +42,7 @@ import (
 // StorageVersionMigrationDie is immutable: it reads.
 // [StorageVersionMigrationDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationDie struct {
-	diebase.DieObjectBase[StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]
+	diebase.DieObjectBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,14 +50,14 @@ type StorageVersionMigrationDie struct {
 
 // StorageVersionMigrationDieMut is the mutable die of [StorageVersionMigration]: see [StorageVersionMigrationDie].
 type StorageVersionMigrationDieMut struct {
-	diebase.DieObjectMutBase[StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]
+	diebase.DieObjectMutBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]
 }
 
-func (*StorageVersionMigrationDie) DieFrom(b diebase.DieBase[StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]) *StorageVersionMigrationDie {
+func (*StorageVersionMigrationDie) DieFrom(b diebase.DieBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]) *StorageVersionMigrationDie {
 	return &StorageVersionMigrationDie{diebase.AsObject(b)}
 }
 
-func (*StorageVersionMigrationDieMut) DieFrom(b diebase.DieMutBase[StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]) *StorageVersionMigrationDieMut {
+func (*StorageVersionMigrationDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionMigration, *StorageVersionMigrationDie, *StorageVersionMigrationDieMut]) *StorageVersionMigrationDieMut {
 	return &StorageVersionMigrationDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -66,20 +67,21 @@ var StorageVersionMigrationBlank = diebase.BlankOf[StorageVersionMigration, *Sto
 // +k8s:deepcopy-gen=false
 
 type storageVersionMigrationFieldsTable struct {
-	Kind       diefields.Field[StorageVersionMigration, string]
-	APIVersion diefields.Field[StorageVersionMigration, string]
-	Metadata   diefields.Struct[StorageVersionMigration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[StorageVersionMigration, StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
-	Status     diefields.Struct[StorageVersionMigration, StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
+	Kind       diefields.Field[*StorageVersionMigration, string]
+	APIVersion diefields.Field[*StorageVersionMigration, string]
+	Metadata   diefields.Struct[*StorageVersionMigration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*StorageVersionMigration, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
+	Status     diefields.Struct[*StorageVersionMigration, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
 }
 
-var storageVersionMigrationFields = &diefields.Table[storageVersionMigrationFieldsTable]{Build: func() (f storageVersionMigrationFieldsTable) {
+var storageVersionMigrationFields = &diefields.Table[*storageVersionMigrationFieldsTable]{Build: func() (f *storageVersionMigrationFieldsTable) {
+	f = new(storageVersionMigrationFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[StorageVersionMigration, string]("kind")
-	f.APIVersion = diefields.NewField[StorageVersionMigration, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[StorageVersionMigration, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[StorageVersionMigration, StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[StorageVersionMigration, StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]("status")
+	f.Kind = diefields.NewField[*StorageVersionMigration, string]("kind")
+	f.APIVersion = diefields.NewField[*StorageVersionMigration, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*StorageVersionMigration, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*StorageVersionMigration, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*StorageVersionMigration, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]("status")
 	return
 }}
 
@@ -179,7 +181,7 @@ func NewStorageVersionMigrationListMut(items ...*StorageVersionMigrationDieMut) 
 // StorageVersionMigrationSpecDie is immutable: it reads.
 // [StorageVersionMigrationSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationSpecDie struct {
-	diebase.DieBase[StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
+	diebase.DieBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -187,14 +189,14 @@ type StorageVersionMigrationSpecDie struct {
 
 // StorageVersionMigrationSpecDieMut is the mutable die of [StorageVersionMigrationSpec]: see [StorageVersionMigrationSpecDie].
 type StorageVersionMigrationSpecDieMut struct {
-	diebase.DieMutBase[StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
+	diebase.DieMutBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]
 }
 
-func (*StorageVersionMigrationSpecDie) DieFrom(b diebase.DieBase[StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]) *StorageVersionMigrationSpecDie {
+func (*StorageVersionMigrationSpecDie) DieFrom(b diebase.DieBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]) *StorageVersionMigrationSpecDie {
 	return &StorageVersionMigrationSpecDie{b}
 }
 
-func (*StorageVersionMigrationSpecDieMut) DieFrom(b diebase.DieMutBase[StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]) *StorageVersionMigrationSpecDieMut {
+func (*StorageVersionMigrationSpecDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionMigrationSpec, *StorageVersionMigrationSpecDie, *StorageVersionMigrationSpecDieMut]) *StorageVersionMigrationSpecDieMut {
 	return &StorageVersionMigrationSpecDieMut{b}
 }
 
@@ -204,12 +206,13 @@ var StorageVersionMigrationSpecBlank = diebase.Blank[StorageVersionMigrationSpec
 // +k8s:deepcopy-gen=false
 
 type storageVersionMigrationSpecFieldsTable struct {
-	Resource diefields.Struct[StorageVersionMigrationSpec, diemetav1.GroupResource, *diemetav1.GroupResourceDie, *diemetav1.GroupResourceDieMut]
+	Resource diefields.Struct[*StorageVersionMigrationSpec, *diemetav1.GroupResourceDie, *diemetav1.GroupResourceDieMut]
 }
 
-var storageVersionMigrationSpecFields = &diefields.Table[storageVersionMigrationSpecFieldsTable]{Build: func() (f storageVersionMigrationSpecFieldsTable) {
+var storageVersionMigrationSpecFields = &diefields.Table[*storageVersionMigrationSpecFieldsTable]{Build: func() (f *storageVersionMigrationSpecFieldsTable) {
+	f = new(storageVersionMigrationSpecFieldsTable)
 	_ = annotated
-	f.Resource = diefields.NewStruct[StorageVersionMigrationSpec, diemetav1.GroupResource, *diemetav1.GroupResourceDie, *diemetav1.GroupResourceDieMut]("resource")
+	f.Resource = diefields.NewStruct[*StorageVersionMigrationSpec, *diemetav1.GroupResourceDie, *diemetav1.GroupResourceDieMut]("resource")
 	return
 }}
 
@@ -235,7 +238,7 @@ func (d *StorageVersionMigrationSpecDieMut) Resource() *diemetav1.GroupResourceD
 // StorageVersionMigrationStatusDie is immutable: it reads.
 // [StorageVersionMigrationStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionMigrationStatusDie struct {
-	diebase.DieBase[StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
+	diebase.DieBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -243,14 +246,14 @@ type StorageVersionMigrationStatusDie struct {
 
 // StorageVersionMigrationStatusDieMut is the mutable die of [StorageVersionMigrationStatus]: see [StorageVersionMigrationStatusDie].
 type StorageVersionMigrationStatusDieMut struct {
-	diebase.DieMutBase[StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
+	diebase.DieMutBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]
 }
 
-func (*StorageVersionMigrationStatusDie) DieFrom(b diebase.DieBase[StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]) *StorageVersionMigrationStatusDie {
+func (*StorageVersionMigrationStatusDie) DieFrom(b diebase.DieBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]) *StorageVersionMigrationStatusDie {
 	return &StorageVersionMigrationStatusDie{b}
 }
 
-func (*StorageVersionMigrationStatusDieMut) DieFrom(b diebase.DieMutBase[StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]) *StorageVersionMigrationStatusDieMut {
+func (*StorageVersionMigrationStatusDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionMigrationStatus, *StorageVersionMigrationStatusDie, *StorageVersionMigrationStatusDieMut]) *StorageVersionMigrationStatusDieMut {
 	return &StorageVersionMigrationStatusDieMut{b}
 }
 
@@ -260,14 +263,15 @@ var StorageVersionMigrationStatusBlank = diebase.Blank[StorageVersionMigrationSt
 // +k8s:deepcopy-gen=false
 
 type storageVersionMigrationStatusFieldsTable struct {
-	Conditions      diefields.ListMapField[StorageVersionMigrationStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ResourceVersion diefields.Field[StorageVersionMigrationStatus, string]
+	Conditions      diefields.ListMapField[*StorageVersionMigrationStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	ResourceVersion diefields.Field[*StorageVersionMigrationStatus, string]
 }
 
-var storageVersionMigrationStatusFields = &diefields.Table[storageVersionMigrationStatusFieldsTable]{Build: func() (f storageVersionMigrationStatusFieldsTable) {
+var storageVersionMigrationStatusFields = &diefields.Table[*storageVersionMigrationStatusFieldsTable]{Build: func() (f *storageVersionMigrationStatusFieldsTable) {
+	f = new(storageVersionMigrationStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[StorageVersionMigrationStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ResourceVersion = diefields.NewField[StorageVersionMigrationStatus, string]("resourceVersion")
+	f.Conditions = diefields.NewListMap[*StorageVersionMigrationStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.ResourceVersion = diefields.NewField[*StorageVersionMigrationStatus, string]("resourceVersion")
 	return
 }}
 
@@ -343,12 +347,12 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/storagemigration/v1beta1",
 	},
 	Annotate: func() {
-		diecodegen.Object[StorageVersionMigration]("storagemigration.k8s.io/v1beta1", "StorageVersionMigration")
-		diecodegen.Annotate[StorageVersionMigration](map[string]string{
+		diecodegen.Object(reflect.TypeFor[StorageVersionMigration](), "storagemigration.k8s.io/v1beta1", "StorageVersionMigration")
+		diecodegen.Annotate(reflect.TypeFor[StorageVersionMigration](), map[string]string{
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[StorageVersionMigrationList]("storagemigration.k8s.io/v1beta1", "StorageVersionMigrationList")
-		diecodegen.Annotate[StorageVersionMigrationStatus](map[string]string{
+		diecodegen.Object(reflect.TypeFor[StorageVersionMigrationList](), "storagemigration.k8s.io/v1beta1", "StorageVersionMigrationList")
+		diecodegen.Annotate(reflect.TypeFor[StorageVersionMigrationStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
 	},

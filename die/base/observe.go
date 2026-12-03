@@ -76,8 +76,8 @@ type Change[D any] struct {
 // It panics on a die within another, or a jig, whose copy would be detached
 // from what it is within: observe a part of an immutable root within a stamp
 // of the root, root.DieStamp(func(m M) { m.Status().DieObserve(fn) }).
-func (b *DieBase[T, D, M]) DieObserve(fn func(m M, c Change[D]) error) D {
-	return observeCopy[T, D, M](b, "DieObserve", func(h *core.Holder) error { return observeSelf[T, D, M](h, nil, fn) })
+func (b *DieBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) D {
+	return observeCopy[P, D, M](b, "DieObserve", func(h *core.Holder) error { return observeSelf[P, D, M](h, nil, fn) })
 }
 
 // DieObserve observes the die: fn is called after each mutation that changes
@@ -85,12 +85,12 @@ func (b *DieBase[T, D, M]) DieObserve(fn func(m M, c Change[D]) error) D {
 // as immutable dies. It is called on this die and the dies derived from it.
 // A die within another, such as m.Status(), shares its root's state, so it
 // observes that part of the root.
-func (b *DieMutBase[T, D, M]) DieObserve(fn func(m M, c Change[D]) error) error {
-	return observeSelf[T, D, M](b.hold(), b.at, fn)
+func (b *DieMutBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) error {
+	return observeSelf[P, D, M](b.hold(), b.at, fn)
 }
 
-func observeSelf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]](h *core.Holder, at Path, fn func(m M, c Change[D]) error) error {
-	t := reflect.TypeFor[T]()
+func observeSelf[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path, fn func(m M, c Change[D]) error) error {
+	t := elem[P]()
 	return h.Observe(&core.Observer{
 		At:     at,
 		Target: at,
@@ -98,13 +98,13 @@ func observeSelf[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]](h *core.Holder, a
 			return refs.Ref{H: h, At: at, T: t}.Value()
 		},
 		Fn: func(h *core.Holder, at Path, d core.Delta) error {
-			return fn(wrapMut[T, D, M](h, at), Change[D]{Before: wrap[T, D, M](d.Was, at), After: wrap[T, D, M](d.Now, at)})
+			return fn(wrapMut[P, D, M](h, at), Change[D]{Before: wrap[P, D, M](d.Was, at), After: wrap[P, D, M](d.Now, at)})
 		},
 	})
 }
 
 // observeCopy returns a copy of an immutable root, observed by register.
-func observeCopy[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]](b *DieBase[T, D, M], method string, register func(h *core.Holder) error) D {
+func observeCopy[P any, D dieP[P, D, M], M dieMutP[P, D, M]](b *DieBase[P, D, M], method string, register func(h *core.Holder) error) D {
 	r := b.ref()
 	switch {
 	case len(r.At) > 0:
@@ -113,14 +113,14 @@ func observeCopy[T any, D DieOf[T, D, M], M DieMutOf[T, D, M]](b *DieBase[T, D, 
 		panic(core.Errorf("die: %s on an immutable jig would observe a detached copy; observe the jig's source, or a mutable jig", method))
 	}
 	h := core.Must(r.CopyOf(false))
-	d := wrap[T, D, M](h, nil)
+	d := wrap[P, D, M](h, nil)
 	core.Check(register(h))
 	return d
 }
 
 // dieReadOnly is the hook the engine makes an immutable die of a mutable
 // root with, for the frozen state an observer's change holds.
-func (b *DieMutBase[T, D, M]) dieReadOnly() any { return wrap[T, D, M](b.hold(), b.at) }
+func (b *DieMutBase[P, D, M]) dieReadOnly() any { return wrap[P, D, M](b.hold(), b.at) }
 
 func init() {
 	core.ReadOnly = func(d any) any {

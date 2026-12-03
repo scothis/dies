@@ -33,9 +33,9 @@ type widget struct {
 }
 
 var widgetFields = struct {
-	Name fields.Field[widget, string]
+	Name fields.Field[*widget, string]
 }{
-	Name: fields.NewField[widget, string]("name"),
+	Name: fields.NewField[*widget, string]("name"),
 }
 
 func TestCheckManaged(t *testing.T) {

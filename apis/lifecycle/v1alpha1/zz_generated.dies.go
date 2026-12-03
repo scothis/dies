@@ -31,6 +31,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -63,7 +64,7 @@ import (
 // EvictionDie is immutable: it reads.
 // [EvictionDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionDie struct {
-	diebase.DieObjectBase[Eviction, *EvictionDie, *EvictionDieMut]
+	diebase.DieObjectBase[*Eviction, *EvictionDie, *EvictionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -71,14 +72,14 @@ type EvictionDie struct {
 
 // EvictionDieMut is the mutable die of [Eviction]: see [EvictionDie].
 type EvictionDieMut struct {
-	diebase.DieObjectMutBase[Eviction, *EvictionDie, *EvictionDieMut]
+	diebase.DieObjectMutBase[*Eviction, *EvictionDie, *EvictionDieMut]
 }
 
-func (*EvictionDie) DieFrom(b diebase.DieBase[Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDie {
+func (*EvictionDie) DieFrom(b diebase.DieBase[*Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDie {
 	return &EvictionDie{diebase.AsObject(b)}
 }
 
-func (*EvictionDieMut) DieFrom(b diebase.DieMutBase[Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDieMut {
+func (*EvictionDieMut) DieFrom(b diebase.DieMutBase[*Eviction, *EvictionDie, *EvictionDieMut]) *EvictionDieMut {
 	return &EvictionDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -88,20 +89,21 @@ var EvictionBlank = diebase.BlankOf[Eviction, *EvictionDie, *EvictionDieMut](Evi
 // +k8s:deepcopy-gen=false
 
 type evictionFieldsTable struct {
-	Kind       diefields.Field[Eviction, string]
-	APIVersion diefields.Field[Eviction, string]
-	Metadata   diefields.Struct[Eviction, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[Eviction, EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]
-	Status     diefields.Struct[Eviction, EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]
+	Kind       diefields.Field[*Eviction, string]
+	APIVersion diefields.Field[*Eviction, string]
+	Metadata   diefields.Struct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*Eviction, *EvictionSpecDie, *EvictionSpecDieMut]
+	Status     diefields.Struct[*Eviction, *EvictionStatusDie, *EvictionStatusDieMut]
 }
 
-var evictionFields = &diefields.Table[evictionFieldsTable]{Build: func() (f evictionFieldsTable) {
+var evictionFields = &diefields.Table[*evictionFieldsTable]{Build: func() (f *evictionFieldsTable) {
+	f = new(evictionFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[Eviction, string]("kind")
-	f.APIVersion = diefields.NewField[Eviction, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[Eviction, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[Eviction, EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[Eviction, EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]("status")
+	f.Kind = diefields.NewField[*Eviction, string]("kind")
+	f.APIVersion = diefields.NewField[*Eviction, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*Eviction, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*Eviction, *EvictionSpecDie, *EvictionSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*Eviction, *EvictionStatusDie, *EvictionStatusDieMut]("status")
 	return
 }}
 
@@ -224,7 +226,7 @@ func NewEvictionListMut(items ...*EvictionDieMut) *EvictionListDieMut {
 // EvictionPodReferenceDie is immutable: it reads.
 // [EvictionPodReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionPodReferenceDie struct {
-	diebase.DieBase[EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
+	diebase.DieBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -232,14 +234,14 @@ type EvictionPodReferenceDie struct {
 
 // EvictionPodReferenceDieMut is the mutable die of [EvictionPodReference]: see [EvictionPodReferenceDie].
 type EvictionPodReferenceDieMut struct {
-	diebase.DieMutBase[EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
+	diebase.DieMutBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
 }
 
-func (*EvictionPodReferenceDie) DieFrom(b diebase.DieBase[EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]) *EvictionPodReferenceDie {
+func (*EvictionPodReferenceDie) DieFrom(b diebase.DieBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]) *EvictionPodReferenceDie {
 	return &EvictionPodReferenceDie{b}
 }
 
-func (*EvictionPodReferenceDieMut) DieFrom(b diebase.DieMutBase[EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]) *EvictionPodReferenceDieMut {
+func (*EvictionPodReferenceDieMut) DieFrom(b diebase.DieMutBase[*EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]) *EvictionPodReferenceDieMut {
 	return &EvictionPodReferenceDieMut{b}
 }
 
@@ -249,14 +251,15 @@ var EvictionPodReferenceBlank = diebase.Blank[EvictionPodReference, *EvictionPod
 // +k8s:deepcopy-gen=false
 
 type evictionPodReferenceFieldsTable struct {
-	Name diefields.Field[EvictionPodReference, string]
-	UID  diefields.Field[EvictionPodReference, types.UID]
+	Name diefields.Field[*EvictionPodReference, string]
+	UID  diefields.Field[*EvictionPodReference, types.UID]
 }
 
-var evictionPodReferenceFields = &diefields.Table[evictionPodReferenceFieldsTable]{Build: func() (f evictionPodReferenceFieldsTable) {
+var evictionPodReferenceFields = &diefields.Table[*evictionPodReferenceFieldsTable]{Build: func() (f *evictionPodReferenceFieldsTable) {
+	f = new(evictionPodReferenceFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[EvictionPodReference, string]("name")
-	f.UID = diefields.NewField[EvictionPodReference, types.UID]("uid")
+	f.Name = diefields.NewField[*EvictionPodReference, string]("name")
+	f.UID = diefields.NewField[*EvictionPodReference, types.UID]("uid")
 	return
 }}
 
@@ -310,7 +313,7 @@ func (d *EvictionPodReferenceDieMut) UID() diefields.ValueMut[types.UID] {
 // EvictionRequestDie is immutable: it reads.
 // [EvictionRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestDie struct {
-	diebase.DieObjectBase[EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]
+	diebase.DieObjectBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -318,14 +321,14 @@ type EvictionRequestDie struct {
 
 // EvictionRequestDieMut is the mutable die of [EvictionRequest]: see [EvictionRequestDie].
 type EvictionRequestDieMut struct {
-	diebase.DieObjectMutBase[EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]
+	diebase.DieObjectMutBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]
 }
 
-func (*EvictionRequestDie) DieFrom(b diebase.DieBase[EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]) *EvictionRequestDie {
+func (*EvictionRequestDie) DieFrom(b diebase.DieBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]) *EvictionRequestDie {
 	return &EvictionRequestDie{diebase.AsObject(b)}
 }
 
-func (*EvictionRequestDieMut) DieFrom(b diebase.DieMutBase[EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]) *EvictionRequestDieMut {
+func (*EvictionRequestDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequest, *EvictionRequestDie, *EvictionRequestDieMut]) *EvictionRequestDieMut {
 	return &EvictionRequestDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -335,20 +338,21 @@ var EvictionRequestBlank = diebase.BlankOf[EvictionRequest, *EvictionRequestDie,
 // +k8s:deepcopy-gen=false
 
 type evictionRequestFieldsTable struct {
-	Kind       diefields.Field[EvictionRequest, string]
-	APIVersion diefields.Field[EvictionRequest, string]
-	Metadata   diefields.Struct[EvictionRequest, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[EvictionRequest, EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
-	Status     diefields.Struct[EvictionRequest, EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
+	Kind       diefields.Field[*EvictionRequest, string]
+	APIVersion diefields.Field[*EvictionRequest, string]
+	Metadata   diefields.Struct[*EvictionRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*EvictionRequest, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
+	Status     diefields.Struct[*EvictionRequest, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
 }
 
-var evictionRequestFields = &diefields.Table[evictionRequestFieldsTable]{Build: func() (f evictionRequestFieldsTable) {
+var evictionRequestFields = &diefields.Table[*evictionRequestFieldsTable]{Build: func() (f *evictionRequestFieldsTable) {
+	f = new(evictionRequestFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[EvictionRequest, string]("kind")
-	f.APIVersion = diefields.NewField[EvictionRequest, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[EvictionRequest, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[EvictionRequest, EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[EvictionRequest, EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]("status")
+	f.Kind = diefields.NewField[*EvictionRequest, string]("kind")
+	f.APIVersion = diefields.NewField[*EvictionRequest, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*EvictionRequest, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*EvictionRequest, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*EvictionRequest, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]("status")
 	return
 }}
 
@@ -451,7 +455,7 @@ func NewEvictionRequestListMut(items ...*EvictionRequestDieMut) *EvictionRequest
 // EvictionRequestPodReferenceDie is immutable: it reads.
 // [EvictionRequestPodReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestPodReferenceDie struct {
-	diebase.DieBase[EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
+	diebase.DieBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -459,14 +463,14 @@ type EvictionRequestPodReferenceDie struct {
 
 // EvictionRequestPodReferenceDieMut is the mutable die of [EvictionRequestPodReference]: see [EvictionRequestPodReferenceDie].
 type EvictionRequestPodReferenceDieMut struct {
-	diebase.DieMutBase[EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
+	diebase.DieMutBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
 }
 
-func (*EvictionRequestPodReferenceDie) DieFrom(b diebase.DieBase[EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]) *EvictionRequestPodReferenceDie {
+func (*EvictionRequestPodReferenceDie) DieFrom(b diebase.DieBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]) *EvictionRequestPodReferenceDie {
 	return &EvictionRequestPodReferenceDie{b}
 }
 
-func (*EvictionRequestPodReferenceDieMut) DieFrom(b diebase.DieMutBase[EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]) *EvictionRequestPodReferenceDieMut {
+func (*EvictionRequestPodReferenceDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]) *EvictionRequestPodReferenceDieMut {
 	return &EvictionRequestPodReferenceDieMut{b}
 }
 
@@ -476,14 +480,15 @@ var EvictionRequestPodReferenceBlank = diebase.Blank[EvictionRequestPodReference
 // +k8s:deepcopy-gen=false
 
 type evictionRequestPodReferenceFieldsTable struct {
-	Name diefields.Field[EvictionRequestPodReference, string]
-	UID  diefields.Field[EvictionRequestPodReference, types.UID]
+	Name diefields.Field[*EvictionRequestPodReference, string]
+	UID  diefields.Field[*EvictionRequestPodReference, types.UID]
 }
 
-var evictionRequestPodReferenceFields = &diefields.Table[evictionRequestPodReferenceFieldsTable]{Build: func() (f evictionRequestPodReferenceFieldsTable) {
+var evictionRequestPodReferenceFields = &diefields.Table[*evictionRequestPodReferenceFieldsTable]{Build: func() (f *evictionRequestPodReferenceFieldsTable) {
+	f = new(evictionRequestPodReferenceFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[EvictionRequestPodReference, string]("name")
-	f.UID = diefields.NewField[EvictionRequestPodReference, types.UID]("uid")
+	f.Name = diefields.NewField[*EvictionRequestPodReference, string]("name")
+	f.UID = diefields.NewField[*EvictionRequestPodReference, types.UID]("uid")
 	return
 }}
 
@@ -521,7 +526,7 @@ func (d *EvictionRequestPodReferenceDieMut) UID() diefields.ValueMut[types.UID] 
 // EvictionRequestSpecDie is immutable: it reads.
 // [EvictionRequestSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestSpecDie struct {
-	diebase.DieBase[EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
+	diebase.DieBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -529,14 +534,14 @@ type EvictionRequestSpecDie struct {
 
 // EvictionRequestSpecDieMut is the mutable die of [EvictionRequestSpec]: see [EvictionRequestSpecDie].
 type EvictionRequestSpecDieMut struct {
-	diebase.DieMutBase[EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
+	diebase.DieMutBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]
 }
 
-func (*EvictionRequestSpecDie) DieFrom(b diebase.DieBase[EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]) *EvictionRequestSpecDie {
+func (*EvictionRequestSpecDie) DieFrom(b diebase.DieBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]) *EvictionRequestSpecDie {
 	return &EvictionRequestSpecDie{b}
 }
 
-func (*EvictionRequestSpecDieMut) DieFrom(b diebase.DieMutBase[EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]) *EvictionRequestSpecDieMut {
+func (*EvictionRequestSpecDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestSpec, *EvictionRequestSpecDie, *EvictionRequestSpecDieMut]) *EvictionRequestSpecDieMut {
 	return &EvictionRequestSpecDieMut{b}
 }
 
@@ -546,16 +551,17 @@ var EvictionRequestSpecBlank = diebase.Blank[EvictionRequestSpec, *EvictionReque
 // +k8s:deepcopy-gen=false
 
 type evictionRequestSpecFieldsTable struct {
-	Target    diefields.Struct[EvictionRequestSpec, EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
-	Requester diefields.Field[EvictionRequestSpec, string]
-	Intent    diefields.Field[EvictionRequestSpec, EvictionRequestIntent]
+	Target    diefields.Struct[*EvictionRequestSpec, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
+	Requester diefields.Field[*EvictionRequestSpec, string]
+	Intent    diefields.Field[*EvictionRequestSpec, EvictionRequestIntent]
 }
 
-var evictionRequestSpecFields = &diefields.Table[evictionRequestSpecFieldsTable]{Build: func() (f evictionRequestSpecFieldsTable) {
+var evictionRequestSpecFields = &diefields.Table[*evictionRequestSpecFieldsTable]{Build: func() (f *evictionRequestSpecFieldsTable) {
+	f = new(evictionRequestSpecFieldsTable)
 	_ = annotated
-	f.Target = diefields.NewStruct[EvictionRequestSpec, EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]("target")
-	f.Requester = diefields.NewField[EvictionRequestSpec, string]("requester")
-	f.Intent = diefields.NewField[EvictionRequestSpec, EvictionRequestIntent]("intent")
+	f.Target = diefields.NewStruct[*EvictionRequestSpec, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]("target")
+	f.Requester = diefields.NewField[*EvictionRequestSpec, string]("requester")
+	f.Intent = diefields.NewField[*EvictionRequestSpec, EvictionRequestIntent]("intent")
 	return
 }}
 
@@ -623,7 +629,7 @@ func (d *EvictionRequestSpecDieMut) Intent() diefields.ValueMut[EvictionRequestI
 // EvictionRequestStatusDie is immutable: it reads.
 // [EvictionRequestStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestStatusDie struct {
-	diebase.DieBase[EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
+	diebase.DieBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -631,14 +637,14 @@ type EvictionRequestStatusDie struct {
 
 // EvictionRequestStatusDieMut is the mutable die of [EvictionRequestStatus]: see [EvictionRequestStatusDie].
 type EvictionRequestStatusDieMut struct {
-	diebase.DieMutBase[EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
+	diebase.DieMutBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]
 }
 
-func (*EvictionRequestStatusDie) DieFrom(b diebase.DieBase[EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]) *EvictionRequestStatusDie {
+func (*EvictionRequestStatusDie) DieFrom(b diebase.DieBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]) *EvictionRequestStatusDie {
 	return &EvictionRequestStatusDie{b}
 }
 
-func (*EvictionRequestStatusDieMut) DieFrom(b diebase.DieMutBase[EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]) *EvictionRequestStatusDieMut {
+func (*EvictionRequestStatusDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestStatus, *EvictionRequestStatusDie, *EvictionRequestStatusDieMut]) *EvictionRequestStatusDieMut {
 	return &EvictionRequestStatusDieMut{b}
 }
 
@@ -648,14 +654,15 @@ var EvictionRequestStatusBlank = diebase.Blank[EvictionRequestStatus, *EvictionR
 // +k8s:deepcopy-gen=false
 
 type evictionRequestStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ObservedGeneration diefields.Field[EvictionRequestStatus, *int64]
+	Conditions         diefields.ListMapField[*EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	ObservedGeneration diefields.Field[*EvictionRequestStatus, *int64]
 }
 
-var evictionRequestStatusFields = &diefields.Table[evictionRequestStatusFieldsTable]{Build: func() (f evictionRequestStatusFieldsTable) {
+var evictionRequestStatusFields = &diefields.Table[*evictionRequestStatusFieldsTable]{Build: func() (f *evictionRequestStatusFieldsTable) {
+	f = new(evictionRequestStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ObservedGeneration = diefields.NewField[EvictionRequestStatus, *int64]("observedGeneration")
+	f.Conditions = diefields.NewListMap[*EvictionRequestStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.ObservedGeneration = diefields.NewField[*EvictionRequestStatus, *int64]("observedGeneration")
 	return
 }}
 
@@ -715,7 +722,7 @@ func (d *EvictionRequestStatusDieMut) ObservedGeneration() diefields.OptionalMut
 // EvictionRequestTargetDie is immutable: it reads.
 // [EvictionRequestTargetDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionRequestTargetDie struct {
-	diebase.DieBase[EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
+	diebase.DieBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -723,14 +730,14 @@ type EvictionRequestTargetDie struct {
 
 // EvictionRequestTargetDieMut is the mutable die of [EvictionRequestTarget]: see [EvictionRequestTargetDie].
 type EvictionRequestTargetDieMut struct {
-	diebase.DieMutBase[EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
+	diebase.DieMutBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]
 }
 
-func (*EvictionRequestTargetDie) DieFrom(b diebase.DieBase[EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]) *EvictionRequestTargetDie {
+func (*EvictionRequestTargetDie) DieFrom(b diebase.DieBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]) *EvictionRequestTargetDie {
 	return &EvictionRequestTargetDie{b}
 }
 
-func (*EvictionRequestTargetDieMut) DieFrom(b diebase.DieMutBase[EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]) *EvictionRequestTargetDieMut {
+func (*EvictionRequestTargetDieMut) DieFrom(b diebase.DieMutBase[*EvictionRequestTarget, *EvictionRequestTargetDie, *EvictionRequestTargetDieMut]) *EvictionRequestTargetDieMut {
 	return &EvictionRequestTargetDieMut{b}
 }
 
@@ -740,12 +747,13 @@ var EvictionRequestTargetBlank = diebase.Blank[EvictionRequestTarget, *EvictionR
 // +k8s:deepcopy-gen=false
 
 type evictionRequestTargetFieldsTable struct {
-	Pod diefields.Struct[EvictionRequestTarget, EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
+	Pod diefields.Struct[*EvictionRequestTarget, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]
 }
 
-var evictionRequestTargetFields = &diefields.Table[evictionRequestTargetFieldsTable]{Build: func() (f evictionRequestTargetFieldsTable) {
+var evictionRequestTargetFields = &diefields.Table[*evictionRequestTargetFieldsTable]{Build: func() (f *evictionRequestTargetFieldsTable) {
+	f = new(evictionRequestTargetFieldsTable)
 	_ = annotated
-	f.Pod = diefields.NewStruct[EvictionRequestTarget, EvictionRequestPodReference, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]("pod")
+	f.Pod = diefields.NewStruct[*EvictionRequestTarget, *EvictionRequestPodReferenceDie, *EvictionRequestPodReferenceDieMut]("pod")
 	return
 }}
 
@@ -769,7 +777,7 @@ func (d *EvictionRequestTargetDieMut) Pod() *EvictionRequestPodReferenceDieMut {
 // EvictionSpecDie is immutable: it reads.
 // [EvictionSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionSpecDie struct {
-	diebase.DieBase[EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]
+	diebase.DieBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -777,14 +785,14 @@ type EvictionSpecDie struct {
 
 // EvictionSpecDieMut is the mutable die of [EvictionSpec]: see [EvictionSpecDie].
 type EvictionSpecDieMut struct {
-	diebase.DieMutBase[EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]
+	diebase.DieMutBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]
 }
 
-func (*EvictionSpecDie) DieFrom(b diebase.DieBase[EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]) *EvictionSpecDie {
+func (*EvictionSpecDie) DieFrom(b diebase.DieBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]) *EvictionSpecDie {
 	return &EvictionSpecDie{b}
 }
 
-func (*EvictionSpecDieMut) DieFrom(b diebase.DieMutBase[EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]) *EvictionSpecDieMut {
+func (*EvictionSpecDieMut) DieFrom(b diebase.DieMutBase[*EvictionSpec, *EvictionSpecDie, *EvictionSpecDieMut]) *EvictionSpecDieMut {
 	return &EvictionSpecDieMut{b}
 }
 
@@ -794,12 +802,13 @@ var EvictionSpecBlank = diebase.Blank[EvictionSpec, *EvictionSpecDie, *EvictionS
 // +k8s:deepcopy-gen=false
 
 type evictionSpecFieldsTable struct {
-	Target diefields.Struct[EvictionSpec, EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]
+	Target diefields.Struct[*EvictionSpec, *EvictionTargetDie, *EvictionTargetDieMut]
 }
 
-var evictionSpecFields = &diefields.Table[evictionSpecFieldsTable]{Build: func() (f evictionSpecFieldsTable) {
+var evictionSpecFields = &diefields.Table[*evictionSpecFieldsTable]{Build: func() (f *evictionSpecFieldsTable) {
+	f = new(evictionSpecFieldsTable)
 	_ = annotated
-	f.Target = diefields.NewStruct[EvictionSpec, EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]("target")
+	f.Target = diefields.NewStruct[*EvictionSpec, *EvictionTargetDie, *EvictionTargetDieMut]("target")
 	return
 }}
 
@@ -823,7 +832,7 @@ func (d *EvictionSpecDieMut) Target() *EvictionTargetDieMut {
 // EvictionStatusDie is immutable: it reads.
 // [EvictionStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionStatusDie struct {
-	diebase.DieBase[EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]
+	diebase.DieBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -831,14 +840,14 @@ type EvictionStatusDie struct {
 
 // EvictionStatusDieMut is the mutable die of [EvictionStatus]: see [EvictionStatusDie].
 type EvictionStatusDieMut struct {
-	diebase.DieMutBase[EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]
+	diebase.DieMutBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]
 }
 
-func (*EvictionStatusDie) DieFrom(b diebase.DieBase[EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]) *EvictionStatusDie {
+func (*EvictionStatusDie) DieFrom(b diebase.DieBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]) *EvictionStatusDie {
 	return &EvictionStatusDie{b}
 }
 
-func (*EvictionStatusDieMut) DieFrom(b diebase.DieMutBase[EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]) *EvictionStatusDieMut {
+func (*EvictionStatusDieMut) DieFrom(b diebase.DieMutBase[*EvictionStatus, *EvictionStatusDie, *EvictionStatusDieMut]) *EvictionStatusDieMut {
 	return &EvictionStatusDieMut{b}
 }
 
@@ -848,20 +857,21 @@ var EvictionStatusBlank = diebase.Blank[EvictionStatus, *EvictionStatusDie, *Evi
 // +k8s:deepcopy-gen=false
 
 type evictionStatusFieldsTable struct {
-	Conditions         diefields.ListMapField[EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	ObservedGeneration diefields.Field[EvictionStatus, *int64]
-	Requesters         diefields.ListMapField[EvictionStatus, Requester, *RequesterDie, *RequesterDieMut, string]
-	TargetResponders   diefields.ListMapField[EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut, string]
-	Responders         diefields.ListMapField[EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut, string]
+	Conditions         diefields.ListMapField[*EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	ObservedGeneration diefields.Field[*EvictionStatus, *int64]
+	Requesters         diefields.ListMapField[*EvictionStatus, Requester, *RequesterDie, *RequesterDieMut, string]
+	TargetResponders   diefields.ListMapField[*EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut, string]
+	Responders         diefields.ListMapField[*EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut, string]
 }
 
-var evictionStatusFields = &diefields.Table[evictionStatusFieldsTable]{Build: func() (f evictionStatusFieldsTable) {
+var evictionStatusFields = &diefields.Table[*evictionStatusFieldsTable]{Build: func() (f *evictionStatusFieldsTable) {
+	f = new(evictionStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.ObservedGeneration = diefields.NewField[EvictionStatus, *int64]("observedGeneration")
-	f.Requesters = diefields.NewListMap[EvictionStatus, Requester, *RequesterDie, *RequesterDieMut]("requesters", func(k string) []any { return []any{k} }, func(e Requester) string { return e.Name })
-	f.TargetResponders = diefields.NewListMap[EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut]("targetResponders", func(k string) []any { return []any{k} }, func(e TargetResponder) string { return e.Name })
-	f.Responders = diefields.NewListMap[EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]("responders", func(k string) []any { return []any{k} }, func(e ResponderStatus) string { return e.Name })
+	f.Conditions = diefields.NewListMap[*EvictionStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.ObservedGeneration = diefields.NewField[*EvictionStatus, *int64]("observedGeneration")
+	f.Requesters = diefields.NewListMap[*EvictionStatus, Requester, *RequesterDie, *RequesterDieMut]("requesters", func(k string) []any { return []any{k} }, func(e Requester) string { return e.Name })
+	f.TargetResponders = diefields.NewListMap[*EvictionStatus, TargetResponder, *TargetResponderDie, *TargetResponderDieMut]("targetResponders", func(k string) []any { return []any{k} }, func(e TargetResponder) string { return e.Name })
+	f.Responders = diefields.NewListMap[*EvictionStatus, ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]("responders", func(k string) []any { return []any{k} }, func(e ResponderStatus) string { return e.Name })
 	return
 }}
 
@@ -1009,7 +1019,7 @@ func (d *EvictionStatusDieMut) Responders() *ResponderStatusListMapMut {
 // EvictionTargetDie is immutable: it reads.
 // [EvictionTargetDieMut], its mutable die, also writes, as DieStamp passes it.
 type EvictionTargetDie struct {
-	diebase.DieBase[EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]
+	diebase.DieBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1017,14 +1027,14 @@ type EvictionTargetDie struct {
 
 // EvictionTargetDieMut is the mutable die of [EvictionTarget]: see [EvictionTargetDie].
 type EvictionTargetDieMut struct {
-	diebase.DieMutBase[EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]
+	diebase.DieMutBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]
 }
 
-func (*EvictionTargetDie) DieFrom(b diebase.DieBase[EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]) *EvictionTargetDie {
+func (*EvictionTargetDie) DieFrom(b diebase.DieBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]) *EvictionTargetDie {
 	return &EvictionTargetDie{b}
 }
 
-func (*EvictionTargetDieMut) DieFrom(b diebase.DieMutBase[EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]) *EvictionTargetDieMut {
+func (*EvictionTargetDieMut) DieFrom(b diebase.DieMutBase[*EvictionTarget, *EvictionTargetDie, *EvictionTargetDieMut]) *EvictionTargetDieMut {
 	return &EvictionTargetDieMut{b}
 }
 
@@ -1034,12 +1044,13 @@ var EvictionTargetBlank = diebase.Blank[EvictionTarget, *EvictionTargetDie, *Evi
 // +k8s:deepcopy-gen=false
 
 type evictionTargetFieldsTable struct {
-	Pod diefields.Struct[EvictionTarget, EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
+	Pod diefields.Struct[*EvictionTarget, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]
 }
 
-var evictionTargetFields = &diefields.Table[evictionTargetFieldsTable]{Build: func() (f evictionTargetFieldsTable) {
+var evictionTargetFields = &diefields.Table[*evictionTargetFieldsTable]{Build: func() (f *evictionTargetFieldsTable) {
+	f = new(evictionTargetFieldsTable)
 	_ = annotated
-	f.Pod = diefields.NewStruct[EvictionTarget, EvictionPodReference, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]("pod")
+	f.Pod = diefields.NewStruct[*EvictionTarget, *EvictionPodReferenceDie, *EvictionPodReferenceDieMut]("pod")
 	return
 }}
 
@@ -1063,7 +1074,7 @@ func (d *EvictionTargetDieMut) Pod() *EvictionPodReferenceDieMut {
 // RequesterDie is immutable: it reads.
 // [RequesterDieMut], its mutable die, also writes, as DieStamp passes it.
 type RequesterDie struct {
-	diebase.DieBase[Requester, *RequesterDie, *RequesterDieMut]
+	diebase.DieBase[*Requester, *RequesterDie, *RequesterDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1071,14 +1082,14 @@ type RequesterDie struct {
 
 // RequesterDieMut is the mutable die of [Requester]: see [RequesterDie].
 type RequesterDieMut struct {
-	diebase.DieMutBase[Requester, *RequesterDie, *RequesterDieMut]
+	diebase.DieMutBase[*Requester, *RequesterDie, *RequesterDieMut]
 }
 
-func (*RequesterDie) DieFrom(b diebase.DieBase[Requester, *RequesterDie, *RequesterDieMut]) *RequesterDie {
+func (*RequesterDie) DieFrom(b diebase.DieBase[*Requester, *RequesterDie, *RequesterDieMut]) *RequesterDie {
 	return &RequesterDie{b}
 }
 
-func (*RequesterDieMut) DieFrom(b diebase.DieMutBase[Requester, *RequesterDie, *RequesterDieMut]) *RequesterDieMut {
+func (*RequesterDieMut) DieFrom(b diebase.DieMutBase[*Requester, *RequesterDie, *RequesterDieMut]) *RequesterDieMut {
 	return &RequesterDieMut{b}
 }
 
@@ -1088,14 +1099,15 @@ var RequesterBlank = diebase.Blank[Requester, *RequesterDie, *RequesterDieMut]()
 // +k8s:deepcopy-gen=false
 
 type requesterFieldsTable struct {
-	Name   diefields.Field[Requester, string]
-	Intent diefields.Field[Requester, RequesterIntent]
+	Name   diefields.Field[*Requester, string]
+	Intent diefields.Field[*Requester, RequesterIntent]
 }
 
-var requesterFields = &diefields.Table[requesterFieldsTable]{Build: func() (f requesterFieldsTable) {
+var requesterFields = &diefields.Table[*requesterFieldsTable]{Build: func() (f *requesterFieldsTable) {
+	f = new(requesterFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[Requester, string]("name")
-	f.Intent = diefields.NewField[Requester, RequesterIntent]("intent")
+	f.Name = diefields.NewField[*Requester, string]("name")
+	f.Intent = diefields.NewField[*Requester, RequesterIntent]("intent")
 	return
 }}
 
@@ -1152,7 +1164,7 @@ func (d *RequesterDieMut) Intent() diefields.ValueMut[RequesterIntent] {
 // ResponderStatusDie is immutable: it reads.
 // [ResponderStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResponderStatusDie struct {
-	diebase.DieBase[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]
+	diebase.DieBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1160,14 +1172,14 @@ type ResponderStatusDie struct {
 
 // ResponderStatusDieMut is the mutable die of [ResponderStatus]: see [ResponderStatusDie].
 type ResponderStatusDieMut struct {
-	diebase.DieMutBase[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]
+	diebase.DieMutBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]
 }
 
-func (*ResponderStatusDie) DieFrom(b diebase.DieBase[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]) *ResponderStatusDie {
+func (*ResponderStatusDie) DieFrom(b diebase.DieBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]) *ResponderStatusDie {
 	return &ResponderStatusDie{b}
 }
 
-func (*ResponderStatusDieMut) DieFrom(b diebase.DieMutBase[ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]) *ResponderStatusDieMut {
+func (*ResponderStatusDieMut) DieFrom(b diebase.DieMutBase[*ResponderStatus, *ResponderStatusDie, *ResponderStatusDieMut]) *ResponderStatusDieMut {
 	return &ResponderStatusDieMut{b}
 }
 
@@ -1177,22 +1189,23 @@ var ResponderStatusBlank = diebase.Blank[ResponderStatus, *ResponderStatusDie, *
 // +k8s:deepcopy-gen=false
 
 type responderStatusFieldsTable struct {
-	Name                   diefields.Field[ResponderStatus, string]
-	StartTime              diefields.Field[ResponderStatus, *diemetav1.Time]
-	HeartbeatTime          diefields.Field[ResponderStatus, *diemetav1.Time]
-	ExpectedCompletionTime diefields.Field[ResponderStatus, *diemetav1.Time]
-	CompletionTime         diefields.Field[ResponderStatus, *diemetav1.Time]
-	Message                diefields.Field[ResponderStatus, *string]
+	Name                   diefields.Field[*ResponderStatus, string]
+	StartTime              diefields.Field[*ResponderStatus, *diemetav1.Time]
+	HeartbeatTime          diefields.Field[*ResponderStatus, *diemetav1.Time]
+	ExpectedCompletionTime diefields.Field[*ResponderStatus, *diemetav1.Time]
+	CompletionTime         diefields.Field[*ResponderStatus, *diemetav1.Time]
+	Message                diefields.Field[*ResponderStatus, *string]
 }
 
-var responderStatusFields = &diefields.Table[responderStatusFieldsTable]{Build: func() (f responderStatusFieldsTable) {
+var responderStatusFields = &diefields.Table[*responderStatusFieldsTable]{Build: func() (f *responderStatusFieldsTable) {
+	f = new(responderStatusFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ResponderStatus, string]("name")
-	f.StartTime = diefields.NewField[ResponderStatus, *diemetav1.Time]("startTime")
-	f.HeartbeatTime = diefields.NewField[ResponderStatus, *diemetav1.Time]("heartbeatTime")
-	f.ExpectedCompletionTime = diefields.NewField[ResponderStatus, *diemetav1.Time]("expectedCompletionTime")
-	f.CompletionTime = diefields.NewField[ResponderStatus, *diemetav1.Time]("completionTime")
-	f.Message = diefields.NewField[ResponderStatus, *string]("message")
+	f.Name = diefields.NewField[*ResponderStatus, string]("name")
+	f.StartTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("startTime")
+	f.HeartbeatTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("heartbeatTime")
+	f.ExpectedCompletionTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("expectedCompletionTime")
+	f.CompletionTime = diefields.NewField[*ResponderStatus, *diemetav1.Time]("completionTime")
+	f.Message = diefields.NewField[*ResponderStatus, *string]("message")
 	return
 }}
 
@@ -1308,7 +1321,7 @@ func (d *ResponderStatusDieMut) Message() diefields.OptionalMut[string] {
 // TargetResponderDie is immutable: it reads.
 // [TargetResponderDieMut], its mutable die, also writes, as DieStamp passes it.
 type TargetResponderDie struct {
-	diebase.DieBase[TargetResponder, *TargetResponderDie, *TargetResponderDieMut]
+	diebase.DieBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1316,14 +1329,14 @@ type TargetResponderDie struct {
 
 // TargetResponderDieMut is the mutable die of [TargetResponder]: see [TargetResponderDie].
 type TargetResponderDieMut struct {
-	diebase.DieMutBase[TargetResponder, *TargetResponderDie, *TargetResponderDieMut]
+	diebase.DieMutBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]
 }
 
-func (*TargetResponderDie) DieFrom(b diebase.DieBase[TargetResponder, *TargetResponderDie, *TargetResponderDieMut]) *TargetResponderDie {
+func (*TargetResponderDie) DieFrom(b diebase.DieBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]) *TargetResponderDie {
 	return &TargetResponderDie{b}
 }
 
-func (*TargetResponderDieMut) DieFrom(b diebase.DieMutBase[TargetResponder, *TargetResponderDie, *TargetResponderDieMut]) *TargetResponderDieMut {
+func (*TargetResponderDieMut) DieFrom(b diebase.DieMutBase[*TargetResponder, *TargetResponderDie, *TargetResponderDieMut]) *TargetResponderDieMut {
 	return &TargetResponderDieMut{b}
 }
 
@@ -1333,16 +1346,17 @@ var TargetResponderBlank = diebase.Blank[TargetResponder, *TargetResponderDie, *
 // +k8s:deepcopy-gen=false
 
 type targetResponderFieldsTable struct {
-	Name     diefields.Field[TargetResponder, string]
-	Priority diefields.Field[TargetResponder, *int32]
-	State    diefields.Field[TargetResponder, ResponderStateType]
+	Name     diefields.Field[*TargetResponder, string]
+	Priority diefields.Field[*TargetResponder, *int32]
+	State    diefields.Field[*TargetResponder, ResponderStateType]
 }
 
-var targetResponderFields = &diefields.Table[targetResponderFieldsTable]{Build: func() (f targetResponderFieldsTable) {
+var targetResponderFields = &diefields.Table[*targetResponderFieldsTable]{Build: func() (f *targetResponderFieldsTable) {
+	f = new(targetResponderFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[TargetResponder, string]("name")
-	f.Priority = diefields.NewField[TargetResponder, *int32]("priority")
-	f.State = diefields.NewField[TargetResponder, ResponderStateType]("state")
+	f.Name = diefields.NewField[*TargetResponder, string]("name")
+	f.Priority = diefields.NewField[*TargetResponder, *int32]("priority")
+	f.State = diefields.NewField[*TargetResponder, ResponderStateType]("state")
 	return
 }}
 
@@ -1527,62 +1541,62 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/lifecycle/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Object[Eviction]("lifecycle.k8s.io/v1alpha1", "Eviction")
-		diecodegen.Annotate[Eviction](map[string]string{
+		diecodegen.Object(reflect.TypeFor[Eviction](), "lifecycle.k8s.io/v1alpha1", "Eviction")
+		diecodegen.Annotate(reflect.TypeFor[Eviction](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[EvictionList]("lifecycle.k8s.io/v1alpha1", "EvictionList")
-		diecodegen.Annotate[EvictionPodReference](map[string]string{
+		diecodegen.Object(reflect.TypeFor[EvictionList](), "lifecycle.k8s.io/v1alpha1", "EvictionList")
+		diecodegen.Annotate(reflect.TypeFor[EvictionPodReference](), map[string]string{
 			"Name": "required=nonzero;format=k8s-long-name",
 			"UID":  "required=nonzero;format=k8s-uuid",
 		})
-		diecodegen.Object[EvictionRequest]("lifecycle.k8s.io/v1alpha1", "EvictionRequest")
-		diecodegen.Annotate[EvictionRequest](map[string]string{
+		diecodegen.Object(reflect.TypeFor[EvictionRequest](), "lifecycle.k8s.io/v1alpha1", "EvictionRequest")
+		diecodegen.Annotate(reflect.TypeFor[EvictionRequest](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[EvictionRequestList]("lifecycle.k8s.io/v1alpha1", "EvictionRequestList")
-		diecodegen.Annotate[EvictionRequestPodReference](map[string]string{
+		diecodegen.Object(reflect.TypeFor[EvictionRequestList](), "lifecycle.k8s.io/v1alpha1", "EvictionRequestList")
+		diecodegen.Annotate(reflect.TypeFor[EvictionRequestPodReference](), map[string]string{
 			"Name": "required=nonzero;format=k8s-long-name",
 			"UID":  "required=nonzero;format=k8s-uuid",
 		})
-		diecodegen.Annotate[EvictionRequestSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EvictionRequestSpec](), map[string]string{
 			"Target":    "required;immutable",
 			"Requester": "required=nonzero;format=k8s-prefixed-label-key;immutable",
 			"Intent":    "required=nonzero;enum=[\"Eviction\",\"Withdrawn\"]",
 		})
-		diecodegen.Annotate[EvictionRequestStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EvictionRequestStatus](), map[string]string{
 			"Conditions":         "listMap=type;maxItems=100",
 			"ObservedGeneration": "minimum=1;update=NoUnset",
 		})
-		diecodegen.Annotate[EvictionRequestTarget](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EvictionRequestTarget](), map[string]string{
 			"Pod": "oneOf=union",
 		})
-		diecodegen.Annotate[EvictionSpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EvictionSpec](), map[string]string{
 			"Target": "required;immutable",
 		})
-		diecodegen.Annotate[EvictionStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EvictionStatus](), map[string]string{
 			"Conditions":         "listMap=type;maxItems=100",
 			"ObservedGeneration": "minimum=1;update=NoUnset",
 			"Requesters":         "listMap=name;maxItems=100",
 			"TargetResponders":   "listMap=name;maxItems=11",
 			"Responders":         "listMap=name;maxItems=11",
 		})
-		diecodegen.Annotate[EvictionTarget](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[EvictionTarget](), map[string]string{
 			"Pod": "oneOf=union",
 		})
-		diecodegen.Annotate[Requester](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Requester](), map[string]string{
 			"Name":   "required=nonzero;format=k8s-prefixed-label-key",
 			"Intent": "required=nonzero;enum=[\"Eviction\",\"Withdrawn\"]",
 		})
-		diecodegen.Annotate[ResponderStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ResponderStatus](), map[string]string{
 			"Name":           "required=nonzero;format=k8s-prefixed-label-key",
 			"StartTime":      "update=NoModify,NoUnset",
 			"CompletionTime": "update=NoModify,NoUnset",
 			"Message":        "maxLength=4000",
 		})
-		diecodegen.Annotate[TargetResponder](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[TargetResponder](), map[string]string{
 			"Name":     "required=nonzero;format=k8s-prefixed-label-key",
 			"Priority": "required=nonzero;minimum=0;maximum=100000;update=NoModify,NoUnset",
 			"State":    "required=nonzero;enum=[\"Active\",\"Canceled\",\"Completed\",\"Inactive\",\"Interrupted\"]",

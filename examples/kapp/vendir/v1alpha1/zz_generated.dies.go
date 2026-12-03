@@ -33,7 +33,7 @@ import (
 // VersionSelectionDie is immutable: it reads.
 // [VersionSelectionDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionDie struct {
-	diebase.DieBase[VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]
+	diebase.DieBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -41,14 +41,14 @@ type VersionSelectionDie struct {
 
 // VersionSelectionDieMut is the mutable die of [VersionSelection]: see [VersionSelectionDie].
 type VersionSelectionDieMut struct {
-	diebase.DieMutBase[VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]
+	diebase.DieMutBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]
 }
 
-func (*VersionSelectionDie) DieFrom(b diebase.DieBase[VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]) *VersionSelectionDie {
+func (*VersionSelectionDie) DieFrom(b diebase.DieBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]) *VersionSelectionDie {
 	return &VersionSelectionDie{b}
 }
 
-func (*VersionSelectionDieMut) DieFrom(b diebase.DieMutBase[VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]) *VersionSelectionDieMut {
+func (*VersionSelectionDieMut) DieFrom(b diebase.DieMutBase[*VersionSelection, *VersionSelectionDie, *VersionSelectionDieMut]) *VersionSelectionDieMut {
 	return &VersionSelectionDieMut{b}
 }
 
@@ -58,11 +58,12 @@ var VersionSelectionBlank = diebase.Blank[VersionSelection, *VersionSelectionDie
 // +k8s:deepcopy-gen=false
 
 type versionSelectionFieldsTable struct {
-	Semver diefields.Struct[VersionSelection, VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
+	Semver diefields.Struct[*VersionSelection, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
 }
 
-var versionSelectionFields = &diefields.Table[versionSelectionFieldsTable]{Build: func() (f versionSelectionFieldsTable) {
-	f.Semver = diefields.NewStruct[VersionSelection, VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]("semver")
+var versionSelectionFields = &diefields.Table[*versionSelectionFieldsTable]{Build: func() (f *versionSelectionFieldsTable) {
+	f = new(versionSelectionFieldsTable)
+	f.Semver = diefields.NewStruct[*VersionSelection, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]("semver")
 	return
 }}
 
@@ -80,7 +81,7 @@ func (d *VersionSelectionDieMut) Semver() *VersionSelectionSemverDieMut {
 // VersionSelectionSemverDie is immutable: it reads.
 // [VersionSelectionSemverDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionSemverDie struct {
-	diebase.DieBase[VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
+	diebase.DieBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -88,14 +89,14 @@ type VersionSelectionSemverDie struct {
 
 // VersionSelectionSemverDieMut is the mutable die of [VersionSelectionSemver]: see [VersionSelectionSemverDie].
 type VersionSelectionSemverDieMut struct {
-	diebase.DieMutBase[VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
+	diebase.DieMutBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]
 }
 
-func (*VersionSelectionSemverDie) DieFrom(b diebase.DieBase[VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]) *VersionSelectionSemverDie {
+func (*VersionSelectionSemverDie) DieFrom(b diebase.DieBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]) *VersionSelectionSemverDie {
 	return &VersionSelectionSemverDie{b}
 }
 
-func (*VersionSelectionSemverDieMut) DieFrom(b diebase.DieMutBase[VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]) *VersionSelectionSemverDieMut {
+func (*VersionSelectionSemverDieMut) DieFrom(b diebase.DieMutBase[*VersionSelectionSemver, *VersionSelectionSemverDie, *VersionSelectionSemverDieMut]) *VersionSelectionSemverDieMut {
 	return &VersionSelectionSemverDieMut{b}
 }
 
@@ -105,13 +106,14 @@ var VersionSelectionSemverBlank = diebase.Blank[VersionSelectionSemver, *Version
 // +k8s:deepcopy-gen=false
 
 type versionSelectionSemverFieldsTable struct {
-	Constraints diefields.Field[VersionSelectionSemver, string]
-	Prereleases diefields.Struct[VersionSelectionSemver, VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
+	Constraints diefields.Field[*VersionSelectionSemver, string]
+	Prereleases diefields.Struct[*VersionSelectionSemver, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
 }
 
-var versionSelectionSemverFields = &diefields.Table[versionSelectionSemverFieldsTable]{Build: func() (f versionSelectionSemverFieldsTable) {
-	f.Constraints = diefields.NewField[VersionSelectionSemver, string]("constraints")
-	f.Prereleases = diefields.NewStruct[VersionSelectionSemver, VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]("prereleases")
+var versionSelectionSemverFields = &diefields.Table[*versionSelectionSemverFieldsTable]{Build: func() (f *versionSelectionSemverFieldsTable) {
+	f = new(versionSelectionSemverFieldsTable)
+	f.Constraints = diefields.NewField[*VersionSelectionSemver, string]("constraints")
+	f.Prereleases = diefields.NewStruct[*VersionSelectionSemver, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]("prereleases")
 	return
 }}
 
@@ -137,7 +139,7 @@ func (d *VersionSelectionSemverDieMut) Prereleases() *VersionSelectionSemverPrer
 // VersionSelectionSemverPrereleasesDie is immutable: it reads.
 // [VersionSelectionSemverPrereleasesDieMut], its mutable die, also writes, as DieStamp passes it.
 type VersionSelectionSemverPrereleasesDie struct {
-	diebase.DieBase[VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
+	diebase.DieBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -145,14 +147,14 @@ type VersionSelectionSemverPrereleasesDie struct {
 
 // VersionSelectionSemverPrereleasesDieMut is the mutable die of [VersionSelectionSemverPrereleases]: see [VersionSelectionSemverPrereleasesDie].
 type VersionSelectionSemverPrereleasesDieMut struct {
-	diebase.DieMutBase[VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
+	diebase.DieMutBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]
 }
 
-func (*VersionSelectionSemverPrereleasesDie) DieFrom(b diebase.DieBase[VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]) *VersionSelectionSemverPrereleasesDie {
+func (*VersionSelectionSemverPrereleasesDie) DieFrom(b diebase.DieBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]) *VersionSelectionSemverPrereleasesDie {
 	return &VersionSelectionSemverPrereleasesDie{b}
 }
 
-func (*VersionSelectionSemverPrereleasesDieMut) DieFrom(b diebase.DieMutBase[VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]) *VersionSelectionSemverPrereleasesDieMut {
+func (*VersionSelectionSemverPrereleasesDieMut) DieFrom(b diebase.DieMutBase[*VersionSelectionSemverPrereleases, *VersionSelectionSemverPrereleasesDie, *VersionSelectionSemverPrereleasesDieMut]) *VersionSelectionSemverPrereleasesDieMut {
 	return &VersionSelectionSemverPrereleasesDieMut{b}
 }
 
@@ -162,11 +164,12 @@ var VersionSelectionSemverPrereleasesBlank = diebase.Blank[VersionSelectionSemve
 // +k8s:deepcopy-gen=false
 
 type versionSelectionSemverPrereleasesFieldsTable struct {
-	Identifiers diefields.ListField[VersionSelectionSemverPrereleases, string, diefields.Value[string], diefields.ValueMut[string]]
+	Identifiers diefields.ListField[*VersionSelectionSemverPrereleases, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var versionSelectionSemverPrereleasesFields = &diefields.Table[versionSelectionSemverPrereleasesFieldsTable]{Build: func() (f versionSelectionSemverPrereleasesFieldsTable) {
-	f.Identifiers = diefields.NewValueList[VersionSelectionSemverPrereleases, string]("identifiers")
+var versionSelectionSemverPrereleasesFields = &diefields.Table[*versionSelectionSemverPrereleasesFieldsTable]{Build: func() (f *versionSelectionSemverPrereleasesFieldsTable) {
+	f = new(versionSelectionSemverPrereleasesFieldsTable)
+	f.Identifiers = diefields.NewValueList[*VersionSelectionSemverPrereleases, string]("identifiers")
 	return
 }}
 

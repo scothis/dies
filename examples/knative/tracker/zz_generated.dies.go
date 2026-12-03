@@ -26,6 +26,7 @@ import (
 	diecodegen "reconciler.io/dies/v2/die/codegen"
 	diefields "reconciler.io/dies/v2/die/fields"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -38,7 +39,7 @@ import (
 // ReferenceDie is immutable: it reads.
 // [ReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ReferenceDie struct {
-	diebase.DieBase[Reference, *ReferenceDie, *ReferenceDieMut]
+	diebase.DieBase[*Reference, *ReferenceDie, *ReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -46,14 +47,14 @@ type ReferenceDie struct {
 
 // ReferenceDieMut is the mutable die of [Reference]: see [ReferenceDie].
 type ReferenceDieMut struct {
-	diebase.DieMutBase[Reference, *ReferenceDie, *ReferenceDieMut]
+	diebase.DieMutBase[*Reference, *ReferenceDie, *ReferenceDieMut]
 }
 
-func (*ReferenceDie) DieFrom(b diebase.DieBase[Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDie {
+func (*ReferenceDie) DieFrom(b diebase.DieBase[*Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDie {
 	return &ReferenceDie{b}
 }
 
-func (*ReferenceDieMut) DieFrom(b diebase.DieMutBase[Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDieMut {
+func (*ReferenceDieMut) DieFrom(b diebase.DieMutBase[*Reference, *ReferenceDie, *ReferenceDieMut]) *ReferenceDieMut {
 	return &ReferenceDieMut{b}
 }
 
@@ -63,20 +64,21 @@ var ReferenceBlank = diebase.Blank[Reference, *ReferenceDie, *ReferenceDieMut]()
 // +k8s:deepcopy-gen=false
 
 type referenceFieldsTable struct {
-	APIVersion diefields.Field[Reference, string]
-	Kind       diefields.Field[Reference, string]
-	Namespace  diefields.Field[Reference, string]
-	Name       diefields.Field[Reference, string]
-	Selector   diefields.Struct[Reference, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
+	APIVersion diefields.Field[*Reference, string]
+	Kind       diefields.Field[*Reference, string]
+	Namespace  diefields.Field[*Reference, string]
+	Name       diefields.Field[*Reference, string]
+	Selector   diefields.Struct[*Reference, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]
 }
 
-var referenceFields = &diefields.Table[referenceFieldsTable]{Build: func() (f referenceFieldsTable) {
+var referenceFields = &diefields.Table[*referenceFieldsTable]{Build: func() (f *referenceFieldsTable) {
+	f = new(referenceFieldsTable)
 	_ = annotated
-	f.APIVersion = diefields.NewField[Reference, string]("apiVersion")
-	f.Kind = diefields.NewField[Reference, string]("kind")
-	f.Namespace = diefields.NewField[Reference, string]("namespace")
-	f.Name = diefields.NewField[Reference, string]("name")
-	f.Selector = diefields.NewStruct[Reference, diemetav1.LabelSelector, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
+	f.APIVersion = diefields.NewField[*Reference, string]("apiVersion")
+	f.Kind = diefields.NewField[*Reference, string]("kind")
+	f.Namespace = diefields.NewField[*Reference, string]("namespace")
+	f.Name = diefields.NewField[*Reference, string]("name")
+	f.Selector = diefields.NewStruct[*Reference, *diemetav1.LabelSelectorDie, *diemetav1.LabelSelectorDieMut]("selector")
 	return
 }}
 
@@ -147,7 +149,7 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/knative/tracker",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[Reference](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Reference](), map[string]string{
 			"Selector": "atomic",
 		})
 	},

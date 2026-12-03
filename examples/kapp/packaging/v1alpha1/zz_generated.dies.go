@@ -32,6 +32,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -44,7 +45,7 @@ import (
 // PackageInstallDie is immutable: it reads.
 // [PackageInstallDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallDie struct {
-	diebase.DieObjectBase[PackageInstall, *PackageInstallDie, *PackageInstallDieMut]
+	diebase.DieObjectBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -52,14 +53,14 @@ type PackageInstallDie struct {
 
 // PackageInstallDieMut is the mutable die of [PackageInstall]: see [PackageInstallDie].
 type PackageInstallDieMut struct {
-	diebase.DieObjectMutBase[PackageInstall, *PackageInstallDie, *PackageInstallDieMut]
+	diebase.DieObjectMutBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]
 }
 
-func (*PackageInstallDie) DieFrom(b diebase.DieBase[PackageInstall, *PackageInstallDie, *PackageInstallDieMut]) *PackageInstallDie {
+func (*PackageInstallDie) DieFrom(b diebase.DieBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]) *PackageInstallDie {
 	return &PackageInstallDie{diebase.AsObject(b)}
 }
 
-func (*PackageInstallDieMut) DieFrom(b diebase.DieMutBase[PackageInstall, *PackageInstallDie, *PackageInstallDieMut]) *PackageInstallDieMut {
+func (*PackageInstallDieMut) DieFrom(b diebase.DieMutBase[*PackageInstall, *PackageInstallDie, *PackageInstallDieMut]) *PackageInstallDieMut {
 	return &PackageInstallDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -69,20 +70,21 @@ var PackageInstallBlank = diebase.BlankOf[PackageInstall, *PackageInstallDie, *P
 // +k8s:deepcopy-gen=false
 
 type packageInstallFieldsTable struct {
-	Kind       diefields.Field[PackageInstall, string]
-	APIVersion diefields.Field[PackageInstall, string]
-	Metadata   diefields.Struct[PackageInstall, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[PackageInstall, PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
-	Status     diefields.Struct[PackageInstall, PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
+	Kind       diefields.Field[*PackageInstall, string]
+	APIVersion diefields.Field[*PackageInstall, string]
+	Metadata   diefields.Struct[*PackageInstall, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*PackageInstall, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
+	Status     diefields.Struct[*PackageInstall, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
 }
 
-var packageInstallFields = &diefields.Table[packageInstallFieldsTable]{Build: func() (f packageInstallFieldsTable) {
+var packageInstallFields = &diefields.Table[*packageInstallFieldsTable]{Build: func() (f *packageInstallFieldsTable) {
+	f = new(packageInstallFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[PackageInstall, string]("kind")
-	f.APIVersion = diefields.NewField[PackageInstall, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[PackageInstall, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[PackageInstall, PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[PackageInstall, PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]("status")
+	f.Kind = diefields.NewField[*PackageInstall, string]("kind")
+	f.APIVersion = diefields.NewField[*PackageInstall, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*PackageInstall, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*PackageInstall, *PackageInstallSpecDie, *PackageInstallSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*PackageInstall, *PackageInstallStatusDie, *PackageInstallStatusDieMut]("status")
 	return
 }}
 
@@ -170,7 +172,7 @@ func NewPackageInstallListMut(items ...*PackageInstallDieMut) *PackageInstallLis
 // PackageInstallSpecDie is immutable: it reads.
 // [PackageInstallSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallSpecDie struct {
-	diebase.DieBase[PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
+	diebase.DieBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -178,14 +180,14 @@ type PackageInstallSpecDie struct {
 
 // PackageInstallSpecDieMut is the mutable die of [PackageInstallSpec]: see [PackageInstallSpecDie].
 type PackageInstallSpecDieMut struct {
-	diebase.DieMutBase[PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
+	diebase.DieMutBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]
 }
 
-func (*PackageInstallSpecDie) DieFrom(b diebase.DieBase[PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]) *PackageInstallSpecDie {
+func (*PackageInstallSpecDie) DieFrom(b diebase.DieBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]) *PackageInstallSpecDie {
 	return &PackageInstallSpecDie{b}
 }
 
-func (*PackageInstallSpecDieMut) DieFrom(b diebase.DieMutBase[PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]) *PackageInstallSpecDieMut {
+func (*PackageInstallSpecDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallSpec, *PackageInstallSpecDie, *PackageInstallSpecDieMut]) *PackageInstallSpecDieMut {
 	return &PackageInstallSpecDieMut{b}
 }
 
@@ -195,28 +197,29 @@ var PackageInstallSpecBlank = diebase.Blank[PackageInstallSpec, *PackageInstallS
 // +k8s:deepcopy-gen=false
 
 type packageInstallSpecFieldsTable struct {
-	ServiceAccountName diefields.Field[PackageInstallSpec, string]
-	Cluster            diefields.Struct[PackageInstallSpec, kappctrlv1alpha1.AppCluster, *kappctrlv1alpha1.AppClusterDie, *kappctrlv1alpha1.AppClusterDieMut]
-	PackageRef         diefields.Struct[PackageInstallSpec, PackageRef, *PackageRefDie, *PackageRefDieMut]
-	Values             diefields.ListField[PackageInstallSpec, PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
-	Paused             diefields.Field[PackageInstallSpec, bool]
-	Canceled           diefields.Field[PackageInstallSpec, bool]
-	SyncPeriod         diefields.Field[PackageInstallSpec, *diemetav1.Duration]
-	NoopDelete         diefields.Field[PackageInstallSpec, bool]
-	DefaultNamespace   diefields.Field[PackageInstallSpec, string]
+	ServiceAccountName diefields.Field[*PackageInstallSpec, string]
+	Cluster            diefields.Struct[*PackageInstallSpec, *kappctrlv1alpha1.AppClusterDie, *kappctrlv1alpha1.AppClusterDieMut]
+	PackageRef         diefields.Struct[*PackageInstallSpec, *PackageRefDie, *PackageRefDieMut]
+	Values             diefields.ListField[*PackageInstallSpec, PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
+	Paused             diefields.Field[*PackageInstallSpec, bool]
+	Canceled           diefields.Field[*PackageInstallSpec, bool]
+	SyncPeriod         diefields.Field[*PackageInstallSpec, *diemetav1.Duration]
+	NoopDelete         diefields.Field[*PackageInstallSpec, bool]
+	DefaultNamespace   diefields.Field[*PackageInstallSpec, string]
 }
 
-var packageInstallSpecFields = &diefields.Table[packageInstallSpecFieldsTable]{Build: func() (f packageInstallSpecFieldsTable) {
+var packageInstallSpecFields = &diefields.Table[*packageInstallSpecFieldsTable]{Build: func() (f *packageInstallSpecFieldsTable) {
+	f = new(packageInstallSpecFieldsTable)
 	_ = annotated
-	f.ServiceAccountName = diefields.NewField[PackageInstallSpec, string]("serviceAccountName")
-	f.Cluster = diefields.NewStruct[PackageInstallSpec, kappctrlv1alpha1.AppCluster, *kappctrlv1alpha1.AppClusterDie, *kappctrlv1alpha1.AppClusterDieMut]("cluster")
-	f.PackageRef = diefields.NewStruct[PackageInstallSpec, PackageRef, *PackageRefDie, *PackageRefDieMut]("packageRef")
-	f.Values = diefields.NewList[PackageInstallSpec, PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]("values")
-	f.Paused = diefields.NewField[PackageInstallSpec, bool]("paused")
-	f.Canceled = diefields.NewField[PackageInstallSpec, bool]("canceled")
-	f.SyncPeriod = diefields.NewField[PackageInstallSpec, *diemetav1.Duration]("syncPeriod")
-	f.NoopDelete = diefields.NewField[PackageInstallSpec, bool]("noopDelete")
-	f.DefaultNamespace = diefields.NewField[PackageInstallSpec, string]("defaultNamespace")
+	f.ServiceAccountName = diefields.NewField[*PackageInstallSpec, string]("serviceAccountName")
+	f.Cluster = diefields.NewStruct[*PackageInstallSpec, *kappctrlv1alpha1.AppClusterDie, *kappctrlv1alpha1.AppClusterDieMut]("cluster")
+	f.PackageRef = diefields.NewStruct[*PackageInstallSpec, *PackageRefDie, *PackageRefDieMut]("packageRef")
+	f.Values = diefields.NewList[*PackageInstallSpec, PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]("values")
+	f.Paused = diefields.NewField[*PackageInstallSpec, bool]("paused")
+	f.Canceled = diefields.NewField[*PackageInstallSpec, bool]("canceled")
+	f.SyncPeriod = diefields.NewField[*PackageInstallSpec, *diemetav1.Duration]("syncPeriod")
+	f.NoopDelete = diefields.NewField[*PackageInstallSpec, bool]("noopDelete")
+	f.DefaultNamespace = diefields.NewField[*PackageInstallSpec, string]("defaultNamespace")
 	return
 }}
 
@@ -332,7 +335,7 @@ func (d *PackageInstallSpecDieMut) DefaultNamespace() diefields.ValueMut[string]
 // PackageInstallStatusDie is immutable: it reads.
 // [PackageInstallStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallStatusDie struct {
-	diebase.DieBase[PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
+	diebase.DieBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -340,14 +343,14 @@ type PackageInstallStatusDie struct {
 
 // PackageInstallStatusDieMut is the mutable die of [PackageInstallStatus]: see [PackageInstallStatusDie].
 type PackageInstallStatusDieMut struct {
-	diebase.DieMutBase[PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
+	diebase.DieMutBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]
 }
 
-func (*PackageInstallStatusDie) DieFrom(b diebase.DieBase[PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]) *PackageInstallStatusDie {
+func (*PackageInstallStatusDie) DieFrom(b diebase.DieBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]) *PackageInstallStatusDie {
 	return &PackageInstallStatusDie{b}
 }
 
-func (*PackageInstallStatusDieMut) DieFrom(b diebase.DieMutBase[PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]) *PackageInstallStatusDieMut {
+func (*PackageInstallStatusDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallStatus, *PackageInstallStatusDie, *PackageInstallStatusDieMut]) *PackageInstallStatusDieMut {
 	return &PackageInstallStatusDieMut{b}
 }
 
@@ -357,24 +360,25 @@ var PackageInstallStatusBlank = diebase.Blank[PackageInstallStatus, *PackageInst
 // +k8s:deepcopy-gen=false
 
 type packageInstallStatusFieldsTable struct {
-	ObservedGeneration   diefields.Field[PackageInstallStatus, int64]
-	Conditions           diefields.ListField[PackageInstallStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]
-	FriendlyDescription  diefields.Field[PackageInstallStatus, string]
-	UsefulErrorMessage   diefields.Field[PackageInstallStatus, string]
-	Version              diefields.Field[PackageInstallStatus, string]
-	LastAttemptedVersion diefields.Field[PackageInstallStatus, string]
-	GenericStatus        diefields.Struct[PackageInstallStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
+	ObservedGeneration   diefields.Field[*PackageInstallStatus, int64]
+	Conditions           diefields.ListField[*PackageInstallStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]
+	FriendlyDescription  diefields.Field[*PackageInstallStatus, string]
+	UsefulErrorMessage   diefields.Field[*PackageInstallStatus, string]
+	Version              diefields.Field[*PackageInstallStatus, string]
+	LastAttemptedVersion diefields.Field[*PackageInstallStatus, string]
+	GenericStatus        diefields.Struct[*PackageInstallStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
 }
 
-var packageInstallStatusFields = &diefields.Table[packageInstallStatusFieldsTable]{Build: func() (f packageInstallStatusFieldsTable) {
+var packageInstallStatusFields = &diefields.Table[*packageInstallStatusFieldsTable]{Build: func() (f *packageInstallStatusFieldsTable) {
+	f = new(packageInstallStatusFieldsTable)
 	_ = annotated
-	f.ObservedGeneration = diefields.NewField[PackageInstallStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[PackageInstallStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[PackageInstallStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[PackageInstallStatus, string]("usefulErrorMessage")
-	f.Version = diefields.NewField[PackageInstallStatus, string]("version")
-	f.LastAttemptedVersion = diefields.NewField[PackageInstallStatus, string]("lastAttemptedVersion")
-	f.GenericStatus = diefields.NewInlineStruct[PackageInstallStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
+	f.ObservedGeneration = diefields.NewField[*PackageInstallStatus, int64]("observedGeneration")
+	f.Conditions = diefields.NewList[*PackageInstallStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]("conditions")
+	f.FriendlyDescription = diefields.NewField[*PackageInstallStatus, string]("friendlyDescription")
+	f.UsefulErrorMessage = diefields.NewField[*PackageInstallStatus, string]("usefulErrorMessage")
+	f.Version = diefields.NewField[*PackageInstallStatus, string]("version")
+	f.LastAttemptedVersion = diefields.NewField[*PackageInstallStatus, string]("lastAttemptedVersion")
+	f.GenericStatus = diefields.NewInlineStruct[*PackageInstallStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
 	return
 }}
 
@@ -454,7 +458,7 @@ func (d *PackageInstallStatusDieMut) GenericStatus() *kappctrlv1alpha1.GenericSt
 // PackageInstallValuesDie is immutable: it reads.
 // [PackageInstallValuesDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallValuesDie struct {
-	diebase.DieBase[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
+	diebase.DieBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -462,14 +466,14 @@ type PackageInstallValuesDie struct {
 
 // PackageInstallValuesDieMut is the mutable die of [PackageInstallValues]: see [PackageInstallValuesDie].
 type PackageInstallValuesDieMut struct {
-	diebase.DieMutBase[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
+	diebase.DieMutBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]
 }
 
-func (*PackageInstallValuesDie) DieFrom(b diebase.DieBase[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]) *PackageInstallValuesDie {
+func (*PackageInstallValuesDie) DieFrom(b diebase.DieBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]) *PackageInstallValuesDie {
 	return &PackageInstallValuesDie{b}
 }
 
-func (*PackageInstallValuesDieMut) DieFrom(b diebase.DieMutBase[PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]) *PackageInstallValuesDieMut {
+func (*PackageInstallValuesDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallValues, *PackageInstallValuesDie, *PackageInstallValuesDieMut]) *PackageInstallValuesDieMut {
 	return &PackageInstallValuesDieMut{b}
 }
 
@@ -479,12 +483,13 @@ var PackageInstallValuesBlank = diebase.Blank[PackageInstallValues, *PackageInst
 // +k8s:deepcopy-gen=false
 
 type packageInstallValuesFieldsTable struct {
-	SecretRef diefields.Struct[PackageInstallValues, PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
+	SecretRef diefields.Struct[*PackageInstallValues, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
 }
 
-var packageInstallValuesFields = &diefields.Table[packageInstallValuesFieldsTable]{Build: func() (f packageInstallValuesFieldsTable) {
+var packageInstallValuesFields = &diefields.Table[*packageInstallValuesFieldsTable]{Build: func() (f *packageInstallValuesFieldsTable) {
+	f = new(packageInstallValuesFieldsTable)
 	_ = annotated
-	f.SecretRef = diefields.NewStruct[PackageInstallValues, PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]("secretRef")
+	f.SecretRef = diefields.NewStruct[*PackageInstallValues, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]("secretRef")
 	return
 }}
 
@@ -502,7 +507,7 @@ func (d *PackageInstallValuesDieMut) SecretRef() *PackageInstallValuesSecretRefD
 // PackageInstallValuesSecretRefDie is immutable: it reads.
 // [PackageInstallValuesSecretRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageInstallValuesSecretRefDie struct {
-	diebase.DieBase[PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
+	diebase.DieBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -510,14 +515,14 @@ type PackageInstallValuesSecretRefDie struct {
 
 // PackageInstallValuesSecretRefDieMut is the mutable die of [PackageInstallValuesSecretRef]: see [PackageInstallValuesSecretRefDie].
 type PackageInstallValuesSecretRefDieMut struct {
-	diebase.DieMutBase[PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
+	diebase.DieMutBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]
 }
 
-func (*PackageInstallValuesSecretRefDie) DieFrom(b diebase.DieBase[PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]) *PackageInstallValuesSecretRefDie {
+func (*PackageInstallValuesSecretRefDie) DieFrom(b diebase.DieBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]) *PackageInstallValuesSecretRefDie {
 	return &PackageInstallValuesSecretRefDie{b}
 }
 
-func (*PackageInstallValuesSecretRefDieMut) DieFrom(b diebase.DieMutBase[PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]) *PackageInstallValuesSecretRefDieMut {
+func (*PackageInstallValuesSecretRefDieMut) DieFrom(b diebase.DieMutBase[*PackageInstallValuesSecretRef, *PackageInstallValuesSecretRefDie, *PackageInstallValuesSecretRefDieMut]) *PackageInstallValuesSecretRefDieMut {
 	return &PackageInstallValuesSecretRefDieMut{b}
 }
 
@@ -527,14 +532,15 @@ var PackageInstallValuesSecretRefBlank = diebase.Blank[PackageInstallValuesSecre
 // +k8s:deepcopy-gen=false
 
 type packageInstallValuesSecretRefFieldsTable struct {
-	Name diefields.Field[PackageInstallValuesSecretRef, string]
-	Key  diefields.Field[PackageInstallValuesSecretRef, string]
+	Name diefields.Field[*PackageInstallValuesSecretRef, string]
+	Key  diefields.Field[*PackageInstallValuesSecretRef, string]
 }
 
-var packageInstallValuesSecretRefFields = &diefields.Table[packageInstallValuesSecretRefFieldsTable]{Build: func() (f packageInstallValuesSecretRefFieldsTable) {
+var packageInstallValuesSecretRefFields = &diefields.Table[*packageInstallValuesSecretRefFieldsTable]{Build: func() (f *packageInstallValuesSecretRefFieldsTable) {
+	f = new(packageInstallValuesSecretRefFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[PackageInstallValuesSecretRef, string]("name")
-	f.Key = diefields.NewField[PackageInstallValuesSecretRef, string]("key")
+	f.Name = diefields.NewField[*PackageInstallValuesSecretRef, string]("name")
+	f.Key = diefields.NewField[*PackageInstallValuesSecretRef, string]("key")
 	return
 }}
 
@@ -560,7 +566,7 @@ func (d *PackageInstallValuesSecretRefDieMut) Key() diefields.ValueMut[string] {
 // PackageRefDie is immutable: it reads.
 // [PackageRefDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRefDie struct {
-	diebase.DieBase[PackageRef, *PackageRefDie, *PackageRefDieMut]
+	diebase.DieBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -568,14 +574,14 @@ type PackageRefDie struct {
 
 // PackageRefDieMut is the mutable die of [PackageRef]: see [PackageRefDie].
 type PackageRefDieMut struct {
-	diebase.DieMutBase[PackageRef, *PackageRefDie, *PackageRefDieMut]
+	diebase.DieMutBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]
 }
 
-func (*PackageRefDie) DieFrom(b diebase.DieBase[PackageRef, *PackageRefDie, *PackageRefDieMut]) *PackageRefDie {
+func (*PackageRefDie) DieFrom(b diebase.DieBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]) *PackageRefDie {
 	return &PackageRefDie{b}
 }
 
-func (*PackageRefDieMut) DieFrom(b diebase.DieMutBase[PackageRef, *PackageRefDie, *PackageRefDieMut]) *PackageRefDieMut {
+func (*PackageRefDieMut) DieFrom(b diebase.DieMutBase[*PackageRef, *PackageRefDie, *PackageRefDieMut]) *PackageRefDieMut {
 	return &PackageRefDieMut{b}
 }
 
@@ -585,14 +591,15 @@ var PackageRefBlank = diebase.Blank[PackageRef, *PackageRefDie, *PackageRefDieMu
 // +k8s:deepcopy-gen=false
 
 type packageRefFieldsTable struct {
-	RefName          diefields.Field[PackageRef, string]
-	VersionSelection diefields.Struct[PackageRef, vendirv1alpha1.VersionSelectionSemver, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]
+	RefName          diefields.Field[*PackageRef, string]
+	VersionSelection diefields.Struct[*PackageRef, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]
 }
 
-var packageRefFields = &diefields.Table[packageRefFieldsTable]{Build: func() (f packageRefFieldsTable) {
+var packageRefFields = &diefields.Table[*packageRefFieldsTable]{Build: func() (f *packageRefFieldsTable) {
+	f = new(packageRefFieldsTable)
 	_ = annotated
-	f.RefName = diefields.NewField[PackageRef, string]("refName")
-	f.VersionSelection = diefields.NewStruct[PackageRef, vendirv1alpha1.VersionSelectionSemver, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]("versionSelection")
+	f.RefName = diefields.NewField[*PackageRef, string]("refName")
+	f.VersionSelection = diefields.NewStruct[*PackageRef, *vendirv1alpha1.VersionSelectionSemverDie, *vendirv1alpha1.VersionSelectionSemverDieMut]("versionSelection")
 	return
 }}
 
@@ -621,7 +628,7 @@ func (d *PackageRefDieMut) VersionSelection() *vendirv1alpha1.VersionSelectionSe
 // PackageRepositoryDie is immutable: it reads.
 // [PackageRepositoryDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositoryDie struct {
-	diebase.DieObjectBase[PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]
+	diebase.DieObjectBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -629,14 +636,14 @@ type PackageRepositoryDie struct {
 
 // PackageRepositoryDieMut is the mutable die of [PackageRepository]: see [PackageRepositoryDie].
 type PackageRepositoryDieMut struct {
-	diebase.DieObjectMutBase[PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]
+	diebase.DieObjectMutBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]
 }
 
-func (*PackageRepositoryDie) DieFrom(b diebase.DieBase[PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]) *PackageRepositoryDie {
+func (*PackageRepositoryDie) DieFrom(b diebase.DieBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]) *PackageRepositoryDie {
 	return &PackageRepositoryDie{diebase.AsObject(b)}
 }
 
-func (*PackageRepositoryDieMut) DieFrom(b diebase.DieMutBase[PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]) *PackageRepositoryDieMut {
+func (*PackageRepositoryDieMut) DieFrom(b diebase.DieMutBase[*PackageRepository, *PackageRepositoryDie, *PackageRepositoryDieMut]) *PackageRepositoryDieMut {
 	return &PackageRepositoryDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -646,20 +653,21 @@ var PackageRepositoryBlank = diebase.BlankOf[PackageRepository, *PackageReposito
 // +k8s:deepcopy-gen=false
 
 type packageRepositoryFieldsTable struct {
-	Kind       diefields.Field[PackageRepository, string]
-	APIVersion diefields.Field[PackageRepository, string]
-	Metadata   diefields.Struct[PackageRepository, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[PackageRepository, PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
-	Status     diefields.Struct[PackageRepository, PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
+	Kind       diefields.Field[*PackageRepository, string]
+	APIVersion diefields.Field[*PackageRepository, string]
+	Metadata   diefields.Struct[*PackageRepository, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*PackageRepository, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
+	Status     diefields.Struct[*PackageRepository, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
 }
 
-var packageRepositoryFields = &diefields.Table[packageRepositoryFieldsTable]{Build: func() (f packageRepositoryFieldsTable) {
+var packageRepositoryFields = &diefields.Table[*packageRepositoryFieldsTable]{Build: func() (f *packageRepositoryFieldsTable) {
+	f = new(packageRepositoryFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[PackageRepository, string]("kind")
-	f.APIVersion = diefields.NewField[PackageRepository, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[PackageRepository, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[PackageRepository, PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]("spec")
-	f.Status = diefields.NewStruct[PackageRepository, PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]("status")
+	f.Kind = diefields.NewField[*PackageRepository, string]("kind")
+	f.APIVersion = diefields.NewField[*PackageRepository, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*PackageRepository, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*PackageRepository, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*PackageRepository, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]("status")
 	return
 }}
 
@@ -729,7 +737,7 @@ func (d *PackageRepositoryDieMut) Status() *PackageRepositoryStatusDieMut {
 // PackageRepositoryFetchDie is immutable: it reads.
 // [PackageRepositoryFetchDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositoryFetchDie struct {
-	diebase.DieBase[PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
+	diebase.DieBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -737,14 +745,14 @@ type PackageRepositoryFetchDie struct {
 
 // PackageRepositoryFetchDieMut is the mutable die of [PackageRepositoryFetch]: see [PackageRepositoryFetchDie].
 type PackageRepositoryFetchDieMut struct {
-	diebase.DieMutBase[PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
+	diebase.DieMutBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
 }
 
-func (*PackageRepositoryFetchDie) DieFrom(b diebase.DieBase[PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]) *PackageRepositoryFetchDie {
+func (*PackageRepositoryFetchDie) DieFrom(b diebase.DieBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]) *PackageRepositoryFetchDie {
 	return &PackageRepositoryFetchDie{b}
 }
 
-func (*PackageRepositoryFetchDieMut) DieFrom(b diebase.DieMutBase[PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]) *PackageRepositoryFetchDieMut {
+func (*PackageRepositoryFetchDieMut) DieFrom(b diebase.DieMutBase[*PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]) *PackageRepositoryFetchDieMut {
 	return &PackageRepositoryFetchDieMut{b}
 }
 
@@ -754,20 +762,21 @@ var PackageRepositoryFetchBlank = diebase.Blank[PackageRepositoryFetch, *Package
 // +k8s:deepcopy-gen=false
 
 type packageRepositoryFetchFieldsTable struct {
-	Image        diefields.Struct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchImage, *kappctrlv1alpha1.AppFetchImageDie, *kappctrlv1alpha1.AppFetchImageDieMut]
-	HTTP         diefields.Struct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchHTTP, *kappctrlv1alpha1.AppFetchHTTPDie, *kappctrlv1alpha1.AppFetchHTTPDieMut]
-	Git          diefields.Struct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchGit, *kappctrlv1alpha1.AppFetchGitDie, *kappctrlv1alpha1.AppFetchGitDieMut]
-	ImgpkgBundle diefields.Struct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchImgpkgBundle, *kappctrlv1alpha1.AppFetchImgpkgBundleDie, *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut]
-	Inline       diefields.Struct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchInline, *kappctrlv1alpha1.AppFetchInlineDie, *kappctrlv1alpha1.AppFetchInlineDieMut]
+	Image        diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImageDie, *kappctrlv1alpha1.AppFetchImageDieMut]
+	HTTP         diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchHTTPDie, *kappctrlv1alpha1.AppFetchHTTPDieMut]
+	Git          diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchGitDie, *kappctrlv1alpha1.AppFetchGitDieMut]
+	ImgpkgBundle diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImgpkgBundleDie, *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut]
+	Inline       diefields.Struct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchInlineDie, *kappctrlv1alpha1.AppFetchInlineDieMut]
 }
 
-var packageRepositoryFetchFields = &diefields.Table[packageRepositoryFetchFieldsTable]{Build: func() (f packageRepositoryFetchFieldsTable) {
+var packageRepositoryFetchFields = &diefields.Table[*packageRepositoryFetchFieldsTable]{Build: func() (f *packageRepositoryFetchFieldsTable) {
+	f = new(packageRepositoryFetchFieldsTable)
 	_ = annotated
-	f.Image = diefields.NewStruct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchImage, *kappctrlv1alpha1.AppFetchImageDie, *kappctrlv1alpha1.AppFetchImageDieMut]("image")
-	f.HTTP = diefields.NewStruct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchHTTP, *kappctrlv1alpha1.AppFetchHTTPDie, *kappctrlv1alpha1.AppFetchHTTPDieMut]("http")
-	f.Git = diefields.NewStruct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchGit, *kappctrlv1alpha1.AppFetchGitDie, *kappctrlv1alpha1.AppFetchGitDieMut]("git")
-	f.ImgpkgBundle = diefields.NewStruct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchImgpkgBundle, *kappctrlv1alpha1.AppFetchImgpkgBundleDie, *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut]("imgpkgBundle")
-	f.Inline = diefields.NewStruct[PackageRepositoryFetch, kappctrlv1alpha1.AppFetchInline, *kappctrlv1alpha1.AppFetchInlineDie, *kappctrlv1alpha1.AppFetchInlineDieMut]("inline")
+	f.Image = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImageDie, *kappctrlv1alpha1.AppFetchImageDieMut]("image")
+	f.HTTP = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchHTTPDie, *kappctrlv1alpha1.AppFetchHTTPDieMut]("http")
+	f.Git = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchGitDie, *kappctrlv1alpha1.AppFetchGitDieMut]("git")
+	f.ImgpkgBundle = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchImgpkgBundleDie, *kappctrlv1alpha1.AppFetchImgpkgBundleDieMut]("imgpkgBundle")
+	f.Inline = diefields.NewStruct[*PackageRepositoryFetch, *kappctrlv1alpha1.AppFetchInlineDie, *kappctrlv1alpha1.AppFetchInlineDieMut]("inline")
 	return
 }}
 
@@ -847,7 +856,7 @@ func NewPackageRepositoryListMut(items ...*PackageRepositoryDieMut) *PackageRepo
 // PackageRepositorySpecDie is immutable: it reads.
 // [PackageRepositorySpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositorySpecDie struct {
-	diebase.DieBase[PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
+	diebase.DieBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -855,14 +864,14 @@ type PackageRepositorySpecDie struct {
 
 // PackageRepositorySpecDieMut is the mutable die of [PackageRepositorySpec]: see [PackageRepositorySpecDie].
 type PackageRepositorySpecDieMut struct {
-	diebase.DieMutBase[PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
+	diebase.DieMutBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]
 }
 
-func (*PackageRepositorySpecDie) DieFrom(b diebase.DieBase[PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]) *PackageRepositorySpecDie {
+func (*PackageRepositorySpecDie) DieFrom(b diebase.DieBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]) *PackageRepositorySpecDie {
 	return &PackageRepositorySpecDie{b}
 }
 
-func (*PackageRepositorySpecDieMut) DieFrom(b diebase.DieMutBase[PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]) *PackageRepositorySpecDieMut {
+func (*PackageRepositorySpecDieMut) DieFrom(b diebase.DieMutBase[*PackageRepositorySpec, *PackageRepositorySpecDie, *PackageRepositorySpecDieMut]) *PackageRepositorySpecDieMut {
 	return &PackageRepositorySpecDieMut{b}
 }
 
@@ -872,16 +881,17 @@ var PackageRepositorySpecBlank = diebase.Blank[PackageRepositorySpec, *PackageRe
 // +k8s:deepcopy-gen=false
 
 type packageRepositorySpecFieldsTable struct {
-	Paused     diefields.Field[PackageRepositorySpec, bool]
-	SyncPeriod diefields.Field[PackageRepositorySpec, *diemetav1.Duration]
-	Fetch      diefields.Struct[PackageRepositorySpec, PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
+	Paused     diefields.Field[*PackageRepositorySpec, bool]
+	SyncPeriod diefields.Field[*PackageRepositorySpec, *diemetav1.Duration]
+	Fetch      diefields.Struct[*PackageRepositorySpec, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]
 }
 
-var packageRepositorySpecFields = &diefields.Table[packageRepositorySpecFieldsTable]{Build: func() (f packageRepositorySpecFieldsTable) {
+var packageRepositorySpecFields = &diefields.Table[*packageRepositorySpecFieldsTable]{Build: func() (f *packageRepositorySpecFieldsTable) {
+	f = new(packageRepositorySpecFieldsTable)
 	_ = annotated
-	f.Paused = diefields.NewField[PackageRepositorySpec, bool]("paused")
-	f.SyncPeriod = diefields.NewField[PackageRepositorySpec, *diemetav1.Duration]("syncPeriod")
-	f.Fetch = diefields.NewStruct[PackageRepositorySpec, PackageRepositoryFetch, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]("fetch")
+	f.Paused = diefields.NewField[*PackageRepositorySpec, bool]("paused")
+	f.SyncPeriod = diefields.NewField[*PackageRepositorySpec, *diemetav1.Duration]("syncPeriod")
+	f.Fetch = diefields.NewStruct[*PackageRepositorySpec, *PackageRepositoryFetchDie, *PackageRepositoryFetchDieMut]("fetch")
 	return
 }}
 
@@ -921,7 +931,7 @@ func (d *PackageRepositorySpecDieMut) Fetch() *PackageRepositoryFetchDieMut {
 // PackageRepositoryStatusDie is immutable: it reads.
 // [PackageRepositoryStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type PackageRepositoryStatusDie struct {
-	diebase.DieBase[PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
+	diebase.DieBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -929,14 +939,14 @@ type PackageRepositoryStatusDie struct {
 
 // PackageRepositoryStatusDieMut is the mutable die of [PackageRepositoryStatus]: see [PackageRepositoryStatusDie].
 type PackageRepositoryStatusDieMut struct {
-	diebase.DieMutBase[PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
+	diebase.DieMutBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]
 }
 
-func (*PackageRepositoryStatusDie) DieFrom(b diebase.DieBase[PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]) *PackageRepositoryStatusDie {
+func (*PackageRepositoryStatusDie) DieFrom(b diebase.DieBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]) *PackageRepositoryStatusDie {
 	return &PackageRepositoryStatusDie{b}
 }
 
-func (*PackageRepositoryStatusDieMut) DieFrom(b diebase.DieMutBase[PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]) *PackageRepositoryStatusDieMut {
+func (*PackageRepositoryStatusDieMut) DieFrom(b diebase.DieMutBase[*PackageRepositoryStatus, *PackageRepositoryStatusDie, *PackageRepositoryStatusDieMut]) *PackageRepositoryStatusDieMut {
 	return &PackageRepositoryStatusDieMut{b}
 }
 
@@ -946,30 +956,31 @@ var PackageRepositoryStatusBlank = diebase.Blank[PackageRepositoryStatus, *Packa
 // +k8s:deepcopy-gen=false
 
 type packageRepositoryStatusFieldsTable struct {
-	Fetch                         diefields.Struct[PackageRepositoryStatus, kappctrlv1alpha1.AppStatusFetch, *kappctrlv1alpha1.AppStatusFetchDie, *kappctrlv1alpha1.AppStatusFetchDieMut]
-	Template                      diefields.Struct[PackageRepositoryStatus, kappctrlv1alpha1.AppStatusTemplate, *kappctrlv1alpha1.AppStatusTemplateDie, *kappctrlv1alpha1.AppStatusTemplateDieMut]
-	Deploy                        diefields.Struct[PackageRepositoryStatus, kappctrlv1alpha1.AppStatusDeploy, *kappctrlv1alpha1.AppStatusDeployDie, *kappctrlv1alpha1.AppStatusDeployDieMut]
-	ConsecutiveReconcileSuccesses diefields.Field[PackageRepositoryStatus, int]
-	ConsecutiveReconcileFailures  diefields.Field[PackageRepositoryStatus, int]
-	ObservedGeneration            diefields.Field[PackageRepositoryStatus, int64]
-	Conditions                    diefields.ListField[PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]
-	FriendlyDescription           diefields.Field[PackageRepositoryStatus, string]
-	UsefulErrorMessage            diefields.Field[PackageRepositoryStatus, string]
-	GenericStatus                 diefields.Struct[PackageRepositoryStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
+	Fetch                         diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusFetchDie, *kappctrlv1alpha1.AppStatusFetchDieMut]
+	Template                      diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusTemplateDie, *kappctrlv1alpha1.AppStatusTemplateDieMut]
+	Deploy                        diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusDeployDie, *kappctrlv1alpha1.AppStatusDeployDieMut]
+	ConsecutiveReconcileSuccesses diefields.Field[*PackageRepositoryStatus, int]
+	ConsecutiveReconcileFailures  diefields.Field[*PackageRepositoryStatus, int]
+	ObservedGeneration            diefields.Field[*PackageRepositoryStatus, int64]
+	Conditions                    diefields.ListField[*PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]
+	FriendlyDescription           diefields.Field[*PackageRepositoryStatus, string]
+	UsefulErrorMessage            diefields.Field[*PackageRepositoryStatus, string]
+	GenericStatus                 diefields.Struct[*PackageRepositoryStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]
 }
 
-var packageRepositoryStatusFields = &diefields.Table[packageRepositoryStatusFieldsTable]{Build: func() (f packageRepositoryStatusFieldsTable) {
+var packageRepositoryStatusFields = &diefields.Table[*packageRepositoryStatusFieldsTable]{Build: func() (f *packageRepositoryStatusFieldsTable) {
+	f = new(packageRepositoryStatusFieldsTable)
 	_ = annotated
-	f.Fetch = diefields.NewStruct[PackageRepositoryStatus, kappctrlv1alpha1.AppStatusFetch, *kappctrlv1alpha1.AppStatusFetchDie, *kappctrlv1alpha1.AppStatusFetchDieMut]("fetch")
-	f.Template = diefields.NewStruct[PackageRepositoryStatus, kappctrlv1alpha1.AppStatusTemplate, *kappctrlv1alpha1.AppStatusTemplateDie, *kappctrlv1alpha1.AppStatusTemplateDieMut]("template")
-	f.Deploy = diefields.NewStruct[PackageRepositoryStatus, kappctrlv1alpha1.AppStatusDeploy, *kappctrlv1alpha1.AppStatusDeployDie, *kappctrlv1alpha1.AppStatusDeployDieMut]("deploy")
-	f.ConsecutiveReconcileSuccesses = diefields.NewField[PackageRepositoryStatus, int]("consecutiveReconcileSuccesses")
-	f.ConsecutiveReconcileFailures = diefields.NewField[PackageRepositoryStatus, int]("consecutiveReconcileFailures")
-	f.ObservedGeneration = diefields.NewField[PackageRepositoryStatus, int64]("observedGeneration")
-	f.Conditions = diefields.NewList[PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]("conditions")
-	f.FriendlyDescription = diefields.NewField[PackageRepositoryStatus, string]("friendlyDescription")
-	f.UsefulErrorMessage = diefields.NewField[PackageRepositoryStatus, string]("usefulErrorMessage")
-	f.GenericStatus = diefields.NewInlineStruct[PackageRepositoryStatus, kappctrlv1alpha1.GenericStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
+	f.Fetch = diefields.NewStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusFetchDie, *kappctrlv1alpha1.AppStatusFetchDieMut]("fetch")
+	f.Template = diefields.NewStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusTemplateDie, *kappctrlv1alpha1.AppStatusTemplateDieMut]("template")
+	f.Deploy = diefields.NewStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.AppStatusDeployDie, *kappctrlv1alpha1.AppStatusDeployDieMut]("deploy")
+	f.ConsecutiveReconcileSuccesses = diefields.NewField[*PackageRepositoryStatus, int]("consecutiveReconcileSuccesses")
+	f.ConsecutiveReconcileFailures = diefields.NewField[*PackageRepositoryStatus, int]("consecutiveReconcileFailures")
+	f.ObservedGeneration = diefields.NewField[*PackageRepositoryStatus, int64]("observedGeneration")
+	f.Conditions = diefields.NewList[*PackageRepositoryStatus, kappctrlv1alpha1.Condition, *kappctrlv1alpha1.ConditionDie, *kappctrlv1alpha1.ConditionDieMut]("conditions")
+	f.FriendlyDescription = diefields.NewField[*PackageRepositoryStatus, string]("friendlyDescription")
+	f.UsefulErrorMessage = diefields.NewField[*PackageRepositoryStatus, string]("usefulErrorMessage")
+	f.GenericStatus = diefields.NewInlineStruct[*PackageRepositoryStatus, *kappctrlv1alpha1.GenericStatusDie, *kappctrlv1alpha1.GenericStatusDieMut]()
 	return
 }}
 
@@ -1112,25 +1123,25 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"reconciler.io/dies/examples/kapp/packaging/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Object[PackageInstall]("packaging.carvel.dev/v1alpha1", "PackageInstall")
-		diecodegen.Annotate[PackageInstall](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PackageInstall](), "packaging.carvel.dev/v1alpha1", "PackageInstall")
+		diecodegen.Annotate(reflect.TypeFor[PackageInstall](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[PackageInstallList]("packaging.carvel.dev/v1alpha1", "PackageInstallList")
-		diecodegen.Annotate[PackageInstallList](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PackageInstallList](), "packaging.carvel.dev/v1alpha1", "PackageInstallList")
+		diecodegen.Annotate(reflect.TypeFor[PackageInstallList](), map[string]string{
 			"Items": "required",
 		})
-		diecodegen.Object[PackageRepository]("packaging.carvel.dev/v1alpha1", "PackageRepository")
-		diecodegen.Annotate[PackageRepository](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PackageRepository](), "packaging.carvel.dev/v1alpha1", "PackageRepository")
+		diecodegen.Annotate(reflect.TypeFor[PackageRepository](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[PackageRepositoryList]("packaging.carvel.dev/v1alpha1", "PackageRepositoryList")
-		diecodegen.Annotate[PackageRepositoryList](map[string]string{
+		diecodegen.Object(reflect.TypeFor[PackageRepositoryList](), "packaging.carvel.dev/v1alpha1", "PackageRepositoryList")
+		diecodegen.Annotate(reflect.TypeFor[PackageRepositoryList](), map[string]string{
 			"Items": "required",
 		})
-		diecodegen.Annotate[PackageRepositorySpec](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[PackageRepositorySpec](), map[string]string{
 			"Fetch": "required",
 		})
 	},

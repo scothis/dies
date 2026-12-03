@@ -30,6 +30,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -41,7 +42,7 @@ import (
 // ServerStorageVersionDie is immutable: it reads.
 // [ServerStorageVersionDieMut], its mutable die, also writes, as DieStamp passes it.
 type ServerStorageVersionDie struct {
-	diebase.DieBase[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]
+	diebase.DieBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -49,14 +50,14 @@ type ServerStorageVersionDie struct {
 
 // ServerStorageVersionDieMut is the mutable die of [ServerStorageVersion]: see [ServerStorageVersionDie].
 type ServerStorageVersionDieMut struct {
-	diebase.DieMutBase[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]
+	diebase.DieMutBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]
 }
 
-func (*ServerStorageVersionDie) DieFrom(b diebase.DieBase[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]) *ServerStorageVersionDie {
+func (*ServerStorageVersionDie) DieFrom(b diebase.DieBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]) *ServerStorageVersionDie {
 	return &ServerStorageVersionDie{b}
 }
 
-func (*ServerStorageVersionDieMut) DieFrom(b diebase.DieMutBase[ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]) *ServerStorageVersionDieMut {
+func (*ServerStorageVersionDieMut) DieFrom(b diebase.DieMutBase[*ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]) *ServerStorageVersionDieMut {
 	return &ServerStorageVersionDieMut{b}
 }
 
@@ -66,18 +67,19 @@ var ServerStorageVersionBlank = diebase.Blank[ServerStorageVersion, *ServerStora
 // +k8s:deepcopy-gen=false
 
 type serverStorageVersionFieldsTable struct {
-	APIServerID       diefields.Field[ServerStorageVersion, string]
-	EncodingVersion   diefields.Field[ServerStorageVersion, string]
-	DecodableVersions diefields.ListField[ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
-	ServedVersions    diefields.ListField[ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
+	APIServerID       diefields.Field[*ServerStorageVersion, string]
+	EncodingVersion   diefields.Field[*ServerStorageVersion, string]
+	DecodableVersions diefields.ListField[*ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
+	ServedVersions    diefields.ListField[*ServerStorageVersion, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var serverStorageVersionFields = &diefields.Table[serverStorageVersionFieldsTable]{Build: func() (f serverStorageVersionFieldsTable) {
+var serverStorageVersionFields = &diefields.Table[*serverStorageVersionFieldsTable]{Build: func() (f *serverStorageVersionFieldsTable) {
+	f = new(serverStorageVersionFieldsTable)
 	_ = annotated
-	f.APIServerID = diefields.NewField[ServerStorageVersion, string]("apiServerID")
-	f.EncodingVersion = diefields.NewField[ServerStorageVersion, string]("encodingVersion")
-	f.DecodableVersions = diefields.NewValueList[ServerStorageVersion, string]("decodableVersions")
-	f.ServedVersions = diefields.NewValueList[ServerStorageVersion, string]("servedVersions")
+	f.APIServerID = diefields.NewField[*ServerStorageVersion, string]("apiServerID")
+	f.EncodingVersion = diefields.NewField[*ServerStorageVersion, string]("encodingVersion")
+	f.DecodableVersions = diefields.NewValueList[*ServerStorageVersion, string]("decodableVersions")
+	f.ServedVersions = diefields.NewValueList[*ServerStorageVersion, string]("servedVersions")
 	return
 }}
 
@@ -137,7 +139,7 @@ func (d *ServerStorageVersionDieMut) ServedVersions() *diefields.ListMut[string,
 // StorageVersionDie is immutable: it reads.
 // [StorageVersionDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionDie struct {
-	diebase.DieObjectBase[StorageVersion, *StorageVersionDie, *StorageVersionDieMut]
+	diebase.DieObjectBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -145,14 +147,14 @@ type StorageVersionDie struct {
 
 // StorageVersionDieMut is the mutable die of [StorageVersion]: see [StorageVersionDie].
 type StorageVersionDieMut struct {
-	diebase.DieObjectMutBase[StorageVersion, *StorageVersionDie, *StorageVersionDieMut]
+	diebase.DieObjectMutBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]
 }
 
-func (*StorageVersionDie) DieFrom(b diebase.DieBase[StorageVersion, *StorageVersionDie, *StorageVersionDieMut]) *StorageVersionDie {
+func (*StorageVersionDie) DieFrom(b diebase.DieBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]) *StorageVersionDie {
 	return &StorageVersionDie{diebase.AsObject(b)}
 }
 
-func (*StorageVersionDieMut) DieFrom(b diebase.DieMutBase[StorageVersion, *StorageVersionDie, *StorageVersionDieMut]) *StorageVersionDieMut {
+func (*StorageVersionDieMut) DieFrom(b diebase.DieMutBase[*StorageVersion, *StorageVersionDie, *StorageVersionDieMut]) *StorageVersionDieMut {
 	return &StorageVersionDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -162,20 +164,21 @@ var StorageVersionBlank = diebase.BlankOf[StorageVersion, *StorageVersionDie, *S
 // +k8s:deepcopy-gen=false
 
 type storageVersionFieldsTable struct {
-	Kind       diefields.Field[StorageVersion, string]
-	APIVersion diefields.Field[StorageVersion, string]
-	Metadata   diefields.Struct[StorageVersion, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[StorageVersion, StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
-	Status     diefields.Struct[StorageVersion, StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
+	Kind       diefields.Field[*StorageVersion, string]
+	APIVersion diefields.Field[*StorageVersion, string]
+	Metadata   diefields.Struct[*StorageVersion, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*StorageVersion, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
+	Status     diefields.Struct[*StorageVersion, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
 }
 
-var storageVersionFields = &diefields.Table[storageVersionFieldsTable]{Build: func() (f storageVersionFieldsTable) {
+var storageVersionFields = &diefields.Table[*storageVersionFieldsTable]{Build: func() (f *storageVersionFieldsTable) {
+	f = new(storageVersionFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[StorageVersion, string]("kind")
-	f.APIVersion = diefields.NewField[StorageVersion, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[StorageVersion, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[StorageVersion, StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[StorageVersion, StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]("status")
+	f.Kind = diefields.NewField[*StorageVersion, string]("kind")
+	f.APIVersion = diefields.NewField[*StorageVersion, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*StorageVersion, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*StorageVersion, *StorageVersionSpecDie, *StorageVersionSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*StorageVersion, *StorageVersionStatusDie, *StorageVersionStatusDieMut]("status")
 	return
 }}
 
@@ -255,7 +258,7 @@ func (d *StorageVersionDieMut) Status() *StorageVersionStatusDieMut {
 // StorageVersionConditionDie is immutable: it reads.
 // [StorageVersionConditionDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionConditionDie struct {
-	diebase.DieBase[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]
+	diebase.DieBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -263,14 +266,14 @@ type StorageVersionConditionDie struct {
 
 // StorageVersionConditionDieMut is the mutable die of [StorageVersionCondition]: see [StorageVersionConditionDie].
 type StorageVersionConditionDieMut struct {
-	diebase.DieMutBase[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]
+	diebase.DieMutBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]
 }
 
-func (*StorageVersionConditionDie) DieFrom(b diebase.DieBase[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]) *StorageVersionConditionDie {
+func (*StorageVersionConditionDie) DieFrom(b diebase.DieBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]) *StorageVersionConditionDie {
 	return &StorageVersionConditionDie{b}
 }
 
-func (*StorageVersionConditionDieMut) DieFrom(b diebase.DieMutBase[StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]) *StorageVersionConditionDieMut {
+func (*StorageVersionConditionDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]) *StorageVersionConditionDieMut {
 	return &StorageVersionConditionDieMut{b}
 }
 
@@ -280,22 +283,23 @@ var StorageVersionConditionBlank = diebase.Blank[StorageVersionCondition, *Stora
 // +k8s:deepcopy-gen=false
 
 type storageVersionConditionFieldsTable struct {
-	Type               diefields.Field[StorageVersionCondition, StorageVersionConditionType]
-	Status             diefields.Field[StorageVersionCondition, ConditionStatus]
-	ObservedGeneration diefields.Field[StorageVersionCondition, int64]
-	LastTransitionTime diefields.Field[StorageVersionCondition, diemetav1.Time]
-	Reason             diefields.Field[StorageVersionCondition, string]
-	Message            diefields.Field[StorageVersionCondition, string]
+	Type               diefields.Field[*StorageVersionCondition, StorageVersionConditionType]
+	Status             diefields.Field[*StorageVersionCondition, ConditionStatus]
+	ObservedGeneration diefields.Field[*StorageVersionCondition, int64]
+	LastTransitionTime diefields.Field[*StorageVersionCondition, diemetav1.Time]
+	Reason             diefields.Field[*StorageVersionCondition, string]
+	Message            diefields.Field[*StorageVersionCondition, string]
 }
 
-var storageVersionConditionFields = &diefields.Table[storageVersionConditionFieldsTable]{Build: func() (f storageVersionConditionFieldsTable) {
+var storageVersionConditionFields = &diefields.Table[*storageVersionConditionFieldsTable]{Build: func() (f *storageVersionConditionFieldsTable) {
+	f = new(storageVersionConditionFieldsTable)
 	_ = annotated
-	f.Type = diefields.NewField[StorageVersionCondition, StorageVersionConditionType]("type")
-	f.Status = diefields.NewField[StorageVersionCondition, ConditionStatus]("status")
-	f.ObservedGeneration = diefields.NewField[StorageVersionCondition, int64]("observedGeneration")
-	f.LastTransitionTime = diefields.NewField[StorageVersionCondition, diemetav1.Time]("lastTransitionTime")
-	f.Reason = diefields.NewField[StorageVersionCondition, string]("reason")
-	f.Message = diefields.NewField[StorageVersionCondition, string]("message")
+	f.Type = diefields.NewField[*StorageVersionCondition, StorageVersionConditionType]("type")
+	f.Status = diefields.NewField[*StorageVersionCondition, ConditionStatus]("status")
+	f.ObservedGeneration = diefields.NewField[*StorageVersionCondition, int64]("observedGeneration")
+	f.LastTransitionTime = diefields.NewField[*StorageVersionCondition, diemetav1.Time]("lastTransitionTime")
+	f.Reason = diefields.NewField[*StorageVersionCondition, string]("reason")
+	f.Message = diefields.NewField[*StorageVersionCondition, string]("message")
 	return
 }}
 
@@ -389,7 +393,7 @@ func NewStorageVersionListMut(items ...*StorageVersionDieMut) *StorageVersionLis
 // StorageVersionSpecDie is immutable: it reads.
 // [StorageVersionSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionSpecDie struct {
-	diebase.DieBase[StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
+	diebase.DieBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -397,14 +401,14 @@ type StorageVersionSpecDie struct {
 
 // StorageVersionSpecDieMut is the mutable die of [StorageVersionSpec]: see [StorageVersionSpecDie].
 type StorageVersionSpecDieMut struct {
-	diebase.DieMutBase[StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
+	diebase.DieMutBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]
 }
 
-func (*StorageVersionSpecDie) DieFrom(b diebase.DieBase[StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]) *StorageVersionSpecDie {
+func (*StorageVersionSpecDie) DieFrom(b diebase.DieBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]) *StorageVersionSpecDie {
 	return &StorageVersionSpecDie{b}
 }
 
-func (*StorageVersionSpecDieMut) DieFrom(b diebase.DieMutBase[StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]) *StorageVersionSpecDieMut {
+func (*StorageVersionSpecDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionSpec, *StorageVersionSpecDie, *StorageVersionSpecDieMut]) *StorageVersionSpecDieMut {
 	return &StorageVersionSpecDieMut{b}
 }
 
@@ -416,7 +420,8 @@ var StorageVersionSpecBlank = diebase.Blank[StorageVersionSpec, *StorageVersionS
 type storageVersionSpecFieldsTable struct {
 }
 
-var storageVersionSpecFields = &diefields.Table[storageVersionSpecFieldsTable]{Build: func() (f storageVersionSpecFieldsTable) {
+var storageVersionSpecFields = &diefields.Table[*storageVersionSpecFieldsTable]{Build: func() (f *storageVersionSpecFieldsTable) {
+	f = new(storageVersionSpecFieldsTable)
 	_ = annotated
 	return
 }}
@@ -430,7 +435,7 @@ var storageVersionSpecFields = &diefields.Table[storageVersionSpecFieldsTable]{B
 // StorageVersionStatusDie is immutable: it reads.
 // [StorageVersionStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type StorageVersionStatusDie struct {
-	diebase.DieBase[StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
+	diebase.DieBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -438,14 +443,14 @@ type StorageVersionStatusDie struct {
 
 // StorageVersionStatusDieMut is the mutable die of [StorageVersionStatus]: see [StorageVersionStatusDie].
 type StorageVersionStatusDieMut struct {
-	diebase.DieMutBase[StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
+	diebase.DieMutBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]
 }
 
-func (*StorageVersionStatusDie) DieFrom(b diebase.DieBase[StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]) *StorageVersionStatusDie {
+func (*StorageVersionStatusDie) DieFrom(b diebase.DieBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]) *StorageVersionStatusDie {
 	return &StorageVersionStatusDie{b}
 }
 
-func (*StorageVersionStatusDieMut) DieFrom(b diebase.DieMutBase[StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]) *StorageVersionStatusDieMut {
+func (*StorageVersionStatusDieMut) DieFrom(b diebase.DieMutBase[*StorageVersionStatus, *StorageVersionStatusDie, *StorageVersionStatusDieMut]) *StorageVersionStatusDieMut {
 	return &StorageVersionStatusDieMut{b}
 }
 
@@ -455,16 +460,17 @@ var StorageVersionStatusBlank = diebase.Blank[StorageVersionStatus, *StorageVers
 // +k8s:deepcopy-gen=false
 
 type storageVersionStatusFieldsTable struct {
-	StorageVersions       diefields.ListMapField[StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string]
-	CommonEncodingVersion diefields.Field[StorageVersionStatus, *string]
-	Conditions            diefields.ListMapField[StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType]
+	StorageVersions       diefields.ListMapField[*StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut, string]
+	CommonEncodingVersion diefields.Field[*StorageVersionStatus, *string]
+	Conditions            diefields.ListMapField[*StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut, StorageVersionConditionType]
 }
 
-var storageVersionStatusFields = &diefields.Table[storageVersionStatusFieldsTable]{Build: func() (f storageVersionStatusFieldsTable) {
+var storageVersionStatusFields = &diefields.Table[*storageVersionStatusFieldsTable]{Build: func() (f *storageVersionStatusFieldsTable) {
+	f = new(storageVersionStatusFieldsTable)
 	_ = annotated
-	f.StorageVersions = diefields.NewListMap[StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]("storageVersions", func(k string) []any { return []any{k} }, func(e ServerStorageVersion) string { return e.APIServerID })
-	f.CommonEncodingVersion = diefields.NewField[StorageVersionStatus, *string]("commonEncodingVersion")
-	f.Conditions = diefields.NewListMap[StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]("conditions", func(k StorageVersionConditionType) []any { return []any{k} }, func(e StorageVersionCondition) StorageVersionConditionType { return e.Type })
+	f.StorageVersions = diefields.NewListMap[*StorageVersionStatus, ServerStorageVersion, *ServerStorageVersionDie, *ServerStorageVersionDieMut]("storageVersions", func(k string) []any { return []any{k} }, func(e ServerStorageVersion) string { return e.APIServerID })
+	f.CommonEncodingVersion = diefields.NewField[*StorageVersionStatus, *string]("commonEncodingVersion")
+	f.Conditions = diefields.NewListMap[*StorageVersionStatus, StorageVersionCondition, *StorageVersionConditionDie, *StorageVersionConditionDieMut]("conditions", func(k StorageVersionConditionType) []any { return []any{k} }, func(e StorageVersionCondition) StorageVersionConditionType { return e.Type })
 	return
 }}
 
@@ -566,25 +572,25 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/apiserverinternal/v1alpha1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[ServerStorageVersion](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ServerStorageVersion](), map[string]string{
 			"APIServerID":       "required",
 			"EncodingVersion":   "required",
 			"DecodableVersions": "atomic;required;unique",
 			"ServedVersions":    "atomic;unique",
 		})
-		diecodegen.Object[StorageVersion]("internal.apiserver.k8s.io/v1alpha1", "StorageVersion")
-		diecodegen.Annotate[StorageVersion](map[string]string{
+		diecodegen.Object(reflect.TypeFor[StorageVersion](), "internal.apiserver.k8s.io/v1alpha1", "StorageVersion")
+		diecodegen.Annotate(reflect.TypeFor[StorageVersion](), map[string]string{
 			"ObjectMeta": "required",
 			"Status":     "subresource=status",
 		})
-		diecodegen.Annotate[StorageVersionCondition](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[StorageVersionCondition](), map[string]string{
 			"Type":    "required",
 			"Status":  "required",
 			"Reason":  "required",
 			"Message": "required",
 		})
-		diecodegen.Object[StorageVersionList]("internal.apiserver.k8s.io/v1alpha1", "StorageVersionList")
-		diecodegen.Annotate[StorageVersionStatus](map[string]string{
+		diecodegen.Object(reflect.TypeFor[StorageVersionList](), "internal.apiserver.k8s.io/v1alpha1", "StorageVersionList")
+		diecodegen.Annotate(reflect.TypeFor[StorageVersionStatus](), map[string]string{
 			"StorageVersions": "listMap=apiServerID",
 			"Conditions":      "listMap=type",
 		})

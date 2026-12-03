@@ -33,6 +33,7 @@ import (
 	diefields "reconciler.io/dies/v2/die/fields"
 	dielists "reconciler.io/dies/v2/die/lists"
 	dieschemes "reconciler.io/dies/v2/die/schemes"
+	reflect "reflect"
 )
 
 // +kubebuilder:object:generate=false
@@ -47,7 +48,7 @@ import (
 // AllocatedDeviceStatusDie is immutable: it reads.
 // [AllocatedDeviceStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type AllocatedDeviceStatusDie struct {
-	diebase.DieBase[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]
+	diebase.DieBase[*AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -55,14 +56,14 @@ type AllocatedDeviceStatusDie struct {
 
 // AllocatedDeviceStatusDieMut is the mutable die of [AllocatedDeviceStatus]: see [AllocatedDeviceStatusDie].
 type AllocatedDeviceStatusDieMut struct {
-	diebase.DieMutBase[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]
+	diebase.DieMutBase[*AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]
 }
 
-func (*AllocatedDeviceStatusDie) DieFrom(b diebase.DieBase[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]) *AllocatedDeviceStatusDie {
+func (*AllocatedDeviceStatusDie) DieFrom(b diebase.DieBase[*AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]) *AllocatedDeviceStatusDie {
 	return &AllocatedDeviceStatusDie{b}
 }
 
-func (*AllocatedDeviceStatusDieMut) DieFrom(b diebase.DieMutBase[AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]) *AllocatedDeviceStatusDieMut {
+func (*AllocatedDeviceStatusDieMut) DieFrom(b diebase.DieMutBase[*AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]) *AllocatedDeviceStatusDieMut {
 	return &AllocatedDeviceStatusDieMut{b}
 }
 
@@ -72,24 +73,25 @@ var AllocatedDeviceStatusBlank = diebase.Blank[AllocatedDeviceStatus, *Allocated
 // +k8s:deepcopy-gen=false
 
 type allocatedDeviceStatusFieldsTable struct {
-	Driver      diefields.Field[AllocatedDeviceStatus, string]
-	Pool        diefields.Field[AllocatedDeviceStatus, string]
-	Device      diefields.Field[AllocatedDeviceStatus, string]
-	ShareID     diefields.Field[AllocatedDeviceStatus, *string]
-	Conditions  diefields.ListMapField[AllocatedDeviceStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
-	Data        diefields.Field[AllocatedDeviceStatus, *runtime.RawExtension]
-	NetworkData diefields.Struct[AllocatedDeviceStatus, NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]
+	Driver      diefields.Field[*AllocatedDeviceStatus, string]
+	Pool        diefields.Field[*AllocatedDeviceStatus, string]
+	Device      diefields.Field[*AllocatedDeviceStatus, string]
+	ShareID     diefields.Field[*AllocatedDeviceStatus, *string]
+	Conditions  diefields.ListMapField[*AllocatedDeviceStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	Data        diefields.Field[*AllocatedDeviceStatus, *runtime.RawExtension]
+	NetworkData diefields.Struct[*AllocatedDeviceStatus, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]
 }
 
-var allocatedDeviceStatusFields = &diefields.Table[allocatedDeviceStatusFieldsTable]{Build: func() (f allocatedDeviceStatusFieldsTable) {
+var allocatedDeviceStatusFields = &diefields.Table[*allocatedDeviceStatusFieldsTable]{Build: func() (f *allocatedDeviceStatusFieldsTable) {
+	f = new(allocatedDeviceStatusFieldsTable)
 	_ = annotated
-	f.Driver = diefields.NewField[AllocatedDeviceStatus, string]("driver")
-	f.Pool = diefields.NewField[AllocatedDeviceStatus, string]("pool")
-	f.Device = diefields.NewField[AllocatedDeviceStatus, string]("device")
-	f.ShareID = diefields.NewField[AllocatedDeviceStatus, *string]("shareID")
-	f.Conditions = diefields.NewListMap[AllocatedDeviceStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
-	f.Data = diefields.NewField[AllocatedDeviceStatus, *runtime.RawExtension]("data")
-	f.NetworkData = diefields.NewStruct[AllocatedDeviceStatus, NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]("networkData")
+	f.Driver = diefields.NewField[*AllocatedDeviceStatus, string]("driver")
+	f.Pool = diefields.NewField[*AllocatedDeviceStatus, string]("pool")
+	f.Device = diefields.NewField[*AllocatedDeviceStatus, string]("device")
+	f.ShareID = diefields.NewField[*AllocatedDeviceStatus, *string]("shareID")
+	f.Conditions = diefields.NewListMap[*AllocatedDeviceStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.Data = diefields.NewField[*AllocatedDeviceStatus, *runtime.RawExtension]("data")
+	f.NetworkData = diefields.NewStruct[*AllocatedDeviceStatus, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]("networkData")
 	return
 }}
 
@@ -203,7 +205,7 @@ func (d *AllocatedDeviceStatusDieMut) NetworkData() *NetworkDeviceDataDieMut {
 // AllocationResultDie is immutable: it reads.
 // [AllocationResultDieMut], its mutable die, also writes, as DieStamp passes it.
 type AllocationResultDie struct {
-	diebase.DieBase[AllocationResult, *AllocationResultDie, *AllocationResultDieMut]
+	diebase.DieBase[*AllocationResult, *AllocationResultDie, *AllocationResultDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -211,14 +213,14 @@ type AllocationResultDie struct {
 
 // AllocationResultDieMut is the mutable die of [AllocationResult]: see [AllocationResultDie].
 type AllocationResultDieMut struct {
-	diebase.DieMutBase[AllocationResult, *AllocationResultDie, *AllocationResultDieMut]
+	diebase.DieMutBase[*AllocationResult, *AllocationResultDie, *AllocationResultDieMut]
 }
 
-func (*AllocationResultDie) DieFrom(b diebase.DieBase[AllocationResult, *AllocationResultDie, *AllocationResultDieMut]) *AllocationResultDie {
+func (*AllocationResultDie) DieFrom(b diebase.DieBase[*AllocationResult, *AllocationResultDie, *AllocationResultDieMut]) *AllocationResultDie {
 	return &AllocationResultDie{b}
 }
 
-func (*AllocationResultDieMut) DieFrom(b diebase.DieMutBase[AllocationResult, *AllocationResultDie, *AllocationResultDieMut]) *AllocationResultDieMut {
+func (*AllocationResultDieMut) DieFrom(b diebase.DieMutBase[*AllocationResult, *AllocationResultDie, *AllocationResultDieMut]) *AllocationResultDieMut {
 	return &AllocationResultDieMut{b}
 }
 
@@ -228,16 +230,17 @@ var AllocationResultBlank = diebase.Blank[AllocationResult, *AllocationResultDie
 // +k8s:deepcopy-gen=false
 
 type allocationResultFieldsTable struct {
-	Devices             diefields.Struct[AllocationResult, DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]
-	NodeSelector        diefields.Struct[AllocationResult, diecorev1.NodeSelector, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
-	AllocationTimestamp diefields.Field[AllocationResult, *diemetav1.Time]
+	Devices             diefields.Struct[*AllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]
+	NodeSelector        diefields.Struct[*AllocationResult, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
+	AllocationTimestamp diefields.Field[*AllocationResult, *diemetav1.Time]
 }
 
-var allocationResultFields = &diefields.Table[allocationResultFieldsTable]{Build: func() (f allocationResultFieldsTable) {
+var allocationResultFields = &diefields.Table[*allocationResultFieldsTable]{Build: func() (f *allocationResultFieldsTable) {
+	f = new(allocationResultFieldsTable)
 	_ = annotated
-	f.Devices = diefields.NewStruct[AllocationResult, DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]("devices")
-	f.NodeSelector = diefields.NewStruct[AllocationResult, diecorev1.NodeSelector, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
-	f.AllocationTimestamp = diefields.NewField[AllocationResult, *diemetav1.Time]("allocationTimestamp")
+	f.Devices = diefields.NewStruct[*AllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]("devices")
+	f.NodeSelector = diefields.NewStruct[*AllocationResult, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
+	f.AllocationTimestamp = diefields.NewField[*AllocationResult, *diemetav1.Time]("allocationTimestamp")
 	return
 }}
 
@@ -289,7 +292,7 @@ func (d *AllocationResultDieMut) AllocationTimestamp() diefields.OptionalMut[die
 // CELDeviceSelectorDie is immutable: it reads.
 // [CELDeviceSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type CELDeviceSelectorDie struct {
-	diebase.DieBase[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+	diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -297,14 +300,14 @@ type CELDeviceSelectorDie struct {
 
 // CELDeviceSelectorDieMut is the mutable die of [CELDeviceSelector]: see [CELDeviceSelectorDie].
 type CELDeviceSelectorDieMut struct {
-	diebase.DieMutBase[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+	diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
 }
 
-func (*CELDeviceSelectorDie) DieFrom(b diebase.DieBase[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDie {
+func (*CELDeviceSelectorDie) DieFrom(b diebase.DieBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDie {
 	return &CELDeviceSelectorDie{b}
 }
 
-func (*CELDeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDieMut {
+func (*CELDeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]) *CELDeviceSelectorDieMut {
 	return &CELDeviceSelectorDieMut{b}
 }
 
@@ -314,12 +317,13 @@ var CELDeviceSelectorBlank = diebase.Blank[CELDeviceSelector, *CELDeviceSelector
 // +k8s:deepcopy-gen=false
 
 type cELDeviceSelectorFieldsTable struct {
-	Expression diefields.Field[CELDeviceSelector, string]
+	Expression diefields.Field[*CELDeviceSelector, string]
 }
 
-var cELDeviceSelectorFields = &diefields.Table[cELDeviceSelectorFieldsTable]{Build: func() (f cELDeviceSelectorFieldsTable) {
+var cELDeviceSelectorFields = &diefields.Table[*cELDeviceSelectorFieldsTable]{Build: func() (f *cELDeviceSelectorFieldsTable) {
+	f = new(cELDeviceSelectorFieldsTable)
 	_ = annotated
-	f.Expression = diefields.NewField[CELDeviceSelector, string]("expression")
+	f.Expression = diefields.NewField[*CELDeviceSelector, string]("expression")
 	return
 }}
 
@@ -479,7 +483,7 @@ func (d *CELDeviceSelectorDieMut) Expression() diefields.ValueMut[string] {
 // CapacityRequestPolicyDie is immutable: it reads.
 // [CapacityRequestPolicyDieMut], its mutable die, also writes, as DieStamp passes it.
 type CapacityRequestPolicyDie struct {
-	diebase.DieBase[CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
+	diebase.DieBase[*CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -487,14 +491,14 @@ type CapacityRequestPolicyDie struct {
 
 // CapacityRequestPolicyDieMut is the mutable die of [CapacityRequestPolicy]: see [CapacityRequestPolicyDie].
 type CapacityRequestPolicyDieMut struct {
-	diebase.DieMutBase[CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
+	diebase.DieMutBase[*CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
 }
 
-func (*CapacityRequestPolicyDie) DieFrom(b diebase.DieBase[CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]) *CapacityRequestPolicyDie {
+func (*CapacityRequestPolicyDie) DieFrom(b diebase.DieBase[*CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]) *CapacityRequestPolicyDie {
 	return &CapacityRequestPolicyDie{b}
 }
 
-func (*CapacityRequestPolicyDieMut) DieFrom(b diebase.DieMutBase[CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]) *CapacityRequestPolicyDieMut {
+func (*CapacityRequestPolicyDieMut) DieFrom(b diebase.DieMutBase[*CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]) *CapacityRequestPolicyDieMut {
 	return &CapacityRequestPolicyDieMut{b}
 }
 
@@ -504,16 +508,17 @@ var CapacityRequestPolicyBlank = diebase.Blank[CapacityRequestPolicy, *CapacityR
 // +k8s:deepcopy-gen=false
 
 type capacityRequestPolicyFieldsTable struct {
-	Default     diefields.Field[CapacityRequestPolicy, *resource.Quantity]
-	ValidValues diefields.ListField[CapacityRequestPolicy, resource.Quantity, diefields.Value[resource.Quantity], diefields.ValueMut[resource.Quantity]]
-	ValidRange  diefields.Struct[CapacityRequestPolicy, CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]
+	Default     diefields.Field[*CapacityRequestPolicy, *resource.Quantity]
+	ValidValues diefields.ListField[*CapacityRequestPolicy, resource.Quantity, diefields.Value[resource.Quantity], diefields.ValueMut[resource.Quantity]]
+	ValidRange  diefields.Struct[*CapacityRequestPolicy, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]
 }
 
-var capacityRequestPolicyFields = &diefields.Table[capacityRequestPolicyFieldsTable]{Build: func() (f capacityRequestPolicyFieldsTable) {
+var capacityRequestPolicyFields = &diefields.Table[*capacityRequestPolicyFieldsTable]{Build: func() (f *capacityRequestPolicyFieldsTable) {
+	f = new(capacityRequestPolicyFieldsTable)
 	_ = annotated
-	f.Default = diefields.NewField[CapacityRequestPolicy, *resource.Quantity]("default")
-	f.ValidValues = diefields.NewValueList[CapacityRequestPolicy, resource.Quantity]("validValues")
-	f.ValidRange = diefields.NewStruct[CapacityRequestPolicy, CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]("validRange")
+	f.Default = diefields.NewField[*CapacityRequestPolicy, *resource.Quantity]("default")
+	f.ValidValues = diefields.NewValueList[*CapacityRequestPolicy, resource.Quantity]("validValues")
+	f.ValidRange = diefields.NewStruct[*CapacityRequestPolicy, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]("validRange")
 	return
 }}
 
@@ -613,7 +618,7 @@ func (d *CapacityRequestPolicyDieMut) ValidRange() *CapacityRequestPolicyRangeDi
 // CapacityRequestPolicyRangeDie is immutable: it reads.
 // [CapacityRequestPolicyRangeDieMut], its mutable die, also writes, as DieStamp passes it.
 type CapacityRequestPolicyRangeDie struct {
-	diebase.DieBase[CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]
+	diebase.DieBase[*CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -621,14 +626,14 @@ type CapacityRequestPolicyRangeDie struct {
 
 // CapacityRequestPolicyRangeDieMut is the mutable die of [CapacityRequestPolicyRange]: see [CapacityRequestPolicyRangeDie].
 type CapacityRequestPolicyRangeDieMut struct {
-	diebase.DieMutBase[CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]
+	diebase.DieMutBase[*CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]
 }
 
-func (*CapacityRequestPolicyRangeDie) DieFrom(b diebase.DieBase[CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]) *CapacityRequestPolicyRangeDie {
+func (*CapacityRequestPolicyRangeDie) DieFrom(b diebase.DieBase[*CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]) *CapacityRequestPolicyRangeDie {
 	return &CapacityRequestPolicyRangeDie{b}
 }
 
-func (*CapacityRequestPolicyRangeDieMut) DieFrom(b diebase.DieMutBase[CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]) *CapacityRequestPolicyRangeDieMut {
+func (*CapacityRequestPolicyRangeDieMut) DieFrom(b diebase.DieMutBase[*CapacityRequestPolicyRange, *CapacityRequestPolicyRangeDie, *CapacityRequestPolicyRangeDieMut]) *CapacityRequestPolicyRangeDieMut {
 	return &CapacityRequestPolicyRangeDieMut{b}
 }
 
@@ -638,16 +643,17 @@ var CapacityRequestPolicyRangeBlank = diebase.Blank[CapacityRequestPolicyRange, 
 // +k8s:deepcopy-gen=false
 
 type capacityRequestPolicyRangeFieldsTable struct {
-	Min  diefields.Field[CapacityRequestPolicyRange, *resource.Quantity]
-	Max  diefields.Field[CapacityRequestPolicyRange, *resource.Quantity]
-	Step diefields.Field[CapacityRequestPolicyRange, *resource.Quantity]
+	Min  diefields.Field[*CapacityRequestPolicyRange, *resource.Quantity]
+	Max  diefields.Field[*CapacityRequestPolicyRange, *resource.Quantity]
+	Step diefields.Field[*CapacityRequestPolicyRange, *resource.Quantity]
 }
 
-var capacityRequestPolicyRangeFields = &diefields.Table[capacityRequestPolicyRangeFieldsTable]{Build: func() (f capacityRequestPolicyRangeFieldsTable) {
+var capacityRequestPolicyRangeFields = &diefields.Table[*capacityRequestPolicyRangeFieldsTable]{Build: func() (f *capacityRequestPolicyRangeFieldsTable) {
+	f = new(capacityRequestPolicyRangeFieldsTable)
 	_ = annotated
-	f.Min = diefields.NewField[CapacityRequestPolicyRange, *resource.Quantity]("min")
-	f.Max = diefields.NewField[CapacityRequestPolicyRange, *resource.Quantity]("max")
-	f.Step = diefields.NewField[CapacityRequestPolicyRange, *resource.Quantity]("step")
+	f.Min = diefields.NewField[*CapacityRequestPolicyRange, *resource.Quantity]("min")
+	f.Max = diefields.NewField[*CapacityRequestPolicyRange, *resource.Quantity]("max")
+	f.Step = diefields.NewField[*CapacityRequestPolicyRange, *resource.Quantity]("step")
 	return
 }}
 
@@ -709,7 +715,7 @@ func (d *CapacityRequestPolicyRangeDieMut) Step() diefields.OptionalMut[resource
 // CapacityRequirementsDie is immutable: it reads.
 // [CapacityRequirementsDieMut], its mutable die, also writes, as DieStamp passes it.
 type CapacityRequirementsDie struct {
-	diebase.DieBase[CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
+	diebase.DieBase[*CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -717,14 +723,14 @@ type CapacityRequirementsDie struct {
 
 // CapacityRequirementsDieMut is the mutable die of [CapacityRequirements]: see [CapacityRequirementsDie].
 type CapacityRequirementsDieMut struct {
-	diebase.DieMutBase[CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
+	diebase.DieMutBase[*CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
 }
 
-func (*CapacityRequirementsDie) DieFrom(b diebase.DieBase[CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]) *CapacityRequirementsDie {
+func (*CapacityRequirementsDie) DieFrom(b diebase.DieBase[*CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]) *CapacityRequirementsDie {
 	return &CapacityRequirementsDie{b}
 }
 
-func (*CapacityRequirementsDieMut) DieFrom(b diebase.DieMutBase[CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]) *CapacityRequirementsDieMut {
+func (*CapacityRequirementsDieMut) DieFrom(b diebase.DieMutBase[*CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]) *CapacityRequirementsDieMut {
 	return &CapacityRequirementsDieMut{b}
 }
 
@@ -734,12 +740,13 @@ var CapacityRequirementsBlank = diebase.Blank[CapacityRequirements, *CapacityReq
 // +k8s:deepcopy-gen=false
 
 type capacityRequirementsFieldsTable struct {
-	Requests diefields.MapField[CapacityRequirements, QualifiedName, resource.Quantity]
+	Requests diefields.MapField[*CapacityRequirements, QualifiedName, resource.Quantity]
 }
 
-var capacityRequirementsFields = &diefields.Table[capacityRequirementsFieldsTable]{Build: func() (f capacityRequirementsFieldsTable) {
+var capacityRequirementsFields = &diefields.Table[*capacityRequirementsFieldsTable]{Build: func() (f *capacityRequirementsFieldsTable) {
+	f = new(capacityRequirementsFieldsTable)
 	_ = annotated
-	f.Requests = diefields.NewMap[CapacityRequirements, QualifiedName, resource.Quantity]("requests")
+	f.Requests = diefields.NewMap[*CapacityRequirements, QualifiedName, resource.Quantity]("requests")
 	return
 }}
 
@@ -803,7 +810,7 @@ func (d *CapacityRequirementsDieMut) Requests() *diefields.MapMut[QualifiedName,
 // CounterDie is immutable: it reads.
 // [CounterDieMut], its mutable die, also writes, as DieStamp passes it.
 type CounterDie struct {
-	diebase.DieBase[Counter, *CounterDie, *CounterDieMut]
+	diebase.DieBase[*Counter, *CounterDie, *CounterDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -811,14 +818,14 @@ type CounterDie struct {
 
 // CounterDieMut is the mutable die of [Counter]: see [CounterDie].
 type CounterDieMut struct {
-	diebase.DieMutBase[Counter, *CounterDie, *CounterDieMut]
+	diebase.DieMutBase[*Counter, *CounterDie, *CounterDieMut]
 }
 
-func (*CounterDie) DieFrom(b diebase.DieBase[Counter, *CounterDie, *CounterDieMut]) *CounterDie {
+func (*CounterDie) DieFrom(b diebase.DieBase[*Counter, *CounterDie, *CounterDieMut]) *CounterDie {
 	return &CounterDie{b}
 }
 
-func (*CounterDieMut) DieFrom(b diebase.DieMutBase[Counter, *CounterDie, *CounterDieMut]) *CounterDieMut {
+func (*CounterDieMut) DieFrom(b diebase.DieMutBase[*Counter, *CounterDie, *CounterDieMut]) *CounterDieMut {
 	return &CounterDieMut{b}
 }
 
@@ -828,12 +835,13 @@ var CounterBlank = diebase.Blank[Counter, *CounterDie, *CounterDieMut]()
 // +k8s:deepcopy-gen=false
 
 type counterFieldsTable struct {
-	Value diefields.Field[Counter, resource.Quantity]
+	Value diefields.Field[*Counter, resource.Quantity]
 }
 
-var counterFields = &diefields.Table[counterFieldsTable]{Build: func() (f counterFieldsTable) {
+var counterFields = &diefields.Table[*counterFieldsTable]{Build: func() (f *counterFieldsTable) {
+	f = new(counterFieldsTable)
 	_ = annotated
-	f.Value = diefields.NewField[Counter, resource.Quantity]("value")
+	f.Value = diefields.NewField[*Counter, resource.Quantity]("value")
 	return
 }}
 
@@ -862,7 +870,7 @@ func (d *CounterDieMut) Value() diefields.ValueMut[resource.Quantity] {
 // CounterSetDie is immutable: it reads.
 // [CounterSetDieMut], its mutable die, also writes, as DieStamp passes it.
 type CounterSetDie struct {
-	diebase.DieBase[CounterSet, *CounterSetDie, *CounterSetDieMut]
+	diebase.DieBase[*CounterSet, *CounterSetDie, *CounterSetDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -870,14 +878,14 @@ type CounterSetDie struct {
 
 // CounterSetDieMut is the mutable die of [CounterSet]: see [CounterSetDie].
 type CounterSetDieMut struct {
-	diebase.DieMutBase[CounterSet, *CounterSetDie, *CounterSetDieMut]
+	diebase.DieMutBase[*CounterSet, *CounterSetDie, *CounterSetDieMut]
 }
 
-func (*CounterSetDie) DieFrom(b diebase.DieBase[CounterSet, *CounterSetDie, *CounterSetDieMut]) *CounterSetDie {
+func (*CounterSetDie) DieFrom(b diebase.DieBase[*CounterSet, *CounterSetDie, *CounterSetDieMut]) *CounterSetDie {
 	return &CounterSetDie{b}
 }
 
-func (*CounterSetDieMut) DieFrom(b diebase.DieMutBase[CounterSet, *CounterSetDie, *CounterSetDieMut]) *CounterSetDieMut {
+func (*CounterSetDieMut) DieFrom(b diebase.DieMutBase[*CounterSet, *CounterSetDie, *CounterSetDieMut]) *CounterSetDieMut {
 	return &CounterSetDieMut{b}
 }
 
@@ -887,14 +895,15 @@ var CounterSetBlank = diebase.Blank[CounterSet, *CounterSetDie, *CounterSetDieMu
 // +k8s:deepcopy-gen=false
 
 type counterSetFieldsTable struct {
-	Name     diefields.Field[CounterSet, string]
-	Counters diefields.Field[CounterSet, map[string]Counter]
+	Name     diefields.Field[*CounterSet, string]
+	Counters diefields.Field[*CounterSet, map[string]Counter]
 }
 
-var counterSetFields = &diefields.Table[counterSetFieldsTable]{Build: func() (f counterSetFieldsTable) {
+var counterSetFields = &diefields.Table[*counterSetFieldsTable]{Build: func() (f *counterSetFieldsTable) {
+	f = new(counterSetFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[CounterSet, string]("name")
-	f.Counters = diefields.NewField[CounterSet, map[string]Counter]("counters")
+	f.Name = diefields.NewField[*CounterSet, string]("name")
+	f.Counters = diefields.NewField[*CounterSet, map[string]Counter]("counters")
 	return
 }}
 
@@ -935,7 +944,7 @@ func (d *CounterSetDieMut) Counters() diefields.ValueMut[map[string]Counter] {
 // DeviceDie is immutable: it reads.
 // [DeviceDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceDie struct {
-	diebase.DieBase[Device, *DeviceDie, *DeviceDieMut]
+	diebase.DieBase[*Device, *DeviceDie, *DeviceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -943,14 +952,14 @@ type DeviceDie struct {
 
 // DeviceDieMut is the mutable die of [Device]: see [DeviceDie].
 type DeviceDieMut struct {
-	diebase.DieMutBase[Device, *DeviceDie, *DeviceDieMut]
+	diebase.DieMutBase[*Device, *DeviceDie, *DeviceDieMut]
 }
 
-func (*DeviceDie) DieFrom(b diebase.DieBase[Device, *DeviceDie, *DeviceDieMut]) *DeviceDie {
+func (*DeviceDie) DieFrom(b diebase.DieBase[*Device, *DeviceDie, *DeviceDieMut]) *DeviceDie {
 	return &DeviceDie{b}
 }
 
-func (*DeviceDieMut) DieFrom(b diebase.DieMutBase[Device, *DeviceDie, *DeviceDieMut]) *DeviceDieMut {
+func (*DeviceDieMut) DieFrom(b diebase.DieMutBase[*Device, *DeviceDie, *DeviceDieMut]) *DeviceDieMut {
 	return &DeviceDieMut{b}
 }
 
@@ -960,36 +969,37 @@ var DeviceBlank = diebase.Blank[Device, *DeviceDie, *DeviceDieMut]()
 // +k8s:deepcopy-gen=false
 
 type deviceFieldsTable struct {
-	Name                     diefields.Field[Device, string]
-	Attributes               diefields.Field[Device, map[QualifiedName]DeviceAttribute]
-	Capacity                 diefields.Field[Device, map[QualifiedName]DeviceCapacity]
-	ConsumesCounters         diefields.ListField[Device, DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]
-	NodeName                 diefields.Field[Device, *string]
-	NodeSelector             diefields.Struct[Device, diecorev1.NodeSelector, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
-	AllNodes                 diefields.Field[Device, *bool]
-	Taints                   diefields.ListField[Device, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
-	BindsToNode              diefields.Field[Device, *bool]
-	BindingConditions        diefields.ListField[Device, string, diefields.Value[string], diefields.ValueMut[string]]
-	BindingFailureConditions diefields.ListField[Device, string, diefields.Value[string], diefields.ValueMut[string]]
-	AllowMultipleAllocations diefields.Field[Device, *bool]
-	NodeAllocatableResources diefields.Field[Device, map[diecorev1.ResourceName]NodeAllocatableResource]
+	Name                     diefields.Field[*Device, string]
+	Attributes               diefields.Field[*Device, map[QualifiedName]DeviceAttribute]
+	Capacity                 diefields.Field[*Device, map[QualifiedName]DeviceCapacity]
+	ConsumesCounters         diefields.ListField[*Device, DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]
+	NodeName                 diefields.Field[*Device, *string]
+	NodeSelector             diefields.Struct[*Device, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
+	AllNodes                 diefields.Field[*Device, *bool]
+	Taints                   diefields.ListField[*Device, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	BindsToNode              diefields.Field[*Device, *bool]
+	BindingConditions        diefields.ListField[*Device, string, diefields.Value[string], diefields.ValueMut[string]]
+	BindingFailureConditions diefields.ListField[*Device, string, diefields.Value[string], diefields.ValueMut[string]]
+	AllowMultipleAllocations diefields.Field[*Device, *bool]
+	NodeAllocatableResources diefields.Field[*Device, map[diecorev1.ResourceName]NodeAllocatableResource]
 }
 
-var deviceFields = &diefields.Table[deviceFieldsTable]{Build: func() (f deviceFieldsTable) {
+var deviceFields = &diefields.Table[*deviceFieldsTable]{Build: func() (f *deviceFieldsTable) {
+	f = new(deviceFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[Device, string]("name")
-	f.Attributes = diefields.NewField[Device, map[QualifiedName]DeviceAttribute]("attributes")
-	f.Capacity = diefields.NewField[Device, map[QualifiedName]DeviceCapacity]("capacity")
-	f.ConsumesCounters = diefields.NewList[Device, DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]("consumesCounters")
-	f.NodeName = diefields.NewField[Device, *string]("nodeName")
-	f.NodeSelector = diefields.NewStruct[Device, diecorev1.NodeSelector, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
-	f.AllNodes = diefields.NewField[Device, *bool]("allNodes")
-	f.Taints = diefields.NewList[Device, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]("taints")
-	f.BindsToNode = diefields.NewField[Device, *bool]("bindsToNode")
-	f.BindingConditions = diefields.NewValueList[Device, string]("bindingConditions")
-	f.BindingFailureConditions = diefields.NewValueList[Device, string]("bindingFailureConditions")
-	f.AllowMultipleAllocations = diefields.NewField[Device, *bool]("allowMultipleAllocations")
-	f.NodeAllocatableResources = diefields.NewField[Device, map[diecorev1.ResourceName]NodeAllocatableResource]("nodeAllocatableResources")
+	f.Name = diefields.NewField[*Device, string]("name")
+	f.Attributes = diefields.NewField[*Device, map[QualifiedName]DeviceAttribute]("attributes")
+	f.Capacity = diefields.NewField[*Device, map[QualifiedName]DeviceCapacity]("capacity")
+	f.ConsumesCounters = diefields.NewList[*Device, DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]("consumesCounters")
+	f.NodeName = diefields.NewField[*Device, *string]("nodeName")
+	f.NodeSelector = diefields.NewStruct[*Device, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
+	f.AllNodes = diefields.NewField[*Device, *bool]("allNodes")
+	f.Taints = diefields.NewList[*Device, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]("taints")
+	f.BindsToNode = diefields.NewField[*Device, *bool]("bindsToNode")
+	f.BindingConditions = diefields.NewValueList[*Device, string]("bindingConditions")
+	f.BindingFailureConditions = diefields.NewValueList[*Device, string]("bindingFailureConditions")
+	f.AllowMultipleAllocations = diefields.NewField[*Device, *bool]("allowMultipleAllocations")
+	f.NodeAllocatableResources = diefields.NewField[*Device, map[diecorev1.ResourceName]NodeAllocatableResource]("nodeAllocatableResources")
 	return
 }}
 
@@ -1271,7 +1281,7 @@ func (d *DeviceDieMut) NodeAllocatableResources() diefields.ValueMut[map[diecore
 // DeviceAllocationConfigurationDie is immutable: it reads.
 // [DeviceAllocationConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceAllocationConfigurationDie struct {
-	diebase.DieBase[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]
+	diebase.DieBase[*DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1279,14 +1289,14 @@ type DeviceAllocationConfigurationDie struct {
 
 // DeviceAllocationConfigurationDieMut is the mutable die of [DeviceAllocationConfiguration]: see [DeviceAllocationConfigurationDie].
 type DeviceAllocationConfigurationDieMut struct {
-	diebase.DieMutBase[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]
+	diebase.DieMutBase[*DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]
 }
 
-func (*DeviceAllocationConfigurationDie) DieFrom(b diebase.DieBase[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]) *DeviceAllocationConfigurationDie {
+func (*DeviceAllocationConfigurationDie) DieFrom(b diebase.DieBase[*DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]) *DeviceAllocationConfigurationDie {
 	return &DeviceAllocationConfigurationDie{b}
 }
 
-func (*DeviceAllocationConfigurationDieMut) DieFrom(b diebase.DieMutBase[DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]) *DeviceAllocationConfigurationDieMut {
+func (*DeviceAllocationConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]) *DeviceAllocationConfigurationDieMut {
 	return &DeviceAllocationConfigurationDieMut{b}
 }
 
@@ -1296,18 +1306,19 @@ var DeviceAllocationConfigurationBlank = diebase.Blank[DeviceAllocationConfigura
 // +k8s:deepcopy-gen=false
 
 type deviceAllocationConfigurationFieldsTable struct {
-	Source              diefields.Field[DeviceAllocationConfiguration, AllocationConfigSource]
-	Requests            diefields.ListField[DeviceAllocationConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
-	Opaque              diefields.Struct[DeviceAllocationConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
-	DeviceConfiguration diefields.Struct[DeviceAllocationConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
+	Source              diefields.Field[*DeviceAllocationConfiguration, AllocationConfigSource]
+	Requests            diefields.ListField[*DeviceAllocationConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
+	Opaque              diefields.Struct[*DeviceAllocationConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	DeviceConfiguration diefields.Struct[*DeviceAllocationConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
-var deviceAllocationConfigurationFields = &diefields.Table[deviceAllocationConfigurationFieldsTable]{Build: func() (f deviceAllocationConfigurationFieldsTable) {
+var deviceAllocationConfigurationFields = &diefields.Table[*deviceAllocationConfigurationFieldsTable]{Build: func() (f *deviceAllocationConfigurationFieldsTable) {
+	f = new(deviceAllocationConfigurationFieldsTable)
 	_ = annotated
-	f.Source = diefields.NewField[DeviceAllocationConfiguration, AllocationConfigSource]("source")
-	f.Requests = diefields.NewValueList[DeviceAllocationConfiguration, string]("requests")
-	f.Opaque = diefields.NewStruct[DeviceAllocationConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
-	f.DeviceConfiguration = diefields.NewInlineStruct[DeviceAllocationConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
+	f.Source = diefields.NewField[*DeviceAllocationConfiguration, AllocationConfigSource]("source")
+	f.Requests = diefields.NewValueList[*DeviceAllocationConfiguration, string]("requests")
+	f.Opaque = diefields.NewStruct[*DeviceAllocationConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
+	f.DeviceConfiguration = diefields.NewInlineStruct[*DeviceAllocationConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
 	return
 }}
 
@@ -1373,7 +1384,7 @@ func (d *DeviceAllocationConfigurationDieMut) DeviceConfiguration() *DeviceConfi
 // DeviceAllocationResultDie is immutable: it reads.
 // [DeviceAllocationResultDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceAllocationResultDie struct {
-	diebase.DieBase[DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]
+	diebase.DieBase[*DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1381,14 +1392,14 @@ type DeviceAllocationResultDie struct {
 
 // DeviceAllocationResultDieMut is the mutable die of [DeviceAllocationResult]: see [DeviceAllocationResultDie].
 type DeviceAllocationResultDieMut struct {
-	diebase.DieMutBase[DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]
+	diebase.DieMutBase[*DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]
 }
 
-func (*DeviceAllocationResultDie) DieFrom(b diebase.DieBase[DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]) *DeviceAllocationResultDie {
+func (*DeviceAllocationResultDie) DieFrom(b diebase.DieBase[*DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]) *DeviceAllocationResultDie {
 	return &DeviceAllocationResultDie{b}
 }
 
-func (*DeviceAllocationResultDieMut) DieFrom(b diebase.DieMutBase[DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]) *DeviceAllocationResultDieMut {
+func (*DeviceAllocationResultDieMut) DieFrom(b diebase.DieMutBase[*DeviceAllocationResult, *DeviceAllocationResultDie, *DeviceAllocationResultDieMut]) *DeviceAllocationResultDieMut {
 	return &DeviceAllocationResultDieMut{b}
 }
 
@@ -1398,14 +1409,15 @@ var DeviceAllocationResultBlank = diebase.Blank[DeviceAllocationResult, *DeviceA
 // +k8s:deepcopy-gen=false
 
 type deviceAllocationResultFieldsTable struct {
-	Results diefields.ListField[DeviceAllocationResult, DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]
-	Config  diefields.ListField[DeviceAllocationResult, DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]
+	Results diefields.ListField[*DeviceAllocationResult, DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]
+	Config  diefields.ListField[*DeviceAllocationResult, DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]
 }
 
-var deviceAllocationResultFields = &diefields.Table[deviceAllocationResultFieldsTable]{Build: func() (f deviceAllocationResultFieldsTable) {
+var deviceAllocationResultFields = &diefields.Table[*deviceAllocationResultFieldsTable]{Build: func() (f *deviceAllocationResultFieldsTable) {
+	f = new(deviceAllocationResultFieldsTable)
 	_ = annotated
-	f.Results = diefields.NewList[DeviceAllocationResult, DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]("results")
-	f.Config = diefields.NewList[DeviceAllocationResult, DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]("config")
+	f.Results = diefields.NewList[*DeviceAllocationResult, DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]("results")
+	f.Config = diefields.NewList[*DeviceAllocationResult, DeviceAllocationConfiguration, *DeviceAllocationConfigurationDie, *DeviceAllocationConfigurationDieMut]("config")
 	return
 }}
 
@@ -1449,7 +1461,7 @@ func (d *DeviceAllocationResultDieMut) Config() *diefields.ListMut[DeviceAllocat
 // DeviceAttributeDie is immutable: it reads.
 // [DeviceAttributeDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceAttributeDie struct {
-	diebase.DieBase[DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]
+	diebase.DieBase[*DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1457,14 +1469,14 @@ type DeviceAttributeDie struct {
 
 // DeviceAttributeDieMut is the mutable die of [DeviceAttribute]: see [DeviceAttributeDie].
 type DeviceAttributeDieMut struct {
-	diebase.DieMutBase[DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]
+	diebase.DieMutBase[*DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]
 }
 
-func (*DeviceAttributeDie) DieFrom(b diebase.DieBase[DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]) *DeviceAttributeDie {
+func (*DeviceAttributeDie) DieFrom(b diebase.DieBase[*DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]) *DeviceAttributeDie {
 	return &DeviceAttributeDie{b}
 }
 
-func (*DeviceAttributeDieMut) DieFrom(b diebase.DieMutBase[DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]) *DeviceAttributeDieMut {
+func (*DeviceAttributeDieMut) DieFrom(b diebase.DieMutBase[*DeviceAttribute, *DeviceAttributeDie, *DeviceAttributeDieMut]) *DeviceAttributeDieMut {
 	return &DeviceAttributeDieMut{b}
 }
 
@@ -1474,26 +1486,27 @@ var DeviceAttributeBlank = diebase.Blank[DeviceAttribute, *DeviceAttributeDie, *
 // +k8s:deepcopy-gen=false
 
 type deviceAttributeFieldsTable struct {
-	IntValue      diefields.Field[DeviceAttribute, *int64]
-	BoolValue     diefields.Field[DeviceAttribute, *bool]
-	StringValue   diefields.Field[DeviceAttribute, *string]
-	VersionValue  diefields.Field[DeviceAttribute, *string]
-	IntValues     diefields.ListField[DeviceAttribute, int64, diefields.Value[int64], diefields.ValueMut[int64]]
-	BoolValues    diefields.ListField[DeviceAttribute, bool, diefields.Value[bool], diefields.ValueMut[bool]]
-	StringValues  diefields.ListField[DeviceAttribute, string, diefields.Value[string], diefields.ValueMut[string]]
-	VersionValues diefields.ListField[DeviceAttribute, string, diefields.Value[string], diefields.ValueMut[string]]
+	IntValue      diefields.Field[*DeviceAttribute, *int64]
+	BoolValue     diefields.Field[*DeviceAttribute, *bool]
+	StringValue   diefields.Field[*DeviceAttribute, *string]
+	VersionValue  diefields.Field[*DeviceAttribute, *string]
+	IntValues     diefields.ListField[*DeviceAttribute, int64, diefields.Value[int64], diefields.ValueMut[int64]]
+	BoolValues    diefields.ListField[*DeviceAttribute, bool, diefields.Value[bool], diefields.ValueMut[bool]]
+	StringValues  diefields.ListField[*DeviceAttribute, string, diefields.Value[string], diefields.ValueMut[string]]
+	VersionValues diefields.ListField[*DeviceAttribute, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var deviceAttributeFields = &diefields.Table[deviceAttributeFieldsTable]{Build: func() (f deviceAttributeFieldsTable) {
+var deviceAttributeFields = &diefields.Table[*deviceAttributeFieldsTable]{Build: func() (f *deviceAttributeFieldsTable) {
+	f = new(deviceAttributeFieldsTable)
 	_ = annotated
-	f.IntValue = diefields.NewField[DeviceAttribute, *int64]("int")
-	f.BoolValue = diefields.NewField[DeviceAttribute, *bool]("bool")
-	f.StringValue = diefields.NewField[DeviceAttribute, *string]("string")
-	f.VersionValue = diefields.NewField[DeviceAttribute, *string]("version")
-	f.IntValues = diefields.NewValueList[DeviceAttribute, int64]("ints")
-	f.BoolValues = diefields.NewValueList[DeviceAttribute, bool]("bools")
-	f.StringValues = diefields.NewValueList[DeviceAttribute, string]("strings")
-	f.VersionValues = diefields.NewValueList[DeviceAttribute, string]("versions")
+	f.IntValue = diefields.NewField[*DeviceAttribute, *int64]("int")
+	f.BoolValue = diefields.NewField[*DeviceAttribute, *bool]("bool")
+	f.StringValue = diefields.NewField[*DeviceAttribute, *string]("string")
+	f.VersionValue = diefields.NewField[*DeviceAttribute, *string]("version")
+	f.IntValues = diefields.NewValueList[*DeviceAttribute, int64]("ints")
+	f.BoolValues = diefields.NewValueList[*DeviceAttribute, bool]("bools")
+	f.StringValues = diefields.NewValueList[*DeviceAttribute, string]("strings")
+	f.VersionValues = diefields.NewValueList[*DeviceAttribute, string]("versions")
 	return
 }}
 
@@ -1603,7 +1616,7 @@ func (d *DeviceAttributeDieMut) VersionValues() *diefields.ListMut[string, diefi
 // DeviceCapacityDie is immutable: it reads.
 // [DeviceCapacityDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceCapacityDie struct {
-	diebase.DieBase[DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]
+	diebase.DieBase[*DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1611,14 +1624,14 @@ type DeviceCapacityDie struct {
 
 // DeviceCapacityDieMut is the mutable die of [DeviceCapacity]: see [DeviceCapacityDie].
 type DeviceCapacityDieMut struct {
-	diebase.DieMutBase[DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]
+	diebase.DieMutBase[*DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]
 }
 
-func (*DeviceCapacityDie) DieFrom(b diebase.DieBase[DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]) *DeviceCapacityDie {
+func (*DeviceCapacityDie) DieFrom(b diebase.DieBase[*DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]) *DeviceCapacityDie {
 	return &DeviceCapacityDie{b}
 }
 
-func (*DeviceCapacityDieMut) DieFrom(b diebase.DieMutBase[DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]) *DeviceCapacityDieMut {
+func (*DeviceCapacityDieMut) DieFrom(b diebase.DieMutBase[*DeviceCapacity, *DeviceCapacityDie, *DeviceCapacityDieMut]) *DeviceCapacityDieMut {
 	return &DeviceCapacityDieMut{b}
 }
 
@@ -1628,14 +1641,15 @@ var DeviceCapacityBlank = diebase.Blank[DeviceCapacity, *DeviceCapacityDie, *Dev
 // +k8s:deepcopy-gen=false
 
 type deviceCapacityFieldsTable struct {
-	Value         diefields.Field[DeviceCapacity, resource.Quantity]
-	RequestPolicy diefields.Struct[DeviceCapacity, CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
+	Value         diefields.Field[*DeviceCapacity, resource.Quantity]
+	RequestPolicy diefields.Struct[*DeviceCapacity, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]
 }
 
-var deviceCapacityFields = &diefields.Table[deviceCapacityFieldsTable]{Build: func() (f deviceCapacityFieldsTable) {
+var deviceCapacityFields = &diefields.Table[*deviceCapacityFieldsTable]{Build: func() (f *deviceCapacityFieldsTable) {
+	f = new(deviceCapacityFieldsTable)
 	_ = annotated
-	f.Value = diefields.NewField[DeviceCapacity, resource.Quantity]("value")
-	f.RequestPolicy = diefields.NewStruct[DeviceCapacity, CapacityRequestPolicy, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]("requestPolicy")
+	f.Value = diefields.NewField[*DeviceCapacity, resource.Quantity]("value")
+	f.RequestPolicy = diefields.NewStruct[*DeviceCapacity, *CapacityRequestPolicyDie, *CapacityRequestPolicyDieMut]("requestPolicy")
 	return
 }}
 
@@ -1691,7 +1705,7 @@ func (d *DeviceCapacityDieMut) RequestPolicy() *CapacityRequestPolicyDieMut {
 // DeviceClaimDie is immutable: it reads.
 // [DeviceClaimDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceClaimDie struct {
-	diebase.DieBase[DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]
+	diebase.DieBase[*DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1699,14 +1713,14 @@ type DeviceClaimDie struct {
 
 // DeviceClaimDieMut is the mutable die of [DeviceClaim]: see [DeviceClaimDie].
 type DeviceClaimDieMut struct {
-	diebase.DieMutBase[DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]
+	diebase.DieMutBase[*DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]
 }
 
-func (*DeviceClaimDie) DieFrom(b diebase.DieBase[DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]) *DeviceClaimDie {
+func (*DeviceClaimDie) DieFrom(b diebase.DieBase[*DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]) *DeviceClaimDie {
 	return &DeviceClaimDie{b}
 }
 
-func (*DeviceClaimDieMut) DieFrom(b diebase.DieMutBase[DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]) *DeviceClaimDieMut {
+func (*DeviceClaimDieMut) DieFrom(b diebase.DieMutBase[*DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]) *DeviceClaimDieMut {
 	return &DeviceClaimDieMut{b}
 }
 
@@ -1716,16 +1730,17 @@ var DeviceClaimBlank = diebase.Blank[DeviceClaim, *DeviceClaimDie, *DeviceClaimD
 // +k8s:deepcopy-gen=false
 
 type deviceClaimFieldsTable struct {
-	Requests    diefields.ListField[DeviceClaim, DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]
-	Constraints diefields.ListField[DeviceClaim, DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]
-	Config      diefields.ListField[DeviceClaim, DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]
+	Requests    diefields.ListField[*DeviceClaim, DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]
+	Constraints diefields.ListField[*DeviceClaim, DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]
+	Config      diefields.ListField[*DeviceClaim, DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]
 }
 
-var deviceClaimFields = &diefields.Table[deviceClaimFieldsTable]{Build: func() (f deviceClaimFieldsTable) {
+var deviceClaimFields = &diefields.Table[*deviceClaimFieldsTable]{Build: func() (f *deviceClaimFieldsTable) {
+	f = new(deviceClaimFieldsTable)
 	_ = annotated
-	f.Requests = diefields.NewList[DeviceClaim, DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]("requests")
-	f.Constraints = diefields.NewList[DeviceClaim, DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]("constraints")
-	f.Config = diefields.NewList[DeviceClaim, DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]("config")
+	f.Requests = diefields.NewList[*DeviceClaim, DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]("requests")
+	f.Constraints = diefields.NewList[*DeviceClaim, DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]("constraints")
+	f.Config = diefields.NewList[*DeviceClaim, DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]("config")
 	return
 }}
 
@@ -1775,7 +1790,7 @@ func (d *DeviceClaimDieMut) Config() *diefields.ListMut[DeviceClaimConfiguration
 // DeviceClaimConfigurationDie is immutable: it reads.
 // [DeviceClaimConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceClaimConfigurationDie struct {
-	diebase.DieBase[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]
+	diebase.DieBase[*DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1783,14 +1798,14 @@ type DeviceClaimConfigurationDie struct {
 
 // DeviceClaimConfigurationDieMut is the mutable die of [DeviceClaimConfiguration]: see [DeviceClaimConfigurationDie].
 type DeviceClaimConfigurationDieMut struct {
-	diebase.DieMutBase[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]
+	diebase.DieMutBase[*DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]
 }
 
-func (*DeviceClaimConfigurationDie) DieFrom(b diebase.DieBase[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]) *DeviceClaimConfigurationDie {
+func (*DeviceClaimConfigurationDie) DieFrom(b diebase.DieBase[*DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]) *DeviceClaimConfigurationDie {
 	return &DeviceClaimConfigurationDie{b}
 }
 
-func (*DeviceClaimConfigurationDieMut) DieFrom(b diebase.DieMutBase[DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]) *DeviceClaimConfigurationDieMut {
+func (*DeviceClaimConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeviceClaimConfiguration, *DeviceClaimConfigurationDie, *DeviceClaimConfigurationDieMut]) *DeviceClaimConfigurationDieMut {
 	return &DeviceClaimConfigurationDieMut{b}
 }
 
@@ -1800,16 +1815,17 @@ var DeviceClaimConfigurationBlank = diebase.Blank[DeviceClaimConfiguration, *Dev
 // +k8s:deepcopy-gen=false
 
 type deviceClaimConfigurationFieldsTable struct {
-	Requests            diefields.ListField[DeviceClaimConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
-	Opaque              diefields.Struct[DeviceClaimConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
-	DeviceConfiguration diefields.Struct[DeviceClaimConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
+	Requests            diefields.ListField[*DeviceClaimConfiguration, string, diefields.Value[string], diefields.ValueMut[string]]
+	Opaque              diefields.Struct[*DeviceClaimConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	DeviceConfiguration diefields.Struct[*DeviceClaimConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
-var deviceClaimConfigurationFields = &diefields.Table[deviceClaimConfigurationFieldsTable]{Build: func() (f deviceClaimConfigurationFieldsTable) {
+var deviceClaimConfigurationFields = &diefields.Table[*deviceClaimConfigurationFieldsTable]{Build: func() (f *deviceClaimConfigurationFieldsTable) {
+	f = new(deviceClaimConfigurationFieldsTable)
 	_ = annotated
-	f.Requests = diefields.NewValueList[DeviceClaimConfiguration, string]("requests")
-	f.Opaque = diefields.NewStruct[DeviceClaimConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
-	f.DeviceConfiguration = diefields.NewInlineStruct[DeviceClaimConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
+	f.Requests = diefields.NewValueList[*DeviceClaimConfiguration, string]("requests")
+	f.Opaque = diefields.NewStruct[*DeviceClaimConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
+	f.DeviceConfiguration = diefields.NewInlineStruct[*DeviceClaimConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
 	return
 }}
 
@@ -1864,7 +1880,7 @@ func (d *DeviceClaimConfigurationDieMut) DeviceConfiguration() *DeviceConfigurat
 // DeviceClassDie is immutable: it reads.
 // [DeviceClassDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceClassDie struct {
-	diebase.DieObjectBase[DeviceClass, *DeviceClassDie, *DeviceClassDieMut]
+	diebase.DieObjectBase[*DeviceClass, *DeviceClassDie, *DeviceClassDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1872,14 +1888,14 @@ type DeviceClassDie struct {
 
 // DeviceClassDieMut is the mutable die of [DeviceClass]: see [DeviceClassDie].
 type DeviceClassDieMut struct {
-	diebase.DieObjectMutBase[DeviceClass, *DeviceClassDie, *DeviceClassDieMut]
+	diebase.DieObjectMutBase[*DeviceClass, *DeviceClassDie, *DeviceClassDieMut]
 }
 
-func (*DeviceClassDie) DieFrom(b diebase.DieBase[DeviceClass, *DeviceClassDie, *DeviceClassDieMut]) *DeviceClassDie {
+func (*DeviceClassDie) DieFrom(b diebase.DieBase[*DeviceClass, *DeviceClassDie, *DeviceClassDieMut]) *DeviceClassDie {
 	return &DeviceClassDie{diebase.AsObject(b)}
 }
 
-func (*DeviceClassDieMut) DieFrom(b diebase.DieMutBase[DeviceClass, *DeviceClassDie, *DeviceClassDieMut]) *DeviceClassDieMut {
+func (*DeviceClassDieMut) DieFrom(b diebase.DieMutBase[*DeviceClass, *DeviceClassDie, *DeviceClassDieMut]) *DeviceClassDieMut {
 	return &DeviceClassDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -1889,18 +1905,19 @@ var DeviceClassBlank = diebase.BlankOf[DeviceClass, *DeviceClassDie, *DeviceClas
 // +k8s:deepcopy-gen=false
 
 type deviceClassFieldsTable struct {
-	Kind       diefields.Field[DeviceClass, string]
-	APIVersion diefields.Field[DeviceClass, string]
-	Metadata   diefields.Struct[DeviceClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[DeviceClass, DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]
+	Kind       diefields.Field[*DeviceClass, string]
+	APIVersion diefields.Field[*DeviceClass, string]
+	Metadata   diefields.Struct[*DeviceClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*DeviceClass, *DeviceClassSpecDie, *DeviceClassSpecDieMut]
 }
 
-var deviceClassFields = &diefields.Table[deviceClassFieldsTable]{Build: func() (f deviceClassFieldsTable) {
+var deviceClassFields = &diefields.Table[*deviceClassFieldsTable]{Build: func() (f *deviceClassFieldsTable) {
+	f = new(deviceClassFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[DeviceClass, string]("kind")
-	f.APIVersion = diefields.NewField[DeviceClass, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[DeviceClass, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[DeviceClass, DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*DeviceClass, string]("kind")
+	f.APIVersion = diefields.NewField[*DeviceClass, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*DeviceClass, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*DeviceClass, *DeviceClassSpecDie, *DeviceClassSpecDieMut]("spec")
 	return
 }}
 
@@ -1980,7 +1997,7 @@ func (d *DeviceClassDieMut) Spec() *DeviceClassSpecDieMut {
 // DeviceClassConfigurationDie is immutable: it reads.
 // [DeviceClassConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceClassConfigurationDie struct {
-	diebase.DieBase[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
+	diebase.DieBase[*DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -1988,14 +2005,14 @@ type DeviceClassConfigurationDie struct {
 
 // DeviceClassConfigurationDieMut is the mutable die of [DeviceClassConfiguration]: see [DeviceClassConfigurationDie].
 type DeviceClassConfigurationDieMut struct {
-	diebase.DieMutBase[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
+	diebase.DieMutBase[*DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
 }
 
-func (*DeviceClassConfigurationDie) DieFrom(b diebase.DieBase[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]) *DeviceClassConfigurationDie {
+func (*DeviceClassConfigurationDie) DieFrom(b diebase.DieBase[*DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]) *DeviceClassConfigurationDie {
 	return &DeviceClassConfigurationDie{b}
 }
 
-func (*DeviceClassConfigurationDieMut) DieFrom(b diebase.DieMutBase[DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]) *DeviceClassConfigurationDieMut {
+func (*DeviceClassConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]) *DeviceClassConfigurationDieMut {
 	return &DeviceClassConfigurationDieMut{b}
 }
 
@@ -2005,14 +2022,15 @@ var DeviceClassConfigurationBlank = diebase.Blank[DeviceClassConfiguration, *Dev
 // +k8s:deepcopy-gen=false
 
 type deviceClassConfigurationFieldsTable struct {
-	Opaque              diefields.Struct[DeviceClassConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
-	DeviceConfiguration diefields.Struct[DeviceClassConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
+	Opaque              diefields.Struct[*DeviceClassConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	DeviceConfiguration diefields.Struct[*DeviceClassConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
-var deviceClassConfigurationFields = &diefields.Table[deviceClassConfigurationFieldsTable]{Build: func() (f deviceClassConfigurationFieldsTable) {
+var deviceClassConfigurationFields = &diefields.Table[*deviceClassConfigurationFieldsTable]{Build: func() (f *deviceClassConfigurationFieldsTable) {
+	f = new(deviceClassConfigurationFieldsTable)
 	_ = annotated
-	f.Opaque = diefields.NewStruct[DeviceClassConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
-	f.DeviceConfiguration = diefields.NewInlineStruct[DeviceClassConfiguration, DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
+	f.Opaque = diefields.NewStruct[*DeviceClassConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
+	f.DeviceConfiguration = diefields.NewInlineStruct[*DeviceClassConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]()
 	return
 }}
 
@@ -2067,7 +2085,7 @@ func NewDeviceClassListMut(items ...*DeviceClassDieMut) *DeviceClassListDieMut {
 // DeviceClassSpecDie is immutable: it reads.
 // [DeviceClassSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceClassSpecDie struct {
-	diebase.DieBase[DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]
+	diebase.DieBase[*DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2075,14 +2093,14 @@ type DeviceClassSpecDie struct {
 
 // DeviceClassSpecDieMut is the mutable die of [DeviceClassSpec]: see [DeviceClassSpecDie].
 type DeviceClassSpecDieMut struct {
-	diebase.DieMutBase[DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]
+	diebase.DieMutBase[*DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]
 }
 
-func (*DeviceClassSpecDie) DieFrom(b diebase.DieBase[DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]) *DeviceClassSpecDie {
+func (*DeviceClassSpecDie) DieFrom(b diebase.DieBase[*DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]) *DeviceClassSpecDie {
 	return &DeviceClassSpecDie{b}
 }
 
-func (*DeviceClassSpecDieMut) DieFrom(b diebase.DieMutBase[DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]) *DeviceClassSpecDieMut {
+func (*DeviceClassSpecDieMut) DieFrom(b diebase.DieMutBase[*DeviceClassSpec, *DeviceClassSpecDie, *DeviceClassSpecDieMut]) *DeviceClassSpecDieMut {
 	return &DeviceClassSpecDieMut{b}
 }
 
@@ -2092,16 +2110,17 @@ var DeviceClassSpecBlank = diebase.Blank[DeviceClassSpec, *DeviceClassSpecDie, *
 // +k8s:deepcopy-gen=false
 
 type deviceClassSpecFieldsTable struct {
-	Selectors            diefields.ListField[DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
-	Config               diefields.ListField[DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
-	ExtendedResourceName diefields.Field[DeviceClassSpec, *string]
+	Selectors            diefields.ListField[*DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	Config               diefields.ListField[*DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]
+	ExtendedResourceName diefields.Field[*DeviceClassSpec, *string]
 }
 
-var deviceClassSpecFields = &diefields.Table[deviceClassSpecFieldsTable]{Build: func() (f deviceClassSpecFieldsTable) {
+var deviceClassSpecFields = &diefields.Table[*deviceClassSpecFieldsTable]{Build: func() (f *deviceClassSpecFieldsTable) {
+	f = new(deviceClassSpecFieldsTable)
 	_ = annotated
-	f.Selectors = diefields.NewList[DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
-	f.Config = diefields.NewList[DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]("config")
-	f.ExtendedResourceName = diefields.NewField[DeviceClassSpec, *string]("extendedResourceName")
+	f.Selectors = diefields.NewList[*DeviceClassSpec, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
+	f.Config = diefields.NewList[*DeviceClassSpec, DeviceClassConfiguration, *DeviceClassConfigurationDie, *DeviceClassConfigurationDieMut]("config")
+	f.ExtendedResourceName = diefields.NewField[*DeviceClassSpec, *string]("extendedResourceName")
 	return
 }}
 
@@ -2167,7 +2186,7 @@ func (d *DeviceClassSpecDieMut) ExtendedResourceName() diefields.OptionalMut[str
 // DeviceConfigurationDie is immutable: it reads.
 // [DeviceConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceConfigurationDie struct {
-	diebase.DieBase[DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
+	diebase.DieBase[*DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2175,14 +2194,14 @@ type DeviceConfigurationDie struct {
 
 // DeviceConfigurationDieMut is the mutable die of [DeviceConfiguration]: see [DeviceConfigurationDie].
 type DeviceConfigurationDieMut struct {
-	diebase.DieMutBase[DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
+	diebase.DieMutBase[*DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]
 }
 
-func (*DeviceConfigurationDie) DieFrom(b diebase.DieBase[DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]) *DeviceConfigurationDie {
+func (*DeviceConfigurationDie) DieFrom(b diebase.DieBase[*DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]) *DeviceConfigurationDie {
 	return &DeviceConfigurationDie{b}
 }
 
-func (*DeviceConfigurationDieMut) DieFrom(b diebase.DieMutBase[DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]) *DeviceConfigurationDieMut {
+func (*DeviceConfigurationDieMut) DieFrom(b diebase.DieMutBase[*DeviceConfiguration, *DeviceConfigurationDie, *DeviceConfigurationDieMut]) *DeviceConfigurationDieMut {
 	return &DeviceConfigurationDieMut{b}
 }
 
@@ -2192,12 +2211,13 @@ var DeviceConfigurationBlank = diebase.Blank[DeviceConfiguration, *DeviceConfigu
 // +k8s:deepcopy-gen=false
 
 type deviceConfigurationFieldsTable struct {
-	Opaque diefields.Struct[DeviceConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	Opaque diefields.Struct[*DeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
 }
 
-var deviceConfigurationFields = &diefields.Table[deviceConfigurationFieldsTable]{Build: func() (f deviceConfigurationFieldsTable) {
+var deviceConfigurationFields = &diefields.Table[*deviceConfigurationFieldsTable]{Build: func() (f *deviceConfigurationFieldsTable) {
+	f = new(deviceConfigurationFieldsTable)
 	_ = annotated
-	f.Opaque = diefields.NewStruct[DeviceConfiguration, OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
+	f.Opaque = diefields.NewStruct[*DeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]("opaque")
 	return
 }}
 
@@ -2219,7 +2239,7 @@ func (d *DeviceConfigurationDieMut) Opaque() *OpaqueDeviceConfigurationDieMut {
 // DeviceConstraintDie is immutable: it reads.
 // [DeviceConstraintDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceConstraintDie struct {
-	diebase.DieBase[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]
+	diebase.DieBase[*DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2227,14 +2247,14 @@ type DeviceConstraintDie struct {
 
 // DeviceConstraintDieMut is the mutable die of [DeviceConstraint]: see [DeviceConstraintDie].
 type DeviceConstraintDieMut struct {
-	diebase.DieMutBase[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]
+	diebase.DieMutBase[*DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]
 }
 
-func (*DeviceConstraintDie) DieFrom(b diebase.DieBase[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]) *DeviceConstraintDie {
+func (*DeviceConstraintDie) DieFrom(b diebase.DieBase[*DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]) *DeviceConstraintDie {
 	return &DeviceConstraintDie{b}
 }
 
-func (*DeviceConstraintDieMut) DieFrom(b diebase.DieMutBase[DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]) *DeviceConstraintDieMut {
+func (*DeviceConstraintDieMut) DieFrom(b diebase.DieMutBase[*DeviceConstraint, *DeviceConstraintDie, *DeviceConstraintDieMut]) *DeviceConstraintDieMut {
 	return &DeviceConstraintDieMut{b}
 }
 
@@ -2244,16 +2264,17 @@ var DeviceConstraintBlank = diebase.Blank[DeviceConstraint, *DeviceConstraintDie
 // +k8s:deepcopy-gen=false
 
 type deviceConstraintFieldsTable struct {
-	Requests          diefields.ListField[DeviceConstraint, string, diefields.Value[string], diefields.ValueMut[string]]
-	MatchAttribute    diefields.Field[DeviceConstraint, *FullyQualifiedName]
-	DistinctAttribute diefields.Field[DeviceConstraint, *FullyQualifiedName]
+	Requests          diefields.ListField[*DeviceConstraint, string, diefields.Value[string], diefields.ValueMut[string]]
+	MatchAttribute    diefields.Field[*DeviceConstraint, *FullyQualifiedName]
+	DistinctAttribute diefields.Field[*DeviceConstraint, *FullyQualifiedName]
 }
 
-var deviceConstraintFields = &diefields.Table[deviceConstraintFieldsTable]{Build: func() (f deviceConstraintFieldsTable) {
+var deviceConstraintFields = &diefields.Table[*deviceConstraintFieldsTable]{Build: func() (f *deviceConstraintFieldsTable) {
+	f = new(deviceConstraintFieldsTable)
 	_ = annotated
-	f.Requests = diefields.NewValueList[DeviceConstraint, string]("requests")
-	f.MatchAttribute = diefields.NewField[DeviceConstraint, *FullyQualifiedName]("matchAttribute")
-	f.DistinctAttribute = diefields.NewField[DeviceConstraint, *FullyQualifiedName]("distinctAttribute")
+	f.Requests = diefields.NewValueList[*DeviceConstraint, string]("requests")
+	f.MatchAttribute = diefields.NewField[*DeviceConstraint, *FullyQualifiedName]("matchAttribute")
+	f.DistinctAttribute = diefields.NewField[*DeviceConstraint, *FullyQualifiedName]("distinctAttribute")
 	return
 }}
 
@@ -2372,7 +2393,7 @@ func (d *DeviceConstraintDieMut) DistinctAttribute() diefields.OptionalMut[Fully
 // DeviceCounterConsumptionDie is immutable: it reads.
 // [DeviceCounterConsumptionDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceCounterConsumptionDie struct {
-	diebase.DieBase[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]
+	diebase.DieBase[*DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2380,14 +2401,14 @@ type DeviceCounterConsumptionDie struct {
 
 // DeviceCounterConsumptionDieMut is the mutable die of [DeviceCounterConsumption]: see [DeviceCounterConsumptionDie].
 type DeviceCounterConsumptionDieMut struct {
-	diebase.DieMutBase[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]
+	diebase.DieMutBase[*DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]
 }
 
-func (*DeviceCounterConsumptionDie) DieFrom(b diebase.DieBase[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]) *DeviceCounterConsumptionDie {
+func (*DeviceCounterConsumptionDie) DieFrom(b diebase.DieBase[*DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]) *DeviceCounterConsumptionDie {
 	return &DeviceCounterConsumptionDie{b}
 }
 
-func (*DeviceCounterConsumptionDieMut) DieFrom(b diebase.DieMutBase[DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]) *DeviceCounterConsumptionDieMut {
+func (*DeviceCounterConsumptionDieMut) DieFrom(b diebase.DieMutBase[*DeviceCounterConsumption, *DeviceCounterConsumptionDie, *DeviceCounterConsumptionDieMut]) *DeviceCounterConsumptionDieMut {
 	return &DeviceCounterConsumptionDieMut{b}
 }
 
@@ -2397,16 +2418,17 @@ var DeviceCounterConsumptionBlank = diebase.Blank[DeviceCounterConsumption, *Dev
 // +k8s:deepcopy-gen=false
 
 type deviceCounterConsumptionFieldsTable struct {
-	CounterSet          diefields.Field[DeviceCounterConsumption, string]
-	Counters            diefields.Field[DeviceCounterConsumption, map[string]Counter]
-	CompatibilityGroups diefields.ListField[DeviceCounterConsumption, string, diefields.Value[string], diefields.ValueMut[string]]
+	CounterSet          diefields.Field[*DeviceCounterConsumption, string]
+	Counters            diefields.Field[*DeviceCounterConsumption, map[string]Counter]
+	CompatibilityGroups diefields.ListField[*DeviceCounterConsumption, string, diefields.Value[string], diefields.ValueMut[string]]
 }
 
-var deviceCounterConsumptionFields = &diefields.Table[deviceCounterConsumptionFieldsTable]{Build: func() (f deviceCounterConsumptionFieldsTable) {
+var deviceCounterConsumptionFields = &diefields.Table[*deviceCounterConsumptionFieldsTable]{Build: func() (f *deviceCounterConsumptionFieldsTable) {
+	f = new(deviceCounterConsumptionFieldsTable)
 	_ = annotated
-	f.CounterSet = diefields.NewField[DeviceCounterConsumption, string]("counterSet")
-	f.Counters = diefields.NewField[DeviceCounterConsumption, map[string]Counter]("counters")
-	f.CompatibilityGroups = diefields.NewValueList[DeviceCounterConsumption, string]("compatibilityGroups")
+	f.CounterSet = diefields.NewField[*DeviceCounterConsumption, string]("counterSet")
+	f.Counters = diefields.NewField[*DeviceCounterConsumption, map[string]Counter]("counters")
+	f.CompatibilityGroups = diefields.NewValueList[*DeviceCounterConsumption, string]("compatibilityGroups")
 	return
 }}
 
@@ -2490,7 +2512,7 @@ func (d *DeviceCounterConsumptionDieMut) CompatibilityGroups() *diefields.ListMu
 // DeviceDerivedAttributeDie is immutable: it reads.
 // [DeviceDerivedAttributeDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceDerivedAttributeDie struct {
-	diebase.DieBase[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
+	diebase.DieBase[*DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2498,14 +2520,14 @@ type DeviceDerivedAttributeDie struct {
 
 // DeviceDerivedAttributeDieMut is the mutable die of [DeviceDerivedAttribute]: see [DeviceDerivedAttributeDie].
 type DeviceDerivedAttributeDieMut struct {
-	diebase.DieMutBase[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
+	diebase.DieMutBase[*DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
 }
 
-func (*DeviceDerivedAttributeDie) DieFrom(b diebase.DieBase[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]) *DeviceDerivedAttributeDie {
+func (*DeviceDerivedAttributeDie) DieFrom(b diebase.DieBase[*DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]) *DeviceDerivedAttributeDie {
 	return &DeviceDerivedAttributeDie{b}
 }
 
-func (*DeviceDerivedAttributeDieMut) DieFrom(b diebase.DieMutBase[DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]) *DeviceDerivedAttributeDieMut {
+func (*DeviceDerivedAttributeDieMut) DieFrom(b diebase.DieMutBase[*DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]) *DeviceDerivedAttributeDieMut {
 	return &DeviceDerivedAttributeDieMut{b}
 }
 
@@ -2515,14 +2537,15 @@ var DeviceDerivedAttributeBlank = diebase.Blank[DeviceDerivedAttribute, *DeviceD
 // +k8s:deepcopy-gen=false
 
 type deviceDerivedAttributeFieldsTable struct {
-	Name       diefields.Field[DeviceDerivedAttribute, FullyQualifiedName]
-	Expression diefields.Field[DeviceDerivedAttribute, string]
+	Name       diefields.Field[*DeviceDerivedAttribute, FullyQualifiedName]
+	Expression diefields.Field[*DeviceDerivedAttribute, string]
 }
 
-var deviceDerivedAttributeFields = &diefields.Table[deviceDerivedAttributeFieldsTable]{Build: func() (f deviceDerivedAttributeFieldsTable) {
+var deviceDerivedAttributeFields = &diefields.Table[*deviceDerivedAttributeFieldsTable]{Build: func() (f *deviceDerivedAttributeFieldsTable) {
+	f = new(deviceDerivedAttributeFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[DeviceDerivedAttribute, FullyQualifiedName]("name")
-	f.Expression = diefields.NewField[DeviceDerivedAttribute, string]("expression")
+	f.Name = diefields.NewField[*DeviceDerivedAttribute, FullyQualifiedName]("name")
+	f.Expression = diefields.NewField[*DeviceDerivedAttribute, string]("expression")
 	return
 }}
 
@@ -2635,7 +2658,7 @@ func (d *DeviceDerivedAttributeDieMut) Expression() diefields.ValueMut[string] {
 // DeviceRequestDie is immutable: it reads.
 // [DeviceRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceRequestDie struct {
-	diebase.DieBase[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]
+	diebase.DieBase[*DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2643,14 +2666,14 @@ type DeviceRequestDie struct {
 
 // DeviceRequestDieMut is the mutable die of [DeviceRequest]: see [DeviceRequestDie].
 type DeviceRequestDieMut struct {
-	diebase.DieMutBase[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]
+	diebase.DieMutBase[*DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]
 }
 
-func (*DeviceRequestDie) DieFrom(b diebase.DieBase[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]) *DeviceRequestDie {
+func (*DeviceRequestDie) DieFrom(b diebase.DieBase[*DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]) *DeviceRequestDie {
 	return &DeviceRequestDie{b}
 }
 
-func (*DeviceRequestDieMut) DieFrom(b diebase.DieMutBase[DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]) *DeviceRequestDieMut {
+func (*DeviceRequestDieMut) DieFrom(b diebase.DieMutBase[*DeviceRequest, *DeviceRequestDie, *DeviceRequestDieMut]) *DeviceRequestDieMut {
 	return &DeviceRequestDieMut{b}
 }
 
@@ -2660,16 +2683,17 @@ var DeviceRequestBlank = diebase.Blank[DeviceRequest, *DeviceRequestDie, *Device
 // +k8s:deepcopy-gen=false
 
 type deviceRequestFieldsTable struct {
-	Name           diefields.Field[DeviceRequest, string]
-	Exactly        diefields.Struct[DeviceRequest, ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]
-	FirstAvailable diefields.ListField[DeviceRequest, DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]
+	Name           diefields.Field[*DeviceRequest, string]
+	Exactly        diefields.Struct[*DeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]
+	FirstAvailable diefields.ListField[*DeviceRequest, DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]
 }
 
-var deviceRequestFields = &diefields.Table[deviceRequestFieldsTable]{Build: func() (f deviceRequestFieldsTable) {
+var deviceRequestFields = &diefields.Table[*deviceRequestFieldsTable]{Build: func() (f *deviceRequestFieldsTable) {
+	f = new(deviceRequestFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[DeviceRequest, string]("name")
-	f.Exactly = diefields.NewStruct[DeviceRequest, ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]("exactly")
-	f.FirstAvailable = diefields.NewList[DeviceRequest, DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]("firstAvailable")
+	f.Name = diefields.NewField[*DeviceRequest, string]("name")
+	f.Exactly = diefields.NewStruct[*DeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]("exactly")
+	f.FirstAvailable = diefields.NewList[*DeviceRequest, DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]("firstAvailable")
 	return
 }}
 
@@ -2759,7 +2783,7 @@ func (d *DeviceRequestDieMut) FirstAvailable() *diefields.ListMut[DeviceSubReque
 // DeviceRequestAllocationResultDie is immutable: it reads.
 // [DeviceRequestAllocationResultDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceRequestAllocationResultDie struct {
-	diebase.DieBase[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]
+	diebase.DieBase[*DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -2767,14 +2791,14 @@ type DeviceRequestAllocationResultDie struct {
 
 // DeviceRequestAllocationResultDieMut is the mutable die of [DeviceRequestAllocationResult]: see [DeviceRequestAllocationResultDie].
 type DeviceRequestAllocationResultDieMut struct {
-	diebase.DieMutBase[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]
+	diebase.DieMutBase[*DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]
 }
 
-func (*DeviceRequestAllocationResultDie) DieFrom(b diebase.DieBase[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]) *DeviceRequestAllocationResultDie {
+func (*DeviceRequestAllocationResultDie) DieFrom(b diebase.DieBase[*DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]) *DeviceRequestAllocationResultDie {
 	return &DeviceRequestAllocationResultDie{b}
 }
 
-func (*DeviceRequestAllocationResultDieMut) DieFrom(b diebase.DieMutBase[DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]) *DeviceRequestAllocationResultDieMut {
+func (*DeviceRequestAllocationResultDieMut) DieFrom(b diebase.DieMutBase[*DeviceRequestAllocationResult, *DeviceRequestAllocationResultDie, *DeviceRequestAllocationResultDieMut]) *DeviceRequestAllocationResultDieMut {
 	return &DeviceRequestAllocationResultDieMut{b}
 }
 
@@ -2784,32 +2808,33 @@ var DeviceRequestAllocationResultBlank = diebase.Blank[DeviceRequestAllocationRe
 // +k8s:deepcopy-gen=false
 
 type deviceRequestAllocationResultFieldsTable struct {
-	Request                  diefields.Field[DeviceRequestAllocationResult, string]
-	Driver                   diefields.Field[DeviceRequestAllocationResult, string]
-	Pool                     diefields.Field[DeviceRequestAllocationResult, string]
-	Device                   diefields.Field[DeviceRequestAllocationResult, string]
-	AdminAccess              diefields.Field[DeviceRequestAllocationResult, *bool]
-	Tolerations              diefields.ListField[DeviceRequestAllocationResult, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
-	BindingConditions        diefields.ListField[DeviceRequestAllocationResult, string, diefields.Value[string], diefields.ValueMut[string]]
-	BindingFailureConditions diefields.ListField[DeviceRequestAllocationResult, string, diefields.Value[string], diefields.ValueMut[string]]
-	ShareID                  diefields.Field[DeviceRequestAllocationResult, *types.UID]
-	ConsumedCapacity         diefields.MapField[DeviceRequestAllocationResult, QualifiedName, resource.Quantity]
-	SkipNodeOperations       diefields.ListField[DeviceRequestAllocationResult, SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]]
+	Request                  diefields.Field[*DeviceRequestAllocationResult, string]
+	Driver                   diefields.Field[*DeviceRequestAllocationResult, string]
+	Pool                     diefields.Field[*DeviceRequestAllocationResult, string]
+	Device                   diefields.Field[*DeviceRequestAllocationResult, string]
+	AdminAccess              diefields.Field[*DeviceRequestAllocationResult, *bool]
+	Tolerations              diefields.ListField[*DeviceRequestAllocationResult, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
+	BindingConditions        diefields.ListField[*DeviceRequestAllocationResult, string, diefields.Value[string], diefields.ValueMut[string]]
+	BindingFailureConditions diefields.ListField[*DeviceRequestAllocationResult, string, diefields.Value[string], diefields.ValueMut[string]]
+	ShareID                  diefields.Field[*DeviceRequestAllocationResult, *types.UID]
+	ConsumedCapacity         diefields.MapField[*DeviceRequestAllocationResult, QualifiedName, resource.Quantity]
+	SkipNodeOperations       diefields.ListField[*DeviceRequestAllocationResult, SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]]
 }
 
-var deviceRequestAllocationResultFields = &diefields.Table[deviceRequestAllocationResultFieldsTable]{Build: func() (f deviceRequestAllocationResultFieldsTable) {
+var deviceRequestAllocationResultFields = &diefields.Table[*deviceRequestAllocationResultFieldsTable]{Build: func() (f *deviceRequestAllocationResultFieldsTable) {
+	f = new(deviceRequestAllocationResultFieldsTable)
 	_ = annotated
-	f.Request = diefields.NewField[DeviceRequestAllocationResult, string]("request")
-	f.Driver = diefields.NewField[DeviceRequestAllocationResult, string]("driver")
-	f.Pool = diefields.NewField[DeviceRequestAllocationResult, string]("pool")
-	f.Device = diefields.NewField[DeviceRequestAllocationResult, string]("device")
-	f.AdminAccess = diefields.NewField[DeviceRequestAllocationResult, *bool]("adminAccess")
-	f.Tolerations = diefields.NewList[DeviceRequestAllocationResult, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
-	f.BindingConditions = diefields.NewValueList[DeviceRequestAllocationResult, string]("bindingConditions")
-	f.BindingFailureConditions = diefields.NewValueList[DeviceRequestAllocationResult, string]("bindingFailureConditions")
-	f.ShareID = diefields.NewField[DeviceRequestAllocationResult, *types.UID]("shareID")
-	f.ConsumedCapacity = diefields.NewMap[DeviceRequestAllocationResult, QualifiedName, resource.Quantity]("consumedCapacity")
-	f.SkipNodeOperations = diefields.NewValueList[DeviceRequestAllocationResult, SkipNodeOperation]("skipNodeOperations")
+	f.Request = diefields.NewField[*DeviceRequestAllocationResult, string]("request")
+	f.Driver = diefields.NewField[*DeviceRequestAllocationResult, string]("driver")
+	f.Pool = diefields.NewField[*DeviceRequestAllocationResult, string]("pool")
+	f.Device = diefields.NewField[*DeviceRequestAllocationResult, string]("device")
+	f.AdminAccess = diefields.NewField[*DeviceRequestAllocationResult, *bool]("adminAccess")
+	f.Tolerations = diefields.NewList[*DeviceRequestAllocationResult, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
+	f.BindingConditions = diefields.NewValueList[*DeviceRequestAllocationResult, string]("bindingConditions")
+	f.BindingFailureConditions = diefields.NewValueList[*DeviceRequestAllocationResult, string]("bindingFailureConditions")
+	f.ShareID = diefields.NewField[*DeviceRequestAllocationResult, *types.UID]("shareID")
+	f.ConsumedCapacity = diefields.NewMap[*DeviceRequestAllocationResult, QualifiedName, resource.Quantity]("consumedCapacity")
+	f.SkipNodeOperations = diefields.NewValueList[*DeviceRequestAllocationResult, SkipNodeOperation]("skipNodeOperations")
 	return
 }}
 
@@ -3029,7 +3054,7 @@ func (d *DeviceRequestAllocationResultDieMut) SkipNodeOperations() *diefields.Li
 // DeviceSelectorDie is immutable: it reads.
 // [DeviceSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceSelectorDie struct {
-	diebase.DieBase[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	diebase.DieBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3037,14 +3062,14 @@ type DeviceSelectorDie struct {
 
 // DeviceSelectorDieMut is the mutable die of [DeviceSelector]: see [DeviceSelectorDie].
 type DeviceSelectorDieMut struct {
-	diebase.DieMutBase[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
 }
 
-func (*DeviceSelectorDie) DieFrom(b diebase.DieBase[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDie {
+func (*DeviceSelectorDie) DieFrom(b diebase.DieBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDie {
 	return &DeviceSelectorDie{b}
 }
 
-func (*DeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDieMut {
+func (*DeviceSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]) *DeviceSelectorDieMut {
 	return &DeviceSelectorDieMut{b}
 }
 
@@ -3054,12 +3079,13 @@ var DeviceSelectorBlank = diebase.Blank[DeviceSelector, *DeviceSelectorDie, *Dev
 // +k8s:deepcopy-gen=false
 
 type deviceSelectorFieldsTable struct {
-	CEL diefields.Struct[DeviceSelector, CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
+	CEL diefields.Struct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]
 }
 
-var deviceSelectorFields = &diefields.Table[deviceSelectorFieldsTable]{Build: func() (f deviceSelectorFieldsTable) {
+var deviceSelectorFields = &diefields.Table[*deviceSelectorFieldsTable]{Build: func() (f *deviceSelectorFieldsTable) {
+	f = new(deviceSelectorFieldsTable)
 	_ = annotated
-	f.CEL = diefields.NewStruct[DeviceSelector, CELDeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]("cel")
+	f.CEL = diefields.NewStruct[*DeviceSelector, *CELDeviceSelectorDie, *CELDeviceSelectorDieMut]("cel")
 	return
 }}
 
@@ -3088,7 +3114,7 @@ func (d *DeviceSelectorDieMut) CEL() *CELDeviceSelectorDieMut {
 // DeviceSubRequestDie is immutable: it reads.
 // [DeviceSubRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceSubRequestDie struct {
-	diebase.DieBase[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]
+	diebase.DieBase[*DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3096,14 +3122,14 @@ type DeviceSubRequestDie struct {
 
 // DeviceSubRequestDieMut is the mutable die of [DeviceSubRequest]: see [DeviceSubRequestDie].
 type DeviceSubRequestDieMut struct {
-	diebase.DieMutBase[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]
+	diebase.DieMutBase[*DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]
 }
 
-func (*DeviceSubRequestDie) DieFrom(b diebase.DieBase[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]) *DeviceSubRequestDie {
+func (*DeviceSubRequestDie) DieFrom(b diebase.DieBase[*DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]) *DeviceSubRequestDie {
 	return &DeviceSubRequestDie{b}
 }
 
-func (*DeviceSubRequestDieMut) DieFrom(b diebase.DieMutBase[DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]) *DeviceSubRequestDieMut {
+func (*DeviceSubRequestDieMut) DieFrom(b diebase.DieMutBase[*DeviceSubRequest, *DeviceSubRequestDie, *DeviceSubRequestDieMut]) *DeviceSubRequestDieMut {
 	return &DeviceSubRequestDieMut{b}
 }
 
@@ -3113,26 +3139,27 @@ var DeviceSubRequestBlank = diebase.Blank[DeviceSubRequest, *DeviceSubRequestDie
 // +k8s:deepcopy-gen=false
 
 type deviceSubRequestFieldsTable struct {
-	Name              diefields.Field[DeviceSubRequest, string]
-	DeviceClassName   diefields.Field[DeviceSubRequest, string]
-	Selectors         diefields.ListField[DeviceSubRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
-	AllocationMode    diefields.Field[DeviceSubRequest, DeviceAllocationMode]
-	Count             diefields.Field[DeviceSubRequest, int64]
-	Tolerations       diefields.ListField[DeviceSubRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
-	Capacity          diefields.Struct[DeviceSubRequest, CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
-	DerivedAttributes diefields.ListField[DeviceSubRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
+	Name              diefields.Field[*DeviceSubRequest, string]
+	DeviceClassName   diefields.Field[*DeviceSubRequest, string]
+	Selectors         diefields.ListField[*DeviceSubRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	AllocationMode    diefields.Field[*DeviceSubRequest, DeviceAllocationMode]
+	Count             diefields.Field[*DeviceSubRequest, int64]
+	Tolerations       diefields.ListField[*DeviceSubRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
+	Capacity          diefields.Struct[*DeviceSubRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
+	DerivedAttributes diefields.ListField[*DeviceSubRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
 }
 
-var deviceSubRequestFields = &diefields.Table[deviceSubRequestFieldsTable]{Build: func() (f deviceSubRequestFieldsTable) {
+var deviceSubRequestFields = &diefields.Table[*deviceSubRequestFieldsTable]{Build: func() (f *deviceSubRequestFieldsTable) {
+	f = new(deviceSubRequestFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[DeviceSubRequest, string]("name")
-	f.DeviceClassName = diefields.NewField[DeviceSubRequest, string]("deviceClassName")
-	f.Selectors = diefields.NewList[DeviceSubRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
-	f.AllocationMode = diefields.NewField[DeviceSubRequest, DeviceAllocationMode]("allocationMode")
-	f.Count = diefields.NewField[DeviceSubRequest, int64]("count")
-	f.Tolerations = diefields.NewList[DeviceSubRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
-	f.Capacity = diefields.NewStruct[DeviceSubRequest, CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
-	f.DerivedAttributes = diefields.NewList[DeviceSubRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]("derivedAttributes")
+	f.Name = diefields.NewField[*DeviceSubRequest, string]("name")
+	f.DeviceClassName = diefields.NewField[*DeviceSubRequest, string]("deviceClassName")
+	f.Selectors = diefields.NewList[*DeviceSubRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
+	f.AllocationMode = diefields.NewField[*DeviceSubRequest, DeviceAllocationMode]("allocationMode")
+	f.Count = diefields.NewField[*DeviceSubRequest, int64]("count")
+	f.Tolerations = diefields.NewList[*DeviceSubRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
+	f.Capacity = diefields.NewStruct[*DeviceSubRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
+	f.DerivedAttributes = diefields.NewList[*DeviceSubRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]("derivedAttributes")
 	return
 }}
 
@@ -3386,7 +3413,7 @@ func (d *DeviceSubRequestDieMut) DerivedAttributes() *diefields.ListMut[DeviceDe
 // DeviceTaintDie is immutable: it reads.
 // [DeviceTaintDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintDie struct {
-	diebase.DieBase[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	diebase.DieBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3394,14 +3421,14 @@ type DeviceTaintDie struct {
 
 // DeviceTaintDieMut is the mutable die of [DeviceTaint]: see [DeviceTaintDie].
 type DeviceTaintDieMut struct {
-	diebase.DieMutBase[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
 }
 
-func (*DeviceTaintDie) DieFrom(b diebase.DieBase[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDie {
+func (*DeviceTaintDie) DieFrom(b diebase.DieBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDie {
 	return &DeviceTaintDie{b}
 }
 
-func (*DeviceTaintDieMut) DieFrom(b diebase.DieMutBase[DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDieMut {
+func (*DeviceTaintDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]) *DeviceTaintDieMut {
 	return &DeviceTaintDieMut{b}
 }
 
@@ -3411,18 +3438,19 @@ var DeviceTaintBlank = diebase.Blank[DeviceTaint, *DeviceTaintDie, *DeviceTaintD
 // +k8s:deepcopy-gen=false
 
 type deviceTaintFieldsTable struct {
-	Key       diefields.Field[DeviceTaint, string]
-	Value     diefields.Field[DeviceTaint, string]
-	Effect    diefields.Field[DeviceTaint, DeviceTaintEffect]
-	TimeAdded diefields.Field[DeviceTaint, *diemetav1.Time]
+	Key       diefields.Field[*DeviceTaint, string]
+	Value     diefields.Field[*DeviceTaint, string]
+	Effect    diefields.Field[*DeviceTaint, DeviceTaintEffect]
+	TimeAdded diefields.Field[*DeviceTaint, *diemetav1.Time]
 }
 
-var deviceTaintFields = &diefields.Table[deviceTaintFieldsTable]{Build: func() (f deviceTaintFieldsTable) {
+var deviceTaintFields = &diefields.Table[*deviceTaintFieldsTable]{Build: func() (f *deviceTaintFieldsTable) {
+	f = new(deviceTaintFieldsTable)
 	_ = annotated
-	f.Key = diefields.NewField[DeviceTaint, string]("key")
-	f.Value = diefields.NewField[DeviceTaint, string]("value")
-	f.Effect = diefields.NewField[DeviceTaint, DeviceTaintEffect]("effect")
-	f.TimeAdded = diefields.NewField[DeviceTaint, *diemetav1.Time]("timeAdded")
+	f.Key = diefields.NewField[*DeviceTaint, string]("key")
+	f.Value = diefields.NewField[*DeviceTaint, string]("value")
+	f.Effect = diefields.NewField[*DeviceTaint, DeviceTaintEffect]("effect")
+	f.TimeAdded = diefields.NewField[*DeviceTaint, *diemetav1.Time]("timeAdded")
 	return
 }}
 
@@ -3510,7 +3538,7 @@ func (d *DeviceTaintDieMut) TimeAdded() diefields.OptionalMut[diemetav1.Time] {
 // DeviceTaintRuleDie is immutable: it reads.
 // [DeviceTaintRuleDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleDie struct {
-	diebase.DieObjectBase[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
+	diebase.DieObjectBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3518,14 +3546,14 @@ type DeviceTaintRuleDie struct {
 
 // DeviceTaintRuleDieMut is the mutable die of [DeviceTaintRule]: see [DeviceTaintRuleDie].
 type DeviceTaintRuleDieMut struct {
-	diebase.DieObjectMutBase[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
+	diebase.DieObjectMutBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]
 }
 
-func (*DeviceTaintRuleDie) DieFrom(b diebase.DieBase[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDie {
+func (*DeviceTaintRuleDie) DieFrom(b diebase.DieBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDie {
 	return &DeviceTaintRuleDie{diebase.AsObject(b)}
 }
 
-func (*DeviceTaintRuleDieMut) DieFrom(b diebase.DieMutBase[DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDieMut {
+func (*DeviceTaintRuleDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRule, *DeviceTaintRuleDie, *DeviceTaintRuleDieMut]) *DeviceTaintRuleDieMut {
 	return &DeviceTaintRuleDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -3535,20 +3563,21 @@ var DeviceTaintRuleBlank = diebase.BlankOf[DeviceTaintRule, *DeviceTaintRuleDie,
 // +k8s:deepcopy-gen=false
 
 type deviceTaintRuleFieldsTable struct {
-	Kind       diefields.Field[DeviceTaintRule, string]
-	APIVersion diefields.Field[DeviceTaintRule, string]
-	Metadata   diefields.Struct[DeviceTaintRule, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[DeviceTaintRule, DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
-	Status     diefields.Struct[DeviceTaintRule, DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+	Kind       diefields.Field[*DeviceTaintRule, string]
+	APIVersion diefields.Field[*DeviceTaintRule, string]
+	Metadata   diefields.Struct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
+	Status     diefields.Struct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
 }
 
-var deviceTaintRuleFields = &diefields.Table[deviceTaintRuleFieldsTable]{Build: func() (f deviceTaintRuleFieldsTable) {
+var deviceTaintRuleFields = &diefields.Table[*deviceTaintRuleFieldsTable]{Build: func() (f *deviceTaintRuleFieldsTable) {
+	f = new(deviceTaintRuleFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[DeviceTaintRule, string]("kind")
-	f.APIVersion = diefields.NewField[DeviceTaintRule, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[DeviceTaintRule, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[DeviceTaintRule, DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[DeviceTaintRule, DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]("status")
+	f.Kind = diefields.NewField[*DeviceTaintRule, string]("kind")
+	f.APIVersion = diefields.NewField[*DeviceTaintRule, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*DeviceTaintRule, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*DeviceTaintRule, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]("status")
 	return
 }}
 
@@ -3650,7 +3679,7 @@ func NewDeviceTaintRuleListMut(items ...*DeviceTaintRuleDieMut) *DeviceTaintRule
 // DeviceTaintRuleSpecDie is immutable: it reads.
 // [DeviceTaintRuleSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleSpecDie struct {
-	diebase.DieBase[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
+	diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3658,14 +3687,14 @@ type DeviceTaintRuleSpecDie struct {
 
 // DeviceTaintRuleSpecDieMut is the mutable die of [DeviceTaintRuleSpec]: see [DeviceTaintRuleSpecDie].
 type DeviceTaintRuleSpecDieMut struct {
-	diebase.DieMutBase[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
+	diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]
 }
 
-func (*DeviceTaintRuleSpecDie) DieFrom(b diebase.DieBase[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDie {
+func (*DeviceTaintRuleSpecDie) DieFrom(b diebase.DieBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDie {
 	return &DeviceTaintRuleSpecDie{b}
 }
 
-func (*DeviceTaintRuleSpecDieMut) DieFrom(b diebase.DieMutBase[DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDieMut {
+func (*DeviceTaintRuleSpecDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleSpec, *DeviceTaintRuleSpecDie, *DeviceTaintRuleSpecDieMut]) *DeviceTaintRuleSpecDieMut {
 	return &DeviceTaintRuleSpecDieMut{b}
 }
 
@@ -3675,14 +3704,15 @@ var DeviceTaintRuleSpecBlank = diebase.Blank[DeviceTaintRuleSpec, *DeviceTaintRu
 // +k8s:deepcopy-gen=false
 
 type deviceTaintRuleSpecFieldsTable struct {
-	DeviceSelector diefields.Struct[DeviceTaintRuleSpec, DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
-	Taint          diefields.Struct[DeviceTaintRuleSpec, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]
+	DeviceSelector diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
+	Taint          diefields.Struct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]
 }
 
-var deviceTaintRuleSpecFields = &diefields.Table[deviceTaintRuleSpecFieldsTable]{Build: func() (f deviceTaintRuleSpecFieldsTable) {
+var deviceTaintRuleSpecFields = &diefields.Table[*deviceTaintRuleSpecFieldsTable]{Build: func() (f *deviceTaintRuleSpecFieldsTable) {
+	f = new(deviceTaintRuleSpecFieldsTable)
 	_ = annotated
-	f.DeviceSelector = diefields.NewStruct[DeviceTaintRuleSpec, DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]("deviceSelector")
-	f.Taint = diefields.NewStruct[DeviceTaintRuleSpec, DeviceTaint, *DeviceTaintDie, *DeviceTaintDieMut]("taint")
+	f.DeviceSelector = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]("deviceSelector")
+	f.Taint = diefields.NewStruct[*DeviceTaintRuleSpec, *DeviceTaintDie, *DeviceTaintDieMut]("taint")
 	return
 }}
 
@@ -3720,7 +3750,7 @@ func (d *DeviceTaintRuleSpecDieMut) Taint() *DeviceTaintDieMut {
 // DeviceTaintRuleStatusDie is immutable: it reads.
 // [DeviceTaintRuleStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintRuleStatusDie struct {
-	diebase.DieBase[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+	diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3728,14 +3758,14 @@ type DeviceTaintRuleStatusDie struct {
 
 // DeviceTaintRuleStatusDieMut is the mutable die of [DeviceTaintRuleStatus]: see [DeviceTaintRuleStatusDie].
 type DeviceTaintRuleStatusDieMut struct {
-	diebase.DieMutBase[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
+	diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]
 }
 
-func (*DeviceTaintRuleStatusDie) DieFrom(b diebase.DieBase[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDie {
+func (*DeviceTaintRuleStatusDie) DieFrom(b diebase.DieBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDie {
 	return &DeviceTaintRuleStatusDie{b}
 }
 
-func (*DeviceTaintRuleStatusDieMut) DieFrom(b diebase.DieMutBase[DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDieMut {
+func (*DeviceTaintRuleStatusDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintRuleStatus, *DeviceTaintRuleStatusDie, *DeviceTaintRuleStatusDieMut]) *DeviceTaintRuleStatusDieMut {
 	return &DeviceTaintRuleStatusDieMut{b}
 }
 
@@ -3745,12 +3775,13 @@ var DeviceTaintRuleStatusBlank = diebase.Blank[DeviceTaintRuleStatus, *DeviceTai
 // +k8s:deepcopy-gen=false
 
 type deviceTaintRuleStatusFieldsTable struct {
-	Conditions diefields.ListMapField[DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
+	Conditions diefields.ListMapField[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut, string]
 }
 
-var deviceTaintRuleStatusFields = &diefields.Table[deviceTaintRuleStatusFieldsTable]{Build: func() (f deviceTaintRuleStatusFieldsTable) {
+var deviceTaintRuleStatusFields = &diefields.Table[*deviceTaintRuleStatusFieldsTable]{Build: func() (f *deviceTaintRuleStatusFieldsTable) {
+	f = new(deviceTaintRuleStatusFieldsTable)
 	_ = annotated
-	f.Conditions = diefields.NewListMap[DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
+	f.Conditions = diefields.NewListMap[*DeviceTaintRuleStatus, diemetav1.Condition, *diemetav1.ConditionDie, *diemetav1.ConditionDieMut]("conditions", func(k string) []any { return []any{k} }, func(e diemetav1.Condition) string { return e.Type })
 	return
 }}
 
@@ -3812,7 +3843,7 @@ func (d *DeviceTaintRuleStatusDieMut) Conditions() *diemetav1.ConditionListMapMu
 // DeviceTaintSelectorDie is immutable: it reads.
 // [DeviceTaintSelectorDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTaintSelectorDie struct {
-	diebase.DieBase[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
+	diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3820,14 +3851,14 @@ type DeviceTaintSelectorDie struct {
 
 // DeviceTaintSelectorDieMut is the mutable die of [DeviceTaintSelector]: see [DeviceTaintSelectorDie].
 type DeviceTaintSelectorDieMut struct {
-	diebase.DieMutBase[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
+	diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]
 }
 
-func (*DeviceTaintSelectorDie) DieFrom(b diebase.DieBase[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDie {
+func (*DeviceTaintSelectorDie) DieFrom(b diebase.DieBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDie {
 	return &DeviceTaintSelectorDie{b}
 }
 
-func (*DeviceTaintSelectorDieMut) DieFrom(b diebase.DieMutBase[DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDieMut {
+func (*DeviceTaintSelectorDieMut) DieFrom(b diebase.DieMutBase[*DeviceTaintSelector, *DeviceTaintSelectorDie, *DeviceTaintSelectorDieMut]) *DeviceTaintSelectorDieMut {
 	return &DeviceTaintSelectorDieMut{b}
 }
 
@@ -3837,16 +3868,17 @@ var DeviceTaintSelectorBlank = diebase.Blank[DeviceTaintSelector, *DeviceTaintSe
 // +k8s:deepcopy-gen=false
 
 type deviceTaintSelectorFieldsTable struct {
-	Driver diefields.Field[DeviceTaintSelector, *string]
-	Pool   diefields.Field[DeviceTaintSelector, *string]
-	Device diefields.Field[DeviceTaintSelector, *string]
+	Driver diefields.Field[*DeviceTaintSelector, *string]
+	Pool   diefields.Field[*DeviceTaintSelector, *string]
+	Device diefields.Field[*DeviceTaintSelector, *string]
 }
 
-var deviceTaintSelectorFields = &diefields.Table[deviceTaintSelectorFieldsTable]{Build: func() (f deviceTaintSelectorFieldsTable) {
+var deviceTaintSelectorFields = &diefields.Table[*deviceTaintSelectorFieldsTable]{Build: func() (f *deviceTaintSelectorFieldsTable) {
+	f = new(deviceTaintSelectorFieldsTable)
 	_ = annotated
-	f.Driver = diefields.NewField[DeviceTaintSelector, *string]("driver")
-	f.Pool = diefields.NewField[DeviceTaintSelector, *string]("pool")
-	f.Device = diefields.NewField[DeviceTaintSelector, *string]("device")
+	f.Driver = diefields.NewField[*DeviceTaintSelector, *string]("driver")
+	f.Pool = diefields.NewField[*DeviceTaintSelector, *string]("pool")
+	f.Device = diefields.NewField[*DeviceTaintSelector, *string]("device")
 	return
 }}
 
@@ -3913,7 +3945,7 @@ func (d *DeviceTaintSelectorDieMut) Device() diefields.OptionalMut[string] {
 // DeviceTolerationDie is immutable: it reads.
 // [DeviceTolerationDieMut], its mutable die, also writes, as DieStamp passes it.
 type DeviceTolerationDie struct {
-	diebase.DieBase[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
+	diebase.DieBase[*DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -3921,14 +3953,14 @@ type DeviceTolerationDie struct {
 
 // DeviceTolerationDieMut is the mutable die of [DeviceToleration]: see [DeviceTolerationDie].
 type DeviceTolerationDieMut struct {
-	diebase.DieMutBase[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
+	diebase.DieMutBase[*DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
 }
 
-func (*DeviceTolerationDie) DieFrom(b diebase.DieBase[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]) *DeviceTolerationDie {
+func (*DeviceTolerationDie) DieFrom(b diebase.DieBase[*DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]) *DeviceTolerationDie {
 	return &DeviceTolerationDie{b}
 }
 
-func (*DeviceTolerationDieMut) DieFrom(b diebase.DieMutBase[DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]) *DeviceTolerationDieMut {
+func (*DeviceTolerationDieMut) DieFrom(b diebase.DieMutBase[*DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]) *DeviceTolerationDieMut {
 	return &DeviceTolerationDieMut{b}
 }
 
@@ -3938,20 +3970,21 @@ var DeviceTolerationBlank = diebase.Blank[DeviceToleration, *DeviceTolerationDie
 // +k8s:deepcopy-gen=false
 
 type deviceTolerationFieldsTable struct {
-	Key               diefields.Field[DeviceToleration, string]
-	Operator          diefields.Field[DeviceToleration, DeviceTolerationOperator]
-	Value             diefields.Field[DeviceToleration, string]
-	Effect            diefields.Field[DeviceToleration, DeviceTaintEffect]
-	TolerationSeconds diefields.Field[DeviceToleration, *int64]
+	Key               diefields.Field[*DeviceToleration, string]
+	Operator          diefields.Field[*DeviceToleration, DeviceTolerationOperator]
+	Value             diefields.Field[*DeviceToleration, string]
+	Effect            diefields.Field[*DeviceToleration, DeviceTaintEffect]
+	TolerationSeconds diefields.Field[*DeviceToleration, *int64]
 }
 
-var deviceTolerationFields = &diefields.Table[deviceTolerationFieldsTable]{Build: func() (f deviceTolerationFieldsTable) {
+var deviceTolerationFields = &diefields.Table[*deviceTolerationFieldsTable]{Build: func() (f *deviceTolerationFieldsTable) {
+	f = new(deviceTolerationFieldsTable)
 	_ = annotated
-	f.Key = diefields.NewField[DeviceToleration, string]("key")
-	f.Operator = diefields.NewField[DeviceToleration, DeviceTolerationOperator]("operator")
-	f.Value = diefields.NewField[DeviceToleration, string]("value")
-	f.Effect = diefields.NewField[DeviceToleration, DeviceTaintEffect]("effect")
-	f.TolerationSeconds = diefields.NewField[DeviceToleration, *int64]("tolerationSeconds")
+	f.Key = diefields.NewField[*DeviceToleration, string]("key")
+	f.Operator = diefields.NewField[*DeviceToleration, DeviceTolerationOperator]("operator")
+	f.Value = diefields.NewField[*DeviceToleration, string]("value")
+	f.Effect = diefields.NewField[*DeviceToleration, DeviceTaintEffect]("effect")
+	f.TolerationSeconds = diefields.NewField[*DeviceToleration, *int64]("tolerationSeconds")
 	return
 }}
 
@@ -4039,7 +4072,7 @@ func (d *DeviceTolerationDieMut) TolerationSeconds() diefields.OptionalMut[int64
 // ExactDeviceRequestDie is immutable: it reads.
 // [ExactDeviceRequestDieMut], its mutable die, also writes, as DieStamp passes it.
 type ExactDeviceRequestDie struct {
-	diebase.DieBase[ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]
+	diebase.DieBase[*ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4047,14 +4080,14 @@ type ExactDeviceRequestDie struct {
 
 // ExactDeviceRequestDieMut is the mutable die of [ExactDeviceRequest]: see [ExactDeviceRequestDie].
 type ExactDeviceRequestDieMut struct {
-	diebase.DieMutBase[ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]
+	diebase.DieMutBase[*ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]
 }
 
-func (*ExactDeviceRequestDie) DieFrom(b diebase.DieBase[ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]) *ExactDeviceRequestDie {
+func (*ExactDeviceRequestDie) DieFrom(b diebase.DieBase[*ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]) *ExactDeviceRequestDie {
 	return &ExactDeviceRequestDie{b}
 }
 
-func (*ExactDeviceRequestDieMut) DieFrom(b diebase.DieMutBase[ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]) *ExactDeviceRequestDieMut {
+func (*ExactDeviceRequestDieMut) DieFrom(b diebase.DieMutBase[*ExactDeviceRequest, *ExactDeviceRequestDie, *ExactDeviceRequestDieMut]) *ExactDeviceRequestDieMut {
 	return &ExactDeviceRequestDieMut{b}
 }
 
@@ -4064,26 +4097,27 @@ var ExactDeviceRequestBlank = diebase.Blank[ExactDeviceRequest, *ExactDeviceRequ
 // +k8s:deepcopy-gen=false
 
 type exactDeviceRequestFieldsTable struct {
-	DeviceClassName   diefields.Field[ExactDeviceRequest, string]
-	Selectors         diefields.ListField[ExactDeviceRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
-	AllocationMode    diefields.Field[ExactDeviceRequest, DeviceAllocationMode]
-	Count             diefields.Field[ExactDeviceRequest, int64]
-	AdminAccess       diefields.Field[ExactDeviceRequest, *bool]
-	Tolerations       diefields.ListField[ExactDeviceRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
-	Capacity          diefields.Struct[ExactDeviceRequest, CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
-	DerivedAttributes diefields.ListField[ExactDeviceRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
+	DeviceClassName   diefields.Field[*ExactDeviceRequest, string]
+	Selectors         diefields.ListField[*ExactDeviceRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]
+	AllocationMode    diefields.Field[*ExactDeviceRequest, DeviceAllocationMode]
+	Count             diefields.Field[*ExactDeviceRequest, int64]
+	AdminAccess       diefields.Field[*ExactDeviceRequest, *bool]
+	Tolerations       diefields.ListField[*ExactDeviceRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]
+	Capacity          diefields.Struct[*ExactDeviceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]
+	DerivedAttributes diefields.ListField[*ExactDeviceRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]
 }
 
-var exactDeviceRequestFields = &diefields.Table[exactDeviceRequestFieldsTable]{Build: func() (f exactDeviceRequestFieldsTable) {
+var exactDeviceRequestFields = &diefields.Table[*exactDeviceRequestFieldsTable]{Build: func() (f *exactDeviceRequestFieldsTable) {
+	f = new(exactDeviceRequestFieldsTable)
 	_ = annotated
-	f.DeviceClassName = diefields.NewField[ExactDeviceRequest, string]("deviceClassName")
-	f.Selectors = diefields.NewList[ExactDeviceRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
-	f.AllocationMode = diefields.NewField[ExactDeviceRequest, DeviceAllocationMode]("allocationMode")
-	f.Count = diefields.NewField[ExactDeviceRequest, int64]("count")
-	f.AdminAccess = diefields.NewField[ExactDeviceRequest, *bool]("adminAccess")
-	f.Tolerations = diefields.NewList[ExactDeviceRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
-	f.Capacity = diefields.NewStruct[ExactDeviceRequest, CapacityRequirements, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
-	f.DerivedAttributes = diefields.NewList[ExactDeviceRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]("derivedAttributes")
+	f.DeviceClassName = diefields.NewField[*ExactDeviceRequest, string]("deviceClassName")
+	f.Selectors = diefields.NewList[*ExactDeviceRequest, DeviceSelector, *DeviceSelectorDie, *DeviceSelectorDieMut]("selectors")
+	f.AllocationMode = diefields.NewField[*ExactDeviceRequest, DeviceAllocationMode]("allocationMode")
+	f.Count = diefields.NewField[*ExactDeviceRequest, int64]("count")
+	f.AdminAccess = diefields.NewField[*ExactDeviceRequest, *bool]("adminAccess")
+	f.Tolerations = diefields.NewList[*ExactDeviceRequest, DeviceToleration, *DeviceTolerationDie, *DeviceTolerationDieMut]("tolerations")
+	f.Capacity = diefields.NewStruct[*ExactDeviceRequest, *CapacityRequirementsDie, *CapacityRequirementsDieMut]("capacity")
+	f.DerivedAttributes = diefields.NewList[*ExactDeviceRequest, DeviceDerivedAttribute, *DeviceDerivedAttributeDie, *DeviceDerivedAttributeDieMut]("derivedAttributes")
 	return
 }}
 
@@ -4345,7 +4379,7 @@ func (d *ExactDeviceRequestDieMut) DerivedAttributes() *diefields.ListMut[Device
 // NetworkDeviceDataDie is immutable: it reads.
 // [NetworkDeviceDataDieMut], its mutable die, also writes, as DieStamp passes it.
 type NetworkDeviceDataDie struct {
-	diebase.DieBase[NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]
+	diebase.DieBase[*NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4353,14 +4387,14 @@ type NetworkDeviceDataDie struct {
 
 // NetworkDeviceDataDieMut is the mutable die of [NetworkDeviceData]: see [NetworkDeviceDataDie].
 type NetworkDeviceDataDieMut struct {
-	diebase.DieMutBase[NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]
+	diebase.DieMutBase[*NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]
 }
 
-func (*NetworkDeviceDataDie) DieFrom(b diebase.DieBase[NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]) *NetworkDeviceDataDie {
+func (*NetworkDeviceDataDie) DieFrom(b diebase.DieBase[*NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]) *NetworkDeviceDataDie {
 	return &NetworkDeviceDataDie{b}
 }
 
-func (*NetworkDeviceDataDieMut) DieFrom(b diebase.DieMutBase[NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]) *NetworkDeviceDataDieMut {
+func (*NetworkDeviceDataDieMut) DieFrom(b diebase.DieMutBase[*NetworkDeviceData, *NetworkDeviceDataDie, *NetworkDeviceDataDieMut]) *NetworkDeviceDataDieMut {
 	return &NetworkDeviceDataDieMut{b}
 }
 
@@ -4370,16 +4404,17 @@ var NetworkDeviceDataBlank = diebase.Blank[NetworkDeviceData, *NetworkDeviceData
 // +k8s:deepcopy-gen=false
 
 type networkDeviceDataFieldsTable struct {
-	InterfaceName   diefields.Field[NetworkDeviceData, string]
-	IPs             diefields.ListField[NetworkDeviceData, string, diefields.Value[string], diefields.ValueMut[string]]
-	HardwareAddress diefields.Field[NetworkDeviceData, string]
+	InterfaceName   diefields.Field[*NetworkDeviceData, string]
+	IPs             diefields.ListField[*NetworkDeviceData, string, diefields.Value[string], diefields.ValueMut[string]]
+	HardwareAddress diefields.Field[*NetworkDeviceData, string]
 }
 
-var networkDeviceDataFields = &diefields.Table[networkDeviceDataFieldsTable]{Build: func() (f networkDeviceDataFieldsTable) {
+var networkDeviceDataFields = &diefields.Table[*networkDeviceDataFieldsTable]{Build: func() (f *networkDeviceDataFieldsTable) {
+	f = new(networkDeviceDataFieldsTable)
 	_ = annotated
-	f.InterfaceName = diefields.NewField[NetworkDeviceData, string]("interfaceName")
-	f.IPs = diefields.NewValueList[NetworkDeviceData, string]("ips")
-	f.HardwareAddress = diefields.NewField[NetworkDeviceData, string]("hardwareAddress")
+	f.InterfaceName = diefields.NewField[*NetworkDeviceData, string]("interfaceName")
+	f.IPs = diefields.NewValueList[*NetworkDeviceData, string]("ips")
+	f.HardwareAddress = diefields.NewField[*NetworkDeviceData, string]("hardwareAddress")
 	return
 }}
 
@@ -4443,7 +4478,7 @@ func (d *NetworkDeviceDataDieMut) HardwareAddress() diefields.ValueMut[string] {
 // NodeAllocatableMappingDie is immutable: it reads.
 // [NodeAllocatableMappingDieMut], its mutable die, also writes, as DieStamp passes it.
 type NodeAllocatableMappingDie struct {
-	diebase.DieBase[NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]
+	diebase.DieBase[*NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4451,14 +4486,14 @@ type NodeAllocatableMappingDie struct {
 
 // NodeAllocatableMappingDieMut is the mutable die of [NodeAllocatableMapping]: see [NodeAllocatableMappingDie].
 type NodeAllocatableMappingDieMut struct {
-	diebase.DieMutBase[NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]
+	diebase.DieMutBase[*NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]
 }
 
-func (*NodeAllocatableMappingDie) DieFrom(b diebase.DieBase[NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]) *NodeAllocatableMappingDie {
+func (*NodeAllocatableMappingDie) DieFrom(b diebase.DieBase[*NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]) *NodeAllocatableMappingDie {
 	return &NodeAllocatableMappingDie{b}
 }
 
-func (*NodeAllocatableMappingDieMut) DieFrom(b diebase.DieMutBase[NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]) *NodeAllocatableMappingDieMut {
+func (*NodeAllocatableMappingDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]) *NodeAllocatableMappingDieMut {
 	return &NodeAllocatableMappingDieMut{b}
 }
 
@@ -4468,16 +4503,17 @@ var NodeAllocatableMappingBlank = diebase.Blank[NodeAllocatableMapping, *NodeAll
 // +k8s:deepcopy-gen=false
 
 type nodeAllocatableMappingFieldsTable struct {
-	CapacityKey        diefields.Field[NodeAllocatableMapping, *QualifiedName]
-	CapacityMultiplier diefields.Field[NodeAllocatableMapping, *resource.Quantity]
-	DeviceMultiplier   diefields.Field[NodeAllocatableMapping, *resource.Quantity]
+	CapacityKey        diefields.Field[*NodeAllocatableMapping, *QualifiedName]
+	CapacityMultiplier diefields.Field[*NodeAllocatableMapping, *resource.Quantity]
+	DeviceMultiplier   diefields.Field[*NodeAllocatableMapping, *resource.Quantity]
 }
 
-var nodeAllocatableMappingFields = &diefields.Table[nodeAllocatableMappingFieldsTable]{Build: func() (f nodeAllocatableMappingFieldsTable) {
+var nodeAllocatableMappingFields = &diefields.Table[*nodeAllocatableMappingFieldsTable]{Build: func() (f *nodeAllocatableMappingFieldsTable) {
+	f = new(nodeAllocatableMappingFieldsTable)
 	_ = annotated
-	f.CapacityKey = diefields.NewField[NodeAllocatableMapping, *QualifiedName]("capacityKey")
-	f.CapacityMultiplier = diefields.NewField[NodeAllocatableMapping, *resource.Quantity]("capacityMultiplier")
-	f.DeviceMultiplier = diefields.NewField[NodeAllocatableMapping, *resource.Quantity]("deviceMultiplier")
+	f.CapacityKey = diefields.NewField[*NodeAllocatableMapping, *QualifiedName]("capacityKey")
+	f.CapacityMultiplier = diefields.NewField[*NodeAllocatableMapping, *resource.Quantity]("capacityMultiplier")
+	f.DeviceMultiplier = diefields.NewField[*NodeAllocatableMapping, *resource.Quantity]("deviceMultiplier")
 	return
 }}
 
@@ -4563,7 +4599,7 @@ func (d *NodeAllocatableMappingDieMut) DeviceMultiplier() diefields.OptionalMut[
 // NodeAllocatableOverheadDie is immutable: it reads.
 // [NodeAllocatableOverheadDieMut], its mutable die, also writes, as DieStamp passes it.
 type NodeAllocatableOverheadDie struct {
-	diebase.DieBase[NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]
+	diebase.DieBase[*NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4571,14 +4607,14 @@ type NodeAllocatableOverheadDie struct {
 
 // NodeAllocatableOverheadDieMut is the mutable die of [NodeAllocatableOverhead]: see [NodeAllocatableOverheadDie].
 type NodeAllocatableOverheadDieMut struct {
-	diebase.DieMutBase[NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]
+	diebase.DieMutBase[*NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]
 }
 
-func (*NodeAllocatableOverheadDie) DieFrom(b diebase.DieBase[NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]) *NodeAllocatableOverheadDie {
+func (*NodeAllocatableOverheadDie) DieFrom(b diebase.DieBase[*NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]) *NodeAllocatableOverheadDie {
 	return &NodeAllocatableOverheadDie{b}
 }
 
-func (*NodeAllocatableOverheadDieMut) DieFrom(b diebase.DieMutBase[NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]) *NodeAllocatableOverheadDieMut {
+func (*NodeAllocatableOverheadDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]) *NodeAllocatableOverheadDieMut {
 	return &NodeAllocatableOverheadDieMut{b}
 }
 
@@ -4588,14 +4624,15 @@ var NodeAllocatableOverheadBlank = diebase.Blank[NodeAllocatableOverhead, *NodeA
 // +k8s:deepcopy-gen=false
 
 type nodeAllocatableOverheadFieldsTable struct {
-	PerPod       diefields.Field[NodeAllocatableOverhead, *resource.Quantity]
-	PerContainer diefields.Field[NodeAllocatableOverhead, *resource.Quantity]
+	PerPod       diefields.Field[*NodeAllocatableOverhead, *resource.Quantity]
+	PerContainer diefields.Field[*NodeAllocatableOverhead, *resource.Quantity]
 }
 
-var nodeAllocatableOverheadFields = &diefields.Table[nodeAllocatableOverheadFieldsTable]{Build: func() (f nodeAllocatableOverheadFieldsTable) {
+var nodeAllocatableOverheadFields = &diefields.Table[*nodeAllocatableOverheadFieldsTable]{Build: func() (f *nodeAllocatableOverheadFieldsTable) {
+	f = new(nodeAllocatableOverheadFieldsTable)
 	_ = annotated
-	f.PerPod = diefields.NewField[NodeAllocatableOverhead, *resource.Quantity]("perPod")
-	f.PerContainer = diefields.NewField[NodeAllocatableOverhead, *resource.Quantity]("perContainer")
+	f.PerPod = diefields.NewField[*NodeAllocatableOverhead, *resource.Quantity]("perPod")
+	f.PerContainer = diefields.NewField[*NodeAllocatableOverhead, *resource.Quantity]("perContainer")
 	return
 }}
 
@@ -4647,7 +4684,7 @@ func (d *NodeAllocatableOverheadDieMut) PerContainer() diefields.OptionalMut[res
 // NodeAllocatableResourceDie is immutable: it reads.
 // [NodeAllocatableResourceDieMut], its mutable die, also writes, as DieStamp passes it.
 type NodeAllocatableResourceDie struct {
-	diebase.DieBase[NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]
+	diebase.DieBase[*NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4655,14 +4692,14 @@ type NodeAllocatableResourceDie struct {
 
 // NodeAllocatableResourceDieMut is the mutable die of [NodeAllocatableResource]: see [NodeAllocatableResourceDie].
 type NodeAllocatableResourceDieMut struct {
-	diebase.DieMutBase[NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]
+	diebase.DieMutBase[*NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]
 }
 
-func (*NodeAllocatableResourceDie) DieFrom(b diebase.DieBase[NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]) *NodeAllocatableResourceDie {
+func (*NodeAllocatableResourceDie) DieFrom(b diebase.DieBase[*NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]) *NodeAllocatableResourceDie {
 	return &NodeAllocatableResourceDie{b}
 }
 
-func (*NodeAllocatableResourceDieMut) DieFrom(b diebase.DieMutBase[NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]) *NodeAllocatableResourceDieMut {
+func (*NodeAllocatableResourceDieMut) DieFrom(b diebase.DieMutBase[*NodeAllocatableResource, *NodeAllocatableResourceDie, *NodeAllocatableResourceDieMut]) *NodeAllocatableResourceDieMut {
 	return &NodeAllocatableResourceDieMut{b}
 }
 
@@ -4672,14 +4709,15 @@ var NodeAllocatableResourceBlank = diebase.Blank[NodeAllocatableResource, *NodeA
 // +k8s:deepcopy-gen=false
 
 type nodeAllocatableResourceFieldsTable struct {
-	Mapping  diefields.Struct[NodeAllocatableResource, NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]
-	Overhead diefields.Struct[NodeAllocatableResource, NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]
+	Mapping  diefields.Struct[*NodeAllocatableResource, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]
+	Overhead diefields.Struct[*NodeAllocatableResource, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]
 }
 
-var nodeAllocatableResourceFields = &diefields.Table[nodeAllocatableResourceFieldsTable]{Build: func() (f nodeAllocatableResourceFieldsTable) {
+var nodeAllocatableResourceFields = &diefields.Table[*nodeAllocatableResourceFieldsTable]{Build: func() (f *nodeAllocatableResourceFieldsTable) {
+	f = new(nodeAllocatableResourceFieldsTable)
 	_ = annotated
-	f.Mapping = diefields.NewStruct[NodeAllocatableResource, NodeAllocatableMapping, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]("mapping")
-	f.Overhead = diefields.NewStruct[NodeAllocatableResource, NodeAllocatableOverhead, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]("overhead")
+	f.Mapping = diefields.NewStruct[*NodeAllocatableResource, *NodeAllocatableMappingDie, *NodeAllocatableMappingDieMut]("mapping")
+	f.Overhead = diefields.NewStruct[*NodeAllocatableResource, *NodeAllocatableOverheadDie, *NodeAllocatableOverheadDieMut]("overhead")
 	return
 }}
 
@@ -4734,7 +4772,7 @@ func (d *NodeAllocatableResourceDieMut) Overhead() *NodeAllocatableOverheadDieMu
 // OpaqueDeviceConfigurationDie is immutable: it reads.
 // [OpaqueDeviceConfigurationDieMut], its mutable die, also writes, as DieStamp passes it.
 type OpaqueDeviceConfigurationDie struct {
-	diebase.DieBase[OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	diebase.DieBase[*OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4742,14 +4780,14 @@ type OpaqueDeviceConfigurationDie struct {
 
 // OpaqueDeviceConfigurationDieMut is the mutable die of [OpaqueDeviceConfiguration]: see [OpaqueDeviceConfigurationDie].
 type OpaqueDeviceConfigurationDieMut struct {
-	diebase.DieMutBase[OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
+	diebase.DieMutBase[*OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]
 }
 
-func (*OpaqueDeviceConfigurationDie) DieFrom(b diebase.DieBase[OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]) *OpaqueDeviceConfigurationDie {
+func (*OpaqueDeviceConfigurationDie) DieFrom(b diebase.DieBase[*OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]) *OpaqueDeviceConfigurationDie {
 	return &OpaqueDeviceConfigurationDie{b}
 }
 
-func (*OpaqueDeviceConfigurationDieMut) DieFrom(b diebase.DieMutBase[OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]) *OpaqueDeviceConfigurationDieMut {
+func (*OpaqueDeviceConfigurationDieMut) DieFrom(b diebase.DieMutBase[*OpaqueDeviceConfiguration, *OpaqueDeviceConfigurationDie, *OpaqueDeviceConfigurationDieMut]) *OpaqueDeviceConfigurationDieMut {
 	return &OpaqueDeviceConfigurationDieMut{b}
 }
 
@@ -4759,14 +4797,15 @@ var OpaqueDeviceConfigurationBlank = diebase.Blank[OpaqueDeviceConfiguration, *O
 // +k8s:deepcopy-gen=false
 
 type opaqueDeviceConfigurationFieldsTable struct {
-	Driver     diefields.Field[OpaqueDeviceConfiguration, string]
-	Parameters diefields.Field[OpaqueDeviceConfiguration, runtime.RawExtension]
+	Driver     diefields.Field[*OpaqueDeviceConfiguration, string]
+	Parameters diefields.Field[*OpaqueDeviceConfiguration, runtime.RawExtension]
 }
 
-var opaqueDeviceConfigurationFields = &diefields.Table[opaqueDeviceConfigurationFieldsTable]{Build: func() (f opaqueDeviceConfigurationFieldsTable) {
+var opaqueDeviceConfigurationFields = &diefields.Table[*opaqueDeviceConfigurationFieldsTable]{Build: func() (f *opaqueDeviceConfigurationFieldsTable) {
+	f = new(opaqueDeviceConfigurationFieldsTable)
 	_ = annotated
-	f.Driver = diefields.NewField[OpaqueDeviceConfiguration, string]("driver")
-	f.Parameters = diefields.NewField[OpaqueDeviceConfiguration, runtime.RawExtension]("parameters")
+	f.Driver = diefields.NewField[*OpaqueDeviceConfiguration, string]("driver")
+	f.Parameters = diefields.NewField[*OpaqueDeviceConfiguration, runtime.RawExtension]("parameters")
 	return
 }}
 
@@ -4826,7 +4865,7 @@ func (d *OpaqueDeviceConfigurationDieMut) Parameters() diefields.ValueMut[runtim
 // ResourceClaimDie is immutable: it reads.
 // [ResourceClaimDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceClaimDie struct {
-	diebase.DieObjectBase[ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]
+	diebase.DieObjectBase[*ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4834,14 +4873,14 @@ type ResourceClaimDie struct {
 
 // ResourceClaimDieMut is the mutable die of [ResourceClaim]: see [ResourceClaimDie].
 type ResourceClaimDieMut struct {
-	diebase.DieObjectMutBase[ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]
+	diebase.DieObjectMutBase[*ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]
 }
 
-func (*ResourceClaimDie) DieFrom(b diebase.DieBase[ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]) *ResourceClaimDie {
+func (*ResourceClaimDie) DieFrom(b diebase.DieBase[*ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]) *ResourceClaimDie {
 	return &ResourceClaimDie{diebase.AsObject(b)}
 }
 
-func (*ResourceClaimDieMut) DieFrom(b diebase.DieMutBase[ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]) *ResourceClaimDieMut {
+func (*ResourceClaimDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaim, *ResourceClaimDie, *ResourceClaimDieMut]) *ResourceClaimDieMut {
 	return &ResourceClaimDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -4851,20 +4890,21 @@ var ResourceClaimBlank = diebase.BlankOf[ResourceClaim, *ResourceClaimDie, *Reso
 // +k8s:deepcopy-gen=false
 
 type resourceClaimFieldsTable struct {
-	Kind       diefields.Field[ResourceClaim, string]
-	APIVersion diefields.Field[ResourceClaim, string]
-	Metadata   diefields.Struct[ResourceClaim, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[ResourceClaim, ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
-	Status     diefields.Struct[ResourceClaim, ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]
+	Kind       diefields.Field[*ResourceClaim, string]
+	APIVersion diefields.Field[*ResourceClaim, string]
+	Metadata   diefields.Struct[*ResourceClaim, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*ResourceClaim, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
+	Status     diefields.Struct[*ResourceClaim, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]
 }
 
-var resourceClaimFields = &diefields.Table[resourceClaimFieldsTable]{Build: func() (f resourceClaimFieldsTable) {
+var resourceClaimFields = &diefields.Table[*resourceClaimFieldsTable]{Build: func() (f *resourceClaimFieldsTable) {
+	f = new(resourceClaimFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ResourceClaim, string]("kind")
-	f.APIVersion = diefields.NewField[ResourceClaim, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ResourceClaim, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ResourceClaim, ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]("spec")
-	f.Status = diefields.NewStruct[ResourceClaim, ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]("status")
+	f.Kind = diefields.NewField[*ResourceClaim, string]("kind")
+	f.APIVersion = diefields.NewField[*ResourceClaim, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ResourceClaim, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ResourceClaim, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]("spec")
+	f.Status = diefields.NewStruct[*ResourceClaim, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]("status")
 	return
 }}
 
@@ -4944,7 +4984,7 @@ func (d *ResourceClaimDieMut) Status() *ResourceClaimStatusDieMut {
 // ResourceClaimConsumerReferenceDie is immutable: it reads.
 // [ResourceClaimConsumerReferenceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceClaimConsumerReferenceDie struct {
-	diebase.DieBase[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]
+	diebase.DieBase[*ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -4952,14 +4992,14 @@ type ResourceClaimConsumerReferenceDie struct {
 
 // ResourceClaimConsumerReferenceDieMut is the mutable die of [ResourceClaimConsumerReference]: see [ResourceClaimConsumerReferenceDie].
 type ResourceClaimConsumerReferenceDieMut struct {
-	diebase.DieMutBase[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]
+	diebase.DieMutBase[*ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]
 }
 
-func (*ResourceClaimConsumerReferenceDie) DieFrom(b diebase.DieBase[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]) *ResourceClaimConsumerReferenceDie {
+func (*ResourceClaimConsumerReferenceDie) DieFrom(b diebase.DieBase[*ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]) *ResourceClaimConsumerReferenceDie {
 	return &ResourceClaimConsumerReferenceDie{b}
 }
 
-func (*ResourceClaimConsumerReferenceDieMut) DieFrom(b diebase.DieMutBase[ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]) *ResourceClaimConsumerReferenceDieMut {
+func (*ResourceClaimConsumerReferenceDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]) *ResourceClaimConsumerReferenceDieMut {
 	return &ResourceClaimConsumerReferenceDieMut{b}
 }
 
@@ -4969,18 +5009,19 @@ var ResourceClaimConsumerReferenceBlank = diebase.Blank[ResourceClaimConsumerRef
 // +k8s:deepcopy-gen=false
 
 type resourceClaimConsumerReferenceFieldsTable struct {
-	APIGroup diefields.Field[ResourceClaimConsumerReference, string]
-	Resource diefields.Field[ResourceClaimConsumerReference, string]
-	Name     diefields.Field[ResourceClaimConsumerReference, string]
-	UID      diefields.Field[ResourceClaimConsumerReference, types.UID]
+	APIGroup diefields.Field[*ResourceClaimConsumerReference, string]
+	Resource diefields.Field[*ResourceClaimConsumerReference, string]
+	Name     diefields.Field[*ResourceClaimConsumerReference, string]
+	UID      diefields.Field[*ResourceClaimConsumerReference, types.UID]
 }
 
-var resourceClaimConsumerReferenceFields = &diefields.Table[resourceClaimConsumerReferenceFieldsTable]{Build: func() (f resourceClaimConsumerReferenceFieldsTable) {
+var resourceClaimConsumerReferenceFields = &diefields.Table[*resourceClaimConsumerReferenceFieldsTable]{Build: func() (f *resourceClaimConsumerReferenceFieldsTable) {
+	f = new(resourceClaimConsumerReferenceFieldsTable)
 	_ = annotated
-	f.APIGroup = diefields.NewField[ResourceClaimConsumerReference, string]("apiGroup")
-	f.Resource = diefields.NewField[ResourceClaimConsumerReference, string]("resource")
-	f.Name = diefields.NewField[ResourceClaimConsumerReference, string]("name")
-	f.UID = diefields.NewField[ResourceClaimConsumerReference, types.UID]("uid")
+	f.APIGroup = diefields.NewField[*ResourceClaimConsumerReference, string]("apiGroup")
+	f.Resource = diefields.NewField[*ResourceClaimConsumerReference, string]("resource")
+	f.Name = diefields.NewField[*ResourceClaimConsumerReference, string]("name")
+	f.UID = diefields.NewField[*ResourceClaimConsumerReference, types.UID]("uid")
 	return
 }}
 
@@ -5058,7 +5099,7 @@ func NewResourceClaimListMut(items ...*ResourceClaimDieMut) *ResourceClaimListDi
 // ResourceClaimSpecDie is immutable: it reads.
 // [ResourceClaimSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceClaimSpecDie struct {
-	diebase.DieBase[ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
+	diebase.DieBase[*ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -5066,14 +5107,14 @@ type ResourceClaimSpecDie struct {
 
 // ResourceClaimSpecDieMut is the mutable die of [ResourceClaimSpec]: see [ResourceClaimSpecDie].
 type ResourceClaimSpecDieMut struct {
-	diebase.DieMutBase[ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
+	diebase.DieMutBase[*ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
 }
 
-func (*ResourceClaimSpecDie) DieFrom(b diebase.DieBase[ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]) *ResourceClaimSpecDie {
+func (*ResourceClaimSpecDie) DieFrom(b diebase.DieBase[*ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]) *ResourceClaimSpecDie {
 	return &ResourceClaimSpecDie{b}
 }
 
-func (*ResourceClaimSpecDieMut) DieFrom(b diebase.DieMutBase[ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]) *ResourceClaimSpecDieMut {
+func (*ResourceClaimSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]) *ResourceClaimSpecDieMut {
 	return &ResourceClaimSpecDieMut{b}
 }
 
@@ -5083,12 +5124,13 @@ var ResourceClaimSpecBlank = diebase.Blank[ResourceClaimSpec, *ResourceClaimSpec
 // +k8s:deepcopy-gen=false
 
 type resourceClaimSpecFieldsTable struct {
-	Devices diefields.Struct[ResourceClaimSpec, DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]
+	Devices diefields.Struct[*ResourceClaimSpec, *DeviceClaimDie, *DeviceClaimDieMut]
 }
 
-var resourceClaimSpecFields = &diefields.Table[resourceClaimSpecFieldsTable]{Build: func() (f resourceClaimSpecFieldsTable) {
+var resourceClaimSpecFields = &diefields.Table[*resourceClaimSpecFieldsTable]{Build: func() (f *resourceClaimSpecFieldsTable) {
+	f = new(resourceClaimSpecFieldsTable)
 	_ = annotated
-	f.Devices = diefields.NewStruct[ResourceClaimSpec, DeviceClaim, *DeviceClaimDie, *DeviceClaimDieMut]("devices")
+	f.Devices = diefields.NewStruct[*ResourceClaimSpec, *DeviceClaimDie, *DeviceClaimDieMut]("devices")
 	return
 }}
 
@@ -5111,7 +5153,7 @@ func (d *ResourceClaimSpecDieMut) Devices() *DeviceClaimDieMut {
 // ResourceClaimStatusDie is immutable: it reads.
 // [ResourceClaimStatusDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceClaimStatusDie struct {
-	diebase.DieBase[ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]
+	diebase.DieBase[*ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -5119,14 +5161,14 @@ type ResourceClaimStatusDie struct {
 
 // ResourceClaimStatusDieMut is the mutable die of [ResourceClaimStatus]: see [ResourceClaimStatusDie].
 type ResourceClaimStatusDieMut struct {
-	diebase.DieMutBase[ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]
+	diebase.DieMutBase[*ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]
 }
 
-func (*ResourceClaimStatusDie) DieFrom(b diebase.DieBase[ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]) *ResourceClaimStatusDie {
+func (*ResourceClaimStatusDie) DieFrom(b diebase.DieBase[*ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]) *ResourceClaimStatusDie {
 	return &ResourceClaimStatusDie{b}
 }
 
-func (*ResourceClaimStatusDieMut) DieFrom(b diebase.DieMutBase[ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]) *ResourceClaimStatusDieMut {
+func (*ResourceClaimStatusDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimStatus, *ResourceClaimStatusDie, *ResourceClaimStatusDieMut]) *ResourceClaimStatusDieMut {
 	return &ResourceClaimStatusDieMut{b}
 }
 
@@ -5136,16 +5178,17 @@ var ResourceClaimStatusBlank = diebase.Blank[ResourceClaimStatus, *ResourceClaim
 // +k8s:deepcopy-gen=false
 
 type resourceClaimStatusFieldsTable struct {
-	Allocation  diefields.Struct[ResourceClaimStatus, AllocationResult, *AllocationResultDie, *AllocationResultDieMut]
-	ReservedFor diefields.ListMapField[ResourceClaimStatus, ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut, types.UID]
-	Devices     diefields.ListMapField[ResourceClaimStatus, AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut, AllocatedDeviceStatusKey]
+	Allocation  diefields.Struct[*ResourceClaimStatus, *AllocationResultDie, *AllocationResultDieMut]
+	ReservedFor diefields.ListMapField[*ResourceClaimStatus, ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut, types.UID]
+	Devices     diefields.ListMapField[*ResourceClaimStatus, AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut, AllocatedDeviceStatusKey]
 }
 
-var resourceClaimStatusFields = &diefields.Table[resourceClaimStatusFieldsTable]{Build: func() (f resourceClaimStatusFieldsTable) {
+var resourceClaimStatusFields = &diefields.Table[*resourceClaimStatusFieldsTable]{Build: func() (f *resourceClaimStatusFieldsTable) {
+	f = new(resourceClaimStatusFieldsTable)
 	_ = annotated
-	f.Allocation = diefields.NewStruct[ResourceClaimStatus, AllocationResult, *AllocationResultDie, *AllocationResultDieMut]("allocation")
-	f.ReservedFor = diefields.NewListMap[ResourceClaimStatus, ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]("reservedFor", func(k types.UID) []any { return []any{k} }, func(e ResourceClaimConsumerReference) types.UID { return e.UID })
-	f.Devices = diefields.NewListMap[ResourceClaimStatus, AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]("devices", func(k AllocatedDeviceStatusKey) []any { return []any{k.Driver, k.Device, k.Pool, k.ShareID} }, func(e AllocatedDeviceStatus) AllocatedDeviceStatusKey {
+	f.Allocation = diefields.NewStruct[*ResourceClaimStatus, *AllocationResultDie, *AllocationResultDieMut]("allocation")
+	f.ReservedFor = diefields.NewListMap[*ResourceClaimStatus, ResourceClaimConsumerReference, *ResourceClaimConsumerReferenceDie, *ResourceClaimConsumerReferenceDieMut]("reservedFor", func(k types.UID) []any { return []any{k} }, func(e ResourceClaimConsumerReference) types.UID { return e.UID })
+	f.Devices = diefields.NewListMap[*ResourceClaimStatus, AllocatedDeviceStatus, *AllocatedDeviceStatusDie, *AllocatedDeviceStatusDieMut]("devices", func(k AllocatedDeviceStatusKey) []any { return []any{k.Driver, k.Device, k.Pool, k.ShareID} }, func(e AllocatedDeviceStatus) AllocatedDeviceStatusKey {
 		return AllocatedDeviceStatusKey{Driver: e.Driver, Device: e.Device, Pool: e.Pool, ShareID: e.ShareID}
 	})
 	return
@@ -5229,7 +5272,7 @@ func (d *ResourceClaimStatusDieMut) Devices() *AllocatedDeviceStatusListMapMut {
 // ResourceClaimTemplateDie is immutable: it reads.
 // [ResourceClaimTemplateDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceClaimTemplateDie struct {
-	diebase.DieObjectBase[ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]
+	diebase.DieObjectBase[*ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -5237,14 +5280,14 @@ type ResourceClaimTemplateDie struct {
 
 // ResourceClaimTemplateDieMut is the mutable die of [ResourceClaimTemplate]: see [ResourceClaimTemplateDie].
 type ResourceClaimTemplateDieMut struct {
-	diebase.DieObjectMutBase[ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]
+	diebase.DieObjectMutBase[*ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]
 }
 
-func (*ResourceClaimTemplateDie) DieFrom(b diebase.DieBase[ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]) *ResourceClaimTemplateDie {
+func (*ResourceClaimTemplateDie) DieFrom(b diebase.DieBase[*ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]) *ResourceClaimTemplateDie {
 	return &ResourceClaimTemplateDie{diebase.AsObject(b)}
 }
 
-func (*ResourceClaimTemplateDieMut) DieFrom(b diebase.DieMutBase[ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]) *ResourceClaimTemplateDieMut {
+func (*ResourceClaimTemplateDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimTemplate, *ResourceClaimTemplateDie, *ResourceClaimTemplateDieMut]) *ResourceClaimTemplateDieMut {
 	return &ResourceClaimTemplateDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -5254,18 +5297,19 @@ var ResourceClaimTemplateBlank = diebase.BlankOf[ResourceClaimTemplate, *Resourc
 // +k8s:deepcopy-gen=false
 
 type resourceClaimTemplateFieldsTable struct {
-	Kind       diefields.Field[ResourceClaimTemplate, string]
-	APIVersion diefields.Field[ResourceClaimTemplate, string]
-	Metadata   diefields.Struct[ResourceClaimTemplate, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[ResourceClaimTemplate, ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]
+	Kind       diefields.Field[*ResourceClaimTemplate, string]
+	APIVersion diefields.Field[*ResourceClaimTemplate, string]
+	Metadata   diefields.Struct[*ResourceClaimTemplate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*ResourceClaimTemplate, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]
 }
 
-var resourceClaimTemplateFields = &diefields.Table[resourceClaimTemplateFieldsTable]{Build: func() (f resourceClaimTemplateFieldsTable) {
+var resourceClaimTemplateFields = &diefields.Table[*resourceClaimTemplateFieldsTable]{Build: func() (f *resourceClaimTemplateFieldsTable) {
+	f = new(resourceClaimTemplateFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ResourceClaimTemplate, string]("kind")
-	f.APIVersion = diefields.NewField[ResourceClaimTemplate, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ResourceClaimTemplate, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ResourceClaimTemplate, ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*ResourceClaimTemplate, string]("kind")
+	f.APIVersion = diefields.NewField[*ResourceClaimTemplate, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ResourceClaimTemplate, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ResourceClaimTemplate, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]("spec")
 	return
 }}
 
@@ -5361,7 +5405,7 @@ func NewResourceClaimTemplateListMut(items ...*ResourceClaimTemplateDieMut) *Res
 // ResourceClaimTemplateSpecDie is immutable: it reads.
 // [ResourceClaimTemplateSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceClaimTemplateSpecDie struct {
-	diebase.DieBase[ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]
+	diebase.DieBase[*ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -5369,14 +5413,14 @@ type ResourceClaimTemplateSpecDie struct {
 
 // ResourceClaimTemplateSpecDieMut is the mutable die of [ResourceClaimTemplateSpec]: see [ResourceClaimTemplateSpecDie].
 type ResourceClaimTemplateSpecDieMut struct {
-	diebase.DieMutBase[ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]
+	diebase.DieMutBase[*ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]
 }
 
-func (*ResourceClaimTemplateSpecDie) DieFrom(b diebase.DieBase[ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]) *ResourceClaimTemplateSpecDie {
+func (*ResourceClaimTemplateSpecDie) DieFrom(b diebase.DieBase[*ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]) *ResourceClaimTemplateSpecDie {
 	return &ResourceClaimTemplateSpecDie{b}
 }
 
-func (*ResourceClaimTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]) *ResourceClaimTemplateSpecDieMut {
+func (*ResourceClaimTemplateSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourceClaimTemplateSpec, *ResourceClaimTemplateSpecDie, *ResourceClaimTemplateSpecDieMut]) *ResourceClaimTemplateSpecDieMut {
 	return &ResourceClaimTemplateSpecDieMut{b}
 }
 
@@ -5386,14 +5430,15 @@ var ResourceClaimTemplateSpecBlank = diebase.Blank[ResourceClaimTemplateSpec, *R
 // +k8s:deepcopy-gen=false
 
 type resourceClaimTemplateSpecFieldsTable struct {
-	Metadata diefields.Struct[ResourceClaimTemplateSpec, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec     diefields.Struct[ResourceClaimTemplateSpec, ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
+	Metadata diefields.Struct[*ResourceClaimTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec     diefields.Struct[*ResourceClaimTemplateSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]
 }
 
-var resourceClaimTemplateSpecFields = &diefields.Table[resourceClaimTemplateSpecFieldsTable]{Build: func() (f resourceClaimTemplateSpecFieldsTable) {
+var resourceClaimTemplateSpecFields = &diefields.Table[*resourceClaimTemplateSpecFieldsTable]{Build: func() (f *resourceClaimTemplateSpecFieldsTable) {
+	f = new(resourceClaimTemplateSpecFieldsTable)
 	_ = annotated
-	f.Metadata = diefields.NewStruct[ResourceClaimTemplateSpec, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ResourceClaimTemplateSpec, ResourceClaimSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]("spec")
+	f.Metadata = diefields.NewStruct[*ResourceClaimTemplateSpec, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ResourceClaimTemplateSpec, *ResourceClaimSpecDie, *ResourceClaimSpecDieMut]("spec")
 	return
 }}
 
@@ -5433,7 +5478,7 @@ func (d *ResourceClaimTemplateSpecDieMut) Spec() *ResourceClaimSpecDieMut {
 // ResourcePoolDie is immutable: it reads.
 // [ResourcePoolDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourcePoolDie struct {
-	diebase.DieBase[ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]
+	diebase.DieBase[*ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -5441,14 +5486,14 @@ type ResourcePoolDie struct {
 
 // ResourcePoolDieMut is the mutable die of [ResourcePool]: see [ResourcePoolDie].
 type ResourcePoolDieMut struct {
-	diebase.DieMutBase[ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]
+	diebase.DieMutBase[*ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]
 }
 
-func (*ResourcePoolDie) DieFrom(b diebase.DieBase[ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]) *ResourcePoolDie {
+func (*ResourcePoolDie) DieFrom(b diebase.DieBase[*ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]) *ResourcePoolDie {
 	return &ResourcePoolDie{b}
 }
 
-func (*ResourcePoolDieMut) DieFrom(b diebase.DieMutBase[ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]) *ResourcePoolDieMut {
+func (*ResourcePoolDieMut) DieFrom(b diebase.DieMutBase[*ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]) *ResourcePoolDieMut {
 	return &ResourcePoolDieMut{b}
 }
 
@@ -5458,16 +5503,17 @@ var ResourcePoolBlank = diebase.Blank[ResourcePool, *ResourcePoolDie, *ResourceP
 // +k8s:deepcopy-gen=false
 
 type resourcePoolFieldsTable struct {
-	Name               diefields.Field[ResourcePool, string]
-	Generation         diefields.Field[ResourcePool, int64]
-	ResourceSliceCount diefields.Field[ResourcePool, int64]
+	Name               diefields.Field[*ResourcePool, string]
+	Generation         diefields.Field[*ResourcePool, int64]
+	ResourceSliceCount diefields.Field[*ResourcePool, int64]
 }
 
-var resourcePoolFields = &diefields.Table[resourcePoolFieldsTable]{Build: func() (f resourcePoolFieldsTable) {
+var resourcePoolFields = &diefields.Table[*resourcePoolFieldsTable]{Build: func() (f *resourcePoolFieldsTable) {
+	f = new(resourcePoolFieldsTable)
 	_ = annotated
-	f.Name = diefields.NewField[ResourcePool, string]("name")
-	f.Generation = diefields.NewField[ResourcePool, int64]("generation")
-	f.ResourceSliceCount = diefields.NewField[ResourcePool, int64]("resourceSliceCount")
+	f.Name = diefields.NewField[*ResourcePool, string]("name")
+	f.Generation = diefields.NewField[*ResourcePool, int64]("generation")
+	f.ResourceSliceCount = diefields.NewField[*ResourcePool, int64]("resourceSliceCount")
 	return
 }}
 
@@ -5571,7 +5617,7 @@ func (d *ResourcePoolDieMut) ResourceSliceCount() diefields.ValueMut[int64] {
 // ResourceSliceDie is immutable: it reads.
 // [ResourceSliceDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceSliceDie struct {
-	diebase.DieObjectBase[ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]
+	diebase.DieObjectBase[*ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -5579,14 +5625,14 @@ type ResourceSliceDie struct {
 
 // ResourceSliceDieMut is the mutable die of [ResourceSlice]: see [ResourceSliceDie].
 type ResourceSliceDieMut struct {
-	diebase.DieObjectMutBase[ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]
+	diebase.DieObjectMutBase[*ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]
 }
 
-func (*ResourceSliceDie) DieFrom(b diebase.DieBase[ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]) *ResourceSliceDie {
+func (*ResourceSliceDie) DieFrom(b diebase.DieBase[*ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]) *ResourceSliceDie {
 	return &ResourceSliceDie{diebase.AsObject(b)}
 }
 
-func (*ResourceSliceDieMut) DieFrom(b diebase.DieMutBase[ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]) *ResourceSliceDieMut {
+func (*ResourceSliceDieMut) DieFrom(b diebase.DieMutBase[*ResourceSlice, *ResourceSliceDie, *ResourceSliceDieMut]) *ResourceSliceDieMut {
 	return &ResourceSliceDieMut{diebase.AsObjectMut(b)}
 }
 
@@ -5596,18 +5642,19 @@ var ResourceSliceBlank = diebase.BlankOf[ResourceSlice, *ResourceSliceDie, *Reso
 // +k8s:deepcopy-gen=false
 
 type resourceSliceFieldsTable struct {
-	Kind       diefields.Field[ResourceSlice, string]
-	APIVersion diefields.Field[ResourceSlice, string]
-	Metadata   diefields.Struct[ResourceSlice, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
-	Spec       diefields.Struct[ResourceSlice, ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]
+	Kind       diefields.Field[*ResourceSlice, string]
+	APIVersion diefields.Field[*ResourceSlice, string]
+	Metadata   diefields.Struct[*ResourceSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]
+	Spec       diefields.Struct[*ResourceSlice, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]
 }
 
-var resourceSliceFields = &diefields.Table[resourceSliceFieldsTable]{Build: func() (f resourceSliceFieldsTable) {
+var resourceSliceFields = &diefields.Table[*resourceSliceFieldsTable]{Build: func() (f *resourceSliceFieldsTable) {
+	f = new(resourceSliceFieldsTable)
 	_ = annotated
-	f.Kind = diefields.NewField[ResourceSlice, string]("kind")
-	f.APIVersion = diefields.NewField[ResourceSlice, string]("apiVersion")
-	f.Metadata = diefields.NewStruct[ResourceSlice, diemetav1.ObjectMeta, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
-	f.Spec = diefields.NewStruct[ResourceSlice, ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]("spec")
+	f.Kind = diefields.NewField[*ResourceSlice, string]("kind")
+	f.APIVersion = diefields.NewField[*ResourceSlice, string]("apiVersion")
+	f.Metadata = diefields.NewStruct[*ResourceSlice, *diemetav1.ObjectMetaDie, *diemetav1.ObjectMetaDieMut]("metadata")
+	f.Spec = diefields.NewStruct[*ResourceSlice, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]("spec")
 	return
 }}
 
@@ -5699,7 +5746,7 @@ func NewResourceSliceListMut(items ...*ResourceSliceDieMut) *ResourceSliceListDi
 // ResourceSliceSpecDie is immutable: it reads.
 // [ResourceSliceSpecDieMut], its mutable die, also writes, as DieStamp passes it.
 type ResourceSliceSpecDie struct {
-	diebase.DieBase[ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]
+	diebase.DieBase[*ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]
 }
 
 // +kubebuilder:object:generate=false
@@ -5707,14 +5754,14 @@ type ResourceSliceSpecDie struct {
 
 // ResourceSliceSpecDieMut is the mutable die of [ResourceSliceSpec]: see [ResourceSliceSpecDie].
 type ResourceSliceSpecDieMut struct {
-	diebase.DieMutBase[ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]
+	diebase.DieMutBase[*ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]
 }
 
-func (*ResourceSliceSpecDie) DieFrom(b diebase.DieBase[ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]) *ResourceSliceSpecDie {
+func (*ResourceSliceSpecDie) DieFrom(b diebase.DieBase[*ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]) *ResourceSliceSpecDie {
 	return &ResourceSliceSpecDie{b}
 }
 
-func (*ResourceSliceSpecDieMut) DieFrom(b diebase.DieMutBase[ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]) *ResourceSliceSpecDieMut {
+func (*ResourceSliceSpecDieMut) DieFrom(b diebase.DieMutBase[*ResourceSliceSpec, *ResourceSliceSpecDie, *ResourceSliceSpecDieMut]) *ResourceSliceSpecDieMut {
 	return &ResourceSliceSpecDieMut{b}
 }
 
@@ -5724,30 +5771,31 @@ var ResourceSliceSpecBlank = diebase.Blank[ResourceSliceSpec, *ResourceSliceSpec
 // +k8s:deepcopy-gen=false
 
 type resourceSliceSpecFieldsTable struct {
-	Driver                 diefields.Field[ResourceSliceSpec, string]
-	Pool                   diefields.Struct[ResourceSliceSpec, ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]
-	NodeName               diefields.Field[ResourceSliceSpec, *string]
-	NodeSelector           diefields.Struct[ResourceSliceSpec, diecorev1.NodeSelector, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
-	AllNodes               diefields.Field[ResourceSliceSpec, *bool]
-	Devices                diefields.ListField[ResourceSliceSpec, Device, *DeviceDie, *DeviceDieMut]
-	PerDeviceNodeSelection diefields.Field[ResourceSliceSpec, *bool]
-	SharedCounters         diefields.ListField[ResourceSliceSpec, CounterSet, *CounterSetDie, *CounterSetDieMut]
-	PartitionTypeAttribute diefields.Field[ResourceSliceSpec, *FullyQualifiedName]
-	SkipNodeOperations     diefields.ListField[ResourceSliceSpec, SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]]
+	Driver                 diefields.Field[*ResourceSliceSpec, string]
+	Pool                   diefields.Struct[*ResourceSliceSpec, *ResourcePoolDie, *ResourcePoolDieMut]
+	NodeName               diefields.Field[*ResourceSliceSpec, *string]
+	NodeSelector           diefields.Struct[*ResourceSliceSpec, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]
+	AllNodes               diefields.Field[*ResourceSliceSpec, *bool]
+	Devices                diefields.ListField[*ResourceSliceSpec, Device, *DeviceDie, *DeviceDieMut]
+	PerDeviceNodeSelection diefields.Field[*ResourceSliceSpec, *bool]
+	SharedCounters         diefields.ListField[*ResourceSliceSpec, CounterSet, *CounterSetDie, *CounterSetDieMut]
+	PartitionTypeAttribute diefields.Field[*ResourceSliceSpec, *FullyQualifiedName]
+	SkipNodeOperations     diefields.ListField[*ResourceSliceSpec, SkipNodeOperation, diefields.Value[SkipNodeOperation], diefields.ValueMut[SkipNodeOperation]]
 }
 
-var resourceSliceSpecFields = &diefields.Table[resourceSliceSpecFieldsTable]{Build: func() (f resourceSliceSpecFieldsTable) {
+var resourceSliceSpecFields = &diefields.Table[*resourceSliceSpecFieldsTable]{Build: func() (f *resourceSliceSpecFieldsTable) {
+	f = new(resourceSliceSpecFieldsTable)
 	_ = annotated
-	f.Driver = diefields.NewField[ResourceSliceSpec, string]("driver")
-	f.Pool = diefields.NewStruct[ResourceSliceSpec, ResourcePool, *ResourcePoolDie, *ResourcePoolDieMut]("pool")
-	f.NodeName = diefields.NewField[ResourceSliceSpec, *string]("nodeName")
-	f.NodeSelector = diefields.NewStruct[ResourceSliceSpec, diecorev1.NodeSelector, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
-	f.AllNodes = diefields.NewField[ResourceSliceSpec, *bool]("allNodes")
-	f.Devices = diefields.NewList[ResourceSliceSpec, Device, *DeviceDie, *DeviceDieMut]("devices")
-	f.PerDeviceNodeSelection = diefields.NewField[ResourceSliceSpec, *bool]("perDeviceNodeSelection")
-	f.SharedCounters = diefields.NewList[ResourceSliceSpec, CounterSet, *CounterSetDie, *CounterSetDieMut]("sharedCounters")
-	f.PartitionTypeAttribute = diefields.NewField[ResourceSliceSpec, *FullyQualifiedName]("partitionTypeAttribute")
-	f.SkipNodeOperations = diefields.NewValueList[ResourceSliceSpec, SkipNodeOperation]("skipNodeOperations")
+	f.Driver = diefields.NewField[*ResourceSliceSpec, string]("driver")
+	f.Pool = diefields.NewStruct[*ResourceSliceSpec, *ResourcePoolDie, *ResourcePoolDieMut]("pool")
+	f.NodeName = diefields.NewField[*ResourceSliceSpec, *string]("nodeName")
+	f.NodeSelector = diefields.NewStruct[*ResourceSliceSpec, *diecorev1.NodeSelectorDie, *diecorev1.NodeSelectorDieMut]("nodeSelector")
+	f.AllNodes = diefields.NewField[*ResourceSliceSpec, *bool]("allNodes")
+	f.Devices = diefields.NewList[*ResourceSliceSpec, Device, *DeviceDie, *DeviceDieMut]("devices")
+	f.PerDeviceNodeSelection = diefields.NewField[*ResourceSliceSpec, *bool]("perDeviceNodeSelection")
+	f.SharedCounters = diefields.NewList[*ResourceSliceSpec, CounterSet, *CounterSetDie, *CounterSetDieMut]("sharedCounters")
+	f.PartitionTypeAttribute = diefields.NewField[*ResourceSliceSpec, *FullyQualifiedName]("partitionTypeAttribute")
+	f.SkipNodeOperations = diefields.NewValueList[*ResourceSliceSpec, SkipNodeOperation]("skipNodeOperations")
 	return
 }}
 
@@ -6064,34 +6112,34 @@ var annotated = diecodegen.Register(diecodegen.Package{
 		"k8s.io/api/resource/v1",
 	},
 	Annotate: func() {
-		diecodegen.Annotate[AllocatedDeviceStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[AllocatedDeviceStatus](), map[string]string{
 			"Driver":     "required",
 			"Pool":       "required",
 			"Device":     "required",
 			"ShareID":    "beta.format=k8s-uuid",
 			"Conditions": "listMap=type",
 		})
-		diecodegen.Annotate[AllocationResult](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[AllocationResult](), map[string]string{
 			"NodeSelector": "atomic",
 		})
-		diecodegen.Annotate[CELDeviceSelector](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CELDeviceSelector](), map[string]string{
 			"Expression": "required",
 		})
-		diecodegen.Annotate[CapacityRequestPolicy](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CapacityRequestPolicy](), map[string]string{
 			"ValidValues": "atomic;oneOf=ValidRequestValues",
 			"ValidRange":  "oneOf=ValidRequestValues",
 		})
-		diecodegen.Annotate[CapacityRequestPolicyRange](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CapacityRequestPolicyRange](), map[string]string{
 			"Min": "required",
 		})
-		diecodegen.Annotate[Counter](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Counter](), map[string]string{
 			"Value": "required",
 		})
-		diecodegen.Annotate[CounterSet](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[CounterSet](), map[string]string{
 			"Name":     "required;beta.format=k8s-short-name;beta.required",
 			"Counters": "required;beta.required",
 		})
-		diecodegen.Annotate[Device](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[Device](), map[string]string{
 			"Name":                     "required",
 			"ConsumesCounters":         "atomic;beta.maxItems=2",
 			"NodeName":                 "oneOf=DeviceNodeSelection",
@@ -6101,61 +6149,61 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"BindingConditions":        "atomic;beta.maxItems=4",
 			"BindingFailureConditions": "atomic;beta.maxItems=4",
 		})
-		diecodegen.Annotate[DeviceAllocationConfiguration](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceAllocationConfiguration](), map[string]string{
 			"Source":   "required;enum=[\"FromClaim\",\"FromClass\"];beta.enum=[\"FromClaim\",\"FromClass\"];beta.required",
 			"Requests": "atomic;beta.maxItems=32;beta.unique",
 		})
-		diecodegen.Annotate[DeviceAllocationResult](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceAllocationResult](), map[string]string{
 			"Results": "atomic;beta.maxItems=32",
 			"Config":  "atomic;beta.maxItems=64",
 		})
-		diecodegen.Annotate[DeviceAttribute](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceAttribute](), map[string]string{
 			"IntValues":     "atomic",
 			"BoolValues":    "atomic",
 			"StringValues":  "atomic;alpha.each.maxBytes=64",
 			"VersionValues": "atomic",
 		})
-		diecodegen.Annotate[DeviceCapacity](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceCapacity](), map[string]string{
 			"Value": "required",
 		})
-		diecodegen.Annotate[DeviceClaim](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceClaim](), map[string]string{
 			"Requests":    "atomic;beta.maxItems=32",
 			"Constraints": "atomic;beta.maxItems=32",
 			"Config":      "atomic;beta.maxItems=32",
 		})
-		diecodegen.Annotate[DeviceClaimConfiguration](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceClaimConfiguration](), map[string]string{
 			"Requests": "atomic;beta.maxItems=32;beta.unique",
 		})
-		diecodegen.Object[DeviceClass]("resource.k8s.io/v1", "DeviceClass")
-		diecodegen.Object[DeviceClassList]("resource.k8s.io/v1", "DeviceClassList")
-		diecodegen.Annotate[DeviceClassSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[DeviceClass](), "resource.k8s.io/v1", "DeviceClass")
+		diecodegen.Object(reflect.TypeFor[DeviceClassList](), "resource.k8s.io/v1", "DeviceClassList")
+		diecodegen.Annotate(reflect.TypeFor[DeviceClassSpec](), map[string]string{
 			"Selectors":            "atomic;beta.maxItems=32",
 			"Config":               "atomic;beta.maxItems=32",
 			"ExtendedResourceName": "beta.format=k8s-extended-resource-name",
 		})
-		diecodegen.Annotate[DeviceConfiguration](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceConfiguration](), map[string]string{
 			"Opaque": "oneOf=ConfigurationType",
 		})
-		diecodegen.Annotate[DeviceConstraint](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceConstraint](), map[string]string{
 			"Requests":          "atomic;beta.maxItems=32;beta.unique",
 			"MatchAttribute":    "oneOf=ConstraintType;beta.format=k8s-resource-fully-qualified-name",
 			"DistinctAttribute": "oneOf=ConstraintType;beta.format=k8s-resource-fully-qualified-name",
 		})
-		diecodegen.Annotate[DeviceCounterConsumption](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceCounterConsumption](), map[string]string{
 			"CounterSet":          "required;beta.format=k8s-short-name;beta.required",
 			"Counters":            "required;beta.required",
 			"CompatibilityGroups": "atomic;maxItems=2;unique;each.format=k8s-short-name",
 		})
-		diecodegen.Annotate[DeviceDerivedAttribute](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceDerivedAttribute](), map[string]string{
 			"Name":       "required=nonzero;format=k8s-resource-fully-qualified-name",
 			"Expression": "required=nonzero",
 		})
-		diecodegen.Annotate[DeviceRequest](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceRequest](), map[string]string{
 			"Name":           "required",
 			"Exactly":        "oneOf=deviceRequestType",
 			"FirstAvailable": "atomic;oneOf=deviceRequestType;beta.maxItems=8",
 		})
-		diecodegen.Annotate[DeviceRequestAllocationResult](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceRequestAllocationResult](), map[string]string{
 			"Request":                  "required",
 			"Driver":                   "required;beta.format=k8s-long-name-caseless;beta.maxLength=63;beta.required",
 			"Pool":                     "required;beta.format=k8s-resource-pool-name;beta.required",
@@ -6166,10 +6214,10 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"ShareID":                  "beta.format=k8s-uuid",
 			"SkipNodeOperations":       "atomic;unique;each.enum=[\"*\",\"NodePrepareResources\",\"NodeUnprepareResources\"]",
 		})
-		diecodegen.Annotate[DeviceSelector](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceSelector](), map[string]string{
 			"CEL": "oneOf=SelectorType",
 		})
-		diecodegen.Annotate[DeviceSubRequest](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceSubRequest](), map[string]string{
 			"Name":              "required",
 			"DeviceClassName":   "required;beta.format=k8s-long-name;beta.required",
 			"Selectors":         "atomic;beta.maxItems=32",
@@ -6178,28 +6226,28 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Tolerations":       "atomic",
 			"DerivedAttributes": "atomic;maxItems=32",
 		})
-		diecodegen.Annotate[DeviceTaint](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceTaint](), map[string]string{
 			"Key":    "required",
 			"Effect": "required;enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.required",
 		})
-		diecodegen.Object[DeviceTaintRule]("resource.k8s.io/v1", "DeviceTaintRule")
-		diecodegen.Annotate[DeviceTaintRule](map[string]string{
+		diecodegen.Object(reflect.TypeFor[DeviceTaintRule](), "resource.k8s.io/v1", "DeviceTaintRule")
+		diecodegen.Annotate(reflect.TypeFor[DeviceTaintRule](), map[string]string{
 			"Spec":   "required",
 			"Status": "subresource=status",
 		})
-		diecodegen.Object[DeviceTaintRuleList]("resource.k8s.io/v1", "DeviceTaintRuleList")
-		diecodegen.Annotate[DeviceTaintRuleSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[DeviceTaintRuleList](), "resource.k8s.io/v1", "DeviceTaintRuleList")
+		diecodegen.Annotate(reflect.TypeFor[DeviceTaintRuleSpec](), map[string]string{
 			"Taint": "required",
 		})
-		diecodegen.Annotate[DeviceTaintRuleStatus](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceTaintRuleStatus](), map[string]string{
 			"Conditions": "listMap=type",
 		})
-		diecodegen.Annotate[DeviceToleration](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[DeviceToleration](), map[string]string{
 			"Key":      "beta.format=k8s-label-key",
 			"Operator": "default=\"Equal\";enum=[\"Equal\",\"Exists\"];beta.enum=[\"Equal\",\"Exists\"]",
 			"Effect":   "enum=[\"NoExecute\",\"NoSchedule\",\"None\"];beta.enum=[\"NoExecute\",\"NoSchedule\",\"None\"]",
 		})
-		diecodegen.Annotate[ExactDeviceRequest](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ExactDeviceRequest](), map[string]string{
 			"DeviceClassName":   "required",
 			"Selectors":         "atomic;beta.maxItems=32",
 			"AllocationMode":    "enum=[\"All\",\"ExactCount\"];beta.enum=[\"All\",\"ExactCount\"]",
@@ -6207,48 +6255,48 @@ var annotated = diecodegen.Register(diecodegen.Package{
 			"Tolerations":       "atomic",
 			"DerivedAttributes": "atomic;maxItems=32",
 		})
-		diecodegen.Annotate[NetworkDeviceData](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[NetworkDeviceData](), map[string]string{
 			"InterfaceName":   "beta.maxBytes=256",
 			"IPs":             "atomic;beta.maxItems=16;beta.unique",
 			"HardwareAddress": "beta.maxBytes=128",
 		})
-		diecodegen.Annotate[NodeAllocatableMapping](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[NodeAllocatableMapping](), map[string]string{
 			"CapacityKey":      "oneOf=union",
 			"DeviceMultiplier": "oneOf=union",
 		})
-		diecodegen.Annotate[OpaqueDeviceConfiguration](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[OpaqueDeviceConfiguration](), map[string]string{
 			"Driver":     "required;beta.format=k8s-long-name-caseless;beta.maxLength=63;beta.required",
 			"Parameters": "required",
 		})
-		diecodegen.Object[ResourceClaim]("resource.k8s.io/v1", "ResourceClaim")
-		diecodegen.Annotate[ResourceClaim](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ResourceClaim](), "resource.k8s.io/v1", "ResourceClaim")
+		diecodegen.Annotate(reflect.TypeFor[ResourceClaim](), map[string]string{
 			"Spec":   "beta.immutable",
 			"Status": "subresource=status",
 		})
-		diecodegen.Annotate[ResourceClaimConsumerReference](map[string]string{
+		diecodegen.Annotate(reflect.TypeFor[ResourceClaimConsumerReference](), map[string]string{
 			"Resource": "required",
 			"Name":     "required",
 			"UID":      "required",
 		})
-		diecodegen.Object[ResourceClaimList]("resource.k8s.io/v1", "ResourceClaimList")
-		diecodegen.Annotate[ResourceClaimStatus](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ResourceClaimList](), "resource.k8s.io/v1", "ResourceClaimList")
+		diecodegen.Annotate(reflect.TypeFor[ResourceClaimStatus](), map[string]string{
 			"Allocation":  "beta.update=NoModify",
 			"ReservedFor": "listMap=uid;beta.maxItems=256",
 			"Devices":     "listMap=driver,device,pool,shareID",
 		})
-		diecodegen.Object[ResourceClaimTemplate]("resource.k8s.io/v1", "ResourceClaimTemplate")
-		diecodegen.Object[ResourceClaimTemplateList]("resource.k8s.io/v1", "ResourceClaimTemplateList")
-		diecodegen.Annotate[ResourcePool](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ResourceClaimTemplate](), "resource.k8s.io/v1", "ResourceClaimTemplate")
+		diecodegen.Object(reflect.TypeFor[ResourceClaimTemplateList](), "resource.k8s.io/v1", "ResourceClaimTemplateList")
+		diecodegen.Annotate(reflect.TypeFor[ResourcePool](), map[string]string{
 			"Name":               "required",
 			"Generation":         "required",
 			"ResourceSliceCount": "required",
 		})
-		diecodegen.Object[ResourceSlice]("resource.k8s.io/v1", "ResourceSlice")
-		diecodegen.Annotate[ResourceSlice](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ResourceSlice](), "resource.k8s.io/v1", "ResourceSlice")
+		diecodegen.Annotate(reflect.TypeFor[ResourceSlice](), map[string]string{
 			"Spec": "required",
 		})
-		diecodegen.Object[ResourceSliceList]("resource.k8s.io/v1", "ResourceSliceList")
-		diecodegen.Annotate[ResourceSliceSpec](map[string]string{
+		diecodegen.Object(reflect.TypeFor[ResourceSliceList](), "resource.k8s.io/v1", "ResourceSliceList")
+		diecodegen.Annotate(reflect.TypeFor[ResourceSliceSpec](), map[string]string{
 			"Driver":                 "required",
 			"Pool":                   "required",
 			"NodeName":               "oneOf=NodeSelection",
