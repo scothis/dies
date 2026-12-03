@@ -240,7 +240,7 @@ func FeedApplyConfiguration(d MutableDie, ac any) error {
 // has applied it, its Applied is the object the server returned, as a die of
 // this die's type. The die must be a root.
 func (b *DieObjectBase[T, D, M]) DieReleaseApplyConfiguration(scopes ...Scope) (*ApplyConfigurationOf[D], error) {
-	return ReleaseApplyConfiguration(wrap[T, D, M](b.hold(), b.at), scopes...)
+	return ReleaseApplyConfiguration(wrap[T, D, M](hold[T](&b.state), b.at), scopes...)
 }
 
 // DieMustReleaseApplyConfiguration is
@@ -254,7 +254,7 @@ func (b *DieObjectBase[T, D, M]) DieMustReleaseApplyConfiguration(scopes ...Scop
 // configuration, as [DieObjectBase.DieReleaseApplyConfiguration] does, whose
 // Applied is a mutable die of this die's type.
 func (b *DieObjectMutBase[T, D, M]) DieReleaseApplyConfiguration(scopes ...Scope) (*ApplyConfigurationOf[M], error) {
-	return ReleaseApplyConfiguration(b.self(), scopes...)
+	return ReleaseApplyConfiguration(self(&b.DieMutBase), scopes...)
 }
 
 // DieMustReleaseApplyConfiguration is
@@ -269,5 +269,5 @@ func (b *DieObjectMutBase[T, D, M]) DieMustReleaseApplyConfiguration(scopes ...S
 // client-go's Extract functions return: each value it sets becomes intent,
 // over the die's value.
 func (b *DieObjectMutBase[T, D, M]) DieFeedApplyConfiguration(ac any) error {
-	return FeedApplyConfiguration(b.self(), ac)
+	return FeedApplyConfiguration(self(&b.DieMutBase), ac)
 }

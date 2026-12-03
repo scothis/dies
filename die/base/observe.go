@@ -86,7 +86,7 @@ func (b *DieBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) D {
 // A die within another, such as m.Status(), shares its root's state, so it
 // observes that part of the root.
 func (b *DieMutBase[P, D, M]) DieObserve(fn func(m M, c Change[D]) error) error {
-	return observeSelf[P, D, M](b.hold(), b.at, fn)
+	return observeSelf[P, D, M](hold[P](&b.state), b.at, fn)
 }
 
 func observeSelf[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at Path, fn func(m M, c Change[D]) error) error {
@@ -105,7 +105,7 @@ func observeSelf[P any, D dieP[P, D, M], M dieMutP[P, D, M]](h *core.Holder, at 
 
 // observeCopy returns a copy of an immutable root, observed by register.
 func observeCopy[P any, D dieP[P, D, M], M dieMutP[P, D, M]](b *DieBase[P, D, M], method string, register func(h *core.Holder) error) D {
-	r := b.ref()
+	r := ref[P](&b.state)
 	switch {
 	case len(r.At) > 0:
 		panic(core.Errorf("die: %s on an immutable die at %s would observe a detached copy; observe it within a stamp of its root, as a mutable die", method, r.At))
@@ -118,14 +118,12 @@ func observeCopy[P any, D dieP[P, D, M], M dieMutP[P, D, M]](b *DieBase[P, D, M]
 	return d
 }
 
-// dieReadOnly is the hook the engine makes an immutable die of a mutable
-// root with, for the frozen state an observer's change holds.
-func (b *DieMutBase[P, D, M]) dieReadOnly() any { return wrap[P, D, M](b.hold(), b.at) }
-
 func init() {
+	// the engine makes an immutable die of a mutable root with it, for the
+	// frozen state an observer's change holds
 	core.ReadOnly = func(d any) any {
-		if m, ok := d.(interface{ dieReadOnly() any }); ok {
-			return m.dieReadOnly()
+		if m, ok := d.(MutableDie); ok {
+			return m.dieImmutableAny(true)
 		}
 		return d
 	}
