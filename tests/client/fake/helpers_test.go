@@ -23,8 +23,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 
-	"reconciler.io/dies/apis/v2"
+	dieapiextensionsv1 "reconciler.io/dies/apis/v2/apiextensions/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	dierbacv1 "reconciler.io/dies/apis/v2/rbac/v1"
 	"reconciler.io/dies/v2/die"
 	"reconciler.io/dies/v2/die/schemes"
 	dietesting "reconciler.io/dies/v2/die/testing"
@@ -33,7 +34,7 @@ import (
 func scheme(t *testing.T) *schemes.Composite {
 	t.Helper()
 	cs := schemes.NewComposite()
-	dietesting.NoError(t, apis.SchemeBuilder.AddToComposite(cs))
+	dietesting.NoError(t, schemes.NewBuilder(diecorev1.SchemeBuilder.Add, dieapiextensionsv1.SchemeBuilder.Add, dierbacv1.SchemeBuilder.Add).AddToComposite(cs))
 	return cs
 }
 

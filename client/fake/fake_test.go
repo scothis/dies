@@ -34,8 +34,13 @@ import (
 	corev1ac "k8s.io/client-go/applyconfigurations/core/v1"
 	clienttesting "k8s.io/client-go/testing"
 
-	"reconciler.io/dies/apis/v2"
+	dieapiextensionsv1 "reconciler.io/dies/apis/v2/apiextensions/v1"
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	dieauthenticationv1 "reconciler.io/dies/apis/v2/authentication/v1"
+	dieautoscalingv1 "reconciler.io/dies/apis/v2/autoscaling/v1"
+	diecertificatesv1 "reconciler.io/dies/apis/v2/certificates/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	diepolicyv1 "reconciler.io/dies/apis/v2/policy/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/fake"
 	"reconciler.io/dies/v2/die"
@@ -50,7 +55,7 @@ var epoch = time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 func scheme(t *testing.T) *schemes.Composite {
 	t.Helper()
 	cs := schemes.NewComposite()
-	dietesting.NoError(t, apis.SchemeBuilder.AddToComposite(cs))
+	dietesting.NoError(t, schemes.NewBuilder(diecorev1.SchemeBuilder.Add, dieapiextensionsv1.SchemeBuilder.Add, dieappsv1.SchemeBuilder.Add, dieauthenticationv1.SchemeBuilder.Add, dieautoscalingv1.SchemeBuilder.Add, diecertificatesv1.SchemeBuilder.Add, diepolicyv1.SchemeBuilder.Add).AddToComposite(cs))
 	return cs
 }
 

@@ -32,7 +32,6 @@ import (
 	dynamicfake "k8s.io/client-go/dynamic/fake"
 	metadatafake "k8s.io/client-go/metadata/fake"
 
-	"reconciler.io/dies/apis/v2"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/dynamic"
@@ -46,7 +45,7 @@ var podGVK = schema.GroupVersionKind{Version: "v1", Kind: "Pod"}
 func newClient(t *testing.T, objs ...runtime.Object) client.Client {
 	t.Helper()
 	cs := schemes.NewComposite()
-	dietesting.NoError(t, apis.SchemeBuilder.AddToComposite(cs))
+	dietesting.NoError(t, schemes.NewBuilder(diecorev1.SchemeBuilder.Add).AddToComposite(cs))
 	mapper := meta.NewDefaultRESTMapper(nil)
 	mapper.Add(podGVK, meta.RESTScopeNamespace)
 	dyn := dynamicfake.NewSimpleDynamicClient(cs.Scheme(schemes.Types), objs...)
@@ -254,7 +253,7 @@ func TestMetadataOnly(t *testing.T) {
 	ctx := context.Background()
 	key := client.ObjectKey{Namespace: "default", Name: "web"}
 	cs := schemes.NewComposite()
-	dietesting.NoError(t, apis.SchemeBuilder.AddToComposite(cs))
+	dietesting.NoError(t, schemes.NewBuilder(diecorev1.SchemeBuilder.Add).AddToComposite(cs))
 	mapper := meta.NewDefaultRESTMapper(nil)
 	mapper.Add(podGVK, meta.RESTScopeNamespace)
 	dyn := dynamicfake.NewSimpleDynamicClient(cs.Scheme(schemes.Types), existing())

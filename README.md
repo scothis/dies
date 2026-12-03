@@ -358,11 +358,11 @@ Two methods of the die help too:
 
 ## Dies with Kubernetes clients
 
-Each die package registers its object dies, and the list dies for them, in a scheme. Use `AddToScheme` from one version package, such as `dieappsv1.AddToScheme`, from one group, such as `reconciler.io/dies/apis/v2/apps`, or from every group, with `reconciler.io/dies/apis/v2`. With the dies in a client's scheme, you read and write objects as dies:
+Each die package registers its object dies, and the list dies for them, in a scheme, with the `AddToScheme` of the version package, such as `dieappsv1.AddToScheme`. Register the group versions your program uses: nothing registers every group, as a binary of the dies of every group is several times the size of one of a few. `schemes.NewBuilder` combines several packages' builders into one. With the dies in a client's scheme, you read and write objects as dies:
 
 ```go
 scheme := runtime.NewScheme()
-_ = apis.AddToScheme(scheme)
+_ = schemes.NewBuilder(diecorev1.SchemeBuilder.Add, dieappsv1.SchemeBuilder.Add).AddToScheme(scheme)
 
 config := rest.CopyConfig(restConfig)
 // controller-runtime sends the types client-go knows as protobuf, unless told

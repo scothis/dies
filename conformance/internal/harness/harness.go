@@ -31,21 +31,25 @@ import (
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"reconciler.io/dies/apis/v2"
+	dieapiextensionsv1 "reconciler.io/dies/apis/v2/apiextensions/v1"
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	diebatchv1 "reconciler.io/dies/apis/v2/batch/v1"
 	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	dierbacv1 "reconciler.io/dies/apis/v2/rbac/v1"
 	dieclient "reconciler.io/dies/client/v2"
 	"reconciler.io/dies/examples/sprocket"
 	widgetv1 "reconciler.io/dies/examples/widget/v1"
+	"reconciler.io/dies/v2/die/schemes"
 	dietesting "reconciler.io/dies/v2/die/testing"
 	dieunstructured "reconciler.io/dies/v2/die/unstructured"
 )
 
-// Clients returns a client whose scheme has the dies for every type, so that
-// objects are read and written as dies, and one whose scheme has client-go's
+// Clients returns a client whose scheme has the dies of the kinds the suites
+// use, so that their objects are read and written as dies, and one whose scheme has client-go's
 // types, to see what the server has without dies in the way.
 func Clients(config *rest.Config) (dies, upstream client.Client, err error) {
 	scheme := runtime.NewScheme()
-	for _, add := range []func(*runtime.Scheme) error{apis.AddToScheme, widgetv1.AddToScheme, sprocket.AddToScheme} {
+	for _, add := range []func(*runtime.Scheme) error{schemes.NewBuilder(diecorev1.SchemeBuilder.Add, dieappsv1.SchemeBuilder.Add, diebatchv1.SchemeBuilder.Add, dierbacv1.SchemeBuilder.Add, dieapiextensionsv1.SchemeBuilder.Add).AddToScheme, widgetv1.AddToScheme, sprocket.AddToScheme} {
 		if err := add(scheme); err != nil {
 			return nil, nil, err
 		}

@@ -29,7 +29,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/discovery"
 
-	"reconciler.io/dies/apis/v2"
 	"reconciler.io/dies/v2/die/base"
 )
 
@@ -109,7 +108,7 @@ func definitionName(t reflect.Type) string {
 func TestDiesConformToServerSchema(t *testing.T) {
 	defs := schemas(t)
 	scheme := runtime.NewScheme()
-	if err := apis.AddToScheme(scheme); err != nil {
+	if err := allGroups.AddToScheme(scheme); err != nil {
 		t.Fatal(err)
 	}
 

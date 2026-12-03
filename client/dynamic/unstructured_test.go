@@ -29,7 +29,7 @@ import (
 	"k8s.io/client-go/openapi"
 	clienttesting "k8s.io/client-go/testing"
 
-	"reconciler.io/dies/apis/v2"
+	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
 	"reconciler.io/dies/client/v2"
 	"reconciler.io/dies/client/v2/dynamic"
 	"reconciler.io/dies/v2/die"
@@ -82,7 +82,7 @@ func (g fakeGroupVersion) ServerRelativeURL() string     { return "/openapi/v3/a
 func newThingClient(t *testing.T) (client.Client, *dynamicfake.FakeDynamicClient) {
 	t.Helper()
 	cs := schemes.NewComposite()
-	dietesting.NoError(t, apis.SchemeBuilder.AddToComposite(cs))
+	dietesting.NoError(t, schemes.NewBuilder(diecorev1.SchemeBuilder.Add).AddToComposite(cs))
 	mapper := meta.NewDefaultRESTMapper(nil)
 	mapper.Add(thingGVK, meta.RESTScopeNamespace)
 	thing := &unstructured.Unstructured{Object: map[string]any{

@@ -29,17 +29,24 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 
-	"reconciler.io/dies/apis/v2"
+	dieapiextensionsv1 "reconciler.io/dies/apis/v2/apiextensions/v1"
 	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	dienetworkingv1 "reconciler.io/dies/apis/v2/networking/v1"
+	dierbacv1 "reconciler.io/dies/apis/v2/rbac/v1"
 	"reconciler.io/dies/v2/die/schemes"
 )
+
+// groups is a builder of the group versions the tests use, as a program's
+// would be.
+var groups = schemes.NewBuilder(diecorev1.SchemeBuilder.Add, dieappsv1.SchemeBuilder.Add, dieapiextensionsv1.SchemeBuilder.Add, dienetworkingv1.SchemeBuilder.Add, dierbacv1.SchemeBuilder.Add)
 
 var deployment = schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"}
 
 func composite(t *testing.T) *schemes.Composite {
 	t.Helper()
 	cs := schemes.NewComposite()
-	if err := apis.SchemeBuilder.AddToComposite(cs); err != nil {
+	if err := groups.AddToComposite(cs); err != nil {
 		t.Fatal(err)
 	}
 	return cs
@@ -151,7 +158,7 @@ func TestBuilderAddsACategory(t *testing.T) {
 		schemes.DieMuts: reflect.TypeFor[dieappsv1.DeploymentDieMut](),
 	} {
 		s := runtime.NewScheme()
-		if err := apis.SchemeBuilder.AddToSchemeAs(c)(s); err != nil {
+		if err := groups.AddToSchemeAs(c)(s); err != nil {
 			t.Fatal(err)
 		}
 		if got := s.AllKnownTypes()[deployment]; got != want {
@@ -159,7 +166,7 @@ func TestBuilderAddsACategory(t *testing.T) {
 		}
 	}
 	s := runtime.NewScheme()
-	if err := apis.AddToScheme(s); err != nil {
+	if err := groups.AddToScheme(s); err != nil {
 		t.Fatal(err)
 	}
 	if got := s.AllKnownTypes()[deployment]; got != reflect.TypeFor[dieappsv1.DeploymentDieMut]() {

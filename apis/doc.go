@@ -16,7 +16,12 @@ limitations under the License.
 
 //go:generate go tool diegen -header ../hack/boilerplate.go.txt ./...
 
-// Package apis registers the dies of every API group. Registered dies are
-// the Go types of their kinds, in place of the upstream types, so a scheme
-// should not also have the upstream types of the same group versions.
+// Package apis generates the dies of the Kubernetes API, one package for each
+// group version, at the path of its types: the dies of k8s.io/api/apps/v1 are
+// reconciler.io/dies/apis/v2/apps/v1. Nothing registers every group: a
+// program imports the group versions it uses, each of which registers its
+// dies with the default scheme as it is imported, and with a scheme of its
+// own by its SchemeBuilder. Registered dies are the Go types of their kinds,
+// in place of the upstream types, so a scheme should not also have the
+// upstream types of the same group versions.
 package apis
