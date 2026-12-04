@@ -1,0 +1,68 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package paths
+
+import (
+	"errors"
+
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	"reconciler.io/dies/v2/die/jsonpath"
+)
+
+// Images returns the image of each of a Deployment's containers, in order.
+func Images(d *dieappsv1.DeploymentDie) ([]string, error) {
+	found, err := jsonpath.FindValues[string](d, ".spec.template.spec.containers[*].image")
+	if err != nil {
+		return nil, err
+	}
+	images := make([]string, len(found))
+	for i, v := range found {
+		images[i] = v.Get()
+	}
+	return images, nil
+}
+
+// Namespace returns the namespace of the object a pod spec is part of.
+func Namespace(spec *diecorev1.PodSpecDie) (string, error) {
+	found, err := jsonpath.FindValues[string](spec, "$.metadata.namespace")
+	if err != nil || len(found) == 0 {
+		return "", err
+	}
+	return found[0].Get(), nil
+}
+
+// Sidecars returns the containers of a pod spec that aren't named app.
+func Sidecars(spec *diecorev1.PodSpecDie) ([]*diecorev1.ContainerDie, error) {
+	return jsonpath.FindDies[*diecorev1.ContainerDie](spec, ".containers[?(@.name!='app')]")
+}
+
+// Pin returns a copy of a Deployment whose every container, init
+// containers included, runs an image.
+func Pin(d *dieappsv1.DeploymentDie, image string) (*dieappsv1.DeploymentDie, error) {
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		found, err := jsonpath.FindValuesMut[string](m, ".spec.template.spec['containers','initContainers'][*].image")
+		if err != nil {
+			return err
+		}
+		var errs []error
+		for _, v := range found {
+			errs = append(errs, v.Set(image))
+		}
+		return errors.Join(errs...)
+	})
+}

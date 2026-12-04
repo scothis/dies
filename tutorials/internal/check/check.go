@@ -196,6 +196,8 @@ func errorHints(err error) []string {
 		return []string{"you wrote to an immutable die. Write inside DieStamp or DieStampE, or to a DieMutable() copy."}
 	case errors.Is(err, die.ErrReadOnlyJig):
 		return []string{"you wrote through a jig of an immutable die. Hold a mutable die with HoldMut to write through it."}
+	case strings.Contains(err.Error(), "is not bound in this jig"):
+		return []string{"the jig has no binding of that location for the die's kind: bind it where the jig is clamped to the kind."}
 	}
 	return nil
 }

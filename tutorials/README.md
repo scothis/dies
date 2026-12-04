@@ -79,15 +79,15 @@ Each takes a lesson, such as `tutor test 2`, to work on one out of order. Your p
 
 **Part 5: Advanced**
 
-21. Unstructured dies *(coming)*
-22. Molds *(coming)*
-23. JSONPath *(coming)*
-24. Observers *(coming)*
-25. Jigs *(coming)*
+21. [Unstructured dies](lessons/21-unstructured)
+22. [Molds](lessons/22-molds)
+23. [JSONPath](lessons/23-jsonpath)
+24. [Observers](lessons/24-observers)
+25. [Jigs](lessons/25-jigs)
 
 **Part 6: Capstone**
 
-26. A reconciler *(coming)*
+26. [A reconciler](lessons/26-capstone)
 
 ## For maintainers
 

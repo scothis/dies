@@ -161,7 +161,7 @@ func (e *AlreadyOwnedError) Error() string {
 // client never changes what it's given: an immutable die's copy is
 // immutable too. A die may set it directly, as of its intent:
 //
-//	d = d.DieStamp(func(m *XDieMut) { _ = m.Metadata().OwnerReferences().At(string(ref.UID)).Set(ref) })
+//	d = d.DieStamp(func(m *XDieMut) { _ = m.Metadata().OwnerReferences().Set(ref) })
 func WithOwnerReference[O Object](obj O, ref metav1.OwnerReference) O {
 	set := func(o metav1.Object) {
 		refs := slices.Clone(o.GetOwnerReferences())
