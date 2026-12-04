@@ -1,10 +1,10 @@
 # Common build and maintenance tasks, for every module of the workspace:
 # the released modules (the core, apis and client) and the unreleased ones
-# beside them (examples, tests and conformance). Each target runs a script
-# of hack/, which CI runs through these targets too. test and coverage run
-# every module's suites, or only those of MODULES, by their directories as
-# go.work uses them: make coverage MODULES="./apis ./client". lint lints the
-# released modules, or those of MODULES.
+# beside them (examples, tests, conformance and tutorials). Each target runs
+# a script of hack/, which CI runs through these targets too. test and
+# coverage run every module's suites, or only those of MODULES, by their
+# directories as go.work uses them: make coverage MODULES="./apis ./client".
+# lint lints the released modules, or those of MODULES.
 
 .DEFAULT_GOAL := help
 

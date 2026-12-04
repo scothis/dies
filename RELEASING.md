@@ -8,7 +8,7 @@ Dies are three modules, released together at one version:
 | `reconciler.io/dies/apis/v2` | `apis/` | `apis/v2.X.Y` |
 | `reconciler.io/dies/client/v2` | `client/` | `client/v2.X.Y` |
 
-`examples/`, `tests/`, `conformance/` and the modules within `examples/` are not released.
+`examples/`, `tests/`, `conformance/`, `tutorials/` and the modules within `examples/` are not released.
 
 ## Versions
 

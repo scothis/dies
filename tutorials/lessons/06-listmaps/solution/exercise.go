@@ -1,0 +1,68 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package listmaps
+
+import (
+	corev1 "k8s.io/api/core/v1"
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+)
+
+// WithImage returns a copy of a Deployment whose container runs an image,
+// adding the container if the pod doesn't have it.
+func WithImage(d *dieappsv1.DeploymentDie, container, image string) (*dieappsv1.DeploymentDie, error) {
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().Template().Spec().Containers().At(container).Image().Set(image)
+	})
+}
+
+// ContainerNames returns the names of a Deployment's containers, in order.
+func ContainerNames(d *dieappsv1.DeploymentDie) []string {
+	return d.Spec().Template().Spec().Containers().Keys()
+}
+
+// Images returns each of a Deployment's containers' images, by name.
+func Images(d *dieappsv1.DeploymentDie) map[string]string {
+	images := map[string]string{}
+	for name, c := range d.Spec().Template().Spec().Containers().All() {
+		images[name] = c.Image().Get()
+	}
+	return images
+}
+
+// Without returns a copy of a Deployment without a container.
+func Without(d *dieappsv1.DeploymentDie, container string) (*dieappsv1.DeploymentDie, error) {
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().Template().Spec().Containers().Remove(container)
+	})
+}
+
+// Exposed returns a copy of a Deployment whose container has a named port.
+func Exposed(d *dieappsv1.DeploymentDie, container, name string, port int32) (*dieappsv1.DeploymentDie, error) {
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		ports := m.Spec().Template().Spec().Containers().At(container).Ports()
+		return ports.At(diecorev1.ContainerPortKey{ContainerPort: port}).Name().Set(name)
+	})
+}
+
+// Replaced returns a copy of a Deployment with a container replaced whole,
+// or added.
+func Replaced(d *dieappsv1.DeploymentDie, c corev1.Container) (*dieappsv1.DeploymentDie, error) {
+	return d.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		return m.Spec().Template().Spec().Containers().Set(c)
+	})
+}

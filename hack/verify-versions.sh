@@ -56,7 +56,7 @@ fi
 
 for i in "${!RELEASED_DIRS[@]}"; do
     dir=${RELEASED_DIRS[$i]}
-    for unreleased in reconciler.io/dies/examples reconciler.io/dies/tests reconciler.io/dies/conformance; do
+    for unreleased in reconciler.io/dies/examples reconciler.io/dies/tests reconciler.io/dies/conformance reconciler.io/dies/tutorials; do
         if [ -n "$(required "$dir" "$unreleased")" ]; then
             fail "released module ${RELEASED_PATHS[$i]} requires the unreleased $unreleased"
         fi

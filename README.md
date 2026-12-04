@@ -61,6 +61,8 @@ v2 is a rewrite, and its API is not compatible with v0. The v0 API is documented
 
 ## Getting started
 
+New to dies? The [tutorials](tutorials) teach them hands-on, a lesson at a time, from the first blank to jigs and observers, in a [Codespace](https://codespaces.new/reconcilerio/dies?devcontainer_path=.devcontainer/tutorials/devcontainer.json) or on your own machine.
+
 Dies are three modules, released together at the same version, so require them at the same one:
 
 ```sh
@@ -286,16 +288,15 @@ status, err := dieappsv1.DeploymentBlank.DieStampE(func(d *dieappsv1.DeploymentD
 body, err := die.ReleaseApplyPatch(status, die.Subresource("status"))
 // ...
 // the object as the server has it after the apply, such as its new resource
-// version: tared first, so the server's response isn't overlaid with the
-// apply's intent
-applied, err := die.Tare(status).DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
+// version: decoding the response discards the apply's intent
+applied, err := status.DieStampE(func(d *dieappsv1.DeploymentDieMut) error {
 	return c.Status().Patch(ctx, d, client.RawPatch(types.ApplyPatchType, body), client.FieldOwner("my-controller"))
 })
 ```
 
 A client decodes the server's response into the object you pass it, so that object has to be mutable, and you need a reference to it to see the result. `DieStampE` runs a client operation on a mutable copy of an immutable die, and returns the result as a new immutable die, with the operation's error. Passing an immutable die to a client directly fails: it isn't the type the scheme registers, and it can't be decoded into.
 
-Decoding replaces the die's value but keeps its intent, applied on top. To see exactly what the server returned, pass a die without intent: one read from the server, or one tared with `die.Tare`. This matters after an apply, because the server doesn't always do what the apply asked. A field the apply left out, for example, stays as another manager set it.
+Decoding replaces the die's value and discards its intent, as a feed does, so the die a client returns is exactly what the server has. This matters after an apply, because the server doesn't always do what the apply asked: a field the apply left out, for example, stays as another manager set it. To make the same change again over what the server returned, as after a conflict, use `die.Rebase`, which replaces a root's value and keeps its intent on top.
 
 An apply is all of a manager's intent. If a manager applies from server state with one change, it gives up every other field it owned, and the server removes them. Build applies from a blank, as a reconciler does above, or make the change as a different manager.
 

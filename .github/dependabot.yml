@@ -15,6 +15,7 @@ updates:
   - "/examples/knative/sources"
   - "/tests"
   - "/conformance"
+  - "/tutorials"
   schedule:
     interval: daily
   ignore:

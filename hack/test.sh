@@ -2,7 +2,9 @@
 
 # Runs the local test suites: of every module of the workspace but
 # conformance, or of those of MODULES (see selected_modules of hack/lib.sh),
-# the client's with the race detector. With COVERAGE=1, each module's tests
+# the client's with the race detector, and the tutorials' with tutor verify,
+# which checks each lesson's stub fails as a learner starts it and its
+# solution passes. With COVERAGE=1, each module's tests
 # write cover.out, of every package of the dies they cover, wherever it is.
 # hack/conformance.sh runs the conformance suites, and hack/check.sh checks
 # the modules are tidy and build on their own.
@@ -27,6 +29,11 @@ for dir in $(selected_modules); do
         fi
         # shellcheck disable=SC2207
         flags+=($(cover_flags))
-        go test "${flags[@]}" ./...
+        flags+=(-tags="$(build_tags "$dir")")
+        # shellcheck disable=SC2046
+        go test "${flags[@]}" $(packages "$dir")
+        if [ "$dir" = "./tutorials" ]; then
+            go run ./tutor verify
+        fi
     )
 done

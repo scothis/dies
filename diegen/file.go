@@ -20,6 +20,7 @@ import (
 	"bytes"
 	"fmt"
 	"go/format"
+	"go/token"
 	"maps"
 	"os"
 	"path"
@@ -27,6 +28,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 )
 
 // marker is the line that starts every generated file after its header, in
@@ -163,8 +165,16 @@ func (f *file) typeDoc(lines []string) {
 }
 
 // use imports a package and returns its alias. Die packages are aliased
-// die<group><version>, other packages by their last element.
+// die<group><version>, other packages by their last element, made an
+// identifier if it isn't one, such as a directory named 01-widgets.
 func (f *file) use(importPath string) string {
+	return f.useAs(importPath, "")
+}
+
+// useAs is [file.use], aliasing the package by its name, if one is given,
+// where its path's alias isn't an identifier, as a package's name needn't be
+// its directory's.
+func (f *file) useAs(importPath, name string) string {
 	if a, ok := f.imports[importPath]; ok {
 		return a
 	}
@@ -185,11 +195,38 @@ func (f *file) use(importPath string) string {
 		// versioned packages, such as k8s.io/api/core/v1
 		alias = parts[len(parts)-2] + alias
 	}
+	if name != "" && !token.IsIdentifier(alias) {
+		alias = name
+	}
+	alias = identifier(alias)
 	for base, n := alias, 2; f.aliases[alias] != ""; n++ {
 		alias = fmt.Sprintf("%s%d", base, n)
 	}
 	f.imports[importPath], f.aliases[alias] = alias, importPath
 	return alias
+}
+
+// identifier makes an alias an identifier: of a path's letters, digits and
+// underscores, not starting with a digit.
+func identifier(alias string) string {
+	if token.IsIdentifier(alias) {
+		return alias
+	}
+	var b strings.Builder
+	for _, r := range alias {
+		if r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) {
+			b.WriteRune(r)
+		}
+	}
+	id := b.String()
+	if id == "" || unicode.IsDigit([]rune(id)[0]) {
+		id = "pkg" + id
+	}
+	if !token.IsIdentifier(id) {
+		// a keyword, such as a package named type
+		id += "_"
+	}
+	return id
 }
 
 func (f *file) write(dir, name string) error {

@@ -83,6 +83,34 @@ released() {
     return 1
 }
 
+# packages lists the packages of a module, by its directory, that build and
+# pass: every package, but of the tutorials, the lessons' solutions rather
+# than the lessons, whose stubs fail until a learner does them, as tutor
+# verify checks they do. It runs within the module's directory.
+packages() {
+    if [ "$1" != "./tutorials" ]; then
+        echo "./..."
+        return
+    fi
+    local p
+    for p in tutor internal course; do
+        if [ -d "$p" ]; then
+            echo "./$p/..."
+        fi
+    done
+    echo "./lessons/.../solution/..."
+}
+
+# build_tags returns the build tags a module, by its directory, is tested
+# and linted with: the tutorials' solutions' tests build only with the
+# solution tag, so that a learner's go test ./... of a lesson doesn't run
+# them.
+build_tags() {
+    if [ "$1" = "./tutorials" ]; then
+        echo "solution"
+    fi
+}
+
 # TEST_FLAGS are the flags of every go test the scripts run: test binaries are
 # linked without DWARF, which only a debugger reads, as linking the larger
 # ones, of the client's tests, is most of the time they take to build.

@@ -10,4 +10,5 @@ use (
 	./examples/kapp/sources
 	./examples/knative/sources
 	./tests
+	./tutorials
 )

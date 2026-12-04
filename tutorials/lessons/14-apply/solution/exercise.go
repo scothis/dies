@@ -1,0 +1,83 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package apply
+
+import (
+	"context"
+	"errors"
+
+	dieappsv1 "reconciler.io/dies/apis/v2/apps/v1"
+	"reconciler.io/dies/client/v2"
+	"reconciler.io/dies/v2/die"
+)
+
+// Manager is the field manager this lesson's applies are made as.
+const Manager = "tutorial"
+
+// Desired returns the Deployment a controller wants: built from a blank,
+// with only what it cares about.
+func Desired(namespace, name, image string) (*dieappsv1.DeploymentDie, error) {
+	return dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set(namespace),
+			m.Metadata().Name().Set(name),
+			m.Spec().Selector().MatchLabels().Set("app", name),
+			m.Spec().Template().Metadata().Labels().Set("app", name),
+			m.Spec().Template().Spec().Containers().At("app").Image().Set(image),
+		)
+	})
+}
+
+// Apply applies a Deployment as Manager, and returns it as the server has
+// it.
+func Apply(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], d *dieappsv1.DeploymentDie) (*dieappsv1.DeploymentDie, error) {
+	ac, err := die.ReleaseApplyConfiguration(d)
+	if err != nil {
+		return nil, err
+	}
+	return deployments.Apply(ctx, ac, client.FieldOwner(Manager))
+}
+
+// Scale applies only a Deployment's replicas, as another manager, and
+// returns the server's error if another manager owns them.
+func Scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, manager string, replicas int32) (*dieappsv1.DeploymentDie, error) {
+	return scale(ctx, deployments, namespace, name, replicas, client.FieldOwner(manager))
+}
+
+// ForceScale is Scale, taking the replicas from any other manager that owns
+// them.
+func ForceScale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name, manager string, replicas int32) (*dieappsv1.DeploymentDie, error) {
+	return scale(ctx, deployments, namespace, name, replicas, client.FieldOwner(manager), client.ForceOwnership)
+}
+
+func scale(ctx context.Context, deployments client.TypedClient[*dieappsv1.DeploymentDie], namespace, name string, replicas int32, opts ...client.PatchOption) (*dieappsv1.DeploymentDie, error) {
+	d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set(namespace),
+			m.Metadata().Name().Set(name),
+			m.Spec().Replicas().Set(replicas),
+		)
+	})
+	if err != nil {
+		return nil, err
+	}
+	ac, err := die.ReleaseApplyConfiguration(d)
+	if err != nil {
+		return nil, err
+	}
+	return deployments.Apply(ctx, ac, opts...)
+}

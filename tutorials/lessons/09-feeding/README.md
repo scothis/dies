@@ -1,0 +1,63 @@
+# 9. Feeding and releasing
+
+**What you'll learn**
+
+- feeding a die: from a Go value, JSON, YAML or a file
+- releasing a die: to a Go value or JSON
+- why a die keeps fields its Go type doesn't have
+
+## Concepts
+
+### Feeding
+
+Dies exchange values with the code around them: a Go value from a library, JSON from a server, YAML from a file. Putting a value into a die is **feeding** it, and taking one out is **releasing** it.
+
+Feeding replaces a die's value, so it's a write: the feeds take a mutable die, and return only an error. You met `DieFeed` in lesson 4, a method that feeds a Go value. The other forms are functions of the `die` package:
+
+```go
+d, err := dieappsv1.DeploymentBlank.DieStampE(func(m *dieappsv1.DeploymentDieMut) error {
+	return die.FeedYAML(m, data) // or die.FeedJSON(m, data), m.DieFeed(&deployment)
+})
+```
+
+They're functions, rather than methods of each die, so that Go compiles them once rather than for each type of die.
+
+For test fixtures, `die.FeedYAMLFile(dieappsv1.DeploymentBlank, "testdata/web.yaml")` reads a file into a new immutable die, with no stamp to write, and `die.MustFeedYAMLFile` panics on an error, for fixtures in package variables.
+
+### Releasing
+
+Every die releases, mutable or immutable:
+
+| Release                    | Returns                                |
+| -------------------------- | -------------------------------------- |
+| `d.DieRelease()`           | a copy of its Go value, such as `*appsv1.Deployment` |
+| `die.ReleaseJSON(d)`       | its JSON, and an error                 |
+| `die.ReleaseYAML(d)`       | its YAML, and an error                 |
+
+A release is a copy: changing the Go value you get back doesn't change the die.
+
+### Fields a Go type doesn't have
+
+Kubernetes adds fields to its types with each release. A program built against an older `k8s.io/api` reads an object from a newer server, changes one field, and writes it back. Through a Go struct, the new fields are dropped on the way in, and lost on the way out.
+
+A die keeps them. When it decodes JSON or YAML, it keeps the fields its Go type doesn't have, and encodes them again: what comes out of `die.ReleaseJSON` is what went into `die.FeedJSON`, plus your changes. `DieRelease` returns a Go value, so it can't keep them.
+
+## Your task
+
+Fill in the functions in [`exercise.go`](exercise.go).
+
+1. `FromYAML` returns a die of a Deployment's YAML.
+2. `FromFile` returns a die of a Deployment in a YAML file.
+3. `Value` returns a die's Deployment, as a Go value.
+4. `ToJSON` returns a Deployment's JSON.
+5. `Rescale` reads a Deployment's JSON, sets its replicas, and returns its JSON, keeping every field, even those this version of Kubernetes doesn't know.
+
+## Check it
+
+```sh
+tutor test
+```
+
+## Going further
+
+- [Feeding and releasing](../../../README.md#feeding-and-releasing) in the README, with every form: raw extensions, unstructured objects and patches.

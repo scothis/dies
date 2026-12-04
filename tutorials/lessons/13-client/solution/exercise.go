@@ -1,0 +1,83 @@
+/*
+Copyright 2026 the original author or authors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package typed
+
+import (
+	"context"
+	"errors"
+
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	diecorev1 "reconciler.io/dies/apis/v2/core/v1"
+	"reconciler.io/dies/client/v2"
+)
+
+// ConfigMaps returns a client of ConfigMaps, as dies, of a client of any
+// kind.
+func ConfigMaps(c client.Client) client.TypedClient[*diecorev1.ConfigMapDie] {
+	return client.For[*diecorev1.ConfigMapDie](c)
+}
+
+// Color returns the color in a ConfigMap's data.
+func Color(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name string) (string, error) {
+	cm, err := cms.Get(ctx, client.ObjectKey{Namespace: namespace, Name: name})
+	if err != nil {
+		return "", err
+	}
+	return cm.Data().At("color"), nil
+}
+
+// ColorOr returns the color in a ConfigMap's data, or def if there's no
+// such ConfigMap.
+func ColorOr(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name, def string) (string, error) {
+	color, err := Color(ctx, cms, namespace, name)
+	if apierrors.IsNotFound(err) {
+		return def, nil
+	}
+	return color, err
+}
+
+// CreatePalette creates a ConfigMap with a color, and returns it as the
+// server has it.
+func CreatePalette(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name, color string) (*diecorev1.ConfigMapDie, error) {
+	cm, err := diecorev1.ConfigMapBlank.DieStampE(func(m *diecorev1.ConfigMapDieMut) error {
+		return errors.Join(
+			m.Metadata().Namespace().Set(namespace),
+			m.Metadata().Name().Set(name),
+			m.Data().Set("color", color),
+		)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return cms.Create(ctx, cm)
+}
+
+// Recolor changes a ConfigMap's color, sending only that change, and
+// returns it as the server has it.
+func Recolor(ctx context.Context, cms client.TypedClient[*diecorev1.ConfigMapDie], namespace, name, color string) (*diecorev1.ConfigMapDie, error) {
+	cm, err := cms.Get(ctx, client.ObjectKey{Namespace: namespace, Name: name})
+	if err != nil {
+		return nil, err
+	}
+	update, err := cm.DieStampE(func(m *diecorev1.ConfigMapDieMut) error {
+		return m.Data().Set("color", color)
+	})
+	if err != nil {
+		return nil, err
+	}
+	return cms.Patch(ctx, client.KeyOf(update), client.Intent(update))
+}

@@ -37,5 +37,6 @@ fi
 
 for dir in $dirs; do
     echo "== $dir"
-    (cd "$dir" && "$lint" run ./...)
+    # shellcheck disable=SC2046
+    (cd "$dir" && "$lint" run --build-tags="$(build_tags "$dir")" $(packages "$dir"))
 done

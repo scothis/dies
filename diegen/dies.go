@@ -122,7 +122,7 @@ func (pg *pkgGen) emitTest(dir string) error {
 	f := newFile(pg.p.Name + "_test")
 	f.use("reconciler.io/dies/v2/die")
 	f.use("testing")
-	self := f.use(pg.p.PkgPath)
+	self := f.useAs(pg.p.PkgPath, pg.p.Name)
 	f.p("func TestDiesMatchTypes(t *testing.T) {")
 	f.p("\tfor _, check := range []func() error{")
 	for _, tg := range pg.targets {

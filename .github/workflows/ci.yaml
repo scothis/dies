@@ -48,6 +48,11 @@ jobs:
           - name: examples
             modules: ./examples ./examples/clients ./examples/kapp/sources ./examples/knative/sources
             cache-dependency-path: './examples/**/go.sum'
+          - name: tutorials
+            # each lesson's solution, and that its stub fails as a learner
+            # starts it, through its tests' feedback
+            modules: ./tutorials
+            cache-dependency-path: ./tutorials/go.sum
     name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
     steps:

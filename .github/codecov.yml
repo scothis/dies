@@ -15,4 +15,5 @@ fixes:
   - "reconciler.io/dies/examples/::examples/"
   - "reconciler.io/dies/tests/::tests/"
   - "reconciler.io/dies/conformance/::conformance/"
+  - "reconciler.io/dies/tutorials/::tutorials/"
   - "reconciler.io/dies/v2/::"
